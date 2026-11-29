@@ -57,6 +57,10 @@
          <lastmod>2026-11-29</lastmod>
     </url>
     <url>
+         <loc>https://docs.thingstudio.net/home-assistant/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
          <loc>https://docs.thingstudio.net/in-your-browser/</loc>
          <lastmod>2026-11-29</lastmod>
     </url>
@@ -246,6 +250,34 @@
     </url>
     <url>
          <loc>https://docs.thingstudio.net/nodes/gui/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.thingstudio.net/nodes/ha-binary-sensor/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.thingstudio.net/nodes/ha-button/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.thingstudio.net/nodes/ha-device/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.thingstudio.net/nodes/ha-number/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.thingstudio.net/nodes/ha-select/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.thingstudio.net/nodes/ha-sensor/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://docs.thingstudio.net/nodes/ha-switch/</loc>
          <lastmod>2026-11-29</lastmod>
     </url>
     <url>

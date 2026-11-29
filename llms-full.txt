@@ -2812,6 +2812,124 @@ This also clears a changed setup password.
 
 ---
 
+Source: https://docs.thingstudio.net/home-assistant/
+
+# Home Assistant
+
+Home Assistant can show a ThingStudio board as a device, with its sensors, switches and controls, over MQTT. A flow
+places one **ha device** node and an entity node for each thing Home Assistant should see. Deploy it, and the board
+appears in Home Assistant: no YAML, and no firmware to build.
+
+This page covers what you need, setting up the broker, the starter flow, and the limits. Each node has its own page
+in the [node reference](nodes/index.md#home-assistant).
+
+## What you need
+
+- A board with WiFi, set up as the rest of this guide describes.
+- Home Assistant with an MQTT broker.
+
+The nodes are in the palette's **home assistant** group. Nothing else to install: they ship with ThingStudio.
+
+## Set up MQTT in Home Assistant
+
+Skip this if Home Assistant already uses an MQTT broker.
+
+1. **The broker.** In Home Assistant, go to Settings → Add-ons → Add-on Store, install **Mosquitto broker** and
+   start it.
+2. **A user for the board.** Settings → People → Users → Add user, for example `thingstudio`, with a password.
+   The Mosquitto add-on accepts Home Assistant users.
+3. **The integration.** Settings → Devices & services. Home Assistant usually offers the discovered MQTT
+   integration: click **Configure**. Otherwise add the **MQTT** integration and point it at the add-on. Discovery is
+   on by default, with the prefix `homeassistant`.
+4. **In ThingStudio**, the flow's MQTT broker is the Home Assistant machine's address, port `1883`, and the user from
+   step 2.
+
+## The starter flow
+
+`starter-ha.flow.json` is in the `tutorials/` folder of an install, and runs on any board with WiFi with nothing
+wired to it.
+
+1. **File → Open…** `starter-ha.flow.json`.
+2. Select **ha device**. Its **WiFi** and **MQTT Broker** fields name two credentials that aren't saved on your
+   computer yet. Click ✎ next to each: it says so. Fill in your network's name and password, and for the broker the
+   Home Assistant machine's address, port `1883` and the MQTT user, then **Save**. Credentials stay on your computer,
+   in the `.thingstudio/credentials/` folder, not in the flow.
+3. Pick your board in the **Board** menu, and click **Compile → Deploy**.
+4. In Home Assistant, the board appears under Settings → Devices & services → MQTT, with an uptime, its free memory,
+   a test switch and a button.
+
+The switch and the button do nothing on the board itself: they show what Home Assistant sees, so you can check the
+flow before building one.
+
+## Build your own flow
+
+1. Put one **ha device** node in the flow and pick the flow's **WiFi** and **MQTT Broker**. Every flow with Home
+   Assistant nodes has exactly one.
+2. Add an entity node for each thing Home Assistant should see, and wire it like any other node: a sensor's value
+   into **ha sensor**, **ha switch**'s output to what it switches.
+3. Give each entity an **on start** value, so it shows a known state the moment the flow starts (below).
+4. Deploy. The board appears under Settings → Devices & services → MQTT as its hostname, or the **device name** you
+   gave **ha device**.
+
+Each entity node's id becomes part of the entity's id in Home Assistant, so the same node keeps the same entity
+across deploys, renames and restarts. Deleting a node and adding a new one makes a new entity; the old one is removed
+on the next deploy.
+
+## Showing a value from the start
+
+When a flow starts, each entity shows as unknown in Home Assistant until the flow reports a value. That's deliberate:
+it stops Home Assistant showing a value left over from the last flow. Set the entity's **on start** instead of wiring
+a **startup** node into it.
+
+- **A switch, number or select** that sets something on the board: **on start** sends the value out once at flow
+  start, as if Home Assistant had sent it, so the downstream flow sets the hardware. Left unwired, the node also
+  publishes it as the state.
+- **A binary sensor** fed by events, such as a button: set **on start** to the resting state, `off`.
+- **A sensor** shows what the flow reports; there's nothing to start it with.
+
+`restore` (switch, number and select) starts from the last value the entity showed, kept on the board: after a reboot
+or a redeploy of the same flow, Home Assistant picks up where it left off. With nothing stored yet it behaves as
+`unknown`.
+
+The board doesn't need to be connected when the flow starts: a value is kept and sent once the board reaches the
+broker.
+
+**When to wire the real state back:** an entity whose input is unwired confirms each command itself, so Home
+Assistant shows the value as set whether or not anything happened. That's right when the command is the state, such
+as an LED. When the real state can differ from the command, such as a relay with a feedback contact or a thermostat,
+wire the real state back to the entity's input.
+
+## Removing a device
+
+A flow without **ha device** leaves the board's device in Home Assistant. To remove it, open the device in Home
+Assistant (Settings → Devices & services → MQTT → devices) and delete it. Deleting an entity node from the flow
+removes that one entity on the next deploy.
+
+## Limits
+
+- One **ha device** per flow, and every entity node needs it.
+- The discovery message, which describes every entity, can be at most 4 KB: about a dozen entities with long names,
+  more with short ones. The compile says so when a flow goes over.
+- Node ids go into MQTT topics: letters, digits, `_` and `-`, at most 32 characters.
+- Home Assistant to the board covers the board's own entities only: these nodes don't read other Home Assistant
+  entities.
+
+## Upgrading from the custom-node bundle
+
+The nodes were a custom-node bundle before. A board that ran it keeps working; to use the built-in nodes:
+
+1. Delete the folder `~/.thingstudio/custom-nodes/home-assistant/`, or the bundle is skipped with a console line
+   naming `ts_ha`.
+2. Open each saved flow and set its node types from `ha/device`, `ha/sensor` and so on to `thingstudio/ha_device`,
+   `thingstudio/ha_sensor` and so on. A flow file is JSON: the type is the `"type"` field of each `ha/*` node.
+3. Deploy.
+
+The entities in Home Assistant survive: identity comes from the board's chip id and each node's id, not from the
+node type.
+
+
+---
+
 Source: https://docs.thingstudio.net/nodes/
 
 # Node reference
@@ -2919,6 +3037,21 @@ These nodes need a board with Bluetooth LE: ESP32, ESP32-S3, ESP32-C3 or ESP32-C
 
 The board's Bluetooth name is set once, in the [BLE config](ble.md). The devices the board connects to are
 [BLE peers](ble-peer.md).
+
+## Home Assistant
+
+These nodes make the board a [Home Assistant](../home-assistant.md) device over MQTT. Every flow needs one
+`ha device`; the entity nodes appear under it.
+
+| Node | Kind | What it does |
+| --- | --- | --- |
+| [ha device](ha-device.md) | source | Makes the board a Home Assistant device, and sends Home Assistant's own status. |
+| [ha sensor](ha-sensor.md) | sink | Shows a number or text as a sensor. |
+| [ha binary sensor](ha-binary-sensor.md) | sink | Shows on or off as a sensor. |
+| [ha switch](ha-switch.md) | sink | A switch: commands out, the real state back in. |
+| [ha number](ha-number.md) | sink | A number: the value out, the real value back in. |
+| [ha select](ha-select.md) | sink | A list of options: the chosen one out, the current one back in. |
+| [ha button](ha-button.md) | source | A button: a message for each press. |
 
 ## Hardware
 
@@ -4305,6 +4438,370 @@ A peer over that limit reports a failure at connecting.
 A peer with neither an address nor a name, a malformed address, or a timeout outside 1000 to 60000 ms stops the
 deploy. A step that fails on the board, such as the device not being found or a service it doesn't have, is
 reported once on the console, naming the device and the step.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/ha-device/
+
+# ha device
+
+Makes the board a Home Assistant device, and sends Home Assistant's own status when it changes.
+
+Every flow with Home Assistant nodes has exactly one **ha device**. The entity nodes (**ha sensor**, **ha switch**
+and the rest) appear in Home Assistant as that device's entities.
+
+## Properties
+
+- **device name**: the name Home Assistant shows. Empty: the board's hostname.
+- **area**: the area Home Assistant suggests for the device, such as `Kitchen`. Optional.
+- **discovery prefix**: the MQTT discovery prefix set in Home Assistant's MQTT integration. Default `homeassistant`;
+  change it only if you changed it there.
+- **MQTT Broker**: the flow's MQTT broker, shared by every MQTT node in the flow. Required.
+- **WiFi**: the flow's WiFi network, shared by every WiFi node in the flow. **unmanaged** isn't accepted, because
+  MQTT manages the connection.
+
+The device's model in Home Assistant is the board you compile for.
+
+## Wiring
+
+**Output**: one message each time Home Assistant starts or stops:
+
+| Field | Value |
+| --- | --- |
+| `payload` | `online` or `offline` |
+| `topic` | `<discovery prefix>/status`, such as `homeassistant/status` |
+
+Leave it unwired if you don't need it. Wire it to a **debug** node to see Home Assistant restart, or to anything
+that should react when it goes away.
+
+## Behavior
+
+Each time the board connects to the broker, **ha device** tells Home Assistant the board is online and describes
+every entity in the flow (the discovery message). If the board drops off without saying goodbye, the broker tells
+Home Assistant it's offline, and every entity shows as unavailable until it's back.
+
+When a flow starts, each entity shows as unknown until the flow sends it a value. Home Assistant doesn't keep showing
+the last flow's value as if it were current.
+
+When Home Assistant restarts, the board describes its entities again after a random 1 to 5 seconds, so they come
+back with nothing to do on the board.
+
+The board's chip id, not its name, identifies the device. Renaming the board, or changing **device name**, changes
+only the name Home Assistant shows: entities, their history and automations stay.
+
+The board remembers which entities it last described, in a small file `ha_entities.json`. When a deploy drops an
+entity node, the next connect tells Home Assistant to remove that entity.
+
+A flow without **ha device** leaves the device in Home Assistant: delete it there.
+
+## Errors
+
+- **The board can't reach the broker.** The console shows `mqtt connect to HOST:PORT failed after 3 attempts`. Check
+  the broker config's address, port and user, and that the broker is running.
+- **The board can't save its list of entities.** The console shows `ts_ha: couldn't save ha_entities.json`, and an entity
+  removed later may stay in Home Assistant: delete it there.
+
+These stop the compile:
+
+- a second **ha device** in the flow;
+- no WiFi or no MQTT broker config in the flow, or none picked in **ha device**'s properties;
+- an **unmanaged** WiFi network;
+- a broker config with no address;
+- a node id that can't go in an MQTT topic: use letters, digits, `_` and `-`, at most 32;
+- a discovery message over 4 KB, with its size: remove entities or shorten their names, or split them across two
+  boards.
+
+A flow with **ha device** and no entities compiles with a warning.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/ha-sensor/
+
+# ha sensor
+
+Shows the input's value in Home Assistant as a sensor: a number or text.
+
+Needs an **ha device** node in the flow.
+
+## Properties
+
+- **name**: the entity's name in Home Assistant. Required.
+- **device class**: what the sensor measures, such as `temperature` or `humidity`: Home Assistant picks the icon and
+  the units it accepts from it. Default `none`.
+- **unit**: the unit of the value, such as `°C`, `%` or `V`. With a device class it must be one Home Assistant
+  accepts for that class (below).
+- **state class**: `measurement` for a value that goes up and down, `total` or `total increasing` for a running
+  total. Home Assistant keeps long-term statistics for these. Default `none`.
+- **icon**: a Material Design icon, such as `mdi:knob`. Optional: the device class gives one.
+
+| Device class | Units |
+| --- | --- |
+| temperature | °C, °F, K |
+| humidity, battery | % |
+| pressure | Pa, hPa, kPa, bar, mbar, mmHg, inHg, psi |
+| illuminance | lx |
+| voltage | V, mV |
+| current | A, mA |
+| power | W, kW |
+| energy | Wh, kWh, MWh |
+| signal strength | dB, dBm |
+| duration | d, h, min, s, ms |
+
+## Wiring
+
+**Input**: the value in `payload`:
+
+| `payload` | Home Assistant shows |
+| --- | --- |
+| an int | it, as written |
+| a float | it, as short as it can be written exactly, with no exponent for everyday sizes (0.1, not 1e-01) |
+| text | the text |
+| `None` | nothing is sent; the sensor keeps its last value |
+
+## Behavior
+
+Each message sends the value to Home Assistant at once. The broker keeps the latest, so a Home Assistant that
+restarts shows it straight away.
+
+The sensor shows as unknown until the flow sends it a value: see [Showing a value from the start](../home-assistant.md#showing-a-value-from-the-start).
+
+## Errors
+
+- **`payload` is `True` or `False`.** The node raises `a sensor shows numbers or text -- use ha binary sensor for
+  true/false`.
+- **`payload` is a dict.** The node raises an error saying to pick one field first, for example with a function node.
+
+These stop the compile: no **ha device** in the flow, an empty name, a unit the device class doesn't accept.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/ha-binary-sensor/
+
+# ha binary sensor
+
+Shows the input in Home Assistant as on or off.
+
+Needs an **ha device** node in the flow.
+
+## Properties
+
+- **name**: the entity's name in Home Assistant. Required.
+- **device class**: what it senses, such as `door`, `motion` or `problem`: Home Assistant shows on and off as open and
+  closed, detected and clear, and so on. Default `none`.
+- **on start**: the state the sensor starts with at flow start: `unknown` (default), `off`, or `on`.
+
+## Wiring
+
+**Input**: `payload` is on when it's true in Python (`True`, a non-zero number, non-empty text) and off when it's
+false (`False`, `0`, empty text). `None` sends nothing.
+
+## Behavior
+
+Each message sends on or off to Home Assistant at once. The broker keeps the latest, so a Home Assistant that
+restarts shows it straight away.
+
+For one fed by events, such as a button, set **on start** to the resting state, `off`: the sensor starts with it,
+so it doesn't show unknown while the first event is still to come.
+
+## Errors
+
+These stop the compile: no **ha device** in the flow, an empty name.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/ha-switch/
+
+# ha switch
+
+A switch in Home Assistant. Sends `True` or `False` when it's switched there, and shows the real state you send it.
+
+Needs an **ha device** node in the flow.
+
+## Properties
+
+- **name**: the entity's name in Home Assistant. Required.
+- **device class**: `switch` or `outlet`, for the icon Home Assistant shows. Default `none`.
+- **on start**: what the switch starts from: `unknown` (default), `off`, `on`, or `restore` (the last value it
+  showed).
+
+## Wiring
+
+**Output**: one message each time the switch is turned on or off in Home Assistant, and once at flow start when
+**on start** is `off` or `on` (as if Home Assistant had sent it):
+
+| Field | Value |
+| --- | --- |
+| `payload` | `True` for on, `False` for off |
+| `topic` | the entity's name, so one node can tell several entities apart |
+
+**Input**: the real state, on when `payload` is true in Python and off when it's false. `None` sends nothing.
+
+Wire the output to what it switches, a **gpio out** say.
+
+## Behavior
+
+With **on start** `unknown` (the default), the switch shows as unknown until the flow (or the echo below) reports
+a value. With `off` or `on`, the value goes out on the output once at flow start so the downstream flow sets the
+hardware; when the input isn't wired it is also published as the state. With `restore`, the switch starts from the
+last value it showed, kept on the board; with nothing stored yet it behaves as `unknown`.
+
+**Input not wired:** the node confirms each command itself: Home Assistant shows the switch on as soon as it's
+turned on, whether or not anything happened. That's the right choice when the command is the state, such as an
+LED. When the real state can differ from the command, such as a relay with a feedback contact or a thermostat,
+wire the real state back to the input.
+
+## Errors
+
+- **Home Assistant sends something other than on or off.** The console shows `ts_ha: <node id> ignored command ...`,
+  and nothing is sent.
+
+These stop the compile: no **ha device** in the flow, an empty name.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/ha-number/
+
+# ha number
+
+A number in Home Assistant, set with a slider or a box. Sends the value when it's changed there, and shows the real
+value you send it.
+
+Needs an **ha device** node in the flow.
+
+## Properties
+
+- **name**: the entity's name in Home Assistant. Required.
+- **min**, **max**: the range. **min** must be below **max**. Default 0 to 100.
+- **step**: the slider's step. Above 0. Default 1.
+- **unit**: shown after the value, such as `%`. Optional.
+- **mode**: `slider` or `box`. Default `slider`.
+- **on start**: a start value inside **min** to **max**, `unknown`, or `restore` (the last value it showed).
+  Default `unknown`.
+
+## Wiring
+
+**Output**: one message each time the value is changed in Home Assistant, and once at flow start when **on start**
+is a start value (as if Home Assistant had sent it):
+
+| Field | Value |
+| --- | --- |
+| `payload` | the value: an int when **step** and the value are whole numbers, otherwise a float |
+| `topic` | the entity's name, so one node can tell several entities apart |
+
+**Input**: the real value, an int or a float. `None` sends nothing. The input takes any type, so a function node's
+result can be wired straight in.
+
+Wire the output to what it sets, a **pwm out** say.
+
+## Behavior
+
+With **on start** `unknown` (the default), the number shows as unknown until the flow (or the echo below) sends it
+a value. With a start value, it goes out on the output once at flow start so the downstream flow sets the
+hardware; when the input isn't wired it is also published as the state. With `restore`, the number starts from the
+last value it showed, kept on the board; with nothing stored yet it behaves as `unknown`.
+
+**Input not wired:** the node confirms each change itself: Home Assistant shows the value as set as soon as it's
+changed, whether or not anything happened. That's the right choice when the value is the state, such as a screen
+backlight. When the real value can differ from the command, wire the real value back to the input.
+
+## Errors
+
+- **Home Assistant sends a value outside min to max, or not a number.** The console shows
+  `ts_ha: <node id> ignored command ...`, and nothing is sent.
+- **The input's `payload` isn't a number.** The node raises `not a number: ...`. A dict raises an error saying to pick
+  one field first.
+
+These stop the compile: no **ha device** in the flow, an empty name, **min**, **max** or **step** not a number,
+**min** not below **max**, **step** 0 or less.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/ha-select/
+
+# ha select
+
+A list of options in Home Assistant. Sends the option chosen there, and shows the current option you send it.
+
+Needs an **ha device** node in the flow.
+
+## Properties
+
+- **name**: the entity's name in Home Assistant. Required.
+- **options**: one option per line, each different. Blank lines and spaces around an option are ignored.
+- **on start**: a start value, one of the **options**, `unknown`, or `restore` (the last value it showed).
+  Default `unknown`.
+
+## Wiring
+
+**Output**: one message each time an option is chosen in Home Assistant, and once at flow start when **on start**
+is a start value (as if Home Assistant had sent it):
+
+| Field | Value |
+| --- | --- |
+| `payload` | the option, as text |
+| `topic` | the entity's name, so one node can tell several entities apart |
+
+**Input**: the current option. It must be one of **options**. `None` sends nothing. The input takes any type, so a
+function node's result can be wired straight in.
+
+## Behavior
+
+With **on start** `unknown` (the default), the select shows as unknown until the flow (or the echo below) sends it
+an option. With a start value, it goes out on the output once at flow start so the downstream flow can act on it;
+when the input isn't wired it is also published as the state. With `restore`, the select starts from the last
+option it showed, kept on the board; with nothing stored yet it behaves as `unknown`.
+
+**Input not wired:** the node confirms each choice itself: Home Assistant shows the option as chosen as soon as
+it's picked, whether or not anything happened. That's the right choice when the choice is the state. When the
+real option can differ from the command, wire the current option back to the input.
+
+## Errors
+
+- **Home Assistant sends something that isn't one of the options.** The console shows
+  `ts_ha: <node id> ignored command ...`, and nothing is sent.
+- **The input's `payload` isn't one of the options.** The node raises an error naming the value and the options.
+
+These stop the compile: no **ha device** in the flow, an empty name, no options, an option listed twice.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/ha-button/
+
+# ha button
+
+A button in Home Assistant. Sends `True` each time it's pressed there.
+
+Needs an **ha device** node in the flow.
+
+## Properties
+
+- **name**: the entity's name in Home Assistant. Required.
+
+## Wiring
+
+**Output**: one message per press:
+
+| Field | Value |
+| --- | --- |
+| `payload` | `True` |
+| `topic` | the entity's name, so one node can tell several entities apart |
+
+## Behavior
+
+A button has no state: Home Assistant shows when it was last pressed.
+
+## Errors
+
+- **Home Assistant sends something other than a press.** The console shows `ts_ha: <node id> ignored command ...`.
+
+These stop the compile: no **ha device** in the flow, an empty name.
 
 
 ---
@@ -5891,11 +6388,11 @@ Nodes that belong together, and the libraries they share, can go in one folder i
 
 ```
 custom-nodes/
-  home-assistant/
-    ha_sensor.node.json
-    ha_sensor.node.py
+  garden/
+    soil_sensor.node.json
+    soil_sensor.node.py
     lib/
-      ts_ha.py
+      soil.py
 ```
 
 Install a bundle by copying its folder in. Its nodes load like any others, and the modules in its `lib/` work like
@@ -7169,6 +7666,134 @@ Properties explained: [touch](nodes/touch-i2c.md)
 | `touchPanelConfigId` | Touch panel | string | `""` | the id of a `thingstudio/config/touch-panel` config |
 | `orientation` | orientation | string | `""` | one of ``, `0`, `90`, `180`, `270` |
 
+## home assistant
+
+### ha binary sensor
+
+Shows each message's payload in Home Assistant as on or off.
+
+Type: `ha_binary_sensor`. Kind: sink. Palette group: home assistant.
+
+Properties explained: [ha binary sensor](nodes/ha-binary-sensor.md)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Binary sensor"` |  |
+| `deviceClass` | device class | string | `"none"` | one of `none`, `door`, `window`, `motion`, `occupancy`, `presence`, `opening`, `moisture`, `light`, `power`, `problem` |
+| `onStart` | on start | string | `"unknown"` | one of `unknown`, `off`, `on` |
+
+### ha button
+
+A button in Home Assistant: sends a message each time it is pressed.
+
+Type: `ha_button`. Kind: source. Palette group: home assistant.
+
+Properties explained: [ha button](nodes/ha-button.md)
+
+- Inputs: none
+- Outputs: message, payload bool
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Button"` |  |
+
+### ha device
+
+Makes the board a Home Assistant device over MQTT, and sends Home Assistant's own online/offline status.
+
+Type: `ha_device`. Kind: source. Palette group: home assistant.
+
+Properties explained: [ha device](nodes/ha-device.md)
+
+- Inputs: none
+- Outputs: message, payload string
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `deviceName` | device name | string | `""` |  |
+| `area` | area | string | `""` |  |
+| `prefix` | discovery prefix | string | `"homeassistant"` |  |
+| `brokerConfigId` | MQTT Broker | string | `""` | the id of a `thingstudio/config/mqtt-broker` config |
+| `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
+| `board` | board | string | `""` |  |
+
+### ha number
+
+A number in Home Assistant: sends the value out, and shows the value you send back.
+
+Type: `ha_number`. Kind: sink. Palette group: home assistant.
+
+Properties explained: [ha number](nodes/ha-number.md)
+
+- Inputs: message, any payload
+- Outputs: message, payload number
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Number"` |  |
+| `min` | min | number | `0` |  |
+| `max` | max | number | `100` |  |
+| `step` | step | number | `1` |  |
+| `unit` | unit | string | `""` |  |
+| `mode` | mode | string | `"slider"` | one of `slider`, `box` |
+| `onStart` | on start | string | `"unknown"` |  |
+
+### ha select
+
+A list of options in Home Assistant: sends the chosen one out, and shows the option you send back.
+
+Type: `ha_select`. Kind: sink. Palette group: home assistant.
+
+Properties explained: [ha select](nodes/ha-select.md)
+
+- Inputs: message, any payload
+- Outputs: message, payload string
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Select"` |  |
+| `options` | options | string | `"off\non"` |  |
+| `onStart` | on start | string | `"unknown"` |  |
+
+### ha sensor
+
+Shows each message's payload in Home Assistant as a sensor: a number or text.
+
+Type: `ha_sensor`. Kind: sink. Palette group: home assistant.
+
+Properties explained: [ha sensor](nodes/ha-sensor.md)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Sensor"` |  |
+| `deviceClass` | device class | string | `"none"` | one of `none`, `temperature`, `humidity`, `pressure`, `illuminance`, `voltage`, `current`, `power`, `energy`, `battery`, `signal_strength`, `duration` |
+| `unit` | unit | string | `""` |  |
+| `stateClass` | state class | string | `"none"` | one of `none`, `measurement`, `total`, `total_increasing` |
+| `icon` | icon | string | `""` |  |
+
+### ha switch
+
+A switch in Home Assistant: sends the command out, and shows the state you send back.
+
+Type: `ha_switch`. Kind: sink. Palette group: home assistant.
+
+Properties explained: [ha switch](nodes/ha-switch.md)
+
+- Inputs: message, any payload
+- Outputs: message, payload bool
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Switch"` |  |
+| `deviceClass` | device class | string | `"none"` | one of `none`, `switch`, `outlet` |
+| `onStart` | on start | string | `"unknown"` | one of `unknown`, `off`, `on`, `restore` |
+
 ## network
 
 ### ble advertise
@@ -8237,3 +8862,21 @@ and displays also use, even if the next flow has no ble nodes. **Tools → Reset
 ## Why does my SPI screen stay blank when the pins are right?
 
 Some small panels, such as the 240x240 ST7789 on the uCompute boards, have no CS pin. Those usually need SPI mode 3. Set the display spi node's **SPI mode** to 3 and deploy again. See [display spi](nodes/display-spi.md).
+
+## Why do Home Assistant entities show as unknown after a deploy?
+
+Each entity shows unknown until the running flow reports a value, so Home Assistant doesn't keep showing the last
+flow's value as if it were current. Give the entity an **on start** value, or send it a value from the flow. See
+[Showing a value from the start](home-assistant.md#showing-a-value-from-the-start).
+
+## Why does compile fail with "over the 4 KB the board can build and send"?
+
+The discovery message that describes every entity to Home Assistant must be at most 4 KB. Compile names its size and
+the number of entities. Remove entities, shorten their names, or split them across two boards. See
+[Home Assistant](home-assistant.md#limits).
+
+## Why is my Home Assistant node or `ts_ha` refused as a built-in name?
+
+A folder from the old custom-node bundle is still in the `.thingstudio/custom-nodes/` folder. Delete
+`.thingstudio/custom-nodes/home-assistant/`; the nodes are built in now. See
+[Upgrading from the custom-node bundle](home-assistant.md#upgrading-from-the-custom-node-bundle).
