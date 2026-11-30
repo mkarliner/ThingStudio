@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "serial": 5,
+  "serial": 6,
   "builds": [
     {
       "id": "esp32-generic",
@@ -206,6 +206,12 @@
       "note": "The runtime is frozen into this image, so Install runtime only writes the boot script. 14.1.0 and later also freeze the library list, so Deploy sends nothing; earlier versions still push every library a flow uses.",
       "versions": [
         {
+          "version": "16.0.0",
+          "date": "2026-11-30",
+          "url": "https://github.com/mkarliner/ThingStudio/releases/download/v0.16.0/thingstudio-classic-esp32-16.0.0-02d11a4.bin",
+          "sha256": "e3cb768a0473233c1706ead9e8f68c68d2e5bd4bdb94cb44f5d58d6fde2e881e"
+        },
+        {
           "version": "15.2.0",
           "date": "2026-11-27",
           "url": "https://github.com/mkarliner/ThingStudio/releases/download/v0.14.0/thingstudio-classic-esp32-15.2.0-5f18e7b.bin",
@@ -236,6 +242,12 @@
       "note": "The runtime and every flow library are frozen into this image, so Install runtime only writes the boot script and Deploy sends no libraries.",
       "versions": [
         {
+          "version": "16.0.0",
+          "date": "2026-11-30",
+          "url": "https://github.com/mkarliner/ThingStudio/releases/download/v0.16.0/thingstudio-esp32-c3-16.0.0-02d11a4.bin",
+          "sha256": "dd1ae177b63a4f65529e78d211ac0dc56713e2a5364d5d124484687fc856c767"
+        },
+        {
           "version": "15.2.0",
           "date": "2026-11-27",
           "url": "https://github.com/mkarliner/ThingStudio/releases/download/v0.14.0/thingstudio-esp32-c3-15.2.0-5f18e7b.bin",
@@ -265,6 +277,12 @@
       "runtime": "install",
       "note": "The runtime and every flow library are frozen into this image, so Install runtime only writes the boot script and Deploy sends no libraries.",
       "versions": [
+        {
+          "version": "16.0.0",
+          "date": "2026-11-30",
+          "url": "https://github.com/mkarliner/ThingStudio/releases/download/v0.16.0/thingstudio-esp32-c5-16.0.0-02d11a4.bin",
+          "sha256": "50cbae39a7cae1dc3455500868dd10b7b23df7dc11d7a9b1de9d63ee49904c5b"
+        },
         {
           "version": "15.2.0",
           "date": "2026-11-27",
