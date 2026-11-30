@@ -3917,8 +3917,10 @@
 and the rest) appear in Home Assistant as that device's entities.</p>
 <h2 id="properties">Properties</h2>
 <ul>
-<li><strong>device name</strong>: the name Home Assistant shows. Empty: the board's hostname.</li>
-<li><strong>area</strong>: the area Home Assistant suggests for the device, such as <code>Kitchen</code>. Optional.</li>
+<li><strong>device name</strong>: the name Home Assistant shows. Default empty: the board's <strong>Network name</strong>, set in
+  <strong>Tools → Board settings…</strong>.</li>
+<li><strong>area</strong>: the area Home Assistant puts the device in when it first adds it, such as <code>Kitchen</code>. Optional. A
+  device Home Assistant already has keeps its area: change it in Home Assistant.</li>
 <li><strong>discovery prefix</strong>: the MQTT discovery prefix set in Home Assistant's MQTT integration. Default <code>homeassistant</code>;
   change it only if you changed it there.</li>
 <li><strong>MQTT Broker</strong>: the flow's MQTT broker, shared by every MQTT node in the flow. Required.</li>
