@@ -1144,7 +1144,9 @@ Don't leave out the resistor. Without it, the LED draws too much current and can
 2. Drag a **function** onto the canvas. Replace its **code** with:
 
     ```python
-    msg['payload'] = msg['payload'] % 2
+    on = not context.get('on', False)
+    context.set('on', on)
+    msg['payload'] = on
     return msg
     ```
 
@@ -1172,19 +1174,20 @@ The flow keeps running on the board after you unplug it from your computer and p
 
 ## How it works
 
-The **timer** sends a message every 500 ms. Its payload is a count: 1, 2, 3, and so on.
+The **timer** sends a message every 500 ms.
 
-**gpio out** turns the pin on for any payload that isn't zero. Wired straight to the timer, the LED would switch on
-and stay on.
+The **function** node remembers whether the LED is on, in `context`: the node's own store, kept between messages.
+`context.get('on', False)` reads the stored value, or `False` while nothing is stored yet. The code flips it,
+stores it with `context.set('on', on)`, and sends it on. So the payload goes `True`, `False`, `True`, and so on.
 
-The **function** node turns the count into 1, 0, 1, 0 with `% 2`. That gives on, off, on, off.
+**gpio out** turns the pin on for `True` and off for `False`.
 
 ## Next
 
 Two tutorials take the flow further:
 
-- [Two more blinks](tutorials/two-more-blinks.md) — the blink again, two more ways: the LED's state on the
-  hardware, read and written back in code, or kept in the node with `context`.
+- [Two more blinks](tutorials/two-more-blinks.md) — the blink again, two more ways, with nothing stored:
+  counting the timer's ticks, or reading the LED's pin back.
 - [A sensor display](sensor-display.md) — the next job past blinking: read a sensor and show it on a screen.
 
 ## Tell us how it went
@@ -1322,8 +1325,8 @@ Source: https://docs.thingstudio.net/tutorials/
 starting from the flow the last one ends with. The MQTT tutorial starts a new flow, and the sensor display is a separate
 project.
 
-1. [Two more blinks](two-more-blinks.md) — the blink again, two more ways: one with the LED's state on the
-   hardware, one keeping it in the `function` node with `context`.
+1. [Two more blinks](two-more-blinks.md) — the blink again, two more ways, with nothing stored: counting the
+   timer's ticks, and reading the LED's state back from the hardware.
 2. [Web Blink](blink-from-your-network.md) — the same LED, driven by an `http in` node arriving over
    WiFi: putting the board on your network, finding it again, and what an open port on the board means.
 
@@ -1385,21 +1388,21 @@ In the order that builds up. Each entry lists what to try changing first, and wh
 
 ### `blink.flow.json`
 
-A `timer` counts, a `function` turns the count into on and off, and `gpio out` drives the LED. Walked by
+A `timer` ticks, a `function` flips an on/off value it keeps in `context`, and `gpio out` drives the LED. Walked by
 [Blink an LED](first-flow.md).
 
 - **pin** on [gpio out](nodes/gpio-out.md): your LED's GPIO number. The file has 15.
 - **interval (ms)** on [timer](nodes/timer.md): each tick toggles the LED, so the blink rate follows.
-- The [function](nodes/function.md) node's **code**, which keeps the count's parity with `% 2`.
+- The [function](nodes/function.md) node's **code**, which stores the LED's state with `context.set`.
 
 ### `two-more-blinks.flow.json`
 
-The same blink with the state kept elsewhere. This file reads the LED's pin back with `machine.Pin` to decide the
-next level. Walked by [Two more blinks](tutorials/two-more-blinks.md), which also swaps in the `context` version.
+The same blink with nothing stored in the flow. This file reads the LED's pin back with `machine.Pin` to decide the
+next level. Walked by [Two more blinks](tutorials/two-more-blinks.md), which also counts the timer's ticks with `% 2`.
 
 - The pin number, in two places: the [gpio out](nodes/gpio-out.md) node's **pin** and the function's
   `machine.Pin(15)`. They have to agree.
-- The [function](nodes/function.md) node's **code**: replace it with the `context` version from the tutorial.
+- The [function](nodes/function.md) node's **code**: replace it with the `% 2` version from the tutorial.
 
 ### `http-blink.flow.json`
 
@@ -1466,27 +1469,53 @@ Source: https://docs.thingstudio.net/tutorials/two-more-blinks/
 
 # Two more blinks
 
-If you've followed the steps in [Getting started](../getting-started.md) you'll now have a board with a blinking LED. This tutorial starts from there and shows you two other methods to get the same effect. In the process you'll directly access the hardware through MicroPython and see how ThingStudio nodes and flows can keep track of past events.
+If you've followed the steps in [Getting started](../getting-started.md) you'll now have a board with a blinking LED. This tutorial starts from there and shows you two other methods to get the same effect. In the process you'll directly access the hardware through MicroPython and see how a flow can do without remembering anything.
 
 The [Blink an LED](../first-flow.md) flow contained three nodes, a **timer** → **function** → **gpio out**. We'll just be changing the function node in this tutorial.
 
-The first variant is **Read the pin, write it back**: the blink's state lives on the board, in the pin, and the
-`function` node runs your own MicroPython to reach it.
+The first variant is **Count the ticks**: the timer's message already carries a count, and the `function` node turns
+it into on and off.
 
-The second variant is **Keep the state in the node**: the state lives inside the `function` node itself, in
-`context`.
+The second variant is **Read the pin, write it back**: the blink's state lives on the board, in the pin, and the
+`function` node runs your own MicroPython to reach it.
 
 You can build this flow up yourself or start from the finished flow,
 [two-more-blinks.flow.json](https://github.com/mkarliner/ThingStudio/blob/main/tutorials/two-more-blinks.flow.json),
-in the [tutorials folder](../tutorial-flows.md#where-the-folder-is), with **File → Open…**. It carries the first of the two
+in the [tutorials folder](../tutorial-flows.md#where-the-folder-is), with **File → Open…**. It carries the second of the two
 blinks: change `15` in `machine.Pin(15)` to your LED's GPIO number.
 
 If a step misbehaves on the way, start at [Debugging & troubleshooting](../debugging.md).
 
+## Count the ticks
+
+!!! note "An important point to understand"
+
+    [Blink an LED](../first-flow.md) kept the LED's state in the function node, in `context`. Most flows don't need
+    to: a flow is stateless, each event handled on its own, without regard to what came before. In general this is a
+    good thing:
+
+    - An error shows up with the message that caused it, not in some state built over earlier operations.
+    - Recovery is doing nothing: the next message starts clean. A crashed stateful component needs its data
+      restored to an acceptable earlier version, with nothing to say which that is.
+
+    When a flow does need to remember, `context` is private to one node and `flow` is shared across the whole flow.
+    All three stores, `settings` among them, are in
+    [Context, flow and settings](../nodes/function.md#context-flow-and-settings); `settings` even survives a reboot.
+
+The **timer**'s payload is a count: 1, 2, 3, and so on. Replace the function's code with:
+
+```python
+msg['payload'] = msg['payload'] % 2
+return msg
+```
+
+Deploy. The same blink, with nothing stored in the flow: `% 2` turns the count into 1, 0, 1, 0, and **gpio out**
+turns the pin on for any payload that isn't zero. The timer keeps the count; the function only reads it.
+
 ## Read the pin, write it back
 
-Each message so far decides the LED by counting. Let the pin say where it is instead. Replace the function's code
-with this, using your LED's GPIO number in place of `PIN`:
+Counting works while the timer is the only thing switching the LED. Let the pin say where it is instead. Replace
+the function's code with this, using your LED's GPIO number in place of `PIN`:
 
 ```python
 import machine
@@ -1506,40 +1535,6 @@ The pin fields on gpio nodes are checked against your board at compile time, but
 `PIN` isn't a pin number your board has, the compile check passes and the error arrives when the flow runs, as a
 `[NODE_ERROR]` in the console. See [Reading a node error](../debugging.md#reading-a-node-error); **Pins…** next to
 the **Board** menu lists your board's pins.
-
-## Keep the state in the node
-
-!!! note "An important point to understand"
-
-    A flow is stateless: each event is handled on its own, without regard to what came before. In general this is
-    a good thing:
-
-    - An error shows up with the message that caused it, not in some state built over earlier operations.
-    - Recovery is doing nothing: the next message starts clean. A crashed stateful component needs its data
-      restored to an acceptable earlier version, with nothing to say which that is.
-
-    When a flow does need to remember, ThingStudio's answer is a **context** — state held between messages, either
-    private to one node (`context`) or shared across the whole flow (`flow`). This blink's LED level belongs to one
-    function node, so its private store is the one to use. All three stores, `context` and `flow` among them, are
-    in [Context, flow and settings](../nodes/function.md#context-flow-and-settings); `settings` even survives a
-    reboot.
-
-The pin held the state on the board. The other place is inside the function node itself:
-
-```python
-on = not context.get('on', False)
-context.set('on', on)
-msg['payload'] = on
-return msg
-```
-
-Deploy again: the same blink. Nothing outside the node holds the state now. `context.get('on', False)` reads this
-function node's own memory; `context.set('on', on)` writes it; the `False` is what `.get` answers when nothing is
-stored yet, which is why the first message turns the LED on.
-
-For state kept without code, the [change](../nodes/change.md) node stores a flow variable, the same store a
-`function`'s `flow.get()`/`flow.set()` reads. A `change` node can store a flow variable but can't flip it, so a toggle
-needs a function node.
 
 ## Next
 
@@ -1640,7 +1635,7 @@ to take up to a second: the board's WiFi wakes on the request (see
 ## How it works
 
 The request is the only event this flow gets, and each one is handled on its own: between requests the LED holds its
-level, remembered in the `context` toggle from the last tutorial.
+level, remembered in the `context` toggle from [Blink an LED](../first-flow.md).
 
 The function has two outputs. The first carries the new state to **gpio out**. The second carries `reply` to
 [http response](../nodes/http-response.md), which answers the browser. `return [msg, reply]` routes one message to
@@ -6952,8 +6947,8 @@ sample messages.
 
 | Task | File |
 | --- | --- |
-| Blink an LED | `tutorials/blink.flow.json` |
-| Read and set a GPIO pin, keep state in the node | `tutorials/two-more-blinks.flow.json` |
+| Blink an LED, keep state in the node | `tutorials/blink.flow.json` |
+| Read and set a GPIO pin | `tutorials/two-more-blinks.flow.json` |
 | Blink an LED from an HTTP request (WiFi, `http in`) | `tutorials/http-blink.flow.json` |
 | Publish to MQTT | `test-flows/basic-mqtt.flow.json` |
 | Call a web service | `test-flows/basic-http-request.flow.json` |

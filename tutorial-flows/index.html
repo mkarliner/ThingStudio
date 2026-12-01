@@ -4151,20 +4151,20 @@ drop-down (<a href="../boards/#picking-the-board">Boards and processors</a>).</p
 <h2 id="the-flows">The flows</h2>
 <p>In the order that builds up. Each entry lists what to try changing first, and where to read about the node.</p>
 <h3 id="blinkflowjson"><code>blink.flow.json</code></h3>
-<p>A <code>timer</code> counts, a <code>function</code> turns the count into on and off, and <code>gpio out</code> drives the LED. Walked by
+<p>A <code>timer</code> ticks, a <code>function</code> flips an on/off value it keeps in <code>context</code>, and <code>gpio out</code> drives the LED. Walked by
 <a href="../first-flow/">Blink an LED</a>.</p>
 <ul>
 <li><strong>pin</strong> on <a href="../nodes/gpio-out/">gpio out</a>: your LED's GPIO number. The file has 15.</li>
 <li><strong>interval (ms)</strong> on <a href="../nodes/timer/">timer</a>: each tick toggles the LED, so the blink rate follows.</li>
-<li>The <a href="../nodes/function/">function</a> node's <strong>code</strong>, which keeps the count's parity with <code>% 2</code>.</li>
+<li>The <a href="../nodes/function/">function</a> node's <strong>code</strong>, which stores the LED's state with <code>context.set</code>.</li>
 </ul>
 <h3 id="two-more-blinksflowjson"><code>two-more-blinks.flow.json</code></h3>
-<p>The same blink with the state kept elsewhere. This file reads the LED's pin back with <code>machine.Pin</code> to decide the
-next level. Walked by <a href="../tutorials/two-more-blinks/">Two more blinks</a>, which also swaps in the <code>context</code> version.</p>
+<p>The same blink with nothing stored in the flow. This file reads the LED's pin back with <code>machine.Pin</code> to decide the
+next level. Walked by <a href="../tutorials/two-more-blinks/">Two more blinks</a>, which also counts the timer's ticks with <code>% 2</code>.</p>
 <ul>
 <li>The pin number, in two places: the <a href="../nodes/gpio-out/">gpio out</a> node's <strong>pin</strong> and the function's
   <code>machine.Pin(15)</code>. They have to agree.</li>
-<li>The <a href="../nodes/function/">function</a> node's <strong>code</strong>: replace it with the <code>context</code> version from the tutorial.</li>
+<li>The <a href="../nodes/function/">function</a> node's <strong>code</strong>: replace it with the <code>% 2</code> version from the tutorial.</li>
 </ul>
 <h3 id="http-blinkflowjson"><code>http-blink.flow.json</code></h3>
 <p>The same LED, toggled from a browser. An <code>http in</code> node serves <code>/toggle</code> on port 9999, a <code>function</code> flips the LED

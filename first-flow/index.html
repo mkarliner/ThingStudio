@@ -4022,7 +4022,9 @@ longer leg goes towards the GPIO pin.</p>
 <li>Drag a <strong>timer</strong> onto the canvas. Set <strong>interval (ms)</strong> to <code>500</code>.</li>
 <li>
 <p>Drag a <strong>function</strong> onto the canvas. Replace its <strong>code</strong> with:</p>
-<div class="highlight"><pre><span></span><code><span class="n">msg</span><span class="p">[</span><span class="s1">'payload'</span><span class="p">]</span> <span class="o">=</span> <span class="n">msg</span><span class="p">[</span><span class="s1">'payload'</span><span class="p">]</span> <span class="o">%</span> <span class="mi">2</span>
+<div class="highlight"><pre><span></span><code><span class="n">on</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">context</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'on'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+<span class="n">context</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="s1">'on'</span><span class="p">,</span> <span class="n">on</span><span class="p">)</span>
+<span class="n">msg</span><span class="p">[</span><span class="s1">'payload'</span><span class="p">]</span> <span class="o">=</span> <span class="n">on</span>
 <span class="k">return</span> <span class="n">msg</span>
 </code></pre></div>
 </li>
@@ -4043,15 +4045,16 @@ including the board's free memory.</p>
 <p>The LED now blinks: on for half a second, off for half a second.</p>
 <p>The flow keeps running on the board after you unplug it from your computer and power it another way.</p>
 <h2 id="how-it-works">How it works</h2>
-<p>The <strong>timer</strong> sends a message every 500 ms. Its payload is a count: 1, 2, 3, and so on.</p>
-<p><strong>gpio out</strong> turns the pin on for any payload that isn't zero. Wired straight to the timer, the LED would switch on
-and stay on.</p>
-<p>The <strong>function</strong> node turns the count into 1, 0, 1, 0 with <code>% 2</code>. That gives on, off, on, off.</p>
+<p>The <strong>timer</strong> sends a message every 500 ms.</p>
+<p>The <strong>function</strong> node remembers whether the LED is on, in <code>context</code>: the node's own store, kept between messages.
+<code>context.get('on', False)</code> reads the stored value, or <code>False</code> while nothing is stored yet. The code flips it,
+stores it with <code>context.set('on', on)</code>, and sends it on. So the payload goes <code>True</code>, <code>False</code>, <code>True</code>, and so on.</p>
+<p><strong>gpio out</strong> turns the pin on for <code>True</code> and off for <code>False</code>.</p>
 <h2 id="next">Next</h2>
 <p>Two tutorials take the flow further:</p>
 <ul>
-<li><a href="../tutorials/two-more-blinks/">Two more blinks</a> — the blink again, two more ways: the LED's state on the
-  hardware, read and written back in code, or kept in the node with <code>context</code>.</li>
+<li><a href="../tutorials/two-more-blinks/">Two more blinks</a> — the blink again, two more ways, with nothing stored:
+  counting the timer's ticks, or reading the LED's pin back.</li>
 <li><a href="../sensor-display/">A sensor display</a> — the next job past blinking: read a sensor and show it on a screen.</li>
 </ul>
 <h2 id="tell-us-how-it-went">Tell us how it went</h2>
