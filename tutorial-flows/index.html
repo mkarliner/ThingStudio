@@ -586,6 +586,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coming-from/home-assistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home Assistant and ESPHome
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1096,6 +1124,39 @@
     <span class="md-ellipsis">
       
         blink-from-anywhere.flow.json
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#blink-pico-wflowjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        blink-pico-w.flow.json
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#starter-haflowjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        starter-ha.flow.json
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#starter-ha-pico-wflowjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        starter-ha-pico-w.flow.json
       
     </span>
   </a>
@@ -3973,6 +4034,39 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#blink-pico-wflowjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        blink-pico-w.flow.json
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#starter-haflowjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        starter-ha.flow.json
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#starter-ha-pico-wflowjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        starter-ha-pico-w.flow.json
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4093,6 +4187,30 @@ by <a href="../tutorials/blink-from-anywhere/">Blink from anywhere</a>.</p>
 <li><strong>host</strong> and <strong>port</strong> in the broker form, to use a broker on your own network.</li>
 <li>The <a href="../nodes/function/">function</a> node's <strong>code</strong>, which decides which messages count as on.</li>
 </ul>
+<h3 id="blink-pico-wflowjson"><code>blink-pico-w.flow.json</code></h3>
+<p>The blink for a Pico W or Pico 2 W. Their LED is on the WiFi chip, not a GPIO pin, so <code>gpio out</code> can't reach it: a
+second <code>function</code> node drives it with <code>machine.Pin('LED')</code>. Walked by <a href="../first-flow/">Blink an LED</a>, with that one
+change.</p>
+<ul>
+<li><strong>interval (ms)</strong> on <a href="../nodes/timer/">timer</a>.</li>
+</ul>
+<h3 id="starter-haflowjson"><code>starter-ha.flow.json</code></h3>
+<p>A board in Home Assistant, with nothing wired to it. <strong>ha device</strong> puts the board in Home Assistant over MQTT. A
+<code>timer</code> feeds four <code>function</code> nodes that report the uptime, free memory, chip temperature and WiFi signal to four
+<strong>ha sensor</strong> nodes. An <strong>ha switch</strong> called <strong>LED</strong> drives the board's LED through <code>gpio out</code>, and an <strong>ha button</strong>
+prints to <code>debug</code>. It needs a WiFi network, an MQTT broker and Home Assistant's MQTT integration. Walked by
+<a href="../home-assistant/#the-starter-flow">Home Assistant</a>.</p>
+<ul>
+<li><strong>pin</strong> on <a href="../nodes/gpio-out/">gpio out</a>, set to the board's LED. The file has 15.</li>
+<li>The <strong>WiFi</strong> and <strong>MQTT Broker</strong> fields on <a href="../nodes/ha-device/">ha device</a>, empty in the file: pick or make your
+  own.</li>
+<li><strong>device name</strong> on <a href="../nodes/ha-device/">ha device</a>, the name Home Assistant shows.</li>
+<li><strong>interval (ms)</strong> on <a href="../nodes/timer/">timer</a>: how often the sensors report. The file has 30000.</li>
+</ul>
+<h3 id="starter-ha-pico-wflowjson"><code>starter-ha-pico-w.flow.json</code></h3>
+<p>The same flow for a Pico W or Pico 2 W, with a <code>function</code> node in place of <code>gpio out</code> to drive the LED on the WiFi
+chip. Walked by <a href="../home-assistant/#the-starter-flow">Home Assistant</a>. Change the same things as in
+<code>starter-ha.flow.json</code>, apart from the pin.</p>
 <p>The repository's <code>test-flows/</code> folder holds more flows, written for trying one node at a time on a board. They aren't
 installed.</p>
 <h2 id="flows-written-by-an-ai-assistant">Flows written by an AI assistant</h2>

@@ -586,6 +586,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coming-from/home-assistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home Assistant and ESPHome
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3985,7 +4013,8 @@
 <a href="../supported-hardware/">Supported hardware</a> lists the boards ThingStudio has definitions for. For any other board,
 check its documentation.</p>
 <p>The Pico W and Pico 2 W LEDs are wired through the WiFi chip, not a GPIO pin, so <code>gpio out</code> can't reach them. On
-those boards, or any board without an LED, wire an LED and a 330 Ω resistor from a free GPIO pin to GND. The LED's
+those boards, <code>tutorials/blink-pico-w.flow.json</code> blinks the board's own LED with a function node instead. On any
+board without an LED, wire an LED and a 330 Ω resistor from a free GPIO pin to GND. The LED's
 longer leg goes towards the GPIO pin.</p>
 <p>Don't leave out the resistor. Without it, the LED draws too much current and can damage the board.</p>
 <h2 id="build-the-flow">Build the flow</h2>

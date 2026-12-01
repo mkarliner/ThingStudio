@@ -586,6 +586,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../coming-from/home-assistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home Assistant and ESPHome
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4021,20 +4049,23 @@ in the <a href="../nodes/#home-assistant">node reference</a>.</p>
    step 2.</li>
 </ol>
 <h2 id="the-starter-flow">The starter flow</h2>
-<p><code>starter-ha.flow.json</code> is in the <code>tutorials/</code> folder of an install, and runs on any board with WiFi with nothing
-wired to it.</p>
+<p><code>starter-ha.flow.json</code> is in the <code>tutorials/</code> folder of an install. It runs on a board with WiFi and nothing wired
+to it, and switches the board's own LED from Home Assistant. For a Pico W or Pico 2 W, open
+<code>starter-ha-pico-w.flow.json</code> instead: its LED is on the WiFi chip, so a function node drives it.</p>
 <ol>
 <li><strong>File → Open…</strong> <code>starter-ha.flow.json</code>.</li>
-<li>Select <strong>ha device</strong>. Its <strong>WiFi</strong> and <strong>MQTT Broker</strong> fields name two credentials that aren't saved on your
-   computer yet. Click ✎ next to each: it says so. Fill in your network's name and password, and for the broker the
-   Home Assistant machine's address, port <code>1883</code> and the MQTT user, then <strong>Save</strong>. Credentials stay on your computer,
-   in the <code>.thingstudio/credentials/</code> folder, not in the flow.</li>
-<li>Pick your board in the <strong>Board</strong> menu, and click <strong>Compile → Deploy</strong>.</li>
-<li>In Home Assistant, the board appears under Settings → Devices &amp; services → MQTT, with an uptime, its free memory,
-   a test switch and a button.</li>
+<li>Select <strong>ha device</strong>. Its <strong>WiFi</strong> and <strong>MQTT Broker</strong> fields are empty. In each, pick a credential you have
+   already saved, or make one with <strong>+</strong>: your network's name and password, and for the broker the Home Assistant
+   machine's address, port <code>1883</code> and the MQTT user. Credentials stay on your computer, in the
+   <code>.thingstudio/credentials/</code> folder, not in the flow.</li>
+<li>Pick your board in the <strong>Board</strong> menu. Select <strong>gpio out</strong> and set <strong>pin</strong> to the board's LED: after Connect, the
+   console names the board's LED pins. Click <strong>Compile → Deploy</strong>.</li>
+<li>In Home Assistant, the board appears under Settings → Devices &amp; services → MQTT, with its uptime, free memory, chip
+   temperature and WiFi signal, an <strong>LED</strong> switch and a button.</li>
 </ol>
-<p>The switch and the button do nothing on the board itself: they show what Home Assistant sees, so you can check the
-flow before building one.</p>
+<p>The <strong>LED</strong> switch turns the board's LED on and off. The button prints to the editor's console, through <code>debug</code>. The
+chip temperature is the processor's own reading, which runs warmer than the room. A classic ESP32's sensor returns a
+fixed value, so on that chip the entity stays unknown.</p>
 <h2 id="build-your-own-flow">Build your own flow</h2>
 <ol>
 <li>Put one <strong>ha device</strong> node in the flow and pick the flow's <strong>WiFi</strong> and <strong>MQTT Broker</strong>. Every flow with Home
@@ -4042,8 +4073,8 @@ flow before building one.</p>
 <li>Add an entity node for each thing Home Assistant should see, and wire it like any other node: a sensor's value
    into <strong>ha sensor</strong>, <strong>ha switch</strong>'s output to what it switches.</li>
 <li>Give each entity an <strong>on start</strong> value, so it shows a known state the moment the flow starts (below).</li>
-<li>Deploy. The board appears under Settings → Devices &amp; services → MQTT as its hostname, or the <strong>device name</strong> you
-   gave <strong>ha device</strong>.</li>
+<li>Deploy. The board appears under Settings → Devices &amp; services → MQTT under the <strong>device name</strong> you gave
+   <strong>ha device</strong>, or, with that empty, the board's network name (<strong>Network name</strong> in <strong>Tools → Board settings…</strong>).</li>
 </ol>
 <p>Each entity node's id becomes part of the entity's id in Home Assistant, so the same node keeps the same entity
 across deploys, renames and restarts. Deleting a node and adding a new one makes a new entity; the old one is removed

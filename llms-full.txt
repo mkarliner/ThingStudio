@@ -42,12 +42,13 @@ ThingStudio is designed to be private, and as open and hackable as possible:
   build on it, including in commercial products.
 
 !!! tip "Already know the background?"
-    If you know Node-RED, MicroPython or Arduino, read what's different for you, or go straight to
+    If you know Node-RED, MicroPython, Arduino or ESPHome, read what's different for you, or go straight to
     [Getting started](getting-started.md).
 
     - [Node-RED](coming-from/node-red.md)
     - [MicroPython](coming-from/micropython.md)
     - [Arduino and C](coming-from/arduino.md)
+    - [Home Assistant and ESPHome](coming-from/home-assistant.md)
 
 ## Who ThingStudio is for, and who it isn't
 
@@ -506,6 +507,65 @@ Next: [getting started](../getting-started.md).
 
 ---
 
+Source: https://docs.thingstudio.net/coming-from/home-assistant/
+
+# If you know Home Assistant and ESPHome
+
+ThingStudio puts a microcontroller board in Home Assistant as a device, the way an ESPHome node appears there. The
+difference is how the board is programmed: you build a flow in a node-based editor and deploy it to MicroPython on
+the board, instead of writing YAML and building firmware.
+
+## How a board reaches Home Assistant
+
+A flow places one **ha device** node and an entity node for each thing Home Assistant should see. On deploy, the
+board joins your WiFi, connects to your MQTT broker and announces itself through MQTT discovery. Home Assistant
+lists it under Settings → Devices & services → MQTT, as one device with its entities.
+
+The connection is MQTT, so you need a broker (the Mosquitto broker add-on is the usual one) and Home Assistant's
+MQTT integration. [Home Assistant](../home-assistant.md#set-up-mqtt-in-home-assistant) walks through both.
+
+## Entities are nodes
+
+The entity types are sensor, binary sensor, switch, number, select and button, each a node in the palette's
+**home assistant** group. Their properties are the ones you know from Home Assistant: name, device class, unit,
+state class, icon.
+
+- **Into Home Assistant:** wire a value into an entity node's input, and it becomes the entity's state.
+- **Out of Home Assistant:** a switch flipped, a number set or a button pressed in Home Assistant comes out of the
+  entity node as a message. Wire it to what it controls, such as a `gpio out` driving a relay.
+
+Each entity's **on start** setting gives it a known state when the flow starts, including `restore` for the last
+value it showed. See [Showing a value from the start](../home-assistant.md#showing-a-value-from-the-start).
+
+## Logic runs on the board
+
+What ESPHome does with automations and lambdas, a flow does with wires: a sensor reading through a `function` node
+to a threshold, a button press to a `delay` to a relay. Function nodes run Python, and a message is a dict with its
+value in `msg['payload']`. When the board goes offline, its
+entities show as unavailable in Home Assistant.
+
+## No firmware build for each change
+
+MicroPython goes on the board once. Deploy compiles the flow on your computer and sends it to the board over USB or
+WiFi, and the board swaps it in. Changing the flow and trying it again takes seconds, with no toolchain on your
+computer. Some boards take a [custom MicroPython image](../custom-firmware.md), flashed once like any other.
+
+Python is slower than C and uses more memory. That's fine for sensing, switching and networking, and the wrong tool
+for tight timing such as high sample rates.
+
+## Limits
+
+- One **ha device** per flow, so one Home Assistant device per board.
+- The discovery message, which describes every entity, can be at most 4 KB. Compile says so when a flow goes over.
+- The nodes cover the board's own entities. A flow doesn't read the state of other Home Assistant entities.
+
+Which boards have been tested is on [Supported hardware](../supported-hardware.md).
+
+Next: [getting started](../getting-started.md), then [Home Assistant](../home-assistant.md).
+
+
+---
+
 Source: https://docs.thingstudio.net/in-your-browser/
 
 # Use it in your browser
@@ -617,6 +677,8 @@ From a new board to a blinking LED in six steps, then one more:
    do.
 
 When something doesn't work, [Debugging](debugging.md) and the [FAQ](faq.md) go by what you see on screen.
+
+To put a board in Home Assistant, take steps 1 to 5, then follow [Home Assistant](home-assistant.md).
 
 You need a board with one of the processors in [Supported hardware](supported-hardware.md), and a USB cable that
 carries data, not only power. Installing uses a terminal, or PowerShell on Windows.
@@ -1070,7 +1132,8 @@ Many boards have an LED wired to a GPIO pin. When you connect a board, the conso
 check its documentation.
 
 The Pico W and Pico 2 W LEDs are wired through the WiFi chip, not a GPIO pin, so `gpio out` can't reach them. On
-those boards, or any board without an LED, wire an LED and a 330 Ω resistor from a free GPIO pin to GND. The LED's
+those boards, `tutorials/blink-pico-w.flow.json` blinks the board's own LED with a function node instead. On any
+board without an LED, wire an LED and a 330 Ω resistor from a free GPIO pin to GND. The LED's
 longer leg goes towards the GPIO pin.
 
 Don't leave out the resistor. Without it, the LED draws too much current and can damage the board.
@@ -1360,6 +1423,34 @@ by [Blink from anywhere](tutorials/blink-from-anywhere.md).
   [mqtt subscribe](nodes/mqtt-subscribe.md).
 - **host** and **port** in the broker form, to use a broker on your own network.
 - The [function](nodes/function.md) node's **code**, which decides which messages count as on.
+
+### `blink-pico-w.flow.json`
+
+The blink for a Pico W or Pico 2 W. Their LED is on the WiFi chip, not a GPIO pin, so `gpio out` can't reach it: a
+second `function` node drives it with `machine.Pin('LED')`. Walked by [Blink an LED](first-flow.md), with that one
+change.
+
+- **interval (ms)** on [timer](nodes/timer.md).
+
+### `starter-ha.flow.json`
+
+A board in Home Assistant, with nothing wired to it. **ha device** puts the board in Home Assistant over MQTT. A
+`timer` feeds four `function` nodes that report the uptime, free memory, chip temperature and WiFi signal to four
+**ha sensor** nodes. An **ha switch** called **LED** drives the board's LED through `gpio out`, and an **ha button**
+prints to `debug`. It needs a WiFi network, an MQTT broker and Home Assistant's MQTT integration. Walked by
+[Home Assistant](home-assistant.md#the-starter-flow).
+
+- **pin** on [gpio out](nodes/gpio-out.md), set to the board's LED. The file has 15.
+- The **WiFi** and **MQTT Broker** fields on [ha device](nodes/ha-device.md), empty in the file: pick or make your
+  own.
+- **device name** on [ha device](nodes/ha-device.md), the name Home Assistant shows.
+- **interval (ms)** on [timer](nodes/timer.md): how often the sensors report. The file has 30000.
+
+### `starter-ha-pico-w.flow.json`
+
+The same flow for a Pico W or Pico 2 W, with a `function` node in place of `gpio out` to drive the LED on the WiFi
+chip. Walked by [Home Assistant](home-assistant.md#the-starter-flow). Change the same things as in
+`starter-ha.flow.json`, apart from the pin.
 
 The repository's `test-flows/` folder holds more flows, written for trying one node at a time on a board. They aren't
 installed.
@@ -2161,7 +2252,7 @@ See [Seeing a board's pins](boards.md#seeing-a-boards-pins).
 | Raspberry Pi Pico 2 | RP2350 | Yes |
 | LOLIN S2 Mini | ESP32-S2 | Yes |
 | LuatOS ESP32C3-CORE | ESP32-C3 | Yes, with the adc and neopixel nodes |
-| [Kitchen sink](kitchen-sink-board.md) (LuatOS ESP32C3-CORE) | ESP32-C3 | Yes, with the adc, ebutton and neopixel nodes |
+| [Kitchen sink](kitchen-sink-board.md) (LuatOS ESP32C3-CORE) | ESP32-C3 | Yes, with the adc, ebutton, neopixel and [Home Assistant](home-assistant.md) nodes |
 | ESP32-C5-340X (ESP32-C5-KITC-A) | ESP32-C5 | Yes, with the ble nodes (scan, advertise, characteristics, UART) |
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Yes, display only. |
 | Freenove ESP32-S3 Display 4.0" (FNK0104S) | ESP32-S3 | Yes, with the display and touch |
@@ -2846,20 +2937,23 @@ Skip this if Home Assistant already uses an MQTT broker.
 
 ## The starter flow
 
-`starter-ha.flow.json` is in the `tutorials/` folder of an install, and runs on any board with WiFi with nothing
-wired to it.
+`starter-ha.flow.json` is in the `tutorials/` folder of an install. It runs on a board with WiFi and nothing wired
+to it, and switches the board's own LED from Home Assistant. For a Pico W or Pico 2 W, open
+`starter-ha-pico-w.flow.json` instead: its LED is on the WiFi chip, so a function node drives it.
 
 1. **File → Open…** `starter-ha.flow.json`.
-2. Select **ha device**. Its **WiFi** and **MQTT Broker** fields name two credentials that aren't saved on your
-   computer yet. Click ✎ next to each: it says so. Fill in your network's name and password, and for the broker the
-   Home Assistant machine's address, port `1883` and the MQTT user, then **Save**. Credentials stay on your computer,
-   in the `.thingstudio/credentials/` folder, not in the flow.
-3. Pick your board in the **Board** menu, and click **Compile → Deploy**.
-4. In Home Assistant, the board appears under Settings → Devices & services → MQTT, with an uptime, its free memory,
-   a test switch and a button.
+2. Select **ha device**. Its **WiFi** and **MQTT Broker** fields are empty. In each, pick a credential you have
+   already saved, or make one with **+**: your network's name and password, and for the broker the Home Assistant
+   machine's address, port `1883` and the MQTT user. Credentials stay on your computer, in the
+   `.thingstudio/credentials/` folder, not in the flow.
+3. Pick your board in the **Board** menu. Select **gpio out** and set **pin** to the board's LED: after Connect, the
+   console names the board's LED pins. Click **Compile → Deploy**.
+4. In Home Assistant, the board appears under Settings → Devices & services → MQTT, with its uptime, free memory, chip
+   temperature and WiFi signal, an **LED** switch and a button.
 
-The switch and the button do nothing on the board itself: they show what Home Assistant sees, so you can check the
-flow before building one.
+The **LED** switch turns the board's LED on and off. The button prints to the editor's console, through `debug`. The
+chip temperature is the processor's own reading, which runs warmer than the room. A classic ESP32's sensor returns a
+fixed value, so on that chip the entity stays unknown.
 
 ## Build your own flow
 
@@ -2868,8 +2962,8 @@ flow before building one.
 2. Add an entity node for each thing Home Assistant should see, and wire it like any other node: a sensor's value
    into **ha sensor**, **ha switch**'s output to what it switches.
 3. Give each entity an **on start** value, so it shows a known state the moment the flow starts (below).
-4. Deploy. The board appears under Settings → Devices & services → MQTT as its hostname, or the **device name** you
-   gave **ha device**.
+4. Deploy. The board appears under Settings → Devices & services → MQTT under the **device name** you gave
+   **ha device**, or, with that empty, the board's network name (**Network name** in **Tools → Board settings…**).
 
 Each entity node's id becomes part of the entity's id in Home Assistant, so the same node keeps the same entity
 across deploys, renames and restarts. Deleting a node and adding a new one makes a new entity; the old one is removed

@@ -18,6 +18,7 @@
 - [Node-RED](https://docs.thingstudio.net/coming-from/node-red/): Most of what you know carries over.
 - [MicroPython](https://docs.thingstudio.net/coming-from/micropython/): ThingStudio sits on top of the MicroPython you already have.
 - [Arduino and C](https://docs.thingstudio.net/coming-from/arduino/): If you've written setup() and loop() in C or C++, ThingStudio will feel different in three ways.
+- [Home Assistant and ESPHome](https://docs.thingstudio.net/coming-from/home-assistant/): ThingStudio puts a microcontroller board in Home Assistant as a device, the way an ESPHome node appears there.
 
 ## Getting started
 
