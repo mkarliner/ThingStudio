@@ -6,7 +6,7 @@
   "match": ["LOLIN_S2_MINI"],
   "pins": { "LED": 15, "BUTTON": 0 },
   "reserved": {
-    "19-20": "Native USB. Carries the serial link to Thingstudio.",
+    "19-20": "Native USB. Carries the serial link to ThingStudio.",
     "26": "Wired to the built-in PSRAM."
   },
   "notes": "The onboard LED is GPIO 15. The button labelled 0 is GPIO 0."

@@ -31,7 +31,7 @@ interface FileSystemAccessWindow {
   showOpenFilePicker?(opts: OpenFilePickerOptions): Promise<FileSystemFileHandleLike[]>;
 }
 
-const CUSTOM_NODE_FILE_TYPES = [{ description: "Thingstudio custom node package", accept: { "application/json": [".json"], "text/x-python": [".py"] } }];
+const CUSTOM_NODE_FILE_TYPES = [{ description: "ThingStudio custom node package", accept: { "application/json": [".json"], "text/x-python": [".py"] } }];
 
 export class CustomNodeFileIoError extends Error {}
 

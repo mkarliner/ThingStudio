@@ -11,8 +11,8 @@
   "avoid": {
     "2": "Strapping pin. Its level at reset helps set the boot mode; check the board's wiring before using it.",
     "7": "Strapping pin. Its level at reset helps set the boot mode; check the board's wiring before using it.",
-    "11-12": "UART0 TX and RX. On boards with a USB-serial chip, these carry the link to Thingstudio.",
-    "13-14": "Native USB D- and D+. On boards that use native USB for serial, using them cuts the link to Thingstudio.",
+    "11-12": "UART0 TX and RX. On boards with a USB-serial chip, these carry the link to ThingStudio.",
+    "13-14": "Native USB D- and D+. On boards that use native USB for serial, using them cuts the link to ThingStudio.",
     "25": "Strapping pin. Its level at reset helps set the boot mode; check the board's wiring before using it.",
     "27-28": "Strapping pins. Their level at reset helps set the boot mode; check the board's wiring before using them."
   },

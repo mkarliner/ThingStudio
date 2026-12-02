@@ -12,7 +12,7 @@
   },
   "avoid": {
     "0": "Strapping pin. Held low at reset, the board starts in download mode.",
-    "19-20": "Native USB D- and D+. On boards that use native USB for serial, using them cuts the link to Thingstudio.",
+    "19-20": "Native USB D- and D+. On boards that use native USB for serial, using them cuts the link to ThingStudio.",
     "26": "PSRAM chip select on chips and modules with PSRAM.",
     "45": "Strapping pin. Sets flash voltage at reset.",
     "46": "Strapping pin. Sets boot mode at reset."

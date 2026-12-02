@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8" />
-<title>Thingstudio</title>
+<title>ThingStudio</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -243,7 +243,7 @@
          shown by one button (Connect, or "Connected · Disconnect"); occasional board jobs and the native
          arch in Tools; the docs in Help. Menu items keep their element ids, so main.ts drives them
          exactly as before (menus.ts only opens and closes the menus). -->
-    <h1>Thingstudio <span id="editor-version" class="editor-version"></span></h1>
+    <h1>ThingStudio <span id="editor-version" class="editor-version"></span></h1>
     <div class="tb-group">
       <div class="menu">
         <button class="menu-button" aria-haspopup="menu" aria-expanded="false">File ▾</button>
@@ -312,8 +312,8 @@
         <div class="menu-list menu-right" role="menu" hidden>
           <button id="btnCheckStatus" role="menuitem" disabled hidden title="Ask the board to identify itself again -- no reset, no redeploy">Check status</button>
           <button id="btnBoardSettings" role="menuitem" disabled hidden title="The board's network name and WiFi password. Change these over USB.">Board settings…</button>
-          <button id="btnInstallFirmware" role="menuitem" title="Flash MicroPython or a Thingstudio image onto a board in its bootloader. Erases the flow, settings and WiFi password.">Install firmware…</button>
-          <button id="btnInstallRuntime" role="menuitem" title="Install the Thingstudio runtime on the board in the selected port. The board needs MicroPython first. Resets the board; reconnect afterwards.">Install runtime…</button>
+          <button id="btnInstallFirmware" role="menuitem" title="Flash MicroPython or a ThingStudio image onto a board in its bootloader. Erases the flow, settings and WiFi password.">Install firmware…</button>
+          <button id="btnInstallRuntime" role="menuitem" title="Install the ThingStudio runtime on the board in the selected port. The board needs MicroPython first. Resets the board; reconnect afterwards.">Install runtime…</button>
           <button id="btnRemoveFlow" role="menuitem" title="Delete the saved flow from the board in the selected port, even one that crashes it or won't let go. Keeps retrying while you press reset.">Remove flow…</button>
           <button id="btnClearSettings" role="menuitem" disabled title="Delete stored application values from the board. Values are kept per flow and survive reboots; clearing is permanent.">Clear device settings…</button>
           <button id="btnRestartSoft" role="menuitem" disabled title="Restart MicroPython on the board: the flow stops and starts again with clean memory. USB stays connected.">Restart board (soft)</button>
@@ -327,7 +327,7 @@
       <div class="menu">
         <button class="menu-button" aria-haspopup="menu" aria-expanded="false">Help ▾</button>
         <div class="menu-list menu-right" role="menu" hidden>
-          <button id="btnDocs" role="menuitem" title="The user guide, served by Thingstudio itself, so it works offline">User guide</button>
+          <button id="btnDocs" role="menuitem" title="The user guide, served by ThingStudio itself, so it works offline">User guide</button>
           <button id="btnDocsGettingStarted" role="menuitem">Getting started</button>
           <a class="menu-link" role="menuitem" href="https://github.com/mkarliner/ThingStudio/issues" target="_blank" rel="noopener">Report a problem</a>
           <hr />
@@ -378,8 +378,8 @@
           <button id="btnSendCmd" disabled>Send</button>
         </div>
         <div class="row console-tools device-only">
-          <button id="btnStopToPrompt" disabled title="Stop the flow and Thingstudio on the board, leaving MicroPython's own >>> prompt. Nothing is deleted.">Stop flow &amp; open prompt</button>
-          <button id="btnResume" hidden title="Soft-reset the board (Ctrl-D): Thingstudio and the saved flow start again">Restart Thingstudio</button>
+          <button id="btnStopToPrompt" disabled title="Stop the flow and ThingStudio on the board, leaving MicroPython's own >>> prompt. Nothing is deleted.">Stop flow &amp; open prompt</button>
+          <button id="btnResume" hidden title="Soft-reset the board (Ctrl-D): ThingStudio and the saved flow start again">Restart ThingStudio</button>
         </div>
       </details>
     </div>
@@ -483,8 +483,8 @@
     <h2>Install firmware</h2>
     <p>For a board with no MicroPython yet, or one you want to start over on.
       <strong>Flashing erases the flow and all settings on the board.</strong>
-      Afterwards choose <strong>Tools → Install runtime…</strong> to make it run Thingstudio: official MicroPython
-      needs the whole runtime, the Thingstudio custom image only its boot script.</p>
+      Afterwards choose <strong>Tools → Install runtime…</strong> to make it run ThingStudio: official MicroPython
+      needs the whole runtime, the ThingStudio custom image only its boot script.</p>
     <fieldset>
       <legend>How is the board connected?</legend>
       <label class="check"><input type="radio" name="fwTransport" value="serial" checked />
@@ -498,11 +498,11 @@
     </div>
     <label>or type the path <input id="fwTargetPath" type="text" placeholder="/dev/ttyUSB0" /></label>
     <p id="fwTargetsNote" class="dialog-note"></p>
-    <!-- Firmware first, then build and version (2026-10-29, Mike): the Thingstudio image's pinned releases used to
+    <!-- Firmware first, then build and version (2026-10-29, Mike): the ThingStudio image's pinned releases used to
          sit at the bottom of the Build list, among the board variants, and were hard to find. -->
     <div class="dialog-row">
       <label>Chip family <select id="fwFamily"></select></label>
-      <label>Firmware <select id="fwSupplier" title="Official MicroPython from micropython.org, or the Thingstudio custom image with the runtime and flow libraries built in"></select></label>
+      <label>Firmware <select id="fwSupplier" title="Official MicroPython from micropython.org, or the ThingStudio custom image with the runtime and flow libraries built in"></select></label>
     </div>
     <label>Build <select id="fwBuild"></select></label>
     <label>Version <select id="fwVersion"></select></label>

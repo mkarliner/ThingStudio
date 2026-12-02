@@ -145,7 +145,7 @@ export function doneLine(build: FirmwareBuild | undefined, fileName?: string): s
     return "Flashed. Connect, then Tools → Install runtime… -- it writes only the boot script, main.py: the runtime is already in this image.";
   }
   if (build?.runtime === "install") {
-    return "Flashed. The image has no Thingstudio runtime: Connect, then Tools → Install runtime….";
+    return "Flashed. The image has no ThingStudio runtime: Connect, then Tools → Install runtime….";
   }
   return "Flashed. Click Connect to start using the board.";
 }

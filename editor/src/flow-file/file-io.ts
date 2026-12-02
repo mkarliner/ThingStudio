@@ -63,7 +63,7 @@ interface FileSystemAccessWindow {
 // "flow.flow.json" still has extension ".json" as far as this filter is
 // concerned -- the compound name in the suggested filename below is just
 // a naming convention, not something the picker needs to match on.
-const FLOW_FILE_TYPES = [{ description: "Thingstudio flow", accept: { "application/json": [".json"] } }];
+const FLOW_FILE_TYPES = [{ description: "ThingStudio flow", accept: { "application/json": [".json"] } }];
 
 /** A file the editor read or wrote, with the modification time it had then (to spot a change on disk). */
 export interface FlowFileRef {

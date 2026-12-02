@@ -9,8 +9,8 @@
   "inputOnly": ["34-39"],
   "noPull": ["34-39"],
   "reserved": {
-    "1": "UART0 TX. Carries the USB serial link to Thingstudio.",
-    "3": "UART0 RX. Carries the USB serial link to Thingstudio.",
+    "1": "UART0 TX. Carries the USB serial link to ThingStudio.",
+    "3": "UART0 RX. Carries the USB serial link to ThingStudio.",
     "6-11": "Wired to the flash chip. Using them crashes the board."
   },
   "avoid": {

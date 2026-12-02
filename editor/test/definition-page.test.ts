@@ -126,12 +126,12 @@ describe("boards Thingstudio doesn't fully know (2026-09-30)", () => {
     expect(r.how).toBe("detected");
     expect(r.target?.board).toBeNull();
     const html = renderDefinitionPage(r.target!, { ...OPTS, unlistedBoard: chip });
-    expect(html).toContain("Your board isn't in Thingstudio's list.");
+    expect(html).toContain("Your board isn't in ThingStudio's list.");
     expect(html).toContain(`<code>${chip}</code>`);
     expect(html).toContain("<code>~/.thingstudio/boards/weact-studio-rp2040.json</code>");
     expect(html).toContain('href="http://127.0.0.1:8765/docs/boards/#adding-a-board"');
     // The notice comes before the pin tables, and the pins are still the processor's.
-    expect(html.indexOf("isn't in Thingstudio's list")).toBeLessThan(html.indexOf("<h2>All pins</h2>"));
+    expect(html.indexOf("isn't in ThingStudio's list")).toBeLessThan(html.indexOf("<h2>All pins</h2>"));
     expect(html).toContain("<h1>RP2040 (any board)</h1>");
   });
 
@@ -147,8 +147,8 @@ describe("boards Thingstudio doesn't fully know (2026-09-30)", () => {
 
   it("no notice for a processor picked by hand, or a known board", () => {
     const picked = renderDefinitionPage(buildTarget(defs.processors.get("rp2040")!, null), OPTS);
-    expect(picked).not.toContain("isn't in Thingstudio's list");
-    expect(renderDefinitionPage(boardTarget("pico"), { ...OPTS, unlistedBoard: chip })).not.toContain("isn't in Thingstudio's list");
+    expect(picked).not.toContain("isn't in ThingStudio's list");
+    expect(renderDefinitionPage(boardTarget("pico"), { ...OPTS, unlistedBoard: chip })).not.toContain("isn't in ThingStudio's list");
   });
 
   it("an unknown processor gets a page saying what it reports and what to add", () => {

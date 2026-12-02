@@ -240,8 +240,8 @@ function unlistedBoardNote(chipType: string, processor: ProcessorDef, opts: Page
   const { boardPart } = splitChipType(chipType);
   const file = boardPart.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "my-board";
   return (
-    `<div class="notice"><p><strong>Your board isn't in Thingstudio's list.</strong> It reports ` +
-    `<code>${esc(chipType)}</code>. Thingstudio knows its processor, so the pins below are the ${esc(processor.name)}'s. ` +
+    `<div class="notice"><p><strong>Your board isn't in ThingStudio's list.</strong> It reports ` +
+    `<code>${esc(chipType)}</code>. ThingStudio knows its processor, so the pins below are the ${esc(processor.name)}'s. ` +
     `Pins the board wires to something, such as its LED, aren't shown.</p>` +
     `<p>To add them, save a file like this as <code>~/.thingstudio/boards/${esc(file)}.json</code>, with your ` +
     `board's real pins, then click Pins… again:</p>` +
@@ -256,9 +256,9 @@ export function renderUnknownBoardPage(chipType: string, opts: PageOptions): str
   return page(
     "Unknown board",
     `<h1>Unknown board</h1><p class="sub">It reports <code>${esc(chipType)}</code>.</p>` +
-      `<p>Thingstudio has no definition for its processor (<code>${esc(mcuPart)}</code>), so it can't say which pins ` +
+      `<p>ThingStudio has no definition for its processor (<code>${esc(mcuPart)}</code>), so it can't say which pins ` +
       `are safe, and it can't check the pins in your flow.</p>` +
-      `<p>If it's a processor Thingstudio knows under another name, pick it in the Board menu. Otherwise add a ` +
+      `<p>If it's a processor ThingStudio knows under another name, pick it in the Board menu. Otherwise add a ` +
       `processor file in <code>~/.thingstudio/processors/</code>, then click Pins… again. ` +
       `See <a href="${esc(opts.docsUrl)}#adding-a-processor">Adding a processor</a>.</p>` +
       `<footer><p>${esc(opts.generated)}</p></footer>`,

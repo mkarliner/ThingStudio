@@ -1859,7 +1859,7 @@ function updateActiveTarget(): TargetResolution {
   pinsButton.title = resolution.target
     ? `Show ${resolution.target.label}'s pins: which are free, reserved or wired to something, and why. Opens in a new tab.`
     : lastHelloChipType
-      ? "Thingstudio doesn't know this board. Shows what it reports and what to add."
+      ? "ThingStudio doesn't know this board. Shows what it reports and what to add."
       : "Pick a board in the Board menu, or connect one, to see its pins.";
   updateNativeArchLabel();
   void refreshPreview();
@@ -1948,7 +1948,7 @@ el("btnBoardPins").addEventListener("click", async () => {
   if (!__DEMO__) await loadUserDefinitions(); // re-reads ~/.thingstudio's files and re-resolves the target
   const resolution = resolveTarget(definitions, el<HTMLSelectElement>("boardSelect").value || "auto", lastHelloChipType);
   const opts = {
-    generated: __DEMO__ ? `Thingstudio's built-in definition, ${new Date().toLocaleString()}.` : `Read from the files ${new Date().toLocaleString()}. Click Pins… again after changing them.`,
+    generated: __DEMO__ ? `ThingStudio's built-in definition, ${new Date().toLocaleString()}.` : `Read from the files ${new Date().toLocaleString()}. Click Pins… again after changing them.`,
     docsUrl: __DEMO__ ? `${PUBLIC_DOCS_URL}boards/` : `${backendHttpBaseUrl(currentBackendWsUrl())}/docs/boards/`,
     // Auto found the processor but not the board: the page says the board's own pins are missing.
     unlistedBoard: resolution.how === "detected" && !resolution.target?.board ? lastHelloChipType : null,
@@ -2701,7 +2701,7 @@ function fwFamilyId(): string {
 /** Who made the firmware: the Firmware list's words for a catalogue `supplier`. */
 const FW_SUPPLIER_LABELS: Record<string, string> = {
   micropython: "Official MicroPython (micropython.org)",
-  thingstudio: "Thingstudio custom image",
+  thingstudio: "ThingStudio custom image",
 };
 
 function fwSupplierLabel(supplier: string): string {
@@ -2799,7 +2799,7 @@ function renderFwFileNote(): void {
       : `${fwUploaded.name} will be used, at the address under Install options.`;
   } else if (build) {
     const version = fwSelectedVersion();
-    const name = build.supplier === "thingstudio" ? "Thingstudio custom image" : build.label;
+    const name = build.supplier === "thingstudio" ? "ThingStudio custom image" : build.label;
     const where = version?.cached
       ? `${name} ${version.version} is already downloaded.`
       : `${name} ${version?.version ?? ""} will be downloaded and checked.`;
@@ -3894,7 +3894,7 @@ if (CAN_REACH_BOARD) {
       "[prompt]",
       {
         text:
-          "Flow stopped; commands go to MicroPython's prompt. Deploy is off until \"Restart Thingstudio\".",
+          "Flow stopped; commands go to MicroPython's prompt. Deploy is off until \"Restart ThingStudio\".",
         doc: DOC_COMMANDS,
       },
       "",

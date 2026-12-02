@@ -186,7 +186,7 @@ export function explainInterpreterLoadError(err: unknown): unknown {
     );
   }
   return new Error(
-    "This browser can't run the interpreter Thingstudio uses to compile some nodes. " +
+    "This browser can't run the interpreter ThingStudio uses to compile some nodes. " +
       `It needs ${HOOK_BROWSER_MINIMUM}, or later. Update the browser, then compile again.`,
   );
 }

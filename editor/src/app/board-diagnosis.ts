@@ -106,7 +106,7 @@ const DISCONNECT_FIRST = " Disconnect before flashing.";
 
 const NO_HELLO_ADVICE: Record<BoardReply, Advice> = {
   micropython: {
-    text: "MicroPython but no Thingstudio runtime: Tools → Install runtime…",
+    text: "MicroPython but no ThingStudio runtime: Tools → Install runtime…",
     doc: DOC_BOARD_WONT_CONNECT,
   },
   runtime: { text: "Runtime still starting. Wait, then Tools → Check status." },

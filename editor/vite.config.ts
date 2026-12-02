@@ -68,7 +68,7 @@ function demoPage(mode: string): Plugin {
     name: "thingstudio-demo-page",
     transformIndexHtml(html) {
       if (mode !== "demo") return html;
-      const out = html.replace("<body>", '<body class="demo">').replace("<title>Thingstudio</title>", "<title>Thingstudio editor demo</title>");
+      const out = html.replace("<body>", '<body class="demo">').replace("<title>ThingStudio</title>", "<title>ThingStudio editor demo</title>");
       if (!out.includes('<body class="demo">')) throw new Error("demo build: index.html has no plain <body> tag to mark");
       return out;
     },
