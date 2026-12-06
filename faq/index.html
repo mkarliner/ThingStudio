@@ -4105,6 +4105,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#my-esp32-cam-resets-as-soon-as-wifi-starts-why" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        My ESP32-CAM resets as soon as WiFi starts. Why?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#do-i-need-a-terminal-to-install-micropython" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4598,6 +4609,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#my-esp32-cam-resets-as-soon-as-wifi-starts-why" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        My ESP32-CAM resets as soon as WiFi starts. Why?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#do-i-need-a-terminal-to-install-micropython" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4897,6 +4919,10 @@ the defaults. The old values are still on the board: rename the flow back to use
 <p>The D1 R32 puts the shield's A2, A3 and A4 on GPIO 35, 34 and 36, which are input only on an ESP32. A parallel
 TFT shield drives its RS, CS and RST lines from those pins, so it can't start. Wire GPIO 15 to A2 (RS), GPIO 33
 to A3 (CS) and GPIO 32 to A4 (RST), then set those pins in the display node.</p>
+<h2 id="my-esp32-cam-resets-as-soon-as-wifi-starts-why">My ESP32-CAM resets as soon as WiFi starts. Why?</h2>
+<p>It's browning out. The ESP32-CAM draws a burst of current when its radio starts, and 3.3 V on the header or a
+weak USB port can't supply it. Power it from 5 V on the 5V pin, from a supply or port that can give at least
+500 mA. See the ESP32-CAM row in <a href="../boards/#built-in-boards">Boards and processors</a>.</p>
 <h2 id="do-i-need-a-terminal-to-install-micropython">Do I need a terminal to install MicroPython?</h2>
 <p>No, for boards ThingStudio can flash: the ESP32 family over a serial port, and a board whose bootloader mounts as a
 drive (RP2040, RP2350, nRF52). Put the board in its bootloader and use <strong>Tools → Install firmware…</strong>. Other chips

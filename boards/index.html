@@ -4178,6 +4178,11 @@ see <a href="#adding-a-processor">Adding a processor</a>.</p>
 <td>ESP32</td>
 <td>Pick by hand. Pins carry their Arduino names, <code>D0</code>–<code>D13</code> and <code>A0</code>–<code>A5</code>. A2–A5 are input only. LED on A0 (GPIO 2).</td>
 </tr>
+<tr>
+<td>AI Thinker ESP32-CAM</td>
+<td>ESP32</td>
+<td>Pick by hand. No USB on the board: flash through the ESP32-CAM-MB base or a 3.3 V serial adapter, with GPIO 0 to GND. Power from 5 V. Free header pins 2, 4, 12, 13, 14, 15 are shared with the SD slot. Flash LED on GPIO 4, red LED on 33 (on when the pin is 0). GPIO 16 goes to the PSRAM. Camera pins are labelled; there is no camera node yet.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="built-in-processors">Built-in processors</h2>
