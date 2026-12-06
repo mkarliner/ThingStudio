@@ -81,6 +81,7 @@ In the properties panel, a pin field shows the board's name for that pin, such a
 | Pyboard v1.0 | STM32F405 | Pins are named `X1`–`X22` and `Y1`–`Y12`. The four onboard LEDs are on `A13`, `A14`, `A15` and `B4` (labelled `LED_RED`–`LED_BLUE`); the user switch `SW` is on `X17`. |
 | Seeed XIAO nRF52840 (Sense) | nRF52840 | Pins `D0`–`D10` are labelled. RGB LED on 26, 30 and 6, on when the pin is 0. GPIO 20–25 go to the flash chip. Battery, IMU and microphone pins are labelled; IMU and microphone are on the Sense only. No WiFi. |
 | Wemos D1 R32 | ESP32 | Pick by hand. Pins carry their Arduino names, `D0`–`D13` and `A0`–`A5`. A2–A5 are input only. LED on A0 (GPIO 2). |
+| AI Thinker ESP32-CAM | ESP32 | Pick by hand. No USB on the board: flash through the ESP32-CAM-MB base or a 3.3 V serial adapter, with GPIO 0 to GND. Power from 5 V. Free header pins 2, 4, 12, 13, 14, 15 are shared with the SD slot. Flash LED on GPIO 4, red LED on 33 (on when the pin is 0). GPIO 16 goes to the PSRAM. Camera pins are labelled; there is no camera node yet. |
 
 ## Built-in processors
 

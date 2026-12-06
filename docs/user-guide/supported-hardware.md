@@ -43,6 +43,7 @@ See [Seeing a board's pins](boards.md#seeing-a-boards-pins).
 | Pyboard v1.0 | STM32F405 | Yes |
 | Seeed XIAO nRF52840 (Sense) | nRF52840 | Smoke tested, including the IMU |
 | Wemos D1 R32 | ESP32 | Yes, with an RM68090 parallel TFT shield (rewired, custom node) |
+| AI Thinker ESP32-CAM | ESP32 | No |
 
 MicroPython can be written onto any board in this list from the editor, with **Tools → Install firmware…**: a
 serial port for the ESP32 family, a mounted drive for RP2040, RP2350 and nRF52 boards, or an image file you

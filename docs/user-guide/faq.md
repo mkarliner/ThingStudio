@@ -188,6 +188,12 @@ The D1 R32 puts the shield's A2, A3 and A4 on GPIO 35, 34 and 36, which are inpu
 TFT shield drives its RS, CS and RST lines from those pins, so it can't start. Wire GPIO 15 to A2 (RS), GPIO 33
 to A3 (CS) and GPIO 32 to A4 (RST), then set those pins in the display node.
 
+## My ESP32-CAM resets as soon as WiFi starts. Why?
+
+It's browning out. The ESP32-CAM draws a burst of current when its radio starts, and 3.3 V on the header or a
+weak USB port can't supply it. Power it from 5 V on the 5V pin, from a supply or port that can give at least
+500 mA. See the ESP32-CAM row in [Boards and processors](boards.md#built-in-boards).
+
 ## Do I need a terminal to install MicroPython?
 
 No, for boards ThingStudio can flash: the ESP32 family over a serial port, and a board whose bootloader mounts as a
