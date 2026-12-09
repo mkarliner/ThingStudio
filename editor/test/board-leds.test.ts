@@ -18,6 +18,14 @@ describe("LED pins line", () => {
     expect(ledPinsLine(board("pyboard-v10"))).toContain("LED_RED = pin A13");
   });
 
+  it("sends an addressable LED to neopixel, not gpio out", () => {
+    const line = ledPinsLine(board("esp32-c5-340x"))!;
+    expect(line).toContain("RGB_LED = GPIO 27 (addressable)");
+    expect(line).toContain("use neopixel");
+    expect(line).not.toContain("Use one in gpio out");
+    expect(ledPinsLine(board("pico"))).toContain("Use one in gpio out to blink it.");
+  });
+
   it("says so when a board's definition names no LED", () => {
     expect(ledPinsLine(board("freenove-s3-4in"))).toContain("names no LED pin");
   });

@@ -49,6 +49,12 @@
       "type": "string",
       "minLength": 1,
       "description": "The catalogue build this board normally takes (firmware/builds.json, e.g. esp32-generic). A shortcut for the firmware dialog; a board never names an image."
+    },
+    "addressable": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true,
+      "description": "Labels in pins that drive addressable LEDs (WS2812/NeoPixel). The editor points these at the neopixel node, not gpio out. Each must be a label in pins."
     }
   },
   "$defs": {

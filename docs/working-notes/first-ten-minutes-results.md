@@ -24,6 +24,7 @@ Web = Chrome on macOS, web.thingstudio.net 0.16.1. App = backend from the repo a
 | A | Editor connect | **can't, badly**: board held in reset, blamed on missing MicroPython (below) | no HELLO, "New board? Install MicroPython" (board had MicroPython, no boot file: the advice names the wrong step) |
 | A | Flash write speed | 115200 after esptool-js's own fallback: 2 MB in 124 s (Chrome), 122 s (Firefox) | 460800 held: 32.4 s, hash verified |
 | A | Deploy blink | works mechanically; **nothing blinks** (WS2812, below) | |
+| A | Web rerun after the fix | Install runtime 1.3 s, no reset press; connect, HELLO 3.8 s (the open resets the board). A false "[no HELLO] Runtime still starting" at 3 s: the wait was shorter than the boot. Fixed: a board seen booting gets 8 s more | install 1.6 s, connect HELLO 4 s |
 | B (C5 native) | Lines vs output | REPL answers under all four DTR/RTS states (pyserial, 2026-12-09); opening with DTR low resets the chip, with DTR high it doesn't | |
 | B | 6 Install, connect | | after the fix: install 0.3 s on a running listener; connect, HELLO in 0.2 s |
 
@@ -66,7 +67,10 @@ demo, which is out of date.
      page does (frame from the protocol vectors, tested).
 2. **Blink on a WS2812 LED reports success and nothing happens.** The editor's LED hint says "RGB_LED = GPIO 27.
    Use one in gpio out to blink it"; gpio out can't drive a WS2812; deploy says "flow is running". The board
-   descriptor has no way to say an LED is addressable. A new field is an interface change: **Mike's call.**
+   descriptor has no way to say an LED is addressable. **Fixed 2026-12-09 (Mike approved the interface change):**
+   board descriptor `addressable` (labels in `pins`), C5's `RGB_LED` marked; the LED hint sends it to neopixel. A
+   compile warning for gpio out on such a pin needs a node-descriptor field (neopixel declares an ordinary output
+   pin too): not done, Mike's call.
 
 3. **The App ran whatever esptool was first on PATH** (4.13 here), not its pinned 5.6. **Fixed** 2026-12-08:
    `esptool_command()` now always runs this Python's module (override kept); test updated.

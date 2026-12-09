@@ -120,6 +120,9 @@ export interface BoardDef {
   /** The catalogue build this board normally takes (`firmware/builds.json`), or null when the catalogue has
    * nothing for it. A shortcut for the dialog: the user can still pick any build of the board's family. */
   readonly variant: string | null;
+  /** Labels in `pins` that drive addressable LEDs (WS2812/NeoPixel): a plain on/off output can't light them,
+   * the neopixel node can (2026-12-09, the ESP32-C5-340X's RGB_LED: a blink on it deployed and did nothing). */
+  readonly addressable: ReadonlySet<string>;
 }
 
 export type DefinitionKind = "processor" | "board";
@@ -281,7 +284,7 @@ function parsePinValue(v: unknown, where: string): PinId {
 // a contract for people writing ~/.thingstudio/{processors,boards}/*.json, so
 // it must not drift from this parser.
 export const PROCESSOR_KEYS = ["name", "match", "nativeArch", "nativeArchConfirmed", "capabilities", "gpio", "inputOnly", "noPull", "adc2", "reserved", "avoid", "spi", "i2c", "notes", "flash"];
-export const BOARD_KEYS = ["name", "processor", "match", "pins", "gpio", "reserved", "avoid", "notes", "wifi", "capabilities", "header", "free", "headerOrder", "usb", "variant"];
+export const BOARD_KEYS = ["name", "processor", "match", "pins", "gpio", "reserved", "avoid", "notes", "wifi", "capabilities", "header", "free", "headerOrder", "usb", "variant", "addressable"];
 
 function parseSpi(v: unknown, gpio: ReadonlySet<PinId>): ProcessorDef["spi"] {
   if (!isObject(v)) throw new DefinitionError(`"spi": must be an object`);
@@ -450,6 +453,10 @@ export function parseBoard(id: string, data: unknown, processors: ReadonlyMap<st
   if ((data.headerOrder !== undefined || usb !== null) && data.header === undefined) {
     throw new DefinitionError(`"${data.usb !== undefined ? "usb" : "headerOrder"}": needs "header", the pins it describes`);
   }
+  const addressable = new Set(data.addressable === undefined ? [] : strList(data.addressable, `"addressable"`));
+  for (const label of addressable) {
+    if (!pins.has(label)) throw new DefinitionError(`"addressable": "${label}" isn't a label in "pins"`);
+  }
   for (const p of free) {
     if (reserved.has(p) || avoid.has(p)) {
       throw new DefinitionError(`"free": ${pinLabel(p)} is also in this board's own "${reserved.has(p) ? "reserved" : "avoid"}"`);
@@ -472,6 +479,7 @@ export function parseBoard(id: string, data: unknown, processors: ReadonlyMap<st
     headerOrder,
     usb,
     variant: data.variant === undefined ? null : str(data.variant, `"variant"`),
+    addressable,
   };
 }
 

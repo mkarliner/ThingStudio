@@ -5,6 +5,7 @@
   "wifi": true,
   "match": [],
   "pins": { "RGB_LED": 27, "BOOT": 28 },
+  "addressable": ["RGB_LED"],
   "gpio": ["0-14", "23-28"],
   "avoid": {
     "3": "Strapping pin on this board (product manual). Check its level at reset before wiring it.",

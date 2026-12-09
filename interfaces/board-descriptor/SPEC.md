@@ -81,6 +81,7 @@ A board names a `processor` and may narrow its pin set.
 | `header` | {physical pin: pin or label} | no | What each physical pin carries, for the Pins page. A value that's a pin on this board (a GPIO number, or a string naming a pin) is that pin; any other string is a label (`"GND"`). A pin must exist on the board and appear at most once. |
 | `headerOrder` | `"around"` \| `"down"` | no | Numbering of a 1..N dual-row header. Default `"around"`. Needs `header`. |
 | `usb` | `"top"` \| `"bottom"` | no | Which end the USB connector is at (pin 1 top left). Needs `header`. |
+| `addressable` | string[] | no | Labels in `pins` that drive addressable LEDs (WS2812/NeoPixel). The editor sends these to the `neopixel` node, not `gpio out`, which can't light them. Each must be a label in `pins`. |
 | `variant` | string | no | The catalogue build this board normally takes (`firmware/builds.json`, e.g. `esp32-generic`). A shortcut for the firmware dialog. A board never names an image. |
 
 ### `flash` (on a processor)

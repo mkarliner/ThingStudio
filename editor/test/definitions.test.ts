@@ -136,6 +136,15 @@ describe("definition file validation", () => {
     expect(b.problems[0]!.message).toMatch(/GPIO 40 doesn't exist on this board/);
   });
 
+  it("takes addressable LED labels from pins, and rejects one that isn't there", () => {
+    const board = { name: "B", processor: "esp32-c3", match: [], pins: { RGB_LED: 8 } };
+    const ok = buildDefinitionSet(BUILTIN_DEFINITION_FILES, [user("board", "b", { ...board, addressable: ["RGB_LED"] })]);
+    expect(ok.problems).toEqual([]);
+    expect([...ok.boards.get("b")!.addressable]).toEqual(["RGB_LED"]);
+    const bad = buildDefinitionSet(BUILTIN_DEFINITION_FILES, [user("board", "b", { ...board, addressable: ["LED"] })]);
+    expect(bad.problems[0]?.message).toMatch(/"addressable": "LED" isn't a label in "pins"/);
+  });
+
   it("rejects a board's free pin that it also reserves or avoids, or doesn't have", () => {
     const board = { name: "B", processor: "esp32-c3", match: [], pins: {} };
     const cases: [unknown, RegExp][] = [

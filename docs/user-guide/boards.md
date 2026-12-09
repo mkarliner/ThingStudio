@@ -143,6 +143,7 @@ The fields are:
 | `processor` | Id of the processor, such as `esp32` or `rp2040`. Required. |
 | `match` | Board names MicroPython reports, for Auto. Use `[]` to pick the board by hand. Required. |
 | `pins` | Names for pins, shown in the properties panel. Required, can be `{}`. |
+| `addressable` | Names from `pins` that are addressable LEDs (WS2812, NeoPixel), such as `["RGB_LED"]`. After Connect, the console points these at the **neopixel** node: **gpio out** can't light them. |
 | `capabilities` | Hardware this board adds to its processor, such as `["wifi"]`. A board with no radio usually sets `wifi` to `false` instead. |
 | `gpio` | The pins this board has, if fewer than its processor. For example `["0-29"]`. |
 | `reserved` | Pins that must not be used, each with a reason. |

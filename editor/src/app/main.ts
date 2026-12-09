@@ -1491,6 +1491,10 @@ const EDITOR_VERSION_LINE = `${editorVersionLine(__EDITOR_BUILD__)}; expects boa
 }
 
 const HELLO_WAIT_MS = 3000; // generous over a real boot's timing; only gates the "unverified" warning below, never blocks Connect itself
+/** A board seen booting the runtime (LISTENER_* lines) when the first wait ends gets this much longer before "no
+ * HELLO": opening the port resets some boards (a CH340 on macOS), and the listener's 3 s Ctrl-C window alone outlasts
+ * HELLO_WAIT_MS, so the board answered 0.8 s after the editor had already said it hadn't (2026-12-09, ESP32-C5). */
+const HELLO_BOOT_WAIT_MS = 8000;
 
 // Set from the most recent HELLO this connection has seen; null means
 // "no HELLO yet this connection" (either still waiting, or the device
@@ -3350,7 +3354,19 @@ async function requestHelloOrExplain(): Promise<void> {
       await helloP;
     } catch {
       if (!transport.isConnected) return; // disconnected meanwhile: the disconnect is already reported
-      const reply = classifyDebugLines(debugLinesSinceRequest);
+      let reply = classifyDebugLines(debugLinesSinceRequest);
+      if (reply === "runtime") {
+        // Booting: one longer wait, asked again so a request lost during boot doesn't matter. Then the answer.
+        const bootP = waitForMessage((m) => m.type === "HELLO", HELLO_BOOT_WAIT_MS);
+        await transport.send({ type: "HELLO_REQUEST" }).catch(() => undefined);
+        try {
+          await bootP;
+          return;
+        } catch {
+          if (!transport.isConnected) return;
+          reply = classifyDebugLines(debugLinesSinceRequest);
+        }
+      }
       const advice = explainNoHello(reply);
       logAdvice("[no HELLO]", advice, "err");
       if (reply !== "runtime") showFailure("No reply from the board", advice);
