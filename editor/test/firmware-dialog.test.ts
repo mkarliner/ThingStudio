@@ -11,6 +11,7 @@ import {
   doneLine,
   flashBoard,
   imageChoices,
+  uf2FamilyForBoard,
   jobLine,
   needsRuntimeInstall,
   type FirmwareChoice,
@@ -276,5 +277,23 @@ describe("the simple dialog's image list", () => {
 
   it("is empty for a family with no builds", () => {
     expect(imageChoices(BUILDS, "esp32-s3")).toEqual([]);
+  });
+});
+
+describe("a UF2 drive's chip", () => {
+  const families: FirmwareFamily[] = [
+    { id: "rp2040", label: "RP2040", tool: "uf2", chip: null, address: 0, uf2BoardIds: ["RPI-RP2"] },
+    { id: "nrf52840", label: "nRF52840", tool: "uf2", chip: null, address: 0, uf2BoardIds: ["nRF52840"] },
+    { id: "esp32", label: "ESP32", tool: "esptool", chip: "esp32", address: 0x1000 },
+  ];
+
+  it("is the family whose processor definition claims the drive's Board-ID, as a prefix, any case", () => {
+    expect(uf2FamilyForBoard(families, "RPI-RP2")).toBe("rp2040");
+    expect(uf2FamilyForBoard(families, "nrf52840-Feather-revD")).toBe("nrf52840");
+  });
+
+  it("is null for a drive no definition claims", () => {
+    expect(uf2FamilyForBoard(families, "SAMD21G18A-Feather-v0")).toBeNull();
+    expect(uf2FamilyForBoard(families, null)).toBeNull();
   });
 });

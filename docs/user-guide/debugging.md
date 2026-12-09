@@ -132,6 +132,7 @@ The rest of this table is for **Advanced…**, the full dialog. Each refusal nam
 | What the dialog says | What to do |
 | --- | --- |
 | (no serial ports found), or the board's port is missing | Put the board in download mode — hold **BOOT**, tap **RESET**, release **BOOT** — then click ⟳. |
+| isn't a board's bootloader drive (it has no INFO_UF2.TXT) | The drive picked is one of the computer's own disks. Nothing was written. Hold **BOOTSEL** while plugging the board in, then pick the drive it shows (`RPI-RP2` on a Pico). |
 | (no mounted drives found), or the drive you want isn't listed | Hold **BOOTSEL** while plugging the board in, then click ⟳. If it's mounted somewhere the list doesn't look, type the path in the box under the list — on macOS a Pico shows up as `/Volumes/RPI-RP2`. |
 | A port named `/dev/ttyS0`, `/dev/ttyS1`… | Those are the computer's own serial ports, not the board. USB ports are listed above them, labelled with their path and the adapter's name (`/dev/ttyUSB0 -- CH340`). |
 | (no build for this chip — choose a file) | The catalog has no pinned image for that chip family. Under **Or use your own image file**, pick the `.bin` or `.uf2` from [micropython.org/download](https://micropython.org/download/). |

@@ -176,6 +176,16 @@ export function catalogueLine(source: FirmwareCatalogueSource | undefined): stri
   return `${where}${serial}.${source.note ? ` ${source.note}` : ""}`;
 }
 
+/** The chip family a UF2 bootloader drive belongs to, from its own Board-ID (INFO_UF2.TXT) against each family's
+ * `uf2BoardIds` (processor definitions, case-insensitive prefix), or null when no family claims it. A Pico silently
+ * ignores an image for another chip (2026-12-09), so the dialog offers only the matching family's images. */
+export function uf2FamilyForBoard(families: readonly FirmwareFamily[], boardId: string | null | undefined): string | null {
+  if (!boardId) return null;
+  const id = boardId.toLowerCase();
+  const family = families.find((f) => f.tool === "uf2" && (f.uf2BoardIds ?? []).some((prefix) => id.startsWith(prefix.toLowerCase())));
+  return family?.id ?? null;
+}
+
 /** One entry in the simple Install firmware dialog's image list: a build at its newest version. */
 export interface ImageChoice {
   readonly value: string;

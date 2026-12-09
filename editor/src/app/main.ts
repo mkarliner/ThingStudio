@@ -188,7 +188,7 @@ import {
   type CanvasNodeSnapshot,
 } from "../flow-file/flow-file.js";
 import { DEFAULT_BACKEND_WS_URL, backendHttpBaseUrl, initialBackendWsUrl, slugifyFlowName, getCredential, putCredential, listDefinitions, listCustomNodePackages, readCustomNode, type CredentialType, listFirmwareCatalogue, listFirmwareTargets, uploadFirmwareImage, detectFirmwareChip, startFirmwareFlash, getFirmwareJob, type FirmwareBuild, type FirmwareCatalogue, type FirmwareFamily, type FirmwareJobState, type FirmwareVersion } from "../flow-file/admin-api-client.js";
-import { catalogueLine, choiceProblem, doneLine, flashBoard, imageChoices, jobLine, needsRuntimeInstall, type FirmwareChoice, type FirmwareFile, type ImageChoice } from "./firmware-dialog.js";
+import { catalogueLine, choiceProblem, doneLine, flashBoard, imageChoices, uf2FamilyForBoard, jobLine, needsRuntimeInstall, type FirmwareChoice, type FirmwareFile, type ImageChoice } from "./firmware-dialog.js";
 // slugifyFlowName is reused here purely for a nicer suggested filename in
 // the save dialog below -- its own header's reasoning for why a display
 // name isn't a valid storage key applies just as well to a suggested
@@ -2908,6 +2908,9 @@ let flKind: "esp" | "uf2" | "other" = "esp";
 let flDetected: { port: string; family: string } | null = null;
 let flBusy = false;
 let flDonePort = "";
+/** Drive path -> its Board-ID and the bootloader's name for the board, from the last drive list. */
+const flDriveModels = new Map<string, string>();
+const flDriveNames = new Map<string, string>();
 
 function flStatus(text: string, cls: "" | "ok" | "err" = ""): void {
   const line = el("flStatus");
@@ -2920,11 +2923,17 @@ function flSetProgress(value: number): void {
   el("flPct").textContent = `${value}%`;
 }
 
+/** A .uf2 the user picked in the simple dialog, which replaces the listed image. */
+function flUf2File(): File | null {
+  return el<HTMLInputElement>("flUf2File").files?.[0] ?? null;
+}
+
 function flImages(kind: "esp" | "uf2"): ImageChoice[] {
   const builds = fwCatalogue?.builds ?? [];
   if (kind === "esp") return flDetected ? imageChoices(builds, flDetected.family) : [];
-  const uf2Families = (fwCatalogue?.families ?? []).filter((family) => family.tool === "uf2").map((family) => family.id);
-  return uf2Families.flatMap((family) => imageChoices(builds, family));
+  // Only the images for the chip whose definition claims this drive; none for a drive no definition claims.
+  const family = uf2FamilyForBoard(fwCatalogue?.families ?? [], flDriveModels.get(el<HTMLSelectElement>("flDrive").value));
+  return family ? imageChoices(builds, family) : [];
 }
 
 function flUpdateWrite(): void {
@@ -2933,7 +2942,9 @@ function flUpdateWrite(): void {
     flBusy ||
     (flKind === "esp"
       ? !flDetected || !el<HTMLSelectElement>("flImage").value || !el<HTMLInputElement>("flConfirm").checked
-      : !el<HTMLSelectElement>("flDrive").value || !el<HTMLSelectElement>("flUf2Image").value || !el<HTMLInputElement>("flUf2Confirm").checked);
+      : !el<HTMLSelectElement>("flDrive").value ||
+        !(el<HTMLSelectElement>("flUf2Image").value || flUf2File()) ||
+        !el<HTMLInputElement>("flUf2Confirm").checked);
   el<HTMLButtonElement>("flConnect").disabled = flBusy;
 }
 
@@ -2941,8 +2952,22 @@ async function flFillTargets(selectId: string, transport: "serial" | "volume"): 
   const select = el<HTMLSelectElement>(selectId);
   select.innerHTML = "";
   try {
-    const targets = await listFirmwareTargets(currentBackendWsUrl(), transport);
-    for (const target of targets) select.add(new Option(target.model ? `${target.label} -- ${target.model}` : target.label, target.value));
+    // Drives: only a board's bootloader drive (one with a UF2 model), never the computer's own disks (2026-12-09:
+    // the list's first entry was a Time Machine backup). Advanced… still lists every volume.
+    const all = await listFirmwareTargets(currentBackendWsUrl(), transport);
+    const targets = transport === "volume" ? all.filter((target) => target.model) : all;
+    if (transport === "volume") {
+      flDriveModels.clear();
+      flDriveNames.clear();
+      for (const target of targets) {
+        flDriveModels.set(target.value, target.model ?? "");
+        if (target.boardName) flDriveNames.set(target.value, target.boardName);
+      }
+    }
+    for (const target of targets) {
+      const name = target.boardName ?? target.model;
+      select.add(new Option(name && name !== target.label ? `${target.label} -- ${name}` : target.label, target.value));
+    }
     if (!targets.length) {
       select.add(new Option(transport === "serial" ? "(no serial ports found: plug the board in, then ⟳)" : "(no drives found: hold BOOTSEL while plugging in, then ⟳)", ""));
     } else if (transport === "serial") {
@@ -2954,7 +2979,28 @@ async function flFillTargets(selectId: string, transport: "serial" | "volume"): 
     select.add(new Option("(could not list them)", ""));
     flStatus(err instanceof Error ? err.message : String(err), "err");
   }
+  if (transport === "volume") flFillUf2Images();
   flUpdateWrite();
+}
+
+/** The images for the chosen drive's chip only (all UF2 images when the drive's chip isn't one we know). */
+function flFillUf2Images(): void {
+  const select = el<HTMLSelectElement>("flUf2Image");
+  select.innerHTML = "";
+  const images = flImages("uf2");
+  for (const image of images) select.add(new Option(image.label, image.value));
+  const drive = el<HTMLSelectElement>("flDrive").value;
+  if (drive && images.length === 0) {
+    // A UF2 board this install has no image for (a SAMD Feather, a TinyUF2 ESP32...). Most such boards run
+    // MicroPython fine; it just isn't in our list. Name the board and say where its image is (AGENTS.md,
+    // "Unsupported boards: expect them anyway"; Mike, 2026-12-09).
+    select.add(new Option("(none listed for this board: pick your own .uf2 below)", ""));
+    el<HTMLDetailsElement>("flUf2Own").open = true;
+    const name = flDriveNames.get(drive) ?? flDriveModels.get(drive) ?? "this board";
+    flStatus(`${name}: get MicroPython for it from micropython.org/download, then pick that .uf2 below and Write it.`);
+  } else if (flKind === "uf2") {
+    flStatus("");
+  }
 }
 
 function flChoose(kind: "esp" | "uf2" | "other"): void {
@@ -2972,9 +3018,6 @@ function flChoose(kind: "esp" | "uf2" | "other"): void {
   if (kind === "other") {
     // nothing to list
   } else if (kind === "uf2") {
-    const select = el<HTMLSelectElement>("flUf2Image");
-    select.innerHTML = "";
-    for (const image of flImages("uf2")) select.add(new Option(image.label, image.value));
     void flFillTargets("flDrive", "volume");
   } else {
     void flFillTargets("flPort", "serial");
@@ -2990,6 +3033,8 @@ function openFlashDialog(): void {
   el("flBar").hidden = true;
   el<HTMLInputElement>("flConfirm").checked = false;
   el<HTMLInputElement>("flUf2Confirm").checked = false;
+  el<HTMLInputElement>("flUf2File").value = "";
+  el<HTMLDetailsElement>("flUf2Own").open = false;
   el<HTMLButtonElement>("flWrite").hidden = false;
   el<HTMLButtonElement>("flRuntime").hidden = true;
   el("flClose").textContent = "Cancel";
@@ -3057,9 +3102,11 @@ async function flConnect(): Promise<void> {
 async function flWrite(): Promise<void> {
   if (flKind === "other") return;
   const esp = flKind === "esp";
-  const image = flImages(flKind).find((item) => item.value === el<HTMLSelectElement>(esp ? "flImage" : "flUf2Image").value);
+  const ownFile = esp ? null : flUf2File();
+  const listed = flImages(flKind).find((item) => item.value === el<HTMLSelectElement>(esp ? "flImage" : "flUf2Image").value);
   const target = esp ? flDetected?.port ?? "" : el<HTMLSelectElement>("flDrive").value;
-  if (!image || !target) return;
+  if ((!listed && !ownFile) || !target) return;
+  const image = { label: ownFile ? ownFile.name : listed!.label };
   const wsUrl = currentBackendWsUrl();
   flBusy = true;
   fwFlashing = true;
@@ -3068,14 +3115,16 @@ async function flWrite(): Promise<void> {
   flSetProgress(0);
   try {
     await flReleasePort();
+    // A UF2 board comes back as a serial port; note the ones there now, so the new one can be found after.
+    const portsBefore = esp ? new Set<string>() : new Set((await listFirmwareTargets(wsUrl, "serial")).map((target) => target.value));
     await flashBoard(
       {
         transport: esp ? "serial" : "volume",
         target,
-        family: image.build.family,
-        build: image.build.id,
-        version: image.version,
-        file: null,
+        family: ownFile ? "" : listed!.build.family,
+        build: ownFile ? "" : listed!.build.id,
+        version: ownFile ? "" : listed!.version,
+        file: ownFile ? { name: ownFile.name, body: ownFile } : null,
         address: null,
         baud: null,
         noStub: false,
@@ -3093,10 +3142,19 @@ async function flWrite(): Promise<void> {
       },
     );
     flSetProgress(100);
-    const needsRuntime = needsRuntimeInstall(image.build);
+    // A file of the user's own is MicroPython from micropython.org, which needs the runtime.
+    const needsRuntime = ownFile ? true : needsRuntimeInstall(listed!.build);
     const written = `Written: ${image.label}.`;
+    let newPort = "";
+    if (!esp) {
+      // The board restarts as a serial port: find it, so Install runtime needs no rescan (Mike, 2026-12-09).
+      flStatus(`${written} Waiting for the board to come back as a serial port…`);
+      newPort = await flWaitForNewPort(wsUrl, portsBefore);
+    }
     const next = !esp
-      ? " The board restarts by itself and comes back as a serial port: pick it in the port list, then Tools → Install runtime…."
+      ? newPort
+        ? ` The board is back on ${newPort}. Click Install runtime.`
+        : " The board restarts by itself as a serial port, but none appeared in 20 s. Unplug it and plug it back in, click ⟳ by the port list, then Tools → Install runtime…."
       : needsRuntime
         ? " ThingStudio also needs its runtime on the board: click Install runtime."
         : " Click Connect to start using the board.";
@@ -3104,8 +3162,8 @@ async function flWrite(): Promise<void> {
     logLine(`[firmware] ${written}${next}`, "ok");
     el<HTMLButtonElement>("flWrite").hidden = true;
     el("flClose").textContent = "Close";
-    flDonePort = target;
-    el<HTMLButtonElement>("flRuntime").hidden = !(esp && needsRuntime);
+    flDonePort = esp ? target : newPort;
+    el<HTMLButtonElement>("flRuntime").hidden = !(needsRuntime && flDonePort);
   } catch (err) {
     const text = err instanceof Error ? err.message : String(err);
     flStatus(text, "err");
@@ -3116,6 +3174,21 @@ async function flWrite(): Promise<void> {
     fwFlashing = false;
     flUpdateWrite();
   }
+}
+
+/** A serial port that wasn't in `before`, polled for up to 20 s; "" if none came. */
+async function flWaitForNewPort(wsUrl: string, before: ReadonlySet<string>): Promise<string> {
+  const deadline = Date.now() + 20_000;
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 1000));
+    try {
+      const found = (await listFirmwareTargets(wsUrl, "serial")).find((target) => !before.has(target.value));
+      if (found) return found.value;
+    } catch {
+      // the backend's list failed once; the next pass asks again
+    }
+  }
+  return "";
 }
 
 if (!__DEMO__) {
@@ -3130,6 +3203,8 @@ if (!__DEMO__) {
     flUpdateWrite();
   });
   el("flConnect").addEventListener("click", () => void flConnect());
+  el("flDrive").addEventListener("change", flFillUf2Images);
+  el("flUf2File").addEventListener("change", flUpdateWrite);
   for (const id of ["flImage", "flConfirm", "flDrive", "flUf2Image", "flUf2Confirm"]) el(id).addEventListener("change", flUpdateWrite);
   el("flImage").addEventListener("change", () => {
     el("flNote").textContent = flImages("esp").find((item) => item.value === el<HTMLSelectElement>("flImage").value)?.build.note ?? "";

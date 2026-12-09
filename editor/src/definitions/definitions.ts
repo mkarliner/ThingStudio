@@ -81,6 +81,9 @@ export interface ProcessorFlashDef {
   readonly chip: string | null;
   /** Where the image is written, in bytes. Only meaningful for esptool. */
   readonly address: number;
+  /** UF2 only: what this chip's bootloader drive calls itself (INFO_UF2.TXT's Board-ID), matched as a
+   * case-insensitive prefix. Lets the install dialog offer only this chip's images (2026-12-09). Empty for esptool. */
+  readonly uf2BoardIds: readonly string[];
 }
 
 export interface BoardDef {
@@ -400,20 +403,22 @@ const FLASH_TOOLS = ["esptool", "uf2"] as const;
 
 function parseFlash(v: unknown): ProcessorFlashDef {
   if (!isObject(v)) throw new DefinitionError(`"flash": must be an object like {"tool": "esptool", "chip": "esp32", "address": 4096}`);
-  checkKeys(v, ["tool", "chip", "address"], `"flash"`);
+  checkKeys(v, ["tool", "chip", "address", "uf2BoardIds"], `"flash"`);
   const tool = oneOf(v.tool, FLASH_TOOLS, `"flash.tool"`);
   if (tool === "uf2") {
     if (v.chip !== undefined || v.address !== undefined) {
       throw new DefinitionError(`"flash": "uf2" takes no "chip" or "address" — the address is inside the .uf2`);
     }
-    return { tool, chip: null, address: 0 };
+    const uf2BoardIds = v.uf2BoardIds === undefined ? [] : strList(v.uf2BoardIds, `"flash.uf2BoardIds"`);
+    return { tool, chip: null, address: 0, uf2BoardIds };
   }
+  if (v.uf2BoardIds !== undefined) throw new DefinitionError(`"flash.uf2BoardIds": only for "uf2"`);
   const chip = v.chip === undefined ? null : str(v.chip, `"flash.chip"`);
   const address = v.address === undefined ? 0 : v.address;
   if (typeof address !== "number" || !Number.isInteger(address) || address < 0) {
     throw new DefinitionError(`"flash.address": must be a whole number of bytes (0 for the start of flash)`);
   }
-  return { tool, chip, address };
+  return { tool, chip, address, uf2BoardIds: [] };
 }
 
 export function parseBoard(id: string, data: unknown, processors: ReadonlyMap<string, ProcessorDef>): BoardDef {

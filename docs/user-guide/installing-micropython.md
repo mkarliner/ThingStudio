@@ -41,7 +41,14 @@ If Connect fails, unplug the board and plug it back in. If that doesn't work, ho
 
 **Raspberry Pi Pico, or nRF52:** hold **BOOTSEL** while you plug the board in (double-tap reset on an nRF52), choose
 **Tools → Install firmware…**, click **Raspberry Pi Pico, or nRF52**, pick the drive and the image, and click
-**Write it**. The board restarts as a serial port: pick it, then **Tools → Install runtime…**.
+**Write it**. The dialog finds the board's serial port when it restarts: click **Install runtime**.
+
+Writing a `.uf2` replaces MicroPython but keeps the board's files, so an old flow survives it: **Install runtime**
+replaces the runtime, and **Tools → Remove flow** clears the flow.
+
+Any board with a UF2 drive works the same way, listed or not. If the dialog lists no image for it, get the `.uf2`
+for your board from [micropython.org/download](https://micropython.org/download/), pick it under **Or a .uf2 you
+downloaded**, and click **Write it**. A board that came with CircuitPython takes MicroPython this way too.
 
 **Something else:** the dialog can't write it. Install MicroPython with the instructions for your board at
 [micropython.org/download](https://micropython.org/download/), then choose **Tools → Install runtime…**.

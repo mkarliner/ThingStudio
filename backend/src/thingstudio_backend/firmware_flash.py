@@ -128,9 +128,18 @@ class Family:
     tool: str
     chip: str | None
     address: int
+    # UF2 only: what this chip's bootloader drive calls itself (INFO_UF2.TXT Board-ID prefixes).
+    uf2_board_ids: tuple[str, ...] = ()
 
     def public(self) -> dict:
-        return {"id": self.id, "label": self.label, "tool": self.tool, "chip": self.chip, "address": self.address}
+        return {
+            "id": self.id,
+            "label": self.label,
+            "tool": self.tool,
+            "chip": self.chip,
+            "address": self.address,
+            "uf2BoardIds": list(self.uf2_board_ids),
+        }
 
 
 def families(store: PersistedStore) -> dict[str, Family]:
@@ -155,6 +164,7 @@ def families(store: PersistedStore) -> dict[str, Family]:
             tool=tool,
             chip=str(chip) if isinstance(chip, str) and chip else None,
             address=address if isinstance(address, int) and address >= 0 else 0,
+            uf2_board_ids=tuple(str(i) for i in flash.get("uf2BoardIds") or () if isinstance(i, str) and i),
         )
     return found
 
@@ -492,6 +502,19 @@ def _volume_roots() -> list[Path]:
     return [Path("/media"), Path("/run/media")]
 
 
+def _uf2_model_name(path: Path) -> str | None:
+    """The bootloader's own name for the board (INFO_UF2.TXT's Model line, e.g. "Adafruit Feather M4 Express"), so
+    the dialog can name a board it has no image for and point at micropython.org for it (2026-12-09)."""
+    try:
+        text = (path / "INFO_UF2.TXT").read_text(errors="replace")
+    except OSError:
+        return None
+    for line in text.splitlines():
+        if line.startswith("Model:"):
+            return line.split(":", 1)[1].strip() or None
+    return None
+
+
 def _uf2_board(path: Path) -> str | None:
     """The board's own statement of what it is, from INFO_UF2.TXT in a UF2 bootloader volume. Not a guess from the
     volume label: the bootloader writes this file, and the dialog uses it only to preselect a build."""
@@ -545,6 +568,7 @@ def _volume_targets() -> list[dict]:
                 "label": path.name or str(path),
                 # A UF2 bootloader states its own board id; the dialog uses it to preselect a build.
                 "model": _uf2_board(path),
+                "boardName": _uf2_model_name(path),
             }
         )
     return targets
@@ -772,6 +796,10 @@ class Esptool(Tool):
             raise FirmwareError("flash", f"esptool exited {code} at {job.line or 'the start'} on {target}")
 
 
+# How long a UF2 bootloader gets to restart after the copy (a Pico takes about a second).
+_UF2_TAKE_S = 15.0
+
+
 class Uf2(Tool):
     name = "uf2"
     transport = "volume"
@@ -783,6 +811,14 @@ class Uf2(Tool):
                 "flash",
                 f"{volume} is not there any more — is the board still in its bootloader (BOOTSEL held while "
                 "plugging in)?",
+            )
+        # Every UF2 bootloader drive carries INFO_UF2.TXT. Without it this is some other disk (the list shows every
+        # mounted volume, a Time Machine backup among them, 2026-12-09): refuse, on that fact, before writing.
+        if not (volume / "INFO_UF2.TXT").is_file():
+            raise FirmwareError(
+                "flash",
+                f"{volume} isn't a board's bootloader drive (it has no INFO_UF2.TXT). Nothing was written. Hold "
+                "BOOTSEL while plugging the board in, then pick the drive it shows (RPI-RP2 on a Pico).",
             )
         destination = volume / image.name
         total = image.stat().st_size
@@ -797,6 +833,20 @@ class Uf2(Tool):
                     job.line = f"{written} of {total} bytes to {volume.name}"
         except OSError as exc:
             raise FirmwareError("flash", f"could not copy to {volume}: {exc}") from exc
+        # A bootloader that takes the image restarts the board, and its drive goes away. One that doesn't (an image
+        # for another chip: a Pico ignores an nRF52840 file) leaves the drive mounted, and the copy alone looked
+        # like success (2026-12-09). The drive still there after the wait is the fact that says so.
+        job.line = f"waiting for {volume.name} to restart"
+        deadline = time.monotonic() + _UF2_TAKE_S
+        while time.monotonic() < deadline:
+            if not volume.is_dir():
+                return
+            time.sleep(0.25)
+        raise FirmwareError(
+            "flash",
+            f"The board didn't take {image.name}: {volume.name} is still mounted {_UF2_TAKE_S:g} s after the copy. "
+            "The image is probably for another chip. Pick the image for this board and write it again.",
+        )
 
 
 TOOLS: dict[str, Tool] = {tool.name: tool for tool in (Esptool(), Uf2())}

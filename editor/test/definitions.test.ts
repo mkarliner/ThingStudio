@@ -492,11 +492,15 @@ describe("named pins (processors whose pins aren't numbered, e.g. the STM32 pybo
 
 describe("how a chip family is flashed (decisions/firmware-catalogue.md)", () => {
   it("the family owns the tool, the chip id and the address", () => {
-    expect(defs.processors.get("esp32")!.flash).toEqual({ tool: "esptool", chip: "esp32", address: 4096 });
-    expect(defs.processors.get("esp32-s2")!.flash).toEqual({ tool: "esptool", chip: "esp32s2", address: 4096 });
-    expect(defs.processors.get("esp32-s3")!.flash).toEqual({ tool: "esptool", chip: "esp32s3", address: 0 });
-    expect(defs.processors.get("esp32-c3")!.flash).toEqual({ tool: "esptool", chip: "esp32c3", address: 0 });
-    expect(defs.processors.get("rp2040")!.flash).toEqual({ tool: "uf2", chip: null, address: 0 });
+    expect(defs.processors.get("esp32")!.flash).toEqual({ tool: "esptool", chip: "esp32", address: 4096, uf2BoardIds: [] });
+    expect(defs.processors.get("esp32-s2")!.flash).toEqual({ tool: "esptool", chip: "esp32s2", address: 4096, uf2BoardIds: [] });
+    expect(defs.processors.get("esp32-s3")!.flash).toEqual({ tool: "esptool", chip: "esp32s3", address: 0, uf2BoardIds: [] });
+    expect(defs.processors.get("esp32-c3")!.flash).toEqual({ tool: "esptool", chip: "esp32c3", address: 0, uf2BoardIds: [] });
+    expect(defs.processors.get("rp2040")!.flash).toEqual({ tool: "uf2", chip: null, address: 0, uf2BoardIds: ["RPI-RP2"] });
+    // Every UF2 chip says what its bootloader drive calls itself, so the install dialog can match a drive to it.
+    for (const p of defs.processors.values()) {
+      if (p.flash?.tool === "uf2") expect(p.flash.uf2BoardIds.length, p.id).toBeGreaterThan(0);
+    }
     // No dfu tool yet, so the pyboard is not flashable from the editor.
     expect(defs.processors.get("stm32f405")!.flash).toBeNull();
   });

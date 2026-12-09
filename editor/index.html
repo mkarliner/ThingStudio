@@ -224,6 +224,11 @@
   dialog .choices { display: flex; gap: 8px; margin: 0 0 10px; }
   dialog .choices button.chosen { border-color: var(--accent); color: var(--accent); }
   dialog .fw-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; }
+  dialog .fw-bar[hidden] { display: none; }
+  /* The least-used choice stays quiet (Mike, 2026-12-09: a white "Choose file" drew the eye first). */
+  dialog .fw-own summary { font-size: 12px; color: var(--dim); cursor: pointer; margin: 0 0 8px; }
+  dialog .fw-own input[type="file"]::file-selector-button { background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 4px; padding: 2px 8px; font: inherit; }
   dialog .fw-bar progress { flex: 1 1 auto; height: 10px; }
   dialog .fw-bar span { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
   dialog .dialog-log { font-size: 11px; max-height: 10em; overflow: auto; background: var(--bg); border: 1px solid var(--border); padding: 4px 6px; margin: 0 0 8px; white-space: pre-wrap; }
@@ -497,7 +502,9 @@
   <form method="dialog">
     <h2>Install firmware</h2>
     <p>Puts MicroPython on a board so ThingStudio can use it.
-      <strong>Writing erases everything on the board, including a flow and its settings.</strong></p>
+      <strong>On an ESP32, writing erases everything on the board, including a flow and its settings.</strong> A Pico
+      or nRF52 keeps its files: Install runtime afterwards replaces the runtime, and Tools → Remove flow clears an old
+      flow.</p>
     <div class="choices">
       <button id="flKindEsp" type="button">ESP32 family</button>
       <button id="flKindUf2" type="button">Raspberry Pi Pico, or nRF52</button>
@@ -532,7 +539,13 @@
         <button id="flRefreshDrives" type="button" title="Look again for drives">⟳</button>
       </div>
       <label>Image to write <select id="flUf2Image"></select></label>
-      <label class="check"><input id="flUf2Confirm" type="checkbox" /> I understand this erases everything on the board.</label>
+      <details id="flUf2Own" class="fw-own">
+        <summary>Board not listed? Use a .uf2 you downloaded</summary>
+        <p class="hint">Get MicroPython for your board from
+          <a href="https://micropython.org/download/" target="_blank" rel="noopener">micropython.org/download</a>.</p>
+        <input id="flUf2File" type="file" accept=".uf2" />
+      </details>
+      <label class="check"><input id="flUf2Confirm" type="checkbox" /> I understand this replaces MicroPython on the board.</label>
     </section>
     <div id="flBar" class="fw-bar" hidden><progress id="flProgress" max="100" value="0"></progress><span id="flPct">0%</span></div>
     <p id="flStatus" class="dialog-note"></p>

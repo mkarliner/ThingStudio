@@ -94,6 +94,7 @@ owns this knowledge; a board only names a build, never an image (`decisions/firm
 | `tool` | `"esptool"` \| `"uf2"` | yes | `esptool` writes the ESP32 family over a serial port; `uf2` copies to a mounted drive (RP2040/RP2350, nRF52, and other bootloaders that mount as a drive). |
 | `chip` | string | no | esptool's chip id: `esp32`, `esp32s2`, `esp32s3`, `esp32c3`, …. Omit to let esptool identify the chip. Not allowed for `uf2`. |
 | `address` | integer | no | Where the image goes, in bytes: `4096` (0x1000) for ESP32 and ESP32-S2, `0` for the rest. Default `0`. Not allowed for `uf2` — the address is inside the file. |
+| `uf2BoardIds` | string[] | no | `uf2` only. What this chip's bootloader drive calls itself: the `Board-ID` line of its `INFO_UF2.TXT`, matched as a case-insensitive prefix (`RPI-RP2` for the RP2040's ROM, `RP2350`, `nRF52840`). The install dialog offers only this chip's images for a drive that matches, and none for a drive that matches no processor. Added 2026-12-09. |
 
 An image comes from the **catalogue** (`firmware/builds.json`), not from a definition file: a build names a family,
 a supplier and its versions, each with a URL and a sha256. A build may also carry its own `address`, for a merged

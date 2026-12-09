@@ -129,7 +129,8 @@
       "properties": {
         "tool": { "enum": ["esptool", "uf2"], "description": "The flashing tool." },
         "chip": { "type": "string", "minLength": 1, "description": "esptool's chip id (esp32, esp32s2, esp32s3, esp32c3, ...). Omit to let esptool identify the chip. Not allowed for uf2." },
-        "address": { "type": "integer", "minimum": 0, "description": "Where the image goes, in bytes: 4096 (0x1000) for ESP32 and ESP32-S2, 0 for the rest. Not allowed for uf2." }
+        "address": { "type": "integer", "minimum": 0, "description": "Where the image goes, in bytes: 4096 (0x1000) for ESP32 and ESP32-S2, 0 for the rest. Not allowed for uf2." },
+        "uf2BoardIds": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "uf2 only: what this chip's bootloader drive calls itself (the Board-ID line of INFO_UF2.TXT), matched as a case-insensitive prefix, e.g. RPI-RP2 for the RP2040's ROM." }
       }
     }
   }

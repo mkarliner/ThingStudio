@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import threading
 import stat
 import sys
 import time
@@ -288,8 +289,8 @@ def test_targets_lists_mounted_volumes(monkeypatch, tmp_path):
     (root / "other").mkdir()
     monkeypatch.setattr(firmware_flash, "_volume_roots", lambda: [root])
     assert list_targets("volume") == [
-        {"kind": "volume", "value": str(root / "RPI-RP2"), "label": "RPI-RP2", "model": None},
-        {"kind": "volume", "value": str(root / "other"), "label": "other", "model": None},
+        {"kind": "volume", "value": str(root / "RPI-RP2"), "label": "RPI-RP2", "model": None, "boardName": None},
+        {"kind": "volume", "value": str(root / "other"), "label": "other", "model": None, "boardName": None},
     ]
 
 
@@ -516,14 +517,60 @@ def test_a_uf2_flash_copies_the_file_to_the_volume(store, tmp_path, monkeypatch)
     monkeypatch.setattr(firmware_flash, "catalogue_sources", lambda: [])
     volume = tmp_path / "RPI-RP2"
     volume.mkdir()
+    (volume / "INFO_UF2.TXT").write_text("UF2 Bootloader v1.0\nModel: Raspberry Pi RP2\nBoard-ID: RPI-RP2\n")
+    image = tmp_path / "board.uf2"
+    image.write_bytes(b"uf2 bytes")
+    copied: list[bytes] = []
+
+    def board_restarts() -> None:
+        # The bootloader takes the file and restarts: its drive goes away.
+        for _ in range(200):
+            if (volume / "board.uf2").exists() and (volume / "board.uf2").stat().st_size == 9:
+                copied.append((volume / "board.uf2").read_bytes())
+                shutil.rmtree(volume)
+                return
+            time.sleep(0.01)
+
+    watcher = threading.Thread(target=board_restarts)
+    watcher.start()
+    job = FirmwareJobs(store).start(
+        {"target": {"kind": "volume", "value": str(volume)}, "family": "rp2040", "imagePath": str(image)}
+    )
+    settled(job)
+    watcher.join()
+    assert job.state == "done", job.error
+    assert copied == [b"uf2 bytes"]
+
+
+def test_a_uf2_image_the_board_ignores_is_a_failure(store, tmp_path, monkeypatch):
+    monkeypatch.setattr(firmware_flash, "catalogue_sources", lambda: [])
+    monkeypatch.setattr(firmware_flash, "_UF2_TAKE_S", 0.3)
+    volume = tmp_path / "RPI-RP2"
+    volume.mkdir()
+    (volume / "INFO_UF2.TXT").write_text("Board-ID: RPI-RP2\n")
+    image = tmp_path / "xiao.uf2"
+    image.write_bytes(b"nrf bytes")
+    job = FirmwareJobs(store).start(
+        {"target": {"kind": "volume", "value": str(volume)}, "family": "rp2040", "imagePath": str(image)}
+    )
+    settled(job)
+    assert job.state == "failed"
+    assert "didn't take xiao.uf2" in job.error and "still mounted" in job.error
+
+
+def test_a_drive_that_is_not_a_bootloader_is_refused_before_writing(store, tmp_path, monkeypatch):
+    monkeypatch.setattr(firmware_flash, "catalogue_sources", lambda: [])
+    volume = tmp_path / "Backups"
+    volume.mkdir()
     image = tmp_path / "board.uf2"
     image.write_bytes(b"uf2 bytes")
     job = FirmwareJobs(store).start(
         {"target": {"kind": "volume", "value": str(volume)}, "family": "rp2040", "imagePath": str(image)}
     )
     settled(job)
-    assert job.state == "done", job.error
-    assert (volume / "board.uf2").read_bytes() == b"uf2 bytes"
+    assert job.state == "failed"
+    assert "isn't a board's bootloader drive" in job.error and "Nothing was written" in job.error
+    assert not (volume / "board.uf2").exists()
 
 
 # -- refusals --------------------------------------------------------------------------------------

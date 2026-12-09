@@ -338,3 +338,8 @@ committed -- if this VM stays in the loop, `install.sh` should grow the same sin
   advice the page already gives (reset, or unplug and replug).
 - **macOS lets two processes open one serial port** and splits the bytes between them: the second opener sees
   garbage or nothing, never "busy". `lsof /dev/cu.…` names the holder.
+- **A UF2 write keeps the board's files (RP2040):** MicroPython 1.29 written over BOOTSEL left the previous
+  runtime in place and running; only the firmware region is replaced. An ESP32 write with `--erase-all` clears
+  everything. Wording that says "erases everything" is true only for the ESP32 path.
+- **No line state silenced a native-USB board's output** on any of three (C5 USB-Serial/JTAG, S3 TinyUSB, RP2040
+  TinyUSB, MicroPython 1.29). DTR high stays the native row's setting: it avoids the JTAG reset at open.

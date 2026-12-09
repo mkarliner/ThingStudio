@@ -375,6 +375,8 @@ export interface FirmwareFamily {
   chip: string | null;
   /** Where an image starts, in bytes (0x1000 for ESP32/S2). */
   address: number;
+  /** UF2 only: Board-ID prefixes of this chip's bootloader drive (the processor definition's flash.uf2BoardIds). */
+  uf2BoardIds?: string[];
 }
 
 export interface FirmwareVersion {
@@ -422,6 +424,8 @@ export interface FirmwareTarget {
   label: string;
   /** A UF2 bootloader's own board id (INFO_UF2.TXT), used only to preselect a build. */
   model?: string | null;
+  /** A UF2 bootloader's own name for the board (INFO_UF2.TXT's Model line), for messages. */
+  boardName?: string | null;
 }
 
 export interface FirmwareJobState {
