@@ -3961,8 +3961,9 @@
 
 <h1 id="use-it-in-your-browser">Use it in your browser</h1>
 <p>ThingStudio Web runs entirely in your browser, at <a href="https://web.thingstudio.net/">web.thingstudio.net</a>. There's
-nothing to install. In Chrome or Edge on a desktop computer, the page reaches your board over its USB cable. It can
-set up a blank board, deploy flows and show the board's output.</p>
+nothing to install. In Chrome, Edge or Firefox on a desktop computer, the page reaches your board over its USB
+cable. It can set up a blank board, deploy flows and show the board's output. Firefox asks you to allow the site to
+use serial devices the first time: allow it.</p>
 <p>In other browsers, and on phones, the page can't reach a board. You can still build a flow, compile it and read the
 MicroPython it makes.</p>
 <p>You need a board with one of the processors in <a href="../supported-hardware/">Supported hardware</a>, and a USB cable that
@@ -4015,6 +4016,12 @@ computer and opens in your browser too.</p>
 <h2 id="if-something-goes-wrong">If something goes wrong</h2>
 <ul>
 <li><strong>The port isn't listed.</strong> Use a cable that carries data. Some boards need a USB serial driver first.</li>
+<li><strong>Which port is the board?</strong> Chrome also lists Bluetooth ports. Pick the one named USB Serial, or with <code>usbserial</code>
+  or <code>usbmodem</code> in its name.</li>
+<li><strong>"Nothing came back" while another program is open.</strong> On a Mac, two programs can open the same port, and each
+  gets part of what the board sends. Close Thonny, a serial monitor or ThingStudio App, then try again.</li>
+<li><strong>Writing takes about two minutes.</strong> On some boards the page has to write at the slowest speed. ThingStudio App
+  writes the same image in about 30 seconds. The percentage beside the bar shows it's still going.</li>
 <li><strong>"Couldn't open the port".</strong> Another program has it open: ThingStudio, Thonny or a serial monitor. Close it and
   try again.</li>
 <li><strong>Install runtime says "Waiting for the board".</strong> Press the board's reset button while it waits.</li>

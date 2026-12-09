@@ -4429,7 +4429,7 @@ what the board sent instead, and what to do:</p>
 <tbody>
 <tr>
 <td>Nothing came back</td>
-<td>Usually no MicroPython. <a href="../installing-micropython/">Install MicroPython</a>. If it's there, press reset, then <strong>Tools → Check status</strong>.</td>
+<td>Press reset, then <strong>Tools → Check status</strong>. Still nothing: the board may have no MicroPython yet. <a href="../installing-micropython/">Install MicroPython</a>. Also close any other program using the port: on a Mac it can share the port and take part of the reply.</td>
 </tr>
 <tr>
 <td>MicroPython but no ThingStudio runtime</td>
@@ -4545,6 +4545,10 @@ connect again.</p>
 <tr>
 <td>esptool is not installed on this machine</td>
 <td>The backend's Python has no <code>esptool</code>: <code>pip install esptool</code>, then restart ThingStudio.</td>
+</tr>
+<tr>
+<td>This board is an ESP32-C5, not an ESP32 (or another pair)</td>
+<td>The chip family doesn't match the board. Nothing was written. Pick the family the message names and flash again.</td>
 </tr>
 <tr>
 <td>esptool exited N at … on PORT</td>
