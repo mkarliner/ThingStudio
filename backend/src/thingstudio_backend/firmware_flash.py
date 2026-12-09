@@ -24,7 +24,6 @@ import json
 import logging
 import os
 import re
-import shutil
 import subprocess
 import sys
 import threading
@@ -109,16 +108,13 @@ class Job:
 
 
 def esptool_command() -> list[str]:
-    """How to run esptool, as an argv prefix. Overridable for tests, then the two console-script names
-    pip installs, then this Python's own module -- a packaged Thingstudio has esptool installed but its
-    scripts directory is not on PATH (the launcher runs the bundled Python directly)."""
+    """How to run esptool, as an argv prefix: the override (tests), else the esptool installed in this Python,
+    which is the pinned one (pyproject, packaging/constraints.txt). Never one found on PATH: an older esptool
+    there (4.x on a Mac with a user-installed copy, 2026-12-08) has different reset handling and option spelling,
+    so the same flash would behave differently per machine."""
     override = os.environ.get("THINGSTUDIO_ESPTOOL")
     if override:
         return [override]
-    for name in ("esptool.py", "esptool"):
-        found = shutil.which(name)
-        if found:
-            return [found]
     return [sys.executable, "-m", "esptool"]
 
 

@@ -10,7 +10,12 @@ Background: `online-editor-webserial-briefing.md` (built and hand-tested 2026-11
 
 **A newcomer with any board gets through the first ten minutes:** flash it, install the runtime, run the starter flow
 from the getting-started docs. Where that can't work for their board, ThingStudio **fails well**: it stops once and
-says, in one line, what happened, the figure that names it and what to do next.
+says what happened, the figure that names it and what to do next.
+
+**The failure is a popup, not only a console line** (Mike, 2026-12-08): the console is too easy to miss among other
+output. A few short lines are fine; it must be short enough that eyes don't glaze over. Link to the docs page for
+the rest; the console keeps the line for bug reports. Same dialog on both transports.
+Rule: `decisions/first-ten-minutes-boards.md`.
 
 Both transports, and **we need to know how they differ** (Mike, 2026-12-08):
 
@@ -60,7 +65,7 @@ The boards are a cross-section of hundreds of board/processor/USB combinations. 
   failed" is not a finding until it is explained at that level. Check a finding on a second board of the same kind
   before generalising it.
 - Unknown boards are the normal case (`AGENTS.md`, "Unsupported boards").
-- Record this rule as a dated entry in `decisions/`.
+- Recorded: `decisions/first-ten-minutes-boards.md` (2026-12-08).
 
 ## What we already know (Mike, 2026-12-08)
 
@@ -225,3 +230,9 @@ Written away from the desk; no hardware run yet. Before phase 1:
   Mike will deal with the move at his desk; don't delete anything from the project meanwhile.
 - **This file was written into the Air's clone,** which was behind `main` (last commit 2026-11-12 there). If the
   mini's repo lacks it, pull first.
+
+## Progress
+
+- 2026-12-08: housekeeping done (install-matrix marked superseded, `BRIEFINGS.md`, rig-scoping amended, rules in
+  `decisions/first-ten-minutes-boards.md` including the failure popup). Phase 1 write-up:
+  `first-ten-minutes-drivers.md`, waiting on Mike's four decisions. Rig holds only kitchen-sink (kind A, CH343).

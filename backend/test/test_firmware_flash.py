@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import stat
 import sys
 import time
@@ -123,19 +124,14 @@ def command(fake_tool: Path, index: int = 0) -> list[str]:
 # -- the tool itself -------------------------------------------------------------------------------
 
 
-def test_esptool_falls_back_to_this_pythons_module(monkeypatch):
-    """A packaged Thingstudio installs esptool into its own Python but never puts that scripts directory
-    on PATH, so the console-script names are both absent there."""
+def test_esptool_is_this_pythons_pinned_module_even_with_one_on_path(monkeypatch):
+    """An older esptool on PATH (4.13 in ~/Library/Python/3.9/bin, 2026-12-08) must not replace the pinned one."""
     monkeypatch.delenv("THINGSTUDIO_ESPTOOL", raising=False)
-    monkeypatch.setattr(firmware_flash.shutil, "which", lambda name: None)
+    monkeypatch.setattr(shutil, "which", lambda name: f"/usr/local/bin/{name}")
     assert firmware_flash.esptool_command() == [sys.executable, "-m", "esptool"]
 
 
-def test_esptool_prefers_a_script_on_path_and_the_override(monkeypatch):
-    monkeypatch.delenv("THINGSTUDIO_ESPTOOL", raising=False)
-    monkeypatch.setattr(firmware_flash.shutil, "which", lambda name: f"/usr/local/bin/{name}" if name == "esptool" else None)
-    assert firmware_flash.esptool_command() == ["/usr/local/bin/esptool"]
-    monkeypatch.setenv("THINGSTUDIO_ESTOOL", "/tmp/fake")
+def test_esptool_override_wins(monkeypatch):
     monkeypatch.setenv("THINGSTUDIO_ESPTOOL", "/tmp/fake-esptool")
     assert firmware_flash.esptool_command() == ["/tmp/fake-esptool"]
 

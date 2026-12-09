@@ -8,9 +8,9 @@ To pick the next piece of work, start from `BACKLOG.md` (one row per scoped init
 
 ## Live — active handoffs and open threads
 
-- `install-matrix-briefing.md` — 2026-12-08 — headless install test on real boards (flash, runtime, starter flow)
-  across the chip families, driven through the backend's own code, with the ts-rig power/console rig
-  (`hardware-test-rig-scoping.md`); phase 1: find the headless route.
+- `first-ten-minutes-briefing.md` — 2026-12-08 — newcomer path on real boards, both transports (Web and App):
+  map bootloader entry/exit by USB connection kind, act on it generically, fail well in a popup; ts-rig on the
+  Mac mini. Supersedes `install-matrix-briefing.md`.
 - `count-boards-reached-briefing.md` — 2026-11-30 — count firmware and runtime installs from the web server's
   log (import filter; online build fetches the runtime as a file); no telemetry.
 - `landing-page-review-and-feedback-ask-briefing.md` — 2026-11-16 — outside review of thingstudio.net; replace the

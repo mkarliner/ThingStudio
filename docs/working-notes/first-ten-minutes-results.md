@@ -1,0 +1,82 @@
+# First ten minutes — results
+
+Status: in progress, 2026-12-08. Results for `first-ten-minutes-briefing.md`; how each transport is driven:
+`first-ten-minutes-drivers.md`. Each finding is stated for a kind of connection, with its mechanism.
+
+## Boards run so far
+
+| Board | Kind | USB ids | USB serial number | Reset wiring |
+|---|---|---|---|---|
+| ESP32-C5-340X (C5-KITC-A V1.2), UART socket | A, bridge | 1A86:7523 (CH340E) | none | RTS drives EN directly; BOOT not wired (board notes) |
+
+## Table (kind × question × transport)
+
+Web = Chrome on macOS, web.thingstudio.net 0.16.1. App = backend from the repo at 69ab5bd3, editor 0.16.1.
+
+| Kind | Question | Web | App |
+|---|---|---|---|
+| A (CH340, RTS→EN) | 1 Pick | works: listed as "USB Serial (cu.usbserial-14620)" beside two Bluetooth ports; nothing tells the user which | works better: lists all three with descriptions, Bluetooth marked "n/a", picks the board itself ("found a board on … click Connect") |
+| A | 2 Into bootloader | works: signals alone, first attempt | works: signals alone. But the flash dialog doesn't detect the chip: defaults to ESP32 / WROOM; Flash with defaults gives "esptool exited 2 at A fatal error occurred: This chip is ESP32-C5, not ESP32. Wrong --chip argument?" (nothing erased) |
+| A | 3 Across replug | one human step: Chrome drops the grant (no serial number), so a new pick. Editor says only "NetworkError: The device has been lost." | |
+| A | 4 Out of bootloader | works: esptool-js RTS hard reset; any later port open resets the chip anyway | |
+| A | 6 Install over ThingStudio image | **can't, badly**: board held in reset (below) | **can't, badly**: same hold (pyserial raises RTS on open); went through 2 s after a second opener dropped the lines |
+| A | Editor connect | **can't, badly**: board held in reset, blamed on missing MicroPython (below) | no HELLO, "New board? Install MicroPython" (board had MicroPython, no boot file: the advice names the wrong step) |
+| A | Flash write speed | 115200 after esptool-js's own fallback: 2 MB in 124 s (Chrome), 122 s (Firefox) | 460800 held: 32.4 s, hash verified |
+| A | Deploy blink | works mechanically; **nothing blinks** (WS2812, below) | |
+
+| A | 5 Power cut mid-flash | works: caught in 3 s, "Write failed at 30% (Serial data stream stopped: Possible serial noise or corruption.) …Connect and write it again… try another USB cable". Cause misnamed (device lost, not noise); `port.connected` would tell. Reconnect by signals alone (ROM untouched) | |
+| A | 7 Port busy (ts-rig holding it) | **can't, badly**: macOS lets both open it; bytes split between the two; editor says "No reply… New board? Install MicroPython." | |
+
+**Firefox 162** (macOS), same board: asks for a site permission before the first port list; lists only "USB
+Serial" (no Bluetooth ports, unlike Chrome); write took 122 s (115200 fallback, as Chrome); **Install runtime held
+in reset as in Chrome**, reset button no help, ends after the timeout with "No reply; probably no MicroPython yet,
+install it first" on a board written 30 s earlier. Question 3 skipped: both pages call `requestPort()` on every
+click and never reuse a grant, so a replug always means a new pick in either browser.
+
+**Safari** (from code, not run): the editor's banner names Chrome or Edge and the App, one line; the setup page's
+`#noSerial` names Chrome or Edge only, no App. Neither names Firefox; `edition.ts`'s comment says Firefox gets the
+demo, which is out of date.
+
+## Bad failures found
+
+1. **Opening the port holds a board in reset where RTS drives EN** (kind A boards without the two-transistor
+   auto-reset circuit), **on both transports.** Chrome and Firefox raise RTS when they open a port, and so does
+   pyserial's default open in the App (`serial_relay.py` and `ws_relay.py`'s raw port leave `dtr`/`rts` alone by
+   design, pending a per-board check); nothing in our code lowers it.
+   - Install runtime (`raw-repl/web-serial-link.ts` `openSerialLink`): waits, then tells the user to press reset
+     or replug. Neither helps while RTS holds EN low.
+   - Editor connect (`protocol/transport.ts:118`): prints "opening the port does not reset the board" (false), then
+     "[no HELLO] … New board? Install MicroPython." The board had the runtime; the status chip says Connected.
+   - Shown: `setSignals({dataTerminalReady:false, requestToSend:false})` on the open port from the page console; the
+     waiting install finished within 3 s and the editor received HELLO at once.
+   - Fix is kind-dependent: bridges want both lines low (idle for both reset circuits; DTR high with RTS low pulls
+     IO0 low, so a later reset would land in the bootloader). Native USB CDC under MicroPython may drop output
+     with DTR low, so it should keep DTR high and lower only RTS. **Test DTR on a native-USB board before fixing.**
+2. **Blink on a WS2812 LED reports success and nothing happens.** The editor's LED hint says "RGB_LED = GPIO 27.
+   Use one in gpio out to blink it"; gpio out can't drive a WS2812; deploy says "flow is running". The board
+   descriptor has no way to say an LED is addressable. A new field is an interface change: **Mike's call.**
+
+3. **The App ran whatever esptool was first on PATH** (4.13 here), not its pinned 5.6. **Fixed** 2026-12-08:
+   `esptool_command()` now always runs this Python's module (override kept); test updated.
+
+## Smaller findings
+
+- **460800 never reached on the web (kind A).** esptool-js changes baud by reopening the port; the reopen resets
+  the chip (RTS→EN), the stub is lost, esptool-js falls back to 115200 by itself. Write: 2 MB in 124 s. Nothing on
+  the page says so. Compare with the App (pyserial changes baud without reopening).
+- **A refused `requestPort()` reads as "No port chosen"** (`install/main.ts`, both buttons): the error is
+  discarded, so a security refusal looks like a cancel. The editor shows a cancel as "[connect failed] Failed to
+  execute 'requestPort'…: No port selected by the user."
+- **"[runtime build check] … Clicking Install runtime again records it"** shows on every ThingStudio image, where
+  `runtimeBuild` is always null (runtime frozen in, install writes only `main.py`): advice that can't work.
+- The picker closes when Chrome loses focus (macOS): not ours; matters only for instructions.
+- Opening the port from pyserial on macOS also resets this board (POWERON on every ts-rig attach), despite
+  `dtr=rts=False` set before open: the driver pulses the lines at open. Relevant to the App's raw REPL.
+
+- **The write's progress bar has no figure** (Mike, 2026-12-08): at 115200 it moves slowly enough to look stalled.
+  Show "Writing… 41%" beside it (and the install's bar likewise).
+
+## Not yet run
+
+Web: questions 5 (interrupt), 6 (other starting states), 7 (port busy); Firefox for 1–3; Safari's message. All of
+the App. Kinds B–E.

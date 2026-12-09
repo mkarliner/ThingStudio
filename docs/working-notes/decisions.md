@@ -369,3 +369,10 @@ TypeScript core packages with `ts_ha` as a built-in library, option B over a bui
 the Extras bundle kept, frozen (2026-11-29); built as `thingstudio/ha_*` with the spec in `interfaces/home-assistant/`
 (D1 confirmed, Mike), runtime 16.0.0, D2 (discovery versions) and D6 (online demo) left open (2026-11-29). 6 entries:
 `docs/working-notes/decisions/home-assistant.md`.
+
+## First ten minutes on real boards
+
+Flashing, bootloader entry/exit, install and deploy decide by connection kind from what the hardware reports, never
+by board name; one automatic attempt, then one generic human step, then stop (2026-12-08). A failure there is a
+dismissable popup, a few short lines, not only a console line (2026-12-08). 2 entries:
+`docs/working-notes/decisions/first-ten-minutes-boards.md`.

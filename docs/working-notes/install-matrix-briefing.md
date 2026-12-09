@@ -1,6 +1,7 @@
 # Install matrix on real boards — briefing
 
-Status: written 2026-12-08. For a Claude Code session started in **`~/Src/ThingStudio`** (this repo), because the
+Status: **superseded 2026-12-08 by `first-ten-minutes-briefing.md`** (goals and priorities were wrong).
+Written 2026-12-08. For a Claude Code session started in **`~/Src/ThingStudio`** (this repo), because the
 work may need core changes. Background on the rig: `hardware-test-rig-scoping.md` (next to this file).
 
 ## Goal
