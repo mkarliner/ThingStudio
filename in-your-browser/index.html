@@ -3971,7 +3971,8 @@ carries data, not only power.</p>
 <h2 id="set-up-a-board">Set up a board</h2>
 <p>The <a href="https://web.thingstudio.net/setup">Set up a board</a> page puts MicroPython and the ThingStudio runtime on a
 board.
-Writing a new image erases everything on the board.</p>
+Writing an ESP32 image erases everything on the board, including a flow and its settings. A Pico or nRF52 keeps
+its files: <strong>Install runtime</strong> replaces the runtime, and <strong>Tools → Remove flow</strong> clears an old flow.</p>
 <p><strong>ESP32 family:</strong></p>
 <ol>
 <li>Plug the board in, click <strong>Connect</strong> and pick its port. The page names the chip it found.</li>

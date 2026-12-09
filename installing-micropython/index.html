@@ -4072,7 +4072,12 @@ was installed with. The line under <strong>Version</strong> says which.</p>
 <strong>BOOT</strong>, and Connect again.</p>
 <p><strong>Raspberry Pi Pico, or nRF52:</strong> hold <strong>BOOTSEL</strong> while you plug the board in (double-tap reset on an nRF52), choose
 <strong>Tools → Install firmware…</strong>, click <strong>Raspberry Pi Pico, or nRF52</strong>, pick the drive and the image, and click
-<strong>Write it</strong>. The board restarts as a serial port: pick it, then <strong>Tools → Install runtime…</strong>.</p>
+<strong>Write it</strong>. The dialog finds the board's serial port when it restarts: click <strong>Install runtime</strong>.</p>
+<p>Writing a <code>.uf2</code> replaces MicroPython but keeps the board's files, so an old flow survives it: <strong>Install runtime</strong>
+replaces the runtime, and <strong>Tools → Remove flow</strong> clears the flow.</p>
+<p>Any board with a UF2 drive works the same way, listed or not. If the dialog lists no image for it, get the <code>.uf2</code>
+for your board from <a href="https://micropython.org/download/">micropython.org/download</a>, pick it under <strong>Or a .uf2 you
+downloaded</strong>, and click <strong>Write it</strong>. A board that came with CircuitPython takes MicroPython this way too.</p>
 <p><strong>Something else:</strong> the dialog can't write it. Install MicroPython with the instructions for your board at
 <a href="https://micropython.org/download/">micropython.org/download</a>, then choose <strong>Tools → Install runtime…</strong>.</p>
 <p><strong>Advanced…</strong> opens the full dialog: every build and version, your own image file, the address, the speed, and

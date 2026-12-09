@@ -585,7 +585,8 @@ carries data, not only power.
 
 The [Set up a board](https://web.thingstudio.net/setup) page puts MicroPython and the ThingStudio runtime on a
 board.
-Writing a new image erases everything on the board.
+Writing an ESP32 image erases everything on the board, including a flow and its settings. A Pico or nRF52 keeps
+its files: **Install runtime** replaces the runtime, and **Tools → Remove flow** clears an old flow.
 
 **ESP32 family:**
 
@@ -941,7 +942,14 @@ If Connect fails, unplug the board and plug it back in. If that doesn't work, ho
 
 **Raspberry Pi Pico, or nRF52:** hold **BOOTSEL** while you plug the board in (double-tap reset on an nRF52), choose
 **Tools → Install firmware…**, click **Raspberry Pi Pico, or nRF52**, pick the drive and the image, and click
-**Write it**. The board restarts as a serial port: pick it, then **Tools → Install runtime…**.
+**Write it**. The dialog finds the board's serial port when it restarts: click **Install runtime**.
+
+Writing a `.uf2` replaces MicroPython but keeps the board's files, so an old flow survives it: **Install runtime**
+replaces the runtime, and **Tools → Remove flow** clears the flow.
+
+Any board with a UF2 drive works the same way, listed or not. If the dialog lists no image for it, get the `.uf2`
+for your board from [micropython.org/download](https://micropython.org/download/), pick it under **Or a .uf2 you
+downloaded**, and click **Write it**. A board that came with CircuitPython takes MicroPython this way too.
 
 **Something else:** the dialog can't write it. Install MicroPython with the instructions for your board at
 [micropython.org/download](https://micropython.org/download/), then choose **Tools → Install runtime…**.
@@ -8483,6 +8491,7 @@ The rest of this table is for **Advanced…**, the full dialog. Each refusal nam
 | What the dialog says | What to do |
 | --- | --- |
 | (no serial ports found), or the board's port is missing | Put the board in download mode — hold **BOOT**, tap **RESET**, release **BOOT** — then click ⟳. |
+| isn't a board's bootloader drive (it has no INFO_UF2.TXT) | The drive picked is one of the computer's own disks. Nothing was written. Hold **BOOTSEL** while plugging the board in, then pick the drive it shows (`RPI-RP2` on a Pico). |
 | (no mounted drives found), or the drive you want isn't listed | Hold **BOOTSEL** while plugging the board in, then click ⟳. If it's mounted somewhere the list doesn't look, type the path in the box under the list — on macOS a Pico shows up as `/Volumes/RPI-RP2`. |
 | A port named `/dev/ttyS0`, `/dev/ttyS1`… | Those are the computer's own serial ports, not the board. USB ports are listed above them, labelled with their path and the adapter's name (`/dev/ttyUSB0 -- CH340`). |
 | (no build for this chip — choose a file) | The catalog has no pinned image for that chip family. Under **Or use your own image file**, pick the `.bin` or `.uf2` from [micropython.org/download](https://micropython.org/download/). |
