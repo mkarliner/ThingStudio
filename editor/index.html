@@ -221,6 +221,11 @@
   dialog .dialog-row select { flex: 1 1 auto; }
   dialog .dialog-note { font-size: 12px; color: var(--text); margin: 0 0 8px; min-height: 1em; }
   dialog .dialog-ok { color: var(--good); font-size: 13px; font-weight: 600; margin: 0 0 8px; min-height: 1em; }
+  dialog .choices { display: flex; gap: 8px; margin: 0 0 10px; }
+  dialog .choices button.chosen { border-color: var(--accent); color: var(--accent); }
+  dialog .fw-bar { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; }
+  dialog .fw-bar progress { flex: 1 1 auto; height: 10px; }
+  dialog .fw-bar span { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
   dialog .dialog-log { font-size: 11px; max-height: 10em; overflow: auto; background: var(--bg); border: 1px solid var(--border); padding: 4px 6px; margin: 0 0 8px; white-space: pre-wrap; }
 </style>
 </head>
@@ -488,9 +493,53 @@
 <!-- Install firmware (decisions/firmware-catalogue.md, 2026-10-25): the chip family says which tool, chip and
      address; a build is a catalogue variant with a pinned hash; a local file works instead, and its family is
      read from the file. -->
-<dialog id="firmwareDialog">
+<dialog id="flashDialog">
   <form method="dialog">
     <h2>Install firmware</h2>
+    <p>Puts MicroPython on a board so ThingStudio can use it.
+      <strong>Writing erases everything on the board, including a flow and its settings.</strong></p>
+    <div class="choices">
+      <button id="flKindEsp" type="button">ESP32 family</button>
+      <button id="flKindUf2" type="button">Raspberry Pi Pico, or nRF52</button>
+    </div>
+    <section id="flEsp">
+      <p>Plug the board in, pick its port and click Connect. If Connect fails, unplug the board and plug it back in;
+        if that doesn't work, hold BOOT, tap RESET, release BOOT, and try again.</p>
+      <div class="dialog-row">
+        <label>Port <select id="flPort"></select></label>
+        <button id="flRefresh" type="button" title="Look again for ports">⟳</button>
+        <button id="flConnect" type="button">Connect</button>
+      </div>
+      <div id="flChosen" hidden>
+        <p id="flChip" class="dialog-board"></p>
+        <label>Image to write <select id="flImage"></select></label>
+        <p id="flNote" class="dialog-note"></p>
+        <label class="check"><input id="flConfirm" type="checkbox" /> I understand this erases everything on the board.</label>
+      </div>
+    </section>
+    <section id="flUf2" hidden>
+      <p>Hold the board's BOOTSEL button while you plug it in (double-tap reset on an nRF52). A drive appears: pick it,
+        and the image.</p>
+      <div class="dialog-row">
+        <label>Drive <select id="flDrive"></select></label>
+        <button id="flRefreshDrives" type="button" title="Look again for drives">⟳</button>
+      </div>
+      <label>Image to write <select id="flUf2Image"></select></label>
+      <label class="check"><input id="flUf2Confirm" type="checkbox" /> I understand this erases everything on the board.</label>
+    </section>
+    <div id="flBar" class="fw-bar" hidden><progress id="flProgress" max="100" value="0"></progress><span id="flPct">0%</span></div>
+    <p id="flStatus" class="dialog-note"></p>
+    <div class="dialog-buttons">
+      <button id="flAdvanced" type="button" title="Every build and version, your own image file, address, speed and erase options">Advanced…</button>
+      <button id="flClose" value="cancel" formnovalidate>Cancel</button>
+      <button id="flRuntime" type="button" class="primary" hidden>Install runtime</button>
+      <button id="flWrite" type="button" class="primary" disabled>Write it</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="firmwareDialog">
+  <form method="dialog">
+    <h2>Install firmware: advanced</h2>
     <p>For a board with no MicroPython yet, or one you want to start over on.
       <strong>Flashing erases the flow and all settings on the board.</strong>
       Afterwards choose <strong>Tools → Install runtime…</strong> to make it run ThingStudio: official MicroPython

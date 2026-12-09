@@ -24,7 +24,9 @@ from thingstudio_backend.firmware_flash import (
     FirmwareError,
     FirmwareJobs,
     catalogue,
+    detect_chip,
     families,
+    wait_for_port,
     family_for_image_name,
     image_path,
     inspect_image,
@@ -42,6 +44,14 @@ if argv and argv[0] == "image_info":
     print("Image header, 16 bytes:")
     print("Detected image type: " + os.environ.get("FAKE_IMAGE_TYPE", "ESP32-S3"))
     sys.exit(0)
+if "chip-id" in argv:
+    if os.environ.get("FAKE_NO_BOOTLOADER"):
+        print("A fatal error occurred: Failed to connect to Espressif device: No serial data received.")
+        sys.exit(2)
+    print("Connecting....")
+    print("Chip type:          " + os.environ.get("FAKE_CHIP", "ESP32 (revision v3.0)"))
+    print("Chip ID: 0x0000")
+    sys.exit(0)
 if os.environ.get("FAKE_WRONG_CHIP"):
     print("A fatal error occurred: This chip is " + os.environ["FAKE_WRONG_CHIP"] + ", not ESP32. Wrong --chip argument?")
     sys.exit(2)
@@ -50,6 +60,12 @@ print("Writing at 0x00001000... (100 %)")
 print("Hash of data verified.")
 sys.exit(int(os.environ.get("FAKE_ESPTOOL_EXIT", "0")))
 '''
+
+
+@pytest.fixture(autouse=True)
+def no_port_wait(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The tests' ports ("/dev/fake") never exist; wait_for_port has its own tests below."""
+    monkeypatch.setattr(firmware_flash, "wait_for_port", lambda *args, **kwargs: True)
 
 
 @pytest.fixture
@@ -622,3 +638,45 @@ def test_a_second_flash_while_one_runs_is_refused(store, tmp_path, monkeypatch):
         jobs.start(request)
     assert "already running" in exc.value.message
     settled(first)
+
+
+def test_detect_names_the_chip_and_its_family(store, fake_tool, monkeypatch):
+    monkeypatch.setenv("FAKE_CHIP", "ESP32 (revision v3.0)")
+    found = detect_chip("/dev/fake", families(store))
+    assert found == {"chip": "ESP32", "description": "ESP32 (revision v3.0)", "family": "esp32"}
+    assert command(fake_tool) == ["--port", "/dev/fake", "--after", "no-reset", "chip-id"]
+
+
+def test_detect_a_chip_with_no_family_here_says_so_with_none(store, fake_tool, monkeypatch):
+    monkeypatch.setenv("FAKE_CHIP", "ESP32-C5 (revision v1.0)")
+    found = detect_chip("/dev/fake", families(store))
+    assert found["chip"] == "ESP32-C5" and found["family"] is None
+
+
+def test_detect_without_a_bootloader_says_what_to_do(store, fake_tool, monkeypatch):
+    monkeypatch.setenv("FAKE_NO_BOOTLOADER", "1")
+    with pytest.raises(FirmwareError) as exc:
+        detect_chip("/dev/fake", families(store))
+    assert exc.value.step == "connect"
+    assert "didn't answer as an ESP32 bootloader" in exc.value.message and "Hold BOOT" in exc.value.message
+
+
+def test_a_port_that_stays_is_ready_after_the_settle_time(tmp_path, monkeypatch):
+    monkeypatch.setattr(firmware_flash.os.path, "exists", lambda path: True)
+    assert wait_for_port("/dev/fake", timeout=1, settle=0.2)
+
+
+def test_a_port_that_never_comes_back_times_out(monkeypatch):
+    monkeypatch.setattr(firmware_flash.os.path, "exists", lambda path: False)
+    assert not wait_for_port("/dev/fake", timeout=0.3, settle=0.1)
+
+
+def test_a_path_that_is_not_a_device_is_not_waited_on():
+    assert wait_for_port("/Volumes/RPI-RP2", timeout=0.01)
+
+
+def test_detect_quotes_esptools_error_line_not_its_help_link(store, fake_tool, monkeypatch):
+    monkeypatch.setenv("FAKE_NO_BOOTLOADER", "1")
+    with pytest.raises(FirmwareError) as exc:
+        detect_chip("/dev/fake", families(store))
+    assert "(Failed to connect to Espressif device: No serial data received.)" in exc.value.message

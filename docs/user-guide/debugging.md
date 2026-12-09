@@ -123,7 +123,11 @@ connect again.
 
 ## Install firmware… fails or lists nothing
 
-**Tools → Install firmware…** writes MicroPython onto a board in its bootloader. Each refusal names the step:
+**Tools → Install firmware…** writes MicroPython onto a board. **Connect** asks the chip what it is first. If
+Connect says the board didn't answer as an ESP32 bootloader, unplug it and plug it back in; if that fails, hold
+**BOOT**, tap **RESET**, release **BOOT**, and Connect again. If it says another program has the port, close it.
+
+The rest of this table is for **Advanced…**, the full dialog. Each refusal names the step:
 
 | What the dialog says | What to do |
 | --- | --- |

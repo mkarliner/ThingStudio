@@ -9,6 +9,7 @@ Status: in progress, 2026-12-08. Results for `first-ten-minutes-briefing.md`; ho
 |---|---|---|---|---|
 | ESP32-C5-340X (C5-KITC-A V1.2), UART socket | A, bridge | 1A86:7523 (CH340E) | none | RTS drives EN directly; BOOT not wired (board notes) |
 | Same board, native socket | B, USB-Serial/JTAG | 303A:1001 | MAC address | the peripheral's own reset logic |
+| Freenove ESP32-S3 4" display (FNK0104S) | C, TinyUSB under MicroPython | 303A:4001 (ROM: 303A:1001, same port name) | yes | esptool's reset via the CDC lines |
 
 ## Table (kind × question × transport)
 
@@ -24,6 +25,9 @@ Web = Chrome on macOS, web.thingstudio.net 0.16.1. App = backend from the repo a
 | A | Editor connect | **can't, badly**: board held in reset, blamed on missing MicroPython (below) | no HELLO, "New board? Install MicroPython" (board had MicroPython, no boot file: the advice names the wrong step) |
 | A | Flash write speed | 115200 after esptool-js's own fallback: 2 MB in 124 s (Chrome), 122 s (Firefox) | 460800 held: 32.4 s, hash verified |
 | A | Deploy blink | works mechanically; **nothing blinks** (WS2812, below) | |
+| C (Freenove S3) | Lines vs output | the runtime answers under all four DTR/RTS states; no state resets it. The native row (DTR high, RTS low) holds | |
+| C | Install, connect | | install 23 s (stock MicroPython, whole runtime), connect HELLO 0.5 s. A connect straight after the install's reset meets the port mid-swap ("Device not configured") |
+| C | Flash (App, new dialog) | | every other esptool run failed: the reset into download mode swaps the USB device (4001 → 1001) under esptool. Fixed: a kind C port is put into download mode first, then waited for; detect leaves the chip there for Write. Detect 5 s, write ~20 s |
 | A | Web rerun after the fix | Install runtime 1.3 s, no reset press; connect, HELLO 3.8 s (the open resets the board). A false "[no HELLO] Runtime still starting" at 3 s: the wait was shorter than the boot. Fixed: a board seen booting gets 8 s more | install 1.6 s, connect HELLO 4 s |
 | B (C5 native) | Lines vs output | REPL answers under all four DTR/RTS states (pyserial, 2026-12-09); opening with DTR low resets the chip, with DTR high it doesn't | |
 | B | 6 Install, connect | | after the fix: install 0.3 s on a running listener; connect, HELLO in 0.2 s |
@@ -70,7 +74,8 @@ demo, which is out of date.
    descriptor has no way to say an LED is addressable. **Fixed 2026-12-09 (Mike approved the interface change):**
    board descriptor `addressable` (labels in `pins`), C5's `RGB_LED` marked; the LED hint sends it to neopixel. A
    compile warning for gpio out on such a pin needs a node-descriptor field (neopixel declares an ordinary output
-   pin too): not done, Mike's call.
+   pin too): not done, Mike's call. Checked on the board 2026-12-09: `test-flows/neopixel-c5-340x.flow.json` (neopixel, GPIO 27, GRB) steps
+   red, green, blue, off in step with the console.
 
 3. **The App ran whatever esptool was first on PATH** (4.13 here), not its pinned 5.6. **Fixed** 2026-12-08:
    `esptool_command()` now always runs this Python's module (override kept); test updated.
@@ -96,6 +101,15 @@ demo, which is out of date.
 
 - **The write's progress bar has no figure** (Mike, 2026-12-08): at 115200 it moves slowly enough to look stalled.
   Show "Writing… 41%" beside it (and the install's bar likewise).
+
+## Changes 2026-12-09 (later)
+
+- The App's Install firmware is now the install page's steps (Mike: "the web flash dialog is very good and clear, the
+  App much less so"): kind buttons, port picked, Connect (backend `POST /api/firmware/detect`, esptool chip-id),
+  images for that chip only, confirm, Write with a percentage, Install runtime. The old dialog is Advanced….
+- Node descriptor: `addressable: true` on a pin field (neopixel sets it); a plain output on a board's addressable
+  LED warns at compile time.
+- Deploy failures open the failure popup too (out of memory keeps its power-cycle dialog instead).
 
 ## Not yet run
 

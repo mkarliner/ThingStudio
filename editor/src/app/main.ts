@@ -134,6 +134,7 @@ import { choosePort, isUsbPort } from "./port-choice.js";
 import {
   DOC_BOARD_STUCK,
   DOC_BOARD_WONT_CONNECT,
+  DOC_INSTALL_MICROPYTHON,
   DOC_COMMANDS,
   classifyDebugLines,
   explainInstallFailure,
@@ -186,8 +187,8 @@ import {
   type FlowFileConfig,
   type CanvasNodeSnapshot,
 } from "../flow-file/flow-file.js";
-import { DEFAULT_BACKEND_WS_URL, backendHttpBaseUrl, initialBackendWsUrl, slugifyFlowName, getCredential, putCredential, listDefinitions, listCustomNodePackages, readCustomNode, type CredentialType, listFirmwareCatalogue, listFirmwareTargets, uploadFirmwareImage, startFirmwareFlash, getFirmwareJob, type FirmwareBuild, type FirmwareCatalogue, type FirmwareFamily, type FirmwareJobState, type FirmwareVersion } from "../flow-file/admin-api-client.js";
-import { catalogueLine, choiceProblem, doneLine, flashBoard, jobLine, needsRuntimeInstall, type FirmwareChoice, type FirmwareFile } from "./firmware-dialog.js";
+import { DEFAULT_BACKEND_WS_URL, backendHttpBaseUrl, initialBackendWsUrl, slugifyFlowName, getCredential, putCredential, listDefinitions, listCustomNodePackages, readCustomNode, type CredentialType, listFirmwareCatalogue, listFirmwareTargets, uploadFirmwareImage, detectFirmwareChip, startFirmwareFlash, getFirmwareJob, type FirmwareBuild, type FirmwareCatalogue, type FirmwareFamily, type FirmwareJobState, type FirmwareVersion } from "../flow-file/admin-api-client.js";
+import { catalogueLine, choiceProblem, doneLine, flashBoard, imageChoices, jobLine, needsRuntimeInstall, type FirmwareChoice, type FirmwareFile, type ImageChoice } from "./firmware-dialog.js";
 // slugifyFlowName is reused here purely for a nicer suggested filename in
 // the save dialog below -- its own header's reasoning for why a display
 // name isn't a valid storage key applies just as well to a suggested
@@ -2898,43 +2899,293 @@ if (__DEMO__ && CAN_REACH_BOARD) {
   el("btnInstallFirmware").addEventListener("click", () => window.open("/setup", "_blank", "noopener"));
 }
 
+// --- Install firmware: the simple dialog (2026-12-09, Mike: the install page's flasher is clear, the App's much less so)
+// The install page's steps, over the backend: pick the port, Connect (esptool reads the chip), pick an image for that
+// chip, confirm the erase, write with a percentage, then Install runtime. Every build, version, file and option stays
+// in the advanced dialog, one button away.
+
+let flKind: "esp" | "uf2" = "esp";
+let flDetected: { port: string; family: string } | null = null;
+let flBusy = false;
+let flDonePort = "";
+
+function flStatus(text: string, cls: "" | "ok" | "err" = ""): void {
+  const line = el("flStatus");
+  line.className = cls === "ok" ? "dialog-ok" : cls === "err" ? "dialog-error" : "dialog-note";
+  line.textContent = text;
+}
+
+function flSetProgress(value: number): void {
+  el<HTMLProgressElement>("flProgress").value = value;
+  el("flPct").textContent = `${value}%`;
+}
+
+function flImages(kind: "esp" | "uf2"): ImageChoice[] {
+  const builds = fwCatalogue?.builds ?? [];
+  if (kind === "esp") return flDetected ? imageChoices(builds, flDetected.family) : [];
+  const uf2Families = (fwCatalogue?.families ?? []).filter((family) => family.tool === "uf2").map((family) => family.id);
+  return uf2Families.flatMap((family) => imageChoices(builds, family));
+}
+
+function flUpdateWrite(): void {
+  const write = el<HTMLButtonElement>("flWrite");
+  write.disabled =
+    flBusy ||
+    (flKind === "esp"
+      ? !flDetected || !el<HTMLSelectElement>("flImage").value || !el<HTMLInputElement>("flConfirm").checked
+      : !el<HTMLSelectElement>("flDrive").value || !el<HTMLSelectElement>("flUf2Image").value || !el<HTMLInputElement>("flUf2Confirm").checked);
+  el<HTMLButtonElement>("flConnect").disabled = flBusy;
+}
+
+async function flFillTargets(selectId: string, transport: "serial" | "volume"): Promise<void> {
+  const select = el<HTMLSelectElement>(selectId);
+  select.innerHTML = "";
+  try {
+    const targets = await listFirmwareTargets(currentBackendWsUrl(), transport);
+    for (const target of targets) select.add(new Option(target.model ? `${target.label} -- ${target.model}` : target.label, target.value));
+    if (!targets.length) {
+      select.add(new Option(transport === "serial" ? "(no serial ports found: plug the board in, then ⟳)" : "(no drives found: hold BOOTSEL while plugging in, then ⟳)", ""));
+    } else if (transport === "serial") {
+      // The board's port, not the computer's own or a Bluetooth one (2026-12-08: three ports listed, one the board).
+      const usb = targets.find((target) => /usb|acm|com\d/i.test(target.value + target.label));
+      if (usb) select.value = usb.value;
+    }
+  } catch (err) {
+    select.add(new Option("(could not list them)", ""));
+    flStatus(err instanceof Error ? err.message : String(err), "err");
+  }
+  flUpdateWrite();
+}
+
+function flChoose(kind: "esp" | "uf2"): void {
+  flKind = kind;
+  el("flEsp").hidden = kind !== "esp";
+  el("flUf2").hidden = kind !== "uf2";
+  el("flKindEsp").classList.toggle("chosen", kind === "esp");
+  el("flKindUf2").classList.toggle("chosen", kind === "uf2");
+  flStatus("");
+  if (kind === "uf2") {
+    const select = el<HTMLSelectElement>("flUf2Image");
+    select.innerHTML = "";
+    for (const image of flImages("uf2")) select.add(new Option(image.label, image.value));
+    void flFillTargets("flDrive", "volume");
+  } else {
+    void flFillTargets("flPort", "serial");
+  }
+  flUpdateWrite();
+}
+
+function openFlashDialog(): void {
+  flDetected = null;
+  flBusy = false;
+  flDonePort = "";
+  el("flChosen").hidden = true;
+  el("flBar").hidden = true;
+  el<HTMLInputElement>("flConfirm").checked = false;
+  el<HTMLInputElement>("flUf2Confirm").checked = false;
+  el<HTMLButtonElement>("flWrite").hidden = false;
+  el<HTMLButtonElement>("flRuntime").hidden = true;
+  el("flClose").textContent = "Cancel";
+  const dialog = el<HTMLDialogElement>("flashDialog");
+  dialog.returnValue = "";
+  dialog.showModal();
+  void (async () => {
+    try {
+      fwCatalogue = await listFirmwareCatalogue(currentBackendWsUrl());
+    } catch (err) {
+      fwCatalogue = null;
+      flStatus(err instanceof Error ? err.message : String(err), "err");
+    }
+    flChoose(flKind);
+  })();
+}
+
+/** Writing needs the port to itself: an editor session on it goes first, said in the console. */
+async function flReleasePort(): Promise<void> {
+  if (!transport.isConnected) return;
+  logLine("[firmware] disconnecting first -- writing needs the port to itself", "");
+  await transport.disconnect();
+  setConnectedUi(false);
+}
+
+async function flConnect(): Promise<void> {
+  const port = el<HTMLSelectElement>("flPort").value;
+  if (!port) {
+    flStatus("No port chosen: plug the board in, click ⟳ and pick its port.", "err");
+    return;
+  }
+  flBusy = true;
+  flDetected = null;
+  el("flChosen").hidden = true;
+  flUpdateWrite();
+  try {
+    await flReleasePort();
+    flStatus("Talking to the chip's bootloader…");
+    const found = await detectFirmwareChip(currentBackendWsUrl(), port);
+    if (!found.family) {
+      flStatus(`Found ${found.description}. This install has no image for that chip: get one from micropython.org/download and write it with Advanced…`, "err");
+      return;
+    }
+    flDetected = { port, family: found.family };
+    const select = el<HTMLSelectElement>("flImage");
+    select.innerHTML = "";
+    const images = flImages("esp");
+    for (const image of images) select.add(new Option(image.label, image.value));
+    el("flChip").textContent = `Found ${found.description}.`;
+    el("flNote").textContent = images[0]?.build.note ?? "";
+    el<HTMLInputElement>("flConfirm").checked = false;
+    el("flChosen").hidden = false;
+    flStatus(images.length ? "Pick an image, tick the box, then Write it." : "No image for this chip in the catalogue: use Advanced… to write your own file.");
+  } catch (err) {
+    const text = err instanceof Error ? err.message : String(err);
+    flStatus(text, "err");
+    logLine(`[firmware] ${text}`, "err");
+    showFailure("No bootloader", { text, doc: DOC_INSTALL_MICROPYTHON });
+  } finally {
+    flBusy = false;
+    flUpdateWrite();
+  }
+}
+
+async function flWrite(): Promise<void> {
+  const esp = flKind === "esp";
+  const image = flImages(flKind).find((item) => item.value === el<HTMLSelectElement>(esp ? "flImage" : "flUf2Image").value);
+  const target = esp ? flDetected?.port ?? "" : el<HTMLSelectElement>("flDrive").value;
+  if (!image || !target) return;
+  const wsUrl = currentBackendWsUrl();
+  flBusy = true;
+  fwFlashing = true;
+  flUpdateWrite();
+  el("flBar").hidden = false;
+  flSetProgress(0);
+  try {
+    await flReleasePort();
+    await flashBoard(
+      {
+        transport: esp ? "serial" : "volume",
+        target,
+        family: image.build.family,
+        build: image.build.id,
+        version: image.version,
+        file: null,
+        address: null,
+        baud: null,
+        noStub: false,
+        erase: true,
+      },
+      {
+        uploadImage: (name, body) => uploadFirmwareImage(wsUrl, name, body),
+        startFlash: (request) => startFirmwareFlash(wsUrl, request),
+        getJob: (id) => getFirmwareJob(wsUrl, id),
+        onStatus: () => flStatus(`Downloading and checking ${image.label}…`),
+        onProgress: (job) => {
+          flSetProgress(job.progress);
+          flStatus(job.step === "download" ? `Downloading and checking ${image.label}…` : `Erasing and writing ${image.label}. Don't unplug the board.`);
+        },
+      },
+    );
+    flSetProgress(100);
+    const needsRuntime = needsRuntimeInstall(image.build);
+    const written = `Written: ${image.label}.`;
+    const next = !esp
+      ? " The board restarts by itself and comes back as a serial port: pick it in the port list, then Tools → Install runtime…."
+      : needsRuntime
+        ? " ThingStudio also needs its runtime on the board: click Install runtime."
+        : " Click Connect to start using the board.";
+    flStatus(written + next, "ok");
+    logLine(`[firmware] ${written}${next}`, "ok");
+    el<HTMLButtonElement>("flWrite").hidden = true;
+    el("flClose").textContent = "Close";
+    flDonePort = target;
+    el<HTMLButtonElement>("flRuntime").hidden = !(esp && needsRuntime);
+  } catch (err) {
+    const text = err instanceof Error ? err.message : String(err);
+    flStatus(text, "err");
+    logLine(`[firmware] ${text}`, "err");
+    showFailure("Write failed", { text });
+  } finally {
+    flBusy = false;
+    fwFlashing = false;
+    flUpdateWrite();
+  }
+}
+
 if (!__DEMO__) {
-  el("btnInstallFirmware").addEventListener("click", () => {
-    fwFile = null;
-    fwUploaded = null;
-    fwLogLines = 0;
-    el<HTMLInputElement>("fwFile").value = "";
-    el<HTMLInputElement>("fwTargetPath").value = "";
-    el<HTMLInputElement>("fwAddress").value = "";
-    el<HTMLSelectElement>("fwBaud").value = "";
-    el<HTMLInputElement>("fwNoStub").checked = false;
-    el<HTMLInputElement>("fwErase").checked = true;
-    // A finished flash offers one thing to do next: close. Flash comes back only if the user changes something.
-    el("fwClose").textContent = "Cancel";
-    el<HTMLButtonElement>("fwFlash").hidden = false;
-    el("fwLog").hidden = true;
-    el("fwLog").textContent = "";
-    el("fwError").textContent = "";
-    el("fwProgress").textContent = "";
-    el("fwTargets").innerHTML = "";
-    const dialog = el<HTMLDialogElement>("firmwareDialog");
-    dialog.returnValue = "";
-    dialog.showModal();
-    void (async () => {
-      try {
-        fwCatalogue = await listFirmwareCatalogue(currentBackendWsUrl());
-        el("fwCatalogueNote").textContent = catalogueLine(fwCatalogue.catalogue);
-      } catch (err) {
-        fwCatalogue = null;
-        el("fwCatalogueNote").textContent = "";
-        el("fwError").textContent = err instanceof Error ? err.message : String(err);
-      }
-      renderFwFamilies();
-      fwPreselectFromBoard();
-      renderFwAdvanced();
-      await refreshFirmwareTargets();
-    })();
+  el("flKindEsp").addEventListener("click", () => flChoose("esp"));
+  el("flKindUf2").addEventListener("click", () => flChoose("uf2"));
+  el("flRefresh").addEventListener("click", () => void flFillTargets("flPort", "serial"));
+  el("flRefreshDrives").addEventListener("click", () => void flFillTargets("flDrive", "volume"));
+  el("flPort").addEventListener("change", () => {
+    flDetected = null;
+    el("flChosen").hidden = true;
+    flUpdateWrite();
   });
+  el("flConnect").addEventListener("click", () => void flConnect());
+  for (const id of ["flImage", "flConfirm", "flDrive", "flUf2Image", "flUf2Confirm"]) el(id).addEventListener("change", flUpdateWrite);
+  el("flImage").addEventListener("change", () => {
+    el("flNote").textContent = flImages("esp").find((item) => item.value === el<HTMLSelectElement>("flImage").value)?.build.note ?? "";
+  });
+  el("flWrite").addEventListener("click", () => void flWrite());
+  // A write in flight keeps the dialog open: closing it would leave the job running with nothing saying so.
+  el<HTMLDialogElement>("flashDialog").addEventListener("cancel", (event) => {
+    if (flBusy) event.preventDefault();
+  });
+  el("flAdvanced").addEventListener("click", () => {
+    if (flBusy) return;
+    el<HTMLDialogElement>("flashDialog").close();
+    openAdvancedFirmwareDialog();
+  });
+  el("flRuntime").addEventListener("click", async () => {
+    el<HTMLDialogElement>("flashDialog").close();
+    await refreshBackendPorts();
+    const select = el<HTMLSelectElement>("backendPortSelect");
+    if (Array.from(select.options).some((option) => option.value === flDonePort)) select.value = flDonePort;
+    el<HTMLButtonElement>("btnInstallRuntime").click();
+  });
+}
+
+if (!__DEMO__) {
+  el("btnInstallFirmware").addEventListener("click", () => openFlashDialog());
+}
+
+function openAdvancedFirmwareDialog(): void {
+  fwFile = null;
+  fwUploaded = null;
+  fwLogLines = 0;
+  el<HTMLInputElement>("fwFile").value = "";
+  el<HTMLInputElement>("fwTargetPath").value = "";
+  el<HTMLInputElement>("fwAddress").value = "";
+  el<HTMLSelectElement>("fwBaud").value = "";
+  el<HTMLInputElement>("fwNoStub").checked = false;
+  el<HTMLInputElement>("fwErase").checked = true;
+  // A finished flash offers one thing to do next: close. Flash comes back only if the user changes something.
+  el("fwClose").textContent = "Cancel";
+  el<HTMLButtonElement>("fwFlash").hidden = false;
+  el("fwLog").hidden = true;
+  el("fwLog").textContent = "";
+  el("fwError").textContent = "";
+  el("fwProgress").textContent = "";
+  el("fwTargets").innerHTML = "";
+  const dialog = el<HTMLDialogElement>("firmwareDialog");
+  dialog.returnValue = "";
+  dialog.showModal();
+  void (async () => {
+    try {
+      fwCatalogue = await listFirmwareCatalogue(currentBackendWsUrl());
+      el("fwCatalogueNote").textContent = catalogueLine(fwCatalogue.catalogue);
+    } catch (err) {
+      fwCatalogue = null;
+      el("fwCatalogueNote").textContent = "";
+      el("fwError").textContent = err instanceof Error ? err.message : String(err);
+    }
+    renderFwFamilies();
+    fwPreselectFromBoard();
+    renderFwAdvanced();
+    await refreshFirmwareTargets();
+  })();
+}
+
+if (!__DEMO__) {
 
   for (const radio of Array.from(document.querySelectorAll<HTMLInputElement>('input[name="fwTransport"]'))) {
     radio.addEventListener("change", () => {
@@ -3510,7 +3761,9 @@ async function installFlowDependencies(source: string): Promise<Record<string, s
     try {
       outcome = await transferSession.install(pieces, commit);
     } catch (err) {
+      const text = `The board stopped answering while it received library ${name}. The flow wasn't changed. Check the cable, Connect again, and deploy again.`;
       logLine(`[deploy failed] board stopped answering during library ${name} (${err instanceof Error ? err.message : String(err)}), flow unchanged`, "err");
+      showFailure("Deploy failed", { text, doc: DOC_BOARD_WONT_CONNECT });
       boardDependencies = null;
       return null;
     }
@@ -3532,6 +3785,8 @@ async function installFlowDependencies(source: string): Promise<Record<string, s
       if (looksLikeOutOfMemory(text)) {
         logAdvice("[deploy failed]", memoryAdvice(), "err");
         showPowerCycleDialog();
+      } else {
+        showFailure("Deploy failed", { text: `${why[0]!.toUpperCase()}${why.slice(1)}. The flow wasn't changed.` });
       }
       boardDependencies = null;
       return null;
@@ -3598,6 +3853,12 @@ function reportRestartDuringDeploy(hello: HelloMessage, deployId: string): boole
     },
     running ? "" : "err",
   );
+  if (!running) {
+    showFailure("Deploy failed", {
+      text: "The board restarted during the deploy, probably a crash, maybe low memory. The new flow isn't running. Try Tools → Reset board (hard), then deploy again.",
+      doc: DOC_BOARD_STUCK,
+    });
+  }
   return running;
 }
 
@@ -3608,6 +3869,8 @@ function reportPiecesFailed(failure: TransferFailure): void {
   if (memory) {
     logAdvice("[deploy failed]", { text: memory, doc: DEPLOY_MEMORY_DOC }, "err");
     showPowerCycleDialog();
+  } else {
+    showFailure("Deploy failed", { text: `${failure.message} (${failure.code}). The new flow isn't running: deploy again.` });
   }
 }
 
@@ -3747,6 +4010,8 @@ if (CAN_REACH_BOARD) {
           if (deployMemory) {
             logAdvice("[deploy failed]", { text: deployMemory, doc: DEPLOY_MEMORY_DOC }, "err");
             showPowerCycleDialog();
+          } else {
+            showFailure("Deploy failed", importAdvice ?? { text: `The board refused the flow: ${outcome.message} (${outcome.code}).` });
           }
           if (outcome.code === "MissingDependency") {
             // This editor's idea of the board's libraries was wrong (changed by another editor, or a
@@ -3756,6 +4021,10 @@ if (CAN_REACH_BOARD) {
           }
         } else if (outcome.kind === "no-answer") {
           logLine(`[deploy timeout] no DEPLOY_ACK/DEPLOY_ERROR within ${outcome.timeoutMs}ms`, "err");
+          showFailure("Deploy failed", {
+            text: `No answer from the board within ${outcome.timeoutMs / 1000} s. The new flow may not be running. Tools → Check status says what the board runs.`,
+            doc: DOC_BOARD_WONT_CONNECT,
+          });
         } else if (outcome.kind === "deployed") {
           // The board removes the /lib libraries the new flow doesn't use, but keeps frozen ones; only it knows
           // which are which, so the next Deploy asks (installFlowDependencies sends HELLO_REQUEST) instead of guessing.
@@ -3770,7 +4039,9 @@ if (CAN_REACH_BOARD) {
           deployedClean = true;
         }
       } catch (err) {
-        logLine(`[deploy failed] ${err instanceof Error ? err.message : String(err)} before confirming the deploy. Connect again and check its status.`, "err");
+        const text = `${err instanceof Error ? err.message : String(err)} before confirming the deploy. Connect again and check its status.`;
+        logLine(`[deploy failed] ${text}`, "err");
+        showFailure("Deploy failed", { text, doc: DOC_BOARD_WONT_CONNECT });
       }
     } finally {
       deployRunning = false;

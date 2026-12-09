@@ -250,6 +250,8 @@ describe("validateCustomNodeDescriptor", () => {
     expect(() => validateCustomNodeDescriptor({ ...base, properties: [{ name: "t", label: "t", kind: "text", default: "", pinUse: "output" }] })).toThrow(/pinUse is only valid/);
     expect(() => validateCustomNodeDescriptor({ ...base, properties: [{ name: "p", label: "p", kind: "pin", default: 4, pinUse: "sideways" }] })).toThrow(/pinUse must be/);
     expect(() => validateCustomNodeDescriptor({ ...base, properties: [{ name: "p", label: "p", kind: "pin", default: 4, pinPull: "middle" }] })).toThrow(/pinPull must be/);
+    expect(validateCustomNodeDescriptor({ ...base, properties: [{ name: "p", label: "p", kind: "pin", default: 4, pinUse: "output", addressable: true }] }).properties?.[0]).toMatchObject({ addressable: true });
+    expect(() => validateCustomNodeDescriptor({ ...base, properties: [{ name: "t", label: "t", kind: "text", default: "", addressable: true }] })).toThrow(/addressable is only valid/);
     expect(() => validateCustomNodeDescriptor({ ...base, properties: [{ name: "b", label: "b", kind: "target", default: 5 }] })).toThrow(/must be a string/);
   });
 

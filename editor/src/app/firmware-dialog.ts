@@ -175,3 +175,24 @@ export function catalogueLine(source: FirmwareCatalogueSource | undefined): stri
   const serial = source.serial > 0 ? ` (catalog ${source.serial})` : "";
   return `${where}${serial}.${source.note ? ` ${source.note}` : ""}`;
 }
+
+/** One entry in the simple Install firmware dialog's image list: a build at its newest version. */
+export interface ImageChoice {
+  readonly value: string;
+  readonly label: string;
+  readonly build: FirmwareBuild;
+  readonly version: string;
+}
+
+/** The images the simple dialog offers for a chip family, as the install page lists them (install/catalogue.ts):
+ * each build once, at its newest version, ThingStudio's own image first. The advanced dialog keeps every version. */
+export function imageChoices(builds: readonly FirmwareBuild[], familyId: string): ImageChoice[] {
+  return builds
+    .filter((build) => build.family === familyId && build.versions.length > 0)
+    .sort((a, b) => Number(b.supplier === "thingstudio") - Number(a.supplier === "thingstudio"))
+    .map((build) => {
+      const version = build.versions[0]!.version;
+      const who = build.supplier === "thingstudio" ? "ThingStudio" : "MicroPython";
+      return { value: `${build.id}@${version}`, label: `${build.label} — ${who} ${version}`, build, version };
+    });
+}

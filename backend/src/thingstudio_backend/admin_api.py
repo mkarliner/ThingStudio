@@ -30,6 +30,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from pathlib import Path
 
@@ -40,6 +41,7 @@ from .firmware_flash import (
     FirmwareError,
     FirmwareJobs,
     catalogue,
+    detect_chip,
     families,
     family_for_image_name,
     inspect_image,
@@ -345,6 +347,20 @@ def make_admin_routes(store: PersistedStore) -> list[web.RouteDef]:
             return web.json_response({"error": exc.message, "step": exc.step}, status=409)
         return web.json_response({"id": job.id})
 
+    async def detect_firmware_chip(request: web.Request) -> web.Response:
+        try:
+            body = await request.json()
+        except json.JSONDecodeError:
+            return web.json_response({"error": "NODE_ERROR: request body was not valid JSON"}, status=400)
+        port = body.get("port") if isinstance(body, dict) else None
+        if not isinstance(port, str) or not port:
+            return web.json_response({"error": "NODE_ERROR: choose the board's serial port first"}, status=400)
+        try:
+            found = await asyncio.to_thread(detect_chip, port, families(store))
+        except FirmwareError as exc:
+            return web.json_response({"error": exc.message, "step": exc.step}, status=409)
+        return web.json_response(found)
+
     async def firmware_job(request: web.Request) -> web.Response:
         try:
             return web.json_response(jobs.status(request.match_info["id"]).public())
@@ -356,6 +372,7 @@ def make_admin_routes(store: PersistedStore) -> list[web.RouteDef]:
         web.post("/api/firmware/image", upload_firmware_image),
         web.get("/api/firmware/targets", firmware_targets),
         web.post("/api/firmware/flash", flash_firmware),
+        web.post("/api/firmware/detect", detect_firmware_chip),
         web.get("/api/firmware/jobs/{id}", firmware_job),
         web.get("/api/flows", list_flows),
         web.get("/api/flows/{name}", get_flow),

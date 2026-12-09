@@ -54,15 +54,13 @@ Each image is rebuilt and tested on a board at every runtime version. The runtim
 
 Flashing erases the board: its saved flow and all settings are gone afterwards.
 
-1. Put the board in download mode if it needs it: hold **BOOT** and tap **RESET**.
-2. Choose **Tools → Install firmware…**, pick **Serial port**, then the board's port.
-3. Set **Chip family** to the board's chip and **Firmware** to **ThingStudio custom image**. If there is no
-   **ThingStudio custom image** for the chip, no image for it has been published yet: use official MicroPython.
-4. Pick a **Version**. Each version listed ran on a board before it was published, and the editor checks the
-   download against its recorded SHA-256 before writing it.
-5. Click **Flash**. The editor writes the image at the address in the table above.
-6. [Connect](connecting.md), then choose **Tools → Install runtime…**. It writes only the boot script, `main.py`:
-   the runtime is already in the image.
+1. Choose **Tools → Install firmware…** and click **Connect**. The dialog names the chip.
+2. Pick the **ThingStudio** image for it, listed first. If there is none, no image for that chip has been published
+   yet: use official MicroPython. The editor checks the download against its recorded SHA-256 before writing it.
+3. Tick the box and click **Write it**. The editor writes the image at the address in the table above.
+4. Click **Install runtime**. It writes only the boot script, `main.py`: the runtime is already in the image.
+
+For an older version, use **Advanced…** in the same dialog and set **Firmware** to **ThingStudio custom image**.
 
 ## Install by hand
 

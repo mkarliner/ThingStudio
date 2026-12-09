@@ -26,6 +26,8 @@ const displaySpiNode = buildCoreNodeDefinition(displaySpiDescriptor, displaySpiP
 const displayI2cNode = buildCoreNodeDefinition(displayI2cDescriptor, displayI2cPython);
 
 const ebuttonNode = buildCoreNodeDefinition(ebuttonDescriptor, ebuttonPython);
+import { descriptor as neopixelDescriptor, python as neopixelPython } from "../src/node-library/core-packages/neopixel.js";
+const neopixelNode = buildCoreNodeDefinition(neopixelDescriptor, neopixelPython);
 
 const defs = buildDefinitionSet(BUILTIN_DEFINITION_FILES, []);
 
@@ -316,6 +318,15 @@ describe("pin checks in nodes", () => {
     expect(gpioOut(0, targetFor("processor:esp32-s2"))).toHaveLength(1);
     expect(gpioOut(0, targetFor("board:lolin-s2-mini"))).toEqual([]);
     expect(gpioOut(24, targetFor("board:pico"))).toEqual([expect.stringContaining("24 on Raspberry Pi Pico (RP2040): Senses USB power (VBUS).")]);
+  });
+
+  it("warns when gpio out drives a board's addressable LED, and not when neopixel does", () => {
+    const t = targetFor("board:esp32-c5-340x");
+    expect(gpioOut(27, t)).toEqual([expect.stringContaining("27 is RGB_LED on ESP32-C5-340X (ESP32-C5), an addressable LED")]);
+    const ctx = ctxFor(t);
+    neopixelNode.codegenSink!(node("thingstudio/neopixel", { pin: 27, count: 1, order: "GRB", nodeId: "" }), ctx);
+    expect(ctx.warnings.filter((w) => w.includes("addressable"))).toEqual([]);
+    expect(gpioOut(27, targetFor("processor:esp32-c5")).filter((w) => w.includes("addressable"))).toEqual([]);
   });
 
   it("compiles the LuatOS ESP32C3-CORE's LEDs with no warning, but still stops on GPIO 11", () => {

@@ -99,6 +99,7 @@
         "singleton": { "type": "boolean", "description": "On a configRef: resolve the flow's single config of 'configType' at compile time instead of the stored id (the singleton WiFi/I2C-bus route). Only valid with kind 'configRef'." },
         "pinUse": { "enum": ["input", "output"], "description": "On a pin: whether it is read or driven; checked against the board and claimed as a resource. Default 'input'. Only valid with kind 'pin'." },
         "pinPull": { "enum": ["none", "up", "down"], "description": "On an input pin: the internal pull the node configures. Default 'none'. Only valid with kind 'pin'." },
+        "addressable": { "type": "boolean", "description": "On a pin: the node drives addressable LEDs (WS2812/NeoPixel) there. Without it, an output on a pin the board lists as addressable gets a compile warning. Only valid with kind 'pin'." },
         "help": { "type": "string", "minLength": 1, "description": "Short note shown under the field." },
         "placeholder": { "type": "string", "minLength": 1, "description": "Hint text in an empty text/number input." },
         "rows": { "type": "integer", "minimum": 1, "description": "Rows for a textarea field (default 4)." },
@@ -130,6 +131,7 @@
         { "if": { "required": ["singleton"] }, "then": { "properties": { "kind": { "const": "configRef" } } } },
         { "if": { "required": ["pinUse"] }, "then": { "properties": { "kind": { "const": "pin" } } } },
         { "if": { "required": ["pinPull"] }, "then": { "properties": { "kind": { "const": "pin" } } } },
+        { "if": { "required": ["addressable"] }, "then": { "properties": { "kind": { "const": "pin" } } } },
         { "if": { "required": ["integer"] }, "then": { "properties": { "kind": { "const": "text" } } } }
       ]
     }

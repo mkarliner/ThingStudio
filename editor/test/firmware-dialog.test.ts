@@ -10,6 +10,7 @@ import {
   choiceProblem,
   doneLine,
   flashBoard,
+  imageChoices,
   jobLine,
   needsRuntimeInstall,
   type FirmwareChoice,
@@ -262,5 +263,18 @@ describe("catalogueLine", () => {
       "Builds saved from docs.thingstudio.net (catalog 6). docs.thingstudio.net was not reachable.",
     );
     expect(catalogueLine(undefined)).toBe("");
+  });
+});
+
+describe("the simple dialog's image list", () => {
+  it("lists each build of the detected family once, at its newest version, ThingStudio's first", () => {
+    const list = imageChoices(BUILDS, "esp32");
+    expect(list.map((c) => c.value)).toEqual(["thingstudio-classic-esp32@14.1.0", "esp32-generic@1.29.0"]);
+    expect(list[0]!.label).toBe("Thingstudio image — ThingStudio 14.1.0");
+    expect(list[1]!.label).toBe("ESP32 / WROOM (generic) — MicroPython 1.29.0");
+  });
+
+  it("is empty for a family with no builds", () => {
+    expect(imageChoices(BUILDS, "esp32-s3")).toEqual([]);
   });
 });

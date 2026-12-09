@@ -87,7 +87,9 @@ may carry **`pinUse`** (`"input"` default, or `"output"`) and **`pinPull`** (`"n
 the compiler checks the pin against the board and claims it as a hardware resource (a custom and a built-in
 node on the same pin, same mode, share it; a different mode is a compile error). A `pin` field with **no
 `pinUse`** is a plain pin value — checked to exist on the board, never claimed (a bus line, say). Added 2026-10-15
-(node context parity, phase 2a).
+(node context parity, phase 2a). A `pin` field may also carry **`addressable: true`**: the node drives addressable
+LEDs (WS2812/NeoPixel) on it. An output on a pin the board descriptor lists as `addressable`, from a field without
+it, gets a compile warning, since a plain on/off output can't light that LED. Added 2026-12-09.
 
 A **`target`** field inlines the board/processor this flow is compiled for, as a dict (`boardId`,
 `boardName`, `processorId`, `processorName`, `label`, `capabilities`), or `None` when no board is known — so a

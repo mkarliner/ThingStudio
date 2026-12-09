@@ -137,6 +137,10 @@ the node is selected:
   claim the pin, so two nodes can't quietly set the same pin up two ways. A
   `pin` without `pinUse` is just a value (checked to exist on the board) —
   use that for a bus line like SCL/SDA.
+- **`addressable`** — optional, on a `pin`: `true` when the node drives
+  addressable LEDs (WS2812, NeoPixel) there. Without it, an output on a pin
+  the board lists as an addressable LED gets a compile warning to use
+  neopixel.
 - **`target`** — a kind for a board-specific node. Its value in Python is a
   dict of the board/processor this flow is compiled for — `boardId`,
   `boardName`, `processorId`, `processorName`, `label`, `capabilities` —

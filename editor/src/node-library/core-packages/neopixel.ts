@@ -35,7 +35,7 @@ export const descriptor: NodeDescriptor = {
     },
   ],
   properties: [
-    { name: "pin", label: "pin", kind: "pin", default: 13 },
+    { name: "pin", label: "pin", kind: "pin", default: 13, addressable: true },
     { name: "count", label: "count", kind: "number", default: 8, min: 1 },
     {
       name: "order",

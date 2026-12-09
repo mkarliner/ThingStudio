@@ -1,0 +1,85 @@
+{
+  "formatVersion": 1,
+  "flowName": "neopixel-c5-340x",
+  "notes": "Checks the ESP32-C5-340X's onboard RGB LED: a WS2812 on GPIO 27 (its definition's RGB_LED, addressable). Steps red, green, blue, off, once a second; the debug node names each step, so if the console says red and the LED isn't red, the colour order is wrong. Brightness 32 of 255.",
+  "nodes": [
+    {
+      "id": "tick",
+      "type": "thingstudio/timer",
+      "properties": {
+        "intervalMs": 1000
+      }
+    },
+    {
+      "id": "step",
+      "type": "thingstudio/function",
+      "properties": {
+        "label": "next colour",
+        "code": "# Red, green, blue, off, in turn. Output 1: the colour; output 2: its name.\nsteps = [('red', 0x200000), ('green', 0x002000), ('blue', 0x000020), ('off', 0)]\ni = context.get('i', 0)\ncontext.set('i', (i + 1) % len(steps))\nname, colour = steps[i]\nreturn [{'payload': colour, 'topic': ''}, {'payload': name, 'topic': ''}]\n",
+        "outputCount": 2
+      }
+    },
+    {
+      "id": "pixel",
+      "type": "thingstudio/neopixel",
+      "properties": {
+        "pin": 27,
+        "count": 1,
+        "order": "GRB"
+      }
+    },
+    {
+      "id": "show",
+      "type": "thingstudio/debug",
+      "properties": {
+        "fullMessage": false
+      }
+    }
+  ],
+  "edges": [
+    [
+      "tick",
+      0,
+      "step",
+      0
+    ],
+    [
+      "step",
+      0,
+      "pixel",
+      0
+    ],
+    [
+      "step",
+      1,
+      "show",
+      0
+    ]
+  ],
+  "layout": {
+    "tick": {
+      "pos": [
+        80,
+        80
+      ]
+    },
+    "step": {
+      "pos": [
+        300,
+        80
+      ]
+    },
+    "pixel": {
+      "pos": [
+        520,
+        80
+      ]
+    },
+    "show": {
+      "pos": [
+        520,
+        150
+      ]
+    }
+  }
+}

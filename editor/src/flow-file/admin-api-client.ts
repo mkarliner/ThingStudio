@@ -496,6 +496,24 @@ export async function startFirmwareFlash(wsUrl: string, flash: FirmwareFlashRequ
   return ((await res.json()) as { id: string }).id;
 }
 
+/** What esptool read from the chip on `port` (backend firmware_flash.detect_chip). `family` is null when no family
+ * in this install matches the chip. */
+export interface DetectedChip {
+  chip: string;
+  description: string;
+  family: string | null;
+}
+
+export async function detectFirmwareChip(wsUrl: string, port: string): Promise<DetectedChip> {
+  const res = await request(wsUrl, "/api/firmware/detect", {
+    method: "POST",
+    body: JSON.stringify({ port }),
+    headers: { "Content-Type": "application/json" },
+  });
+  if (!res.ok) throw new AdminApiError(await parseErrorBody(res));
+  return (await res.json()) as DetectedChip;
+}
+
 export async function getFirmwareJob(wsUrl: string, id: string): Promise<FirmwareJobState> {
   const res = await request(wsUrl, `/api/firmware/jobs/${encodeURIComponent(id)}`);
   if (!res.ok) throw new AdminApiError(`read flash job ${id} failed: ${await parseErrorBody(res)}`);

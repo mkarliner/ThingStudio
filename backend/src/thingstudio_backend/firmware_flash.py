@@ -331,6 +331,122 @@ def build_version(builds: list[Build], build_id: str, version: str) -> tuple[Bui
 # -- targets: enumeration only, never identification ------------------------------------------------
 
 
+# esptool 5 prints "Chip type:          ESP32-C5 (revision v1.0)"; 4.x printed "Chip is ESP32-C5 (revision v1.0)".
+_CHIP_LINE = re.compile(r"^(?:Chip type:\s+|Chip is )(ESP32[^\s(]*)(.*)$", re.MULTILINE)
+_DETECT_TIMEOUT_S = 30
+_ESPRESSIF_VID = 0x303A
+_USB_JTAG_SERIAL_PID = 0x1001
+
+
+_PORT_SETTLE_S = 1.5
+_PORT_WAIT_S = 10
+
+
+def wait_for_port(port: str, timeout: float = _PORT_WAIT_S, settle: float = _PORT_SETTLE_S) -> bool:
+    """True once `port` has been there for `settle` seconds without a gap, False if that doesn't happen within
+    `timeout`. A board on the chip's own USB drops off the bus when esptool resets it and comes back a moment later
+    under the same name; opening it in between fails with "Device not configured" (2026-12-09, Freenove ESP32-S3:
+    a chip_id run straight after another failed every other time). A path that isn't a device node is not waited on."""
+    if not port.startswith("/dev/"):
+        return True
+    deadline = time.monotonic() + timeout
+    missing_at = time.monotonic()
+    while time.monotonic() < deadline:
+        now = time.monotonic()
+        if not os.path.exists(port):
+            missing_at = now
+        elif now - missing_at >= settle:
+            return True
+        time.sleep(0.1)
+    return False
+
+
+def _usb_ids(port: str) -> tuple[int | None, int | None]:
+    import serial.tools.list_ports
+
+    for p in serial.tools.list_ports.comports():
+        if p.device == port:
+            return p.vid, p.pid
+    return None, None
+
+
+_ROM_USB_OTG_PIDS = (0x0002, 0x0009)
+
+
+def _is_firmware_usb(vid: int | None, pid: int | None) -> bool:
+    """The chip's own USB with its firmware's USB stack on it (TinyUSB under MicroPython: 303A:4001 on an S3), not
+    the ROM's USB-Serial/JTAG or USB-OTG bootloader. Its reset into download mode swaps the USB device under the same
+    port name, so the esptool run that asks for it loses the port (connection kind C)."""
+    return vid == _ESPRESSIF_VID and pid is not None and pid != _USB_JTAG_SERIAL_PID and pid not in _ROM_USB_OTG_PIDS
+
+
+def enter_download_mode(port: str) -> None:
+    """For connection kind C only, decided from the port's USB ids before anything is sent: one esptool run whose
+    reset moves the chip into its ROM bootloader. That run is expected to fail as the USB device swaps; its result
+    is not used. Then wait for the port to come back as the bootloader (2026-12-09, Freenove ESP32-S3: without
+    this, every other esptool run failed with "Device not configured"). Other kinds: nothing."""
+    vid, pid = _usb_ids(port)
+    if not _is_firmware_usb(vid, pid):
+        return
+    try:
+        subprocess.run(
+            [*esptool_command(), "--port", port, "--after", "no-reset", "chip-id"],
+            capture_output=True,
+            text=True,
+            timeout=_DETECT_TIMEOUT_S,
+        )
+    except (OSError, subprocess.SubprocessError):
+        pass
+    time.sleep(0.5)  # the old device has to go before "present" means the new one
+    wait_for_port(port)
+
+
+def detect_chip(port: str, known: dict[str, Family]) -> dict:
+    """Which chip is on `port`, read by esptool from the chip's bootloader, as the install page's Connect does
+    (2026-12-09: the App's dialog defaulted to the classic ESP32 and stopped at esptool's "Wrong --chip argument?").
+    Returns {"chip", "description", "family"}; family is None when no family here matches the chip. Leaves the
+    chip in its bootloader for the write. One attempt; a failure says what to do by hand."""
+    vid, pid = _usb_ids(port)  # before esptool runs: its reset can take a native-USB port away for a moment
+    wait_for_port(port)
+    enter_download_mode(port)
+    try:
+        # --after no-reset: the chip stays in its bootloader, so Write opens the same port straight away, as the
+        # install page's Connect leaves it. A native-USB port reset now would swap devices under Write.
+        result = subprocess.run(
+            [*esptool_command(), "--port", port, "--after", "no-reset", "chip-id"],
+            capture_output=True,
+            text=True,
+            timeout=_DETECT_TIMEOUT_S,
+        )
+    except subprocess.TimeoutExpired:
+        raise FirmwareError("connect", f"no answer from {port} within {_DETECT_TIMEOUT_S}s. Unplug the board, plug it back in, and Connect again.")
+    except OSError as exc:
+        raise FirmwareError("connect", f"couldn't run esptool ({exc})")
+    output = result.stdout + result.stderr
+    match = _CHIP_LINE.search(output)
+    if result.returncode != 0 or not match:
+        busy = "busy" in output.lower() or "resource" in output.lower()
+        if busy:
+            advice = "Another program has the port: Disconnect in the editor, close Thonny or a serial monitor, then Connect again."
+        elif vid == _ESPRESSIF_VID and pid != _USB_JTAG_SERIAL_PID:
+            advice = (
+                "This board uses the chip's own USB and runs its own firmware. Unplug it, hold BOOT while you plug it "
+                "back in, then pick its port again (it has a new name in download mode) and Connect."
+            )
+        else:
+            advice = "Hold BOOT, tap RESET, release BOOT, then Connect again."
+        lines = [line.strip() for line in output.splitlines() if line.strip()]
+        error = next((line for line in lines if line.startswith(("ERROR:", "A fatal error occurred:"))), lines[-1] if lines else "no output")
+        last = re.sub(r"^(ERROR:\s*)?(A (fatal|serial exception) error occurred:\s*)?", "", error)
+        raise FirmwareError("connect", f"The board on {port} didn't answer as an ESP32 bootloader ({last[:160]}). {advice}")
+    chip = match.group(1)
+    return {
+        "chip": chip,
+        "description": (chip + match.group(2)).strip(),
+        "family": family_for_image_name(chip, known),
+    }
+
+
 def list_targets(transport: str) -> list[dict]:
     """The concrete targets the user can pick for one transport. No probing, no board guessing."""
     if transport not in TRANSPORTS:
@@ -631,6 +747,8 @@ class Esptool(Tool):
         if options.get("erase", True):
             cmd.append("--erase-all")
         cmd += [hex(address), str(image)]
+        wait_for_port(target)
+        enter_download_mode(target)
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
         assert proc.stdout is not None
         for raw in proc.stdout:

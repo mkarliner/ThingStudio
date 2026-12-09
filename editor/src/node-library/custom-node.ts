@@ -131,6 +131,9 @@ export interface CustomNodePropertyField {
   /** On an input `pin` field: "none" (default), "up" or "down" -- the pull the node configures, for the
    * resource claim's text and the no-pull warning. Added 2026-10-15 (context parity, phase 2a). */
   pinPull?: "none" | "up" | "down";
+  /** On a `pin` field: the node drives addressable LEDs (WS2812/NeoPixel) on this pin. Any other output on a pin the
+   * board lists as `addressable` gets a compile warning, since a plain on/off output can't light it (2026-12-09). */
+  addressable?: boolean;
   // -- optional field attributes (the generic panel renders each where it applies), matching the canonical
   // PropertyFieldDescriptor so a custom node can express what a built-in's panel does --
   /** Short plain-text note rendered under the field. */
@@ -320,6 +323,11 @@ function validatePropertyField(raw: unknown, where: string): CustomNodePropertyF
     if (kind !== "pin") fail(`${where}.pinPull is only valid on a "pin" field`);
     if (rec.pinPull !== "none" && rec.pinPull !== "up" && rec.pinPull !== "down") fail(`${where}.pinPull must be "none", "up" or "down"`);
     field.pinPull = rec.pinPull;
+  }
+  if (rec.addressable !== undefined) {
+    if (kind !== "pin") fail(`${where}.addressable is only valid on a "pin" field`);
+    if (typeof rec.addressable !== "boolean") fail(`${where}.addressable must be true or false`);
+    field.addressable = rec.addressable;
   }
   // -- optional attributes (any kind; validated only when present), matching PropertyFieldDescriptor --
   if (rec.help !== undefined) {
@@ -674,7 +682,7 @@ function pinFieldLiteral(node: GraphNode, f: PropertyFieldDescriptor, raw: unkno
   const declared = f.pinUse !== undefined;
   const use = f.pinUse ?? "input";
   const pull = f.pinPull ?? "none";
-  const pin = f.optional ? checkOptionalPin(ctx, fieldLabel, raw, use) : checkPin(ctx, fieldLabel, raw, use, { pull: declared && use === "input" && pull !== "none" });
+  const pin = f.optional ? checkOptionalPin(ctx, fieldLabel, raw, use) : checkPin(ctx, fieldLabel, raw, use, { pull: declared && use === "input" && pull !== "none", addressable: f.addressable });
   if (pin === null) return "None";
   if (declared) {
     // Same use text a built-in's sharedPin/sharedAdc claims, so a custom and a built-in node on the same

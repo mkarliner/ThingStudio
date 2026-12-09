@@ -12,7 +12,8 @@
 //     speed it refuses: CompileError. Each of these fails on the board,
 //     often as a crash or a dead serial link, never as something useful.
 //   - an "avoid" pin (strapping, PSRAM, USB...), a pull-up asked of a pin
-//     without one: warning. These can be deliberate and can work.
+//     without one, a plain output on the board's addressable LED: warning.
+//     These can be deliberate and can work.
 //   - no target at all (never connected, nothing picked): only the widest
 //     range any known processor has, plus one warning saying so.
 //
@@ -81,7 +82,7 @@ function pinFromValue(value: unknown, what: string): PinId {
  * whose pins aren't numbered).
  * `what` names it the way the node's messages always have, e.g. "gpio_out pin" or "display_spi sck pin".
  */
-export function checkPin(ctx: CodegenContext, what: string, value: unknown, use: PinUse, opts: { pull?: boolean } = {}): PinId {
+export function checkPin(ctx: CodegenContext, what: string, value: unknown, use: PinUse, opts: { pull?: boolean; addressable?: boolean } = {}): PinId {
   const pin = pinFromValue(value, what);
   const target = ctx.target ?? null;
   if (!target) {
@@ -108,6 +109,12 @@ export function checkPin(ctx: CodegenContext, what: string, value: unknown, use:
   const avoid = target.avoid.get(pin);
   if (avoid !== undefined) {
     warn(ctx, `${what} ${pin}${labelSuffix(target, pin)} on ${target.label}: ${avoid}`);
+  }
+  if (use === "output" && !opts.addressable) {
+    const led = (target.pinLabels.get(pin) ?? []).find((label) => target.board?.addressable.has(label));
+    if (led !== undefined) {
+      warn(ctx, `${what} ${pin} is ${led} on ${target.label}, an addressable LED: a plain output can't light it. Use neopixel.`);
+    }
   }
   return pin;
 }

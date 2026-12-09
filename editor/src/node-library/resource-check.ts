@@ -32,6 +32,7 @@ interface ResourceOwner {
   type: string;
   paletteId?: string;
   resources?: readonly ResourceSpec[];
+  properties?: readonly { name?: string; addressable?: boolean }[];
 }
 
 /** `{pin}` -> the pin's label; `{name}` -> `properties.name`. A missing property interpolates to "". */
@@ -81,7 +82,7 @@ function flowUsesWifi(ctx: CodegenContext): boolean {
   return WIFI_NODE_TYPES.some((t) => (ctx.findNodesOfType!(t)?.length ?? 0) > 0) || flowUsesMqtt(ctx);
 }
 
-function checkPinResource(ctx: CodegenContext, node: GraphNode, what: string, spec: PinResourceSpec): void {
+function checkPinResource(ctx: CodegenContext, node: GraphNode, what: string, spec: PinResourceSpec, addressable: boolean): void {
   if (spec.optional) {
     const raw = node.properties[spec.property];
     if (raw === undefined || raw === null || raw === "" || Number(raw) < 0) return;
@@ -93,6 +94,7 @@ function checkPinResource(ctx: CodegenContext, node: GraphNode, what: string, sp
   }
   const pin = checkPin(ctx, `${what} pin`, node.properties[spec.property], spec.direction, {
     pull: spec.direction === "input" && pull !== "none",
+    addressable,
   });
   if (spec.noAdc2WithWifi && ctx.target?.processor.adc2.has(pin) && flowUsesWifi(ctx)) {
     throw new CompileError(
@@ -140,7 +142,8 @@ export function checkResources(ctx: CodegenContext, node: GraphNode, descriptor:
     } else if (spec.kind === "spi") {
       checkSpiResource(ctx, node, what, spec);
     } else {
-      checkPinResource(ctx, node, what, spec);
+      const addressable = descriptor.properties?.find((p) => p.name === spec.property)?.addressable === true;
+      checkPinResource(ctx, node, what, spec, addressable);
     }
   }
 }

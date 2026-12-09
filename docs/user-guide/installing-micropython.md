@@ -28,17 +28,23 @@ The list of builds comes from docs.thingstudio.net, so a new image appears witho
 uses that list only when it carries ThingStudio's signature; offline, it uses the last list it saved, or the one it
 was installed with. The line under **Version** says which.
 
-1. Plug the board into USB. A Pico needs **BOOTSEL** held while you plug it in.
-2. Choose **Tools → Install firmware…**.
-3. Pick **Serial port** or **Mounted drive**, then the port or drive from the list. USB ports come first, shown as
-   the path and the adapter's name (for example `/dev/ttyUSB0 -- CH340`). If an ESP32 isn't listed, hold **BOOT**,
-   tap **RESET** and click ⟳; the line under the list says how many it found. If it still isn't listed, type the
-   path in the box (on macOS a mounted Pico is `/Volumes/RPI-RP2`).
-4. Pick the **Chip family**, the **Firmware** (**Official MicroPython (micropython.org)** or **ThingStudio custom
-   image**), the **Build** and the **Version**. A board that names its own build is preselected.
-5. Click **Flash**. **Erase all flash first** is ticked: it clears an old partition table, which is the usual
-   reason a board doesn't boot after a successful install. The dialog shows each line the tool prints; a failure
-   says what to fix.
+**ESP32 family:**
+
+1. Plug the board into USB and choose **Tools → Install firmware…**. The board's port is picked for you.
+2. Click **Connect**. The dialog names the chip it found, such as "ESP32-S3 (QFN56) (revision v0.2)".
+3. Pick an image. ThingStudio's own image comes first when there is one for the chip. Tick the box and click
+   **Write it**. The bar shows how far it has got.
+4. Click **Install runtime**.
+
+If Connect fails, unplug the board and plug it back in. If that doesn't work, hold **BOOT**, tap **RESET**, release
+**BOOT**, and Connect again.
+
+**Raspberry Pi Pico, or nRF52:** hold **BOOTSEL** while you plug the board in (double-tap reset on an nRF52), choose
+**Tools → Install firmware…**, click **Raspberry Pi Pico, or nRF52**, pick the drive and the image, and click
+**Write it**. The board restarts as a serial port: pick it, then **Tools → Install runtime…**.
+
+**Advanced…** opens the full dialog: every build and version, your own image file, the address, the speed, and
+whether to erase first. It shows each line the tool prints.
 
 The **Build** matters for the heap as much as for compatibility: an ESP32 with extra PSRAM wants
 **ESP32 with PSRAM (WROVER / SPIRAM)**, and a single-core SOLO wants **ESP32 single-core (SOLO / UNICORE)**. Only the

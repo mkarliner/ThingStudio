@@ -198,6 +198,9 @@ export interface PropertyFieldDescriptor {
   /** On an input `pin` field: the internal pull the node configures, used for the resource claim's text
    * (so it shares with a built-in using the same mode) and the no-pull warning. Defaults to "none". */
   pinPull?: "none" | "up" | "down";
+  /** On a `pin` field: the node drives addressable LEDs (WS2812/NeoPixel) on this pin. Any other output on a pin the
+   * board lists as `addressable` gets a compile warning, since a plain on/off output can't light it (2026-12-09). */
+  addressable?: boolean;
 }
 
 /** Outputs that vary per instance with a numeric property -- the data form of the old function-valued
