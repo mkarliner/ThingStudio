@@ -261,6 +261,8 @@ export async function installRuntime(
 
 const PROMPT_MARKERS = [">>>", "raw REPL", "KeyboardInterrupt"];
 const REOPEN_PAUSE_MS = 300;
+/** The error name an opener uses for "the port is plugged in but won't open": final, not a reason to wait. */
+export const PORT_BUSY_ERROR = "PortBusyError";
 
 /** Sends Ctrl-C every read until the board answers from a prompt, reopening the link when it goes away (a native-USB
  * board re-enumerating across a reset). A running listener ignores Ctrl-C and a Pico doesn't reset when the port
@@ -291,6 +293,11 @@ export async function catchPrompt(
         } catch (err) {
           // Not there yet (a board re-enumerating after a reset) -- or never openable, which the end says.
           openError = errorText(err);
+          if (!everOpened && err instanceof Error && err.name === PORT_BUSY_ERROR) {
+            // The port is there and won't open: another program has it. Waiting a minute changes nothing
+            // (2026-12-09, the App held a Freenove's port and the install page said so only after 60 s).
+            throw new RawReplError(OPEN_STEP, `couldn't open the port (${openError}). Close anything else using it -- ThingStudio, Thonny, a serial monitor -- then try again`);
+          }
           if (lostAt !== null && Date.now() - lostAt > portGoneMs) {
             // 2026-11-18 (Mike, S2 Mini): reset out of its bootloader, the board came back as a new USB device the
             // page can't open unpicked, and a minute later was reported as "no reply".

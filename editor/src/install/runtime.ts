@@ -9,7 +9,7 @@
 import { explainInstallFailure, type Advice } from "../app/board-diagnosis.js";
 import { isRomUsbBootloader } from "./catalogue.js";
 import { signalsAfterOpen } from "../definitions/usb-connections.js";
-import { CATCH_STEP, ENTER_STEP, RawReplError, boardMachine, catchPrompt, classifyReply, installRuntime, isFrozenImage, type ClosableLink } from "../raw-repl/raw-repl.js";
+import { CATCH_STEP, ENTER_STEP, PORT_BUSY_ERROR, RawReplError, boardMachine, catchPrompt, classifyReply, installRuntime, isFrozenImage, type ClosableLink } from "../raw-repl/raw-repl.js";
 import { frozenInstall, fullInstall, type RuntimeSources } from "../raw-repl/runtime-files.js";
 import { openSerialLink, type SerialPortLike } from "../raw-repl/web-serial-link.js";
 import { frameLine } from "../protocol/transport.js";
@@ -31,21 +31,29 @@ const CATCH_TIMEOUT_MS = 60_000;
 /** The runtime's files, written by the build beside the pages (vite.config.ts's runtimeSources()). Fetched when an
  * install starts, so the server log shows each one (docs/working-notes/count-boards-reached-briefing.md). */
 const RUNTIME_SOURCES_PATH = "/runtime/runtime-sources.json";
+/** How long the runtime download may take, body included. */
+const FETCH_TIMEOUT_MS = 30_000;
 
 /** The runtime's files, as the site has them now. Throws with a line for the user, as the install page's fetchImage
  * does. A tab older than the site (a release went out while it was open) would stamp the board with the wrong build
  * SHA, so it stops and asks for a reload. */
 async function fetchRuntimeSources(): Promise<RuntimeSources> {
+  // Bounded, body included: a download that stalls sat at "Downloading the runtime…" with nothing more said
+  // (2026-12-09, a dev server; a flaky connection would do the same).
+  const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
   let res: Response;
+  let text: string;
   try {
-    res = await fetch(RUNTIME_SOURCES_PATH, { cache: "no-cache" });
+    res = await fetch(RUNTIME_SOURCES_PATH, { cache: "no-cache", signal });
+    text = res.ok ? await res.text() : "";
   } catch (err) {
-    throw new Error(`Couldn't download the runtime (${err instanceof Error ? err.message : String(err)}). Check the connection and try again.`);
+    const why = err instanceof Error && err.name === "TimeoutError" ? `no answer in ${FETCH_TIMEOUT_MS / 1000} s` : err instanceof Error ? err.message : String(err);
+    throw new Error(`Couldn't download the runtime (${why}). Check the connection, reload the page and try again.`);
   }
   if (!res.ok) throw new Error(`The runtime isn't on this site (HTTP ${res.status}). Please report it.`);
   let body: RuntimeSources & { buildSha?: string | null };
   try {
-    body = (await res.json()) as RuntimeSources & { buildSha?: string | null };
+    body = JSON.parse(text) as RuntimeSources & { buildSha?: string | null };
   } catch (err) {
     throw new Error(`The runtime file on this site is damaged (${err instanceof Error ? err.message : String(err)}). Please report it.`);
   }
@@ -109,6 +117,10 @@ function opener(port: SerialPortLike): () => Promise<ClosableLink> {
         } catch {
           // try the next one
         }
+      }
+      // Still plugged in and still refusing: another program has it, which waiting won't change.
+      if ((port as { connected?: boolean }).connected === true && !(first instanceof Error && first.name === "InvalidStateError")) {
+        throw Object.assign(new Error(first instanceof Error ? first.message : String(first)), { name: PORT_BUSY_ERROR });
       }
       throw first;
     }

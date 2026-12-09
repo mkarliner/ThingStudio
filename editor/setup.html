@@ -65,6 +65,7 @@
   <div class="choices">
     <button id="kindEsp" class="primary">ESP32 family</button>
     <button id="kindUf2">Raspberry Pi Pico, or nRF52</button>
+    <button id="kindOther">Something else</button>
   </div>
 
   <section id="esp" class="panel" hidden>
@@ -109,6 +110,16 @@
     <p id="failDialogDoc" hidden></p>
     <div class="choices">
       <button id="failDialogClose" class="primary">OK</button>
+    </div>
+  </dialog>
+  <dialog id="otherDialog" aria-labelledby="otherDialogTitle">
+    <h2 id="otherDialogTitle">Another kind of board</h2>
+    <p>ThingStudio can't write MicroPython onto this board itself. Install it with the instructions for your board at
+      <a href="https://micropython.org/download/" target="_blank" rel="noopener">micropython.org/download</a>, then
+      come back here and click <strong>Install runtime</strong>.</p>
+    <p>A board that already runs MicroPython needs only Install runtime.</p>
+    <div class="choices">
+      <button id="otherDialogClose" class="primary">OK</button>
     </div>
   </dialog>
   <dialog id="nextDialog" aria-labelledby="nextDialogTitle">

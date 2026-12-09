@@ -9,6 +9,8 @@ import {
   ENTER_STEP,
   RawReplError,
   catchPrompt,
+  PORT_BUSY_ERROR,
+  OPEN_STEP,
   classifyReply,
   enterRawRepl,
   execRaw,
@@ -202,6 +204,20 @@ describe("catching a prompt", () => {
     const link = await catchPrompt(async () => (opens++ === 0 ? gone : back), Date.now() + 2000, () => undefined);
     expect(link).toBe(back);
     expect(opens).toBe(2);
+  });
+
+  it("stops at once when a plugged-in port won't open, saying another program may have it", async () => {
+    const started = Date.now();
+    let opens = 0;
+    const busy = async (): Promise<ClosableLink> => {
+      opens += 1;
+      throw Object.assign(new Error("Failed to open serial port."), { name: PORT_BUSY_ERROR });
+    };
+    const err = await catchPrompt(busy, Date.now() + 60_000, () => undefined).catch((e) => e);
+    expect(err.step).toBe(OPEN_STEP);
+    expect(err.message).toContain("Close anything else using it");
+    expect(opens).toBe(1);
+    expect(Date.now() - started).toBeLessThan(1000);
   });
 
   it("gives up at the deadline, names the step, and closes the port", async () => {

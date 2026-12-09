@@ -28,6 +28,8 @@ Web = Chrome on macOS, web.thingstudio.net 0.16.1. App = backend from the repo a
 | C (Freenove S3) | Lines vs output | the runtime answers under all four DTR/RTS states; no state resets it. The native row (DTR high, RTS low) holds | |
 | C | Install, connect | | install 23 s (stock MicroPython, whole runtime), connect HELLO 0.5 s. A connect straight after the install's reset meets the port mid-swap ("Device not configured") |
 | C | Flash (App, new dialog) | | every other esptool run failed: the reset into download mode swaps the USB device (4001 → 1001) under esptool. Fixed: a kind C port is put into download mode first, then waited for; detect leaves the chip there for Write. Detect 5 s, write ~20 s |
+| C | Web install | Install runtime 6 s (17 files, precompiled), once the board answered. Before that, 60 s of "no reply": the runtime had hung when the backend was killed holding the port; a power cycle cleared it | |
+| C | Port busy (web) | page used to wait 60 s before "Close anything else using it"; now at once (a plugged-in port that won't open is busy) | |
 | A | Web rerun after the fix | Install runtime 1.3 s, no reset press; connect, HELLO 3.8 s (the open resets the board). A false "[no HELLO] Runtime still starting" at 3 s: the wait was shorter than the boot. Fixed: a board seen booting gets 8 s more | install 1.6 s, connect HELLO 4 s |
 | B (C5 native) | Lines vs output | REPL answers under all four DTR/RTS states (pyserial, 2026-12-09); opening with DTR low resets the chip, with DTR high it doesn't | |
 | B | 6 Install, connect | | after the fix: install 0.3 s on a running listener; connect, HELLO in 0.2 s |

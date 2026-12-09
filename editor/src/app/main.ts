@@ -2904,7 +2904,7 @@ if (__DEMO__ && CAN_REACH_BOARD) {
 // chip, confirm the erase, write with a percentage, then Install runtime. Every build, version, file and option stays
 // in the advanced dialog, one button away.
 
-let flKind: "esp" | "uf2" = "esp";
+let flKind: "esp" | "uf2" | "other" = "esp";
 let flDetected: { port: string; family: string } | null = null;
 let flBusy = false;
 let flDonePort = "";
@@ -2957,14 +2957,21 @@ async function flFillTargets(selectId: string, transport: "serial" | "volume"): 
   flUpdateWrite();
 }
 
-function flChoose(kind: "esp" | "uf2"): void {
+function flChoose(kind: "esp" | "uf2" | "other"): void {
   flKind = kind;
   el("flEsp").hidden = kind !== "esp";
   el("flUf2").hidden = kind !== "uf2";
+  // Anything else that runs MicroPython: this dialog can't write it, so it says where to get MicroPython and to come
+  // back for the runtime (Mike, 2026-12-09).
+  el("flOther").hidden = kind !== "other";
+  el<HTMLButtonElement>("flWrite").hidden = kind === "other";
   el("flKindEsp").classList.toggle("chosen", kind === "esp");
   el("flKindUf2").classList.toggle("chosen", kind === "uf2");
+  el("flKindOther").classList.toggle("chosen", kind === "other");
   flStatus("");
-  if (kind === "uf2") {
+  if (kind === "other") {
+    // nothing to list
+  } else if (kind === "uf2") {
     const select = el<HTMLSelectElement>("flUf2Image");
     select.innerHTML = "";
     for (const image of flImages("uf2")) select.add(new Option(image.label, image.value));
@@ -3048,6 +3055,7 @@ async function flConnect(): Promise<void> {
 }
 
 async function flWrite(): Promise<void> {
+  if (flKind === "other") return;
   const esp = flKind === "esp";
   const image = flImages(flKind).find((item) => item.value === el<HTMLSelectElement>(esp ? "flImage" : "flUf2Image").value);
   const target = esp ? flDetected?.port ?? "" : el<HTMLSelectElement>("flDrive").value;
@@ -3113,6 +3121,7 @@ async function flWrite(): Promise<void> {
 if (!__DEMO__) {
   el("flKindEsp").addEventListener("click", () => flChoose("esp"));
   el("flKindUf2").addEventListener("click", () => flChoose("uf2"));
+  el("flKindOther").addEventListener("click", () => flChoose("other"));
   el("flRefresh").addEventListener("click", () => void flFillTargets("flPort", "serial"));
   el("flRefreshDrives").addEventListener("click", () => void flFillTargets("flDrive", "volume"));
   el("flPort").addEventListener("change", () => {

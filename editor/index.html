@@ -501,7 +501,14 @@
     <div class="choices">
       <button id="flKindEsp" type="button">ESP32 family</button>
       <button id="flKindUf2" type="button">Raspberry Pi Pico, or nRF52</button>
+      <button id="flKindOther" type="button">Something else</button>
     </div>
+    <section id="flOther" hidden>
+      <p>ThingStudio can't write MicroPython onto this board itself. Install it with the instructions for your board
+        at <a href="https://micropython.org/download/" target="_blank" rel="noopener">micropython.org/download</a>,
+        then come back and choose <strong>Tools → Install runtime…</strong>. A board that already runs MicroPython
+        needs only that.</p>
+    </section>
     <section id="flEsp">
       <p>Plug the board in, pick its port and click Connect. If Connect fails, unplug the board and plug it back in;
         if that doesn't work, hold BOOT, tap RESET, release BOOT, and try again.</p>

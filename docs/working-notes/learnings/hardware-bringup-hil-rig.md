@@ -322,3 +322,19 @@ committed -- if this VM stays in the loop, `install.sh` should grow the same sin
   (FAQ entry). Also seen the same day: a running BLE flow on the C3 left 6 KB of ESP-IDF heap and ~30 KB of
   MicroPython heap, too little to receive a changed 14 KB `ts_ble` (MemoryError on a 6.8 KB piece); Remove flow +
   power cycle first. Splitting `ts_ble` into parts is the follow-up.
+
+## Serial line states by connection kind (2026-12-09, first-ten-minutes work)
+
+- **Bridge, RTS→EN directly (ESP32-C5-340X, CH340E):** every host raises RTS on open (Chrome, Firefox, pyserial),
+  which holds the chip in reset until something lowers it. Opening also resets the board once on macOS whatever
+  DTR/RTS are set to beforehand (the driver pulses them). Fixed in both transports: `usb-connections.json`.
+- **USB-Serial/JTAG (C5 native socket, 303A:1001):** output under all four DTR/RTS states; opening with DTR low
+  resets the chip, with DTR high it doesn't.
+- **TinyUSB under MicroPython (Freenove S3, 303A:4001):** output under all four states, no reset. esptool's reset
+  into download mode swaps the USB device to the ROM's 303A:1001 under the same port name, so that esptool run
+  loses the port; the next one works. Backend `enter_download_mode()` does the first run on purpose.
+- **A TinyUSB board can hang when its host dies with the port open:** killing the backend while it held the
+  Freenove's port left the runtime answering nothing, to any opener, until a power cycle. Users get the same
+  advice the page already gives (reset, or unplug and replug).
+- **macOS lets two processes open one serial port** and splits the bytes between them: the second opener sees
+  garbage or nothing, never "busy". `lsof /dev/cu.…` names the holder.

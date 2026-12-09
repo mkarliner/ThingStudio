@@ -31,6 +31,10 @@ Writing a new image erases everything on the board.
 3. Drag the file onto the drive. The board restarts by itself.
 4. Click **Install runtime** and pick the board's port.
 
+**Something else** (STM32, SAMD, or any other board that runs MicroPython): install MicroPython with the
+instructions for your board at [micropython.org/download](https://micropython.org/download/), then come back and
+click **Install runtime**.
+
 A board that already runs MicroPython needs only **Install runtime**.
 
 ## Use the editor

@@ -177,6 +177,15 @@ function choose(kind: "esp" | "uf2"): void {
 }
 el("kindEsp").addEventListener("click", () => choose("esp"));
 el("kindUf2").addEventListener("click", () => choose("uf2"));
+// Anything else that runs MicroPython (STM32, SAMD, ...): this page can't write it, so say where to get MicroPython
+// and to come back for the runtime, instead of leaving the user to find a line at the foot of the page (Mike,
+// 2026-12-09). Install runtime below works on any MicroPython board.
+const otherDialog = el<HTMLDialogElement>("otherDialog");
+el("otherDialogClose").addEventListener("click", () => {
+  otherDialog.close();
+  el("runtime").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+el("kindOther").addEventListener("click", () => otherDialog.showModal());
 
 // --- ESP32: Web Serial and esptool-js -------------------------------------------------------------------------
 

@@ -43,6 +43,9 @@ If Connect fails, unplug the board and plug it back in. If that doesn't work, ho
 **Tools → Install firmware…**, click **Raspberry Pi Pico, or nRF52**, pick the drive and the image, and click
 **Write it**. The board restarts as a serial port: pick it, then **Tools → Install runtime…**.
 
+**Something else:** the dialog can't write it. Install MicroPython with the instructions for your board at
+[micropython.org/download](https://micropython.org/download/), then choose **Tools → Install runtime…**.
+
 **Advanced…** opens the full dialog: every build and version, your own image file, the address, the speed, and
 whether to erase first. It shows each line the tool prints.
 
