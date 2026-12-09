@@ -4073,6 +4073,8 @@ was installed with. The line under <strong>Version</strong> says which.</p>
 <p><strong>Raspberry Pi Pico, or nRF52:</strong> hold <strong>BOOTSEL</strong> while you plug the board in (double-tap reset on an nRF52), choose
 <strong>Tools → Install firmware…</strong>, click <strong>Raspberry Pi Pico, or nRF52</strong>, pick the drive and the image, and click
 <strong>Write it</strong>. The board restarts as a serial port: pick it, then <strong>Tools → Install runtime…</strong>.</p>
+<p><strong>Something else:</strong> the dialog can't write it. Install MicroPython with the instructions for your board at
+<a href="https://micropython.org/download/">micropython.org/download</a>, then choose <strong>Tools → Install runtime…</strong>.</p>
 <p><strong>Advanced…</strong> opens the full dialog: every build and version, your own image file, the address, the speed, and
 whether to erase first. It shows each line the tool prints.</p>
 <p>The <strong>Build</strong> matters for the heap as much as for compatibility: an ESP32 with extra PSRAM wants
