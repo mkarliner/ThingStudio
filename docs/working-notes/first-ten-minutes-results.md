@@ -7,6 +7,7 @@ Status: in progress, 2026-12-08. Results for `first-ten-minutes-briefing.md`; ho
 
 | Board | Kind | USB ids | USB serial number | Reset wiring |
 |---|---|---|---|---|
+| CYD (ESP32-2432S028) | A, bridge | 1A86:7523 (CH340) | none | usual two-transistor auto-reset |
 | ESP32-C5-340X (C5-KITC-A V1.2), UART socket | A, bridge | 1A86:7523 (CH340E) | none | RTS drives EN directly; BOOT not wired (board notes) |
 | Same board, native socket | B, USB-Serial/JTAG | 303A:1001 | MAC address | the peripheral's own reset logic |
 | Freenove ESP32-S3 4" display (FNK0104S) | C, TinyUSB under MicroPython | 303A:4001 (ROM: 303A:1001, same port name) | yes | esptool's reset via the CDC lines |
@@ -30,8 +31,11 @@ Web = Chrome on macOS, web.thingstudio.net 0.16.1. App = backend from the repo a
 | C | Flash (App, new dialog) | | every other esptool run failed: the reset into download mode swaps the USB device (4001 → 1001) under esptool. Fixed: a kind C port is put into download mode first, then waited for; detect leaves the chip there for Write. Detect 5 s, write ~20 s |
 | C | Web install | Install runtime 6 s (17 files, precompiled), once the board answered. Before that, 60 s of "no reply": the runtime had hung when the backend was killed holding the port; a power cycle cleared it | |
 | C | Port busy (web) | page used to wait 60 s before "Close anything else using it"; now at once (a plugged-in port that won't open is busy) | |
+| A (CYD, CH340, two-transistor circuit) | Lines vs output | only RTS high + DTR low resets it (the usual circuit's reset state); both high (what hosts set on open) is harmless, which is why the CYD never showed the C5's hold; both low (our bridge setting) is idle on both circuits | |
+| A (CYD) | Install, connect | web install OK, but "The board is restarting." as the last line read as hung (Mike): now "Done: … The board restarts by itself; nothing more to do here." Connect: chip found by signals alone (ESP32-D0WD-V3) | install OK, connect HELLO 0.7 s, flow resumed |
 | D (Pico, UF2) | Flash (App) | | first try wrote the Seeed XIAO nRF52840 image (listed first; the Pico ignored it) and reported success. Fixed: images matched to the drive through processor `flash.uf2BoardIds`; a drive still mounted 15 s after the copy is a failure; non-bootloader drives (a Time Machine disk was first in the list) refused. Second try: written, new port found, Install runtime offered |
 | D | Files across a UF2 write | | a UF2 write keeps the board's files: the old runtime and any flow survive. The "erases everything" wording was wrong for UF2 boards; fixed on both pages and in the docs |
+| D | Web install, connect | Install runtime 5 s on a running runtime (stopped in 0.1 s, no reset); editor connect, HELLO 0.3 s. First console line garbled (boot line + half a frame), the known first-line-after-restart quirk | |
 | D | Lines vs output | the runtime answers under all four DTR/RTS states (MicroPython 1.29 rp2) | connect, HELLO 0.3 s |
 | A | Web rerun after the fix | Install runtime 1.3 s, no reset press; connect, HELLO 3.8 s (the open resets the board). A false "[no HELLO] Runtime still starting" at 3 s: the wait was shorter than the boot. Fixed: a board seen booting gets 8 s more | install 1.6 s, connect HELLO 4 s |
 | B (C5 native) | Lines vs output | REPL answers under all four DTR/RTS states (pyserial, 2026-12-09); opening with DTR low resets the chip, with DTR high it doesn't | |

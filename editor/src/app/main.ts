@@ -3486,7 +3486,7 @@ async function installRuntimeInBrowser(): Promise<void> {
     showFailure("Install runtime failed", advice);
     return;
   }
-  logLine(`[install runtime OK] on ${result.machine ?? "the board"}. It's restarting: click "Connect" and pick its port.`, "ok");
+  logLine(`[install runtime OK] on ${result.machine ?? "the board"}. Done: it restarts by itself. Click "Connect" and pick its port.`, "ok");
 }
 
 if (CAN_REACH_BOARD) {
@@ -3552,7 +3552,7 @@ if (CAN_REACH_BOARD) {
     // either. The board is rebooting into the newly-installed listener as
     // this line prints; "⟳ ports" may need a moment before the port
     // reappears if the OS re-enumerates the device.
-    logLine('[install runtime OK] board restarting. Click "Connect" (⟳ the port list if it\'s missing).', "ok");
+    logLine('[install runtime OK] Done: the board restarts by itself. Click "Connect" (⟳ the port list if it\'s missing).', "ok");
   }));
 
   el("btnConnect").addEventListener("click", async () => {

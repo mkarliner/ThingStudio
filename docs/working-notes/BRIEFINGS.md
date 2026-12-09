@@ -8,6 +8,9 @@ To pick the next piece of work, start from `BACKLOG.md` (one row per scoped init
 
 ## Live — active handoffs and open threads
 
+- `first-ten-minutes-fixes-landed-briefing.md` — 2026-12-09 — fixes landed and tested on five boards (all
+  connection kinds, both transports): line states by kind, App flash dialog with chip detection, UF2 matching,
+  failure popups, addressable LEDs; release 0.17.0. What's still open, and the commands that worked.
 - `first-ten-minutes-briefing.md` — 2026-12-08 — newcomer path on real boards, both transports (Web and App):
   map bootloader entry/exit by USB connection kind, act on it generically, fail well in a popup; ts-rig on the
   Mac mini. Supersedes `install-matrix-briefing.md`.

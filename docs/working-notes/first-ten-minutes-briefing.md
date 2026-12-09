@@ -236,3 +236,4 @@ Written away from the desk; no hardware run yet. Before phase 1:
 - 2026-12-08: housekeeping done (install-matrix marked superseded, `BRIEFINGS.md`, rig-scoping amended, rules in
   `decisions/first-ten-minutes-boards.md` including the failure popup). Phase 1 write-up:
   `first-ten-minutes-drivers.md`, waiting on Mike's four decisions. Rig holds only kitchen-sink (kind A, CH343).
+- 2026-12-09: fixes landed and tested on five boards; see `first-ten-minutes-fixes-landed-briefing.md`.
