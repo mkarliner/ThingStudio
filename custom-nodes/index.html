@@ -4423,6 +4423,10 @@ the node is selected:</p>
   claim the pin, so two nodes can't quietly set the same pin up two ways. A
   <code>pin</code> without <code>pinUse</code> is just a value (checked to exist on the board) —
   use that for a bus line like SCL/SDA.</li>
+<li><strong><code>addressable</code></strong> — optional, on a <code>pin</code>: <code>true</code> when the node drives
+  addressable LEDs (WS2812, NeoPixel) there. Without it, an output on a pin
+  the board lists as an addressable LED gets a compile warning to use
+  neopixel.</li>
 <li><strong><code>target</code></strong> — a kind for a board-specific node. Its value in Python is a
   dict of the board/processor this flow is compiled for — <code>boardId</code>,
   <code>boardName</code>, <code>processorId</code>, <code>processorName</code>, <code>label</code>, <code>capabilities</code> —

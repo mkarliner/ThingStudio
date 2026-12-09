@@ -4088,16 +4088,13 @@ one image serves any board with that chip.</p>
 <h2 id="install-from-the-editor">Install from the editor</h2>
 <p>Flashing erases the board: its saved flow and all settings are gone afterwards.</p>
 <ol>
-<li>Put the board in download mode if it needs it: hold <strong>BOOT</strong> and tap <strong>RESET</strong>.</li>
-<li>Choose <strong>Tools → Install firmware…</strong>, pick <strong>Serial port</strong>, then the board's port.</li>
-<li>Set <strong>Chip family</strong> to the board's chip and <strong>Firmware</strong> to <strong>ThingStudio custom image</strong>. If there is no
-   <strong>ThingStudio custom image</strong> for the chip, no image for it has been published yet: use official MicroPython.</li>
-<li>Pick a <strong>Version</strong>. Each version listed ran on a board before it was published, and the editor checks the
-   download against its recorded SHA-256 before writing it.</li>
-<li>Click <strong>Flash</strong>. The editor writes the image at the address in the table above.</li>
-<li><a href="../connecting/">Connect</a>, then choose <strong>Tools → Install runtime…</strong>. It writes only the boot script, <code>main.py</code>:
-   the runtime is already in the image.</li>
+<li>Choose <strong>Tools → Install firmware…</strong> and click <strong>Connect</strong>. The dialog names the chip.</li>
+<li>Pick the <strong>ThingStudio</strong> image for it, listed first. If there is none, no image for that chip has been published
+   yet: use official MicroPython. The editor checks the download against its recorded SHA-256 before writing it.</li>
+<li>Tick the box and click <strong>Write it</strong>. The editor writes the image at the address in the table above.</li>
+<li>Click <strong>Install runtime</strong>. It writes only the boot script, <code>main.py</code>: the runtime is already in the image.</li>
 </ol>
+<p>For an older version, use <strong>Advanced…</strong> in the same dialog and set <strong>Firmware</strong> to <strong>ThingStudio custom image</strong>.</p>
 <h2 id="install-by-hand">Install by hand</h2>
 <p>You need <code>esptool</code> and <code>mpremote</code> on the computer: <code>pip install esptool mpremote</code>.</p>
 <p>Each image is attached to the ThingStudio release it was published with. On the

@@ -4489,7 +4489,10 @@ what the board sent instead, and what to do:</p>
 Freenove ESP32-S3 4.0" display board and the ESP32-C5 board can each take two: unplug the board, plug it back in, and
 connect again.</p>
 <h2 id="install-firmware-fails-or-lists-nothing">Install firmware… fails or lists nothing</h2>
-<p><strong>Tools → Install firmware…</strong> writes MicroPython onto a board in its bootloader. Each refusal names the step:</p>
+<p><strong>Tools → Install firmware…</strong> writes MicroPython onto a board. <strong>Connect</strong> asks the chip what it is first. If
+Connect says the board didn't answer as an ESP32 bootloader, unplug it and plug it back in; if that fails, hold
+<strong>BOOT</strong>, tap <strong>RESET</strong>, release <strong>BOOT</strong>, and Connect again. If it says another program has the port, close it.</p>
+<p>The rest of this table is for <strong>Advanced…</strong>, the full dialog. Each refusal names the step:</p>
 <table>
 <thead>
 <tr>
