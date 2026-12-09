@@ -101,6 +101,13 @@ el("nextDialogGo").addEventListener("click", () => {
   el<HTMLButtonElement>("btnRuntime").click();
 });
 
+const doneDialog = el<HTMLDialogElement>("doneDialog");
+el("doneDialogLater").addEventListener("click", () => doneDialog.close());
+el("doneDialogGo").addEventListener("click", () => {
+  doneDialog.close();
+  location.href = "/";
+});
+
 function offerRuntime(text: string): void {
   el("nextDialogText").textContent = text;
   if (!nextDialog.open) nextDialog.showModal();
@@ -446,6 +453,10 @@ btnRuntime.addEventListener("click", async () => {
       "ok",
     );
     showNextLink("Next: ", "open the editor", "/", " and click Connect.");
+    // The last step of this page, said where it can't be missed (Mike, 2026-12-09: "make open editor a popup
+    // after the runtime message"), as the firmware write's own next step already is.
+    el("doneDialogText").textContent = result.machine ? `The board (${result.machine}) restarts by itself.` : "The board restarts by itself.";
+    if (!doneDialog.open) doneDialog.showModal();
   } finally {
     busy = false;
     btnRuntime.disabled = !hasSerial;
