@@ -4293,6 +4293,10 @@ built-in's file, give it a new file name and <code>name</code>, and add a name i
 <td>Names for pins, shown in the properties panel. Required, can be <code>{}</code>.</td>
 </tr>
 <tr>
+<td><code>addressable</code></td>
+<td>Names from <code>pins</code> that are addressable LEDs (WS2812, NeoPixel), such as <code>["RGB_LED"]</code>. After Connect, the console points these at the <strong>neopixel</strong> node: <strong>gpio out</strong> can't light them.</td>
+</tr>
+<tr>
 <td><code>capabilities</code></td>
 <td>Hardware this board adds to its processor, such as <code>["wifi"]</code>. A board with no radio usually sets <code>wifi</code> to <code>false</code> instead.</td>
 </tr>
