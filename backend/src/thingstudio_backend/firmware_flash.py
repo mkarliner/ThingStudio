@@ -605,6 +605,10 @@ class Tool:
         raise NotImplementedError
 
 
+# esptool's own words when --chip names another chip: "This chip is ESP32-C5, not ESP32. Wrong --chip argument?"
+_WRONG_CHIP = re.compile(r"This chip is (ESP32[-\w]*), not (ESP32[-\w]*)")
+
+
 class Esptool(Tool):
     name = "esptool"
     transport = "serial"
@@ -639,6 +643,14 @@ class Esptool(Tool):
                 job.progress = min(99, int(percent.group(1)))
         code = proc.wait()
         if code != 0:
+            wrong = next((m for m in map(_WRONG_CHIP.search, job.log) if m), None)
+            if wrong:
+                # esptool checks the chip before it erases anything (2026-12-08, an ESP32-C5 flashed as an ESP32).
+                raise FirmwareError(
+                    "flash",
+                    f"This board is an {wrong.group(1)}, not an {wrong.group(2)}. Nothing was written. "
+                    f"Choose {wrong.group(1)} as the chip family and flash again.",
+                )
             raise FirmwareError("flash", f"esptool exited {code} at {job.line or 'the start'} on {target}")
 
 

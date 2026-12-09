@@ -98,6 +98,20 @@ async function flushMicrotasks() {
 }
 
 describe("WebSerialTransport", () => {
+  it("sets the lines it's given right after open", async () => {
+    const fake = makeFakePort();
+    const calls: unknown[] = [];
+    const port = Object.assign(fake.port, {
+      async setSignals(s: unknown) {
+        calls.push(s);
+      },
+    });
+    const transport = new WebSerialTransport();
+    await transport.connect(port, undefined, { dataTerminalReady: false, requestToSend: false });
+    expect(calls).toEqual([{ dataTerminalReady: false, requestToSend: false }]);
+    await transport.disconnect();
+  });
+
   it("decodes a base64/line-wrapped frame into the right message", async () => {
     const fake = makeFakePort();
     const messages: Message[] = [];

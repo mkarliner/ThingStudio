@@ -24,8 +24,11 @@ import {
   installBuilds,
   installFamilies,
   nextStepLine,
+  pickerFailureLine,
+  writeFailureLine,
   type InstallBuild,
 } from "./catalogue.js";
+import type { DocLink } from "../app/board-diagnosis.js";
 
 /** esptool-js talks to the ROM at 115200, then switches up for the write. 460800 is what the installed editor's
  * esptool uses for the same chips (processor descriptors' flash recipes, 2026-10-25). */
@@ -55,6 +58,36 @@ function say(text: string, cls: "" | "ok" | "err" | "warn" = ""): void {
 function showNext(text: string): void {
   next.textContent = text;
   next.hidden = false;
+}
+
+/** A first-ten-minutes failure: the status line and the console get it, and a dismissable dialog says it where it
+ * can't be missed (decisions/first-ten-minutes-boards.md, 2026-12-08). */
+const failDialog = el<HTMLDialogElement>("failDialog");
+el("failDialogClose").addEventListener("click", () => failDialog.close());
+
+function fail(title: string, text: string, doc?: DocLink, raw?: string): void {
+  say(`${title}. ${text}${raw ? ` (${raw})` : ""}${doc ? ` See “${doc.label}” in the docs.` : ""}`, "err");
+  el("failDialogTitle").textContent = title;
+  el("failDialogText").textContent = text;
+  const docLine = el("failDialogDoc");
+  docLine.hidden = !doc;
+  if (doc) {
+    const a = document.createElement("a");
+    a.href = `https://docs.thingstudio.net/${doc.path}`;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = doc.label;
+    docLine.replaceChildren("Help: ", a);
+  }
+  if (nextDialog.open) nextDialog.close();
+  if (!failDialog.open) failDialog.showModal();
+}
+
+/** A progress bar with its figure beside it: at 115200 a write moves slowly enough to look stalled (Mike,
+ * 2026-12-08). */
+function setProgress(bar: HTMLProgressElement, pct: HTMLElement, value: number): void {
+  bar.value = value;
+  pct.textContent = `${value}%`;
 }
 
 /** After an ESP image is written, the runtime is the step people miss: the next-step line sits at the foot of the
@@ -159,6 +192,7 @@ const espConfirm = el<HTMLInputElement>("espConfirm");
 const btnWrite = el<HTMLButtonElement>("btnWrite");
 const btnConnect = el<HTMLButtonElement>("btnConnect");
 const espProgress = el<HTMLProgressElement>("espProgress");
+const espPct = el("espPct");
 
 /** esptool-js writes its own log here. Kept for the console, so a bug report can carry it; the page shows one line. */
 const terminal: IEspLoaderTerminal = {
@@ -196,8 +230,10 @@ btnConnect.addEventListener("click", async () => {
     let port: ConstructorParameters<typeof Transport>[0];
     try {
       port = await (navigator as unknown as { serial: { requestPort(): Promise<typeof port> } }).serial.requestPort();
-    } catch {
-      say("No port chosen. Click Connect and pick the board's port.", "warn");
+    } catch (err) {
+      const line = pickerFailureLine(err, "Connect");
+      if (line.failed) fail("Couldn't open the port list", line.text);
+      else say(line.text, "warn");
       return;
     }
     say("Talking to the chip's bootloader…");
@@ -216,7 +252,7 @@ btnConnect.addEventListener("click", async () => {
     } catch (err) {
       await transport.disconnect().catch(() => undefined);
       const ids = (port as { getInfo?(): { usbVendorId?: number; usbProductId?: number } }).getInfo?.() ?? {};
-      say(connectFailureLine(ids, errorText(err)), "err");
+      fail("No bootloader", connectFailureLine(ids, errorText(err)));
       return;
     }
     const family = familyForChipName(loader.chip.CHIP_NAME, families);
@@ -249,8 +285,8 @@ btnWrite.addEventListener("click", async () => {
   busy = true;
   btnConnect.disabled = true;
   updateWriteButton();
-  espProgress.hidden = false;
-  espProgress.value = 0;
+  el("espBar").hidden = false;
+  setProgress(espProgress, espPct, 0);
   try {
     say(`Downloading ${build.label} ${build.version}…`);
     let data: Uint8Array;
@@ -270,19 +306,17 @@ btnWrite.addEventListener("click", async () => {
         eraseAll: true,
         compress: true,
         reportProgress: (_file, written, total) => {
-          espProgress.value = total > 0 ? Math.round((written / total) * 100) : 0;
+          setProgress(espProgress, espPct, total > 0 ? Math.round((written / total) * 100) : 0);
         },
       });
     } catch (err) {
-      say(
-        `Write failed at ${espProgress.value}% (${errorText(err)}). The board has no working image now: Connect and write it again. If it fails at the same place, try another USB cable or port.`,
-        "err",
-      );
+      const connected = (s.transport.device as { connected?: boolean }).connected;
+      fail("Write failed", writeFailureLine(espProgress.value, errorText(err), connected));
       await closeSession();
       el("espChosen").hidden = true;
       return;
     }
-    espProgress.value = 100;
+    setProgress(espProgress, espPct, 100);
     try {
       await s.loader.after("hard_reset");
     } catch {
@@ -365,6 +399,7 @@ el("btnDownload").addEventListener("click", async () => {
 
 const btnRuntime = el<HTMLButtonElement>("btnRuntime");
 const rtProgress = el<HTMLProgressElement>("rtProgress");
+const rtPct = el("rtPct");
 btnRuntime.disabled = !hasSerial;
 
 btnRuntime.addEventListener("click", async () => {
@@ -378,19 +413,20 @@ btnRuntime.addEventListener("click", async () => {
     let port: ConstructorParameters<typeof Transport>[0];
     try {
       port = await (navigator as unknown as { serial: { requestPort(): Promise<typeof port> } }).serial.requestPort();
-    } catch {
-      say("No port chosen. Click Install runtime and pick the board's port.", "warn");
+    } catch (err) {
+      const line = pickerFailureLine(err, "Install runtime");
+      if (line.failed) fail("Couldn't open the port list", line.text);
+      else say(line.text, "warn");
       return;
     }
     await closeSession();
     el("espChosen").hidden = true;
-    rtProgress.hidden = false;
-    rtProgress.value = 0;
+    el("rtBar").hidden = false;
+    setProgress(rtProgress, rtPct, 0);
     say("Stopping the board…");
-    const result = await installRuntimeOn(port, (text) => say(text), (pct) => (rtProgress.value = pct));
+    const result = await installRuntimeOn(port, (text) => say(text), (pct) => setProgress(rtProgress, rtPct, pct));
     if (!result.ok) {
-      const docs = result.advice?.doc ? ` See “${result.advice.doc.label}” in the docs.` : "";
-      say(`Install runtime failed. ${result.advice?.text ?? ""}${docs}`, "err");
+      fail("Install runtime failed", result.advice?.text ?? "Unknown failure.", result.advice?.doc, result.advice?.raw);
       return;
     }
     // One plain line either way (Mike, 2026-11-18: "Runtime ready" read as ambiguous). How it was done goes second.

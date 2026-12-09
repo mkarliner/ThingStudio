@@ -1,0 +1,14 @@
+{
+  "about": "How each kind of USB serial connection is handled, by USB ids only, never by board name (decisions/first-ten-minutes-boards.md). Read by the editor (usb-connections.ts) and the backend (usb_connections.py).",
+  "kinds": {
+    "bridge": {
+      "about": "A USB-UART bridge chip. Both lines low after opening: the idle state of both auto-reset circuits. A port opens with RTS high, which holds a board in reset where RTS drives EN directly.",
+      "vendorIds": ["0x1a86", "0x10c4", "0x0403", "0x067b"],
+      "afterOpen": { "dtr": false, "rts": false }
+    },
+    "native": {
+      "about": "Anything else: the chip's own USB (USB-Serial/JTAG, TinyUSB CDC) or a vendor we don't know. RTS low so nothing is held in reset; DTR high, which TinyUSB CDC reads as a terminal being there (without it, output can be dropped) and which opens USB-Serial/JTAG without resetting the chip.",
+      "afterOpen": { "dtr": true, "rts": false }
+    }
+  }
+}

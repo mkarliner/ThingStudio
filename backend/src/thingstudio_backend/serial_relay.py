@@ -16,14 +16,10 @@
 #     in a structured SerialRelayError naming the port, and surfaces to the
 #     caller -- it never propagates as a bare, unattributed exception, and it
 #     never wedges the relay or crashes the backend process.
-#   - DTR/RTS handling on port open is exposed as explicit, optional
-#     parameters rather than silently trusting pyserial's default Serial()
-#     open behavior, which auto-resets some dev boards. What the *correct*
-#     default is per target board is NOT decided here -- that's a real
-#     hands-on check per board, flagged in the design note as something to
-#     verify on hardware, not something to get right from documentation
-#     alone. Defaults here deliberately leave pyserial's own behavior alone
-#     (dtr=None/rts=None means "don't touch it") until that check happens.
+#   - DTR/RTS after open are explicit, optional parameters rather than
+#     pyserial's default (both raised), which holds a board in reset where
+#     RTS drives EN. The caller decides them by connection kind
+#     (usb_connections.py, 2026-12-08); None means "don't touch it".
 
 from __future__ import annotations
 
@@ -118,18 +114,18 @@ class SerialConnection:
     async def open(self) -> None:
         def _open() -> serial.Serial:
             # dsrdtr left at pyserial's default; dtr/rts only touched if the
-            # caller explicitly asked -- see module docstring on why the
-            # correct per-board default isn't decided here.
+            # caller asked (module header). RTS first: lowering it releases EN
+            # before DTR changes.
             ser = serial.Serial(
                 self.port,
                 baudrate=self._baudrate,
                 timeout=_READ_POLL_TIMEOUT_SECONDS,
                 write_timeout=_WRITE_TIMEOUT_SECONDS,
             )
-            if self._dtr is not None:
-                ser.dtr = self._dtr
             if self._rts is not None:
                 ser.rts = self._rts
+            if self._dtr is not None:
+                ser.dtr = self._dtr
             return ser
 
         try:

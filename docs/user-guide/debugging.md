@@ -98,7 +98,7 @@ what the board sent instead, and what to do:
 
 | Console says | What to do |
 | --- | --- |
-| Nothing came back | Usually no MicroPython. [Install MicroPython](installing-micropython.md). If it's there, press reset, then **Tools → Check status**. |
+| Nothing came back | Press reset, then **Tools → Check status**. Still nothing: the board may have no MicroPython yet. [Install MicroPython](installing-micropython.md). Also close any other program using the port: on a Mac it can share the port and take part of the reply. |
 | MicroPython but no ThingStudio runtime | **Tools → Install runtime…**. |
 | MicroPython replied but didn't enter install mode | Press reset and install again. |
 | Board is in its bootloader | An ESP32 in download mode. Press reset, not BOOT. If it repeats, install MicroPython. |
@@ -139,6 +139,7 @@ connect again.
 | choose the chip family, so esptool knows which chip and address to use | A file on its own doesn't say which chip it is for. Pick the family; if the image is the reason, the editor reads it out of the file. |
 | The board doesn't start after flashing, or its serial output repeats `invalid header` | The address or the family was wrong: `0x1000` for an ESP32 or ESP32-S2, `0x2000` for an ESP32-C5, `0` for an ESP32-S3, C3, C6 or ESP8266, and `0` for a [ThingStudio custom image](custom-firmware.md) on a classic ESP32. A board maker's manual may give another address for its own demo images; for MicroPython, use these. Thonny can't write a C5 at `0x2000` ([Install MicroPython](installing-micropython.md#without-a-terminal-thonny)). Flash again with the right family; the board is recoverable. |
 | esptool is not installed on this machine | The backend's Python has no `esptool`: `pip install esptool`, then restart ThingStudio. |
+| This board is an ESP32-C5, not an ESP32 (or another pair) | The chip family doesn't match the board. Nothing was written. Pick the family the message names and flash again. |
 | esptool exited N at … on PORT | The write stopped; the dialog's log has the tool's own lines. Check the cable and the bootloader mode, and retry. In **Install options**, try a slower speed, or tick **Disable the stub loader**. |
 | the flash did not finish within … | The tool stopped answering. Unplug and replug the board, then flash again. |
 

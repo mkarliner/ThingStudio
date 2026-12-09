@@ -79,6 +79,7 @@ from .raw_repl import ENTER_STEP, RawReplError, classify_reply
 from .board_recovery import CATCH_STEP
 from .runtime_installer import RuntimeInstaller
 from .serial_relay import SerialConnection, SerialRelayError, list_ports
+from .usb_connections import Signals, apply_signals, signals_after_open
 from .tcp_relay import DEFAULT_PORT as DEFAULT_TCP_PORT
 from .tcp_relay import DiscoveryResult, PasswordLookup, TcpConnection, TcpRelayError, scan
 
@@ -145,6 +146,14 @@ def _decode_compiled(value: object) -> tuple[dict[str, bytes] | None, str | None
     return out, None
 
 
+# The listener's STOP_TO_PROMPT, one F64 line, a newline first so the Ctrl-C before it can't spoil the frame. The
+# frame is fixed (no fields): interfaces/protocol/vectors/messages.json "STOP_TO_PROMPT-18", checked by
+# test_ask_listener_to_stop_is_the_spec_frame. Sent by Install runtime after each Ctrl-C, as the install page does: a
+# running listener ignores Ctrl-C, and a board not reset by opening its port would otherwise wait for a hand on reset.
+STOP_TO_PROMPT_FRAME = bytes.fromhex("00020da0")
+ASK_LISTENER_TO_STOP = b"\n" + encode_f64_line(STOP_TO_PROMPT_FRAME)
+
+
 class ConnectionSession:
     """Per-WebSocket-connection state: at most one open serial port at a time,
     matching this backend's one-backend-one-device v1 scope."""
@@ -158,8 +167,11 @@ class ConnectionSession:
         tcp_connection_factory: Callable[..., TcpConnection] = TcpConnection,
         password_lookup: PasswordLookup | None = None,
         discover_fn: Callable[[], DiscoveryResult | list] = scan,
+        signals_fn: Callable[[str], Signals] = signals_after_open,
     ) -> None:
         self._ws = ws
+        # DTR/RTS to set right after opening a port, by its connection kind (usb_connections.py).
+        self._signals_fn = signals_fn
         self._tcp_connection_factory = tcp_connection_factory
         self._password_lookup = password_lookup
         self._discover_fn = discover_fn
@@ -229,7 +241,8 @@ class ConnectionSession:
         if self._serial is not None:
             await self._disconnect()
 
-        conn = self._serial_connection_factory(port, baudrate=baudrate)
+        signals = self._signals_fn(port)
+        conn = self._serial_connection_factory(port, baudrate=baudrate, dtr=signals.dtr, rts=signals.rts)
         try:
             await conn.open()
         except SerialRelayError as exc:
@@ -337,13 +350,17 @@ class ConnectionSession:
             payload = json.dumps({"type": "install_runtime_status", "text": text})
             asyncio.run_coroutine_threadsafe(self._send_quietly(payload), loop)
 
+        signals = self._signals_fn(port)
+
         def _open_raw():
-            return self._raw_port_factory(
+            raw = self._raw_port_factory(
                 port,
                 baudrate=baudrate,
                 timeout=_INSTALL_READ_POLL_TIMEOUT_SECONDS,
                 write_timeout=_INSTALL_WRITE_TIMEOUT_SECONDS,
             )
+            apply_signals(raw, signals)
+            return raw
 
         def _run_install() -> None:
             # Runs entirely inside asyncio.to_thread() below -- raw_repl.py is deliberately
@@ -362,7 +379,7 @@ class ConnectionSession:
             # port opens, so wait for a prompt the same way Remove flow does (2026-09-24, Mike: Pico
             # installs failed with "last seen: b''" until power-cycled).
             raw_port = board_recovery.catch_prompt(
-                _open_for_catch, time.monotonic() + _INSTALL_CATCH_TIMEOUT_SECONDS, _on_status
+                _open_for_catch, time.monotonic() + _INSTALL_CATCH_TIMEOUT_SECONDS, _on_status, ASK_LISTENER_TO_STOP
             )
             try:
                 self._runtime_installer.install(raw_port, on_progress=_on_progress, compiled=compiled)
@@ -441,13 +458,17 @@ class ConnectionSession:
             payload = json.dumps({"type": "remove_flow_status", "text": text})
             asyncio.run_coroutine_threadsafe(self._send_quietly(payload), loop)
 
+        signals = self._signals_fn(port)
+
         def _open():
-            return self._raw_port_factory(
+            raw = self._raw_port_factory(
                 port,
                 baudrate=baudrate,
                 timeout=_INSTALL_READ_POLL_TIMEOUT_SECONDS,
                 write_timeout=_INSTALL_WRITE_TIMEOUT_SECONDS,
             )
+            apply_signals(raw, signals)
+            return raw
 
         try:
             await asyncio.to_thread(board_recovery.remove_flow, _open, _REMOVE_FLOW_TIMEOUT_SECONDS, _on_status)

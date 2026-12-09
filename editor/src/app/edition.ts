@@ -5,7 +5,8 @@
 // task 1). Whether there is a backend is fixed when the editor is built: the installed editor has one, the online
 // build (`vite build --mode demo`, __DEMO__) doesn't. Whether the page can reach a board is decided when it loads:
 // the installed editor always can (through the backend); the online one can when the browser has Web Serial
-// (Chrome or Edge on a desktop). Anything in between -- Firefox, Safari, a phone -- gets the demo as it was.
+// (Chrome, Edge or Firefox on a desktop; Firefox asks for a site permission first). Anything else -- Safari, a phone
+// -- gets the demo as it was.
 //
 // Code that needs the backend tests `__DEMO__` itself, inline, so the bundler drops it from the online build
 // (test/demo-build.test.ts checks); these runtime values only say whether board controls are offered.

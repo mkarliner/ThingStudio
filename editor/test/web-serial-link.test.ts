@@ -37,6 +37,33 @@ function fakePort(opts: { hangOnClose?: boolean; hangOnWriterClose?: boolean } =
 }
 
 describe("Web Serial link", () => {
+  it("sets the lines it's given right after open, and leaves them alone when given none", async () => {
+    const calls: unknown[] = [];
+    const port = Object.assign(fakePort(), {
+      async setSignals(s: unknown) {
+        calls.push(s);
+      },
+    });
+    const link = await openSerialLink(port, undefined, { dataTerminalReady: false, requestToSend: false });
+    expect(calls).toEqual([{ dataTerminalReady: false, requestToSend: false }]);
+    await link.close();
+    const plain = Object.assign(fakePort(), {
+      async setSignals(s: unknown) {
+        calls.push(s);
+      },
+    });
+    await (await openSerialLink(plain)).close();
+    expect(calls).toHaveLength(1);
+  });
+
+  it("opens anyway when the port refuses to set the lines", async () => {
+    const port = Object.assign(fakePort(), {
+      setSignals: () => Promise.reject(new Error("NetworkError")),
+    });
+    const link = await openSerialLink(port, undefined, { dataTerminalReady: true, requestToSend: false });
+    await link.close();
+  });
+
   it("returns what has arrived as soon as anything has", async () => {
     const port = fakePort();
     const link = await openSerialLink(port);

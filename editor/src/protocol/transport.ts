@@ -44,6 +44,14 @@ export interface WebSerialPort {
   close(): Promise<void>;
   readonly readable: ReadableStream<Uint8Array> | null;
   readonly writable: WritableStream<Uint8Array> | null;
+  getInfo?(): { usbVendorId?: number; usbProductId?: number };
+  setSignals?(signals: { dataTerminalReady?: boolean; requestToSend?: boolean }): Promise<void>;
+}
+
+/** DTR/RTS to set right after open; the caller decides them by connection kind (definitions/usb-connections.ts). */
+export interface AfterOpenSignals {
+  dataTerminalReady: boolean;
+  requestToSend: boolean;
 }
 
 /**
@@ -113,9 +121,12 @@ export class WebSerialTransport implements DeviceTransport {
     return this.#port !== null;
   }
 
-  async connect(port: WebSerialPort, baudRate: number = DEFAULT_BAUD_RATE): Promise<void> {
+  async connect(port: WebSerialPort, baudRate: number = DEFAULT_BAUD_RATE, afterOpen?: AfterOpenSignals): Promise<void> {
     if (this.#port) throw new Error("WebSerialTransport is already connected -- call disconnect() first");
     await port.open({ baudRate });
+    // The browser raises RTS on open, which holds a board in reset where RTS drives EN (2026-12-08). A port that
+    // can't set them is left as opened: HELLO, or its absence, reports what the board does.
+    if (afterOpen && port.setSignals) await port.setSignals(afterOpen).catch(() => undefined);
     this.#port = port;
     this.#closing = false;
     this.#lineBuffer = new Uint8Array(0);

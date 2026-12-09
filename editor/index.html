@@ -230,7 +230,7 @@
        repo. main.ts fills in the version. -->
   <div id="demo-banner" class="demo-only" role="note">
     <span class="no-board-only">ThingStudio Web. This browser can't reach a board: try an example, change it, and press
-    Compile to see the Python it makes. To run it on a board, use Chrome or Edge on a desktop, or
+    Compile to see the Python it makes. To run it on a board, use Chrome, Edge or Firefox on a desktop, or
     <a href="https://thingstudio.net/">install ThingStudio App</a>.</span>
     <span class="board-only">ThingStudio Web. Plug in a board and click Connect. A new board needs
     <a href="/setup" target="_blank" rel="noopener">setting up</a> first. The board is reached over the USB
@@ -436,6 +436,16 @@
   <form method="dialog">
     <h2>POWER CYCLE THE BOARD</h2>
     <p id="powerCycleText"></p>
+    <div class="dialog-buttons">
+      <button value="ok" class="primary">OK</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="failDialog">
+  <form method="dialog">
+    <h2 id="failDialogTitle"></h2>
+    <p id="failDialogText"></p>
+    <p id="failDialogDoc" hidden></p>
     <div class="dialog-buttons">
       <button value="ok" class="primary">OK</button>
     </div>

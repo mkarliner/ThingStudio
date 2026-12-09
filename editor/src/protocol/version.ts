@@ -120,10 +120,9 @@ export function checkRuntimeBuild(device: string | null, editorBuild: string | n
   if (device === null) {
     return {
       status: "unknown",
-      reason:
-        "device reported no runtimeBuild -- its runtime was installed by a version that didn't record one, or " +
-        'git info wasn\'t available at install time. Not confirmed stale, just unconfirmed. Clicking "Install ' +
-        'runtime…" again records it.',
+      // No advice to reinstall: on a ThingStudio firmware image the runtime is frozen in and Install runtime writes
+      // only main.py, so it can never record one (2026-12-08).
+      reason: "device reported no runtimeBuild (a ThingStudio firmware image, or a runtime installed without git info): can't compare.",
     };
   }
   if (device === editorBuild) {

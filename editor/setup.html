@@ -33,7 +33,12 @@
     padding: 8px; font: inherit; font-size: 14px; width: 100%; }
   label.check { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0; }
   ol { padding-left: 22px; }
-  progress { width: 100%; height: 10px; margin: 10px 0 4px; }
+  .bar { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
+  .bar progress { flex: 1; height: 10px; }
+  .bar .pct { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+  #failDialog { border-color: var(--bad); }
+  #failDialog h2 { color: var(--bad); }
+  #failDialogText { white-space: pre-line; }
   #status { min-height: 1.5em; }
   .ok { color: var(--good); }
   .err { color: var(--bad); }
@@ -52,8 +57,9 @@
     over the USB cable, and nothing is sent anywhere.</p>
   <p class="tip">Writing a new image erases everything on the board, including a flow and its settings.</p>
 
-  <p id="noSerial" class="panel warn" hidden>This browser can't reach a USB board. Use Chrome or Edge on a desktop
-    computer. A Pico or nRF52 board still works from any browser: choose it below and drag the file it gives you.</p>
+  <p id="noSerial" class="panel warn" hidden>This browser can't reach a USB board. Use Chrome, Edge or Firefox on a
+    desktop computer, or the ThingStudio App. A Pico or nRF52 board still works from any browser: choose it below and
+    drag the file it gives you.</p>
 
   <h2>Which kind of board?</h2>
   <div class="choices">
@@ -75,7 +81,7 @@
       <label class="check"><input type="checkbox" id="espConfirm" /> <span>I understand this erases everything on the
         board.</span></label>
       <button id="btnWrite" class="primary" disabled>Write it</button>
-      <progress id="espProgress" max="100" value="0" hidden></progress>
+      <div id="espBar" class="bar" hidden><progress id="espProgress" max="100" value="0"></progress><span id="espPct" class="pct">0%</span></div>
     </div>
   </section>
 
@@ -93,10 +99,18 @@
       and pick its port. This restarts the board.</p>
     <p class="tip">A board that already has a flow keeps it. If the page waits, press the board's reset button, or unplug it and plug it back in.</p>
     <button id="btnRuntime" class="primary">Install runtime</button>
-    <progress id="rtProgress" max="100" value="0" hidden></progress>
+    <div id="rtBar" class="bar" hidden><progress id="rtProgress" max="100" value="0"></progress><span id="rtPct" class="pct">0%</span></div>
   </section>
 
   <p id="status" role="status"></p>
+  <dialog id="failDialog" aria-labelledby="failDialogTitle">
+    <h2 id="failDialogTitle"></h2>
+    <p id="failDialogText"></p>
+    <p id="failDialogDoc" hidden></p>
+    <div class="choices">
+      <button id="failDialogClose" class="primary">OK</button>
+    </div>
+  </dialog>
   <dialog id="nextDialog" aria-labelledby="nextDialogTitle">
     <h2 id="nextDialogTitle">Firmware written</h2>
     <p id="nextDialogText"></p>

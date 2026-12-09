@@ -8,6 +8,7 @@
 
 import { explainInstallFailure, type Advice } from "../app/board-diagnosis.js";
 import { isRomUsbBootloader } from "./catalogue.js";
+import { signalsAfterOpen } from "../definitions/usb-connections.js";
 import { CATCH_STEP, ENTER_STEP, RawReplError, boardMachine, catchPrompt, classifyReply, installRuntime, isFrozenImage, type ClosableLink } from "../raw-repl/raw-repl.js";
 import { frozenInstall, fullInstall, type RuntimeSources } from "../raw-repl/runtime-files.js";
 import { openSerialLink, type SerialPortLike } from "../raw-repl/web-serial-link.js";
@@ -96,7 +97,7 @@ function opener(port: SerialPortLike): () => Promise<ClosableLink> {
   const ids = port.getInfo?.() ?? {};
   return async () => {
     try {
-      return await openSerialLink(port);
+      return await openSerialLink(port, undefined, signalsAfterOpen(ids));
     } catch (first) {
       const serial = (navigator as unknown as { serial?: { getPorts(): Promise<SerialPortLike[]> } }).serial;
       for (const other of (await serial?.getPorts()) ?? []) {
@@ -104,7 +105,7 @@ function opener(port: SerialPortLike): () => Promise<ClosableLink> {
         const info = other.getInfo?.() ?? {};
         if (info.usbVendorId !== ids.usbVendorId || info.usbProductId !== ids.usbProductId) continue;
         try {
-          return await openSerialLink(other);
+          return await openSerialLink(other, undefined, signalsAfterOpen(info));
         } catch {
           // try the next one
         }

@@ -4,7 +4,8 @@
 // A ClosableLink (raw-repl.ts) over a Web Serial port. Reads run in a background pump into a buffer, so a read
 // returns whatever has arrived as soon as anything has (raw_repl.py's read_available(), 2026-09-23). Writes have a
 // 5 s limit, as the backend opens its port with write_timeout=5: a board that stops reading fails the step instead
-// of hanging the page. DTR and RTS are left as the browser sets them on open, as pyserial does for the backend.
+// of hanging the page. DTR and RTS are set right after open to what the caller passes (definitions/usb-connections.ts,
+// by connection kind): the browser raises RTS on open, which holds a board in reset where RTS drives EN.
 
 import type { ClosableLink } from "./raw-repl.js";
 
@@ -15,6 +16,13 @@ export interface SerialPortLike {
   readonly readable: ReadableStream<Uint8Array> | null;
   readonly writable: WritableStream<Uint8Array> | null;
   getInfo?(): { usbVendorId?: number; usbProductId?: number };
+  setSignals?(signals: { dataTerminalReady?: boolean; requestToSend?: boolean }): Promise<void>;
+}
+
+/** DTR/RTS to set right after open (Web Serial's setSignals() argument). */
+export interface AfterOpenSignals {
+  dataTerminalReady: boolean;
+  requestToSend: boolean;
 }
 
 export const RAW_REPL_BAUD = 115200;
@@ -29,7 +37,14 @@ async function bounded(p: Promise<unknown>): Promise<void> {
   clearTimeout(timer);
 }
 
-export async function openSerialLink(port: SerialPortLike, baudRate = RAW_REPL_BAUD): Promise<ClosableLink> {
+/** Sets the lines after open. A port that can't (no setSignals, or it throws) is left as opened: the steps after
+ * this report what the board does, so a failure here decides nothing by itself. */
+export async function applySignals(port: SerialPortLike, signals: AfterOpenSignals | undefined): Promise<void> {
+  if (!signals || !port.setSignals) return;
+  await bounded(port.setSignals(signals));
+}
+
+export async function openSerialLink(port: SerialPortLike, baudRate = RAW_REPL_BAUD, afterOpen?: AfterOpenSignals): Promise<ClosableLink> {
   try {
     await port.open({ baudRate });
   } catch (err) {
@@ -43,6 +58,7 @@ export async function openSerialLink(port: SerialPortLike, baudRate = RAW_REPL_B
     await port.close().catch(() => undefined);
     throw new Error("the port opened but has no data streams");
   }
+  await applySignals(port, afterOpen);
   const reader = port.readable.getReader();
   const writer = port.writable.getWriter();
   let buffer: Uint8Array = new Uint8Array();

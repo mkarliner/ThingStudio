@@ -49,11 +49,15 @@ _REMOVE_CODE = (
 StatusCallback = Callable[[str], None]
 
 
-def catch_prompt(open_port: Callable[[], object], deadline: float, on_status: StatusCallback):
+def catch_prompt(
+    open_port: Callable[[], object], deadline: float, on_status: StatusCallback, also_send: bytes = b""
+):
     """Sends Ctrl-C until the board answers from a prompt; returns the open port. Reopens the port
     whenever it goes away (a native-USB board re-enumerating across a reset). Also Install runtime's
     first step (ws_relay.py), since 2026-09-24: a Pico has no reset-on-open, so a single Ctrl-C at a
-    running listener got nothing back."""
+    running listener got nothing back. `also_send` goes after each Ctrl-C: Install runtime passes the
+    listener's own STOP_TO_PROMPT, which a running listener answers when Ctrl-C does nothing (the
+    install page does the same, editor/src/install/runtime.ts)."""
     port = None
     seen = b""
     told_to_reset = False
@@ -67,6 +71,8 @@ def catch_prompt(open_port: Callable[[], object], deadline: float, on_status: St
                     continue
             try:
                 port.write(raw_repl._CTRL_C)
+                if also_send:
+                    port.write(also_send)
                 chunk = read_available(port, 256)
             except Exception:  # noqa: BLE001 -- the board reset under us; reopen on the next pass
                 logger.info("board went away while waiting for a prompt -- reopening")

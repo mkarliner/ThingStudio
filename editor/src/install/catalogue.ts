@@ -154,9 +154,9 @@ export const USB_JTAG_SERIAL_PID = 0x1001;
  * download mode by hand, then the new port picked. Anything else gets the usual BOOT/RESET advice. */
 export function connectFailureLine(ids: { usbVendorId?: number; usbProductId?: number }, error: string): string {
   if (ids.usbVendorId === ESPRESSIF_VID && ids.usbProductId !== USB_JTAG_SERIAL_PID) {
-    return `Connect: this board uses the chip's own USB and is running its own firmware, so the page can't switch it to download mode (${error}). Unplug it, hold BOOT while you plug it back in, then Connect and pick its port again: it has a new name in download mode.`;
+    return `This board uses the chip's own USB and is running its own firmware, so the page can't switch it to download mode (${error}). Unplug it, hold BOOT while you plug it back in, then Connect and pick its port again: it has a new name in download mode.`;
   }
-  return `Connect: the board didn't answer as an ESP32 bootloader (${error}). Hold BOOT, tap RESET, release BOOT, then Connect again.`;
+  return `The board didn't answer as an ESP32 bootloader (${error}). Hold BOOT, tap RESET, release BOOT, then Connect again.`;
 }
 
 /** The product ids the ROM bootloader shows on the chip's own USB (USB-OTG download mode): esptool-js's
@@ -167,4 +167,28 @@ export const ROM_USB_OTG_PIDS: ReadonlySet<number> = new Set([0x0002, 0x0009]);
  * then comes back as a different USB device (2026-11-18, Mike's S2 Mini). */
 export function isRomUsbBootloader(ids: { usbVendorId?: number; usbProductId?: number }): boolean {
   return ids.usbVendorId === ESPRESSIF_VID && ids.usbProductId !== undefined && ROM_USB_OTG_PIDS.has(ids.usbProductId);
+}
+
+/** What to say when the port picker didn't give a port. A cancel (NotFoundError: nothing picked, or the picker
+ * closed when the window lost focus) is not a failure; anything else is the browser refusing, which a cancel's
+ * wording would hide (2026-12-08). `button` is the label of the button that opens the picker. */
+export function pickerFailureLine(err: unknown, button: string): { text: string; failed: boolean } {
+  const name = err instanceof Error ? err.name : "";
+  if (name === "NotFoundError" || name === "AbortError") {
+    return { text: `No port chosen. Click ${button} and pick the board's port.`, failed: false };
+  }
+  const message = err instanceof Error ? err.message : String(err);
+  return {
+    text: `The browser didn't open the port list (${message}). Allow this site to use serial ports (the icon left of the address), then click ${button} again.`,
+    failed: true,
+  };
+}
+
+/** What to say when a write stops. `connected` is the port's own `connected` (false: the USB device went away,
+ * whatever esptool-js's error says; it reports a pulled cable as "serial noise", 2026-12-08). */
+export function writeFailureLine(percent: number, error: string, connected: boolean | undefined): string {
+  if (connected === false) {
+    return `Write stopped at ${percent}%: the board disconnected. It has no working image now. Plug it back in, Connect, and write it again. If it happens again, try another USB cable or port.`;
+  }
+  return `Write failed at ${percent}% (${error}). The board has no working image now: Connect and write it again. If it fails at the same place, try another USB cable or port.`;
 }

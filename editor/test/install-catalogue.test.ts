@@ -14,6 +14,8 @@ import {
   buildsForFamily,
   connectFailureLine,
   isRomUsbBootloader,
+  pickerFailureLine,
+  writeFailureLine,
   familyForChipName,
   imagePath,
   installBuilds,
@@ -115,5 +117,35 @@ describe("the ROM bootloader on a chip's own USB", () => {
     expect(isRomUsbBootloader({ usbVendorId: 0x303a, usbProductId: 0x4001 })).toBe(false);
     expect(isRomUsbBootloader({ usbVendorId: 0x303a, usbProductId: 0x1001 })).toBe(false);
     expect(isRomUsbBootloader({})).toBe(false);
+  });
+});
+
+describe("port picker outcomes", () => {
+  const named = (name: string, message: string) => Object.assign(new Error(message), { name });
+
+  it("treats nothing picked as a cancel, not a failure", () => {
+    const line = pickerFailureLine(named("NotFoundError", "No port selected by the user."), "Connect");
+    expect(line).toEqual({ text: "No port chosen. Click Connect and pick the board's port.", failed: false });
+  });
+
+  it("reports a refusal as one, with the browser's words and what to do", () => {
+    const line = pickerFailureLine(named("SecurityError", "Must be handling a user gesture to show a permission request."), "Install runtime");
+    expect(line.failed).toBe(true);
+    expect(line.text).toContain("Must be handling a user gesture");
+    expect(line.text).toContain("click Install runtime again");
+  });
+});
+
+describe("write failure advice", () => {
+  it("says the board disconnected when the port is gone, whatever esptool-js called it", () => {
+    const line = writeFailureLine(30, "Serial data stream stopped: Possible serial noise or corruption.", false);
+    expect(line).toContain("30%");
+    expect(line).toContain("the board disconnected");
+    expect(line).not.toContain("noise");
+  });
+
+  it("keeps the error text when the port is still there", () => {
+    expect(writeFailureLine(30, "Timeout", true)).toContain("(Timeout)");
+    expect(writeFailureLine(30, "Timeout", undefined)).toContain("(Timeout)");
   });
 });

@@ -1,8 +1,9 @@
 # Use it in your browser
 
 ThingStudio Web runs entirely in your browser, at [web.thingstudio.net](https://web.thingstudio.net/). There's
-nothing to install. In Chrome or Edge on a desktop computer, the page reaches your board over its USB cable. It can
-set up a blank board, deploy flows and show the board's output.
+nothing to install. In Chrome, Edge or Firefox on a desktop computer, the page reaches your board over its USB
+cable. It can set up a blank board, deploy flows and show the board's output. Firefox asks you to allow the site to
+use serial devices the first time: allow it.
 
 In other browsers, and on phones, the page can't reach a board. You can still build a flow, compile it and read the
 MicroPython it makes.
@@ -67,6 +68,12 @@ computer and opens in your browser too.
 ## If something goes wrong
 
 - **The port isn't listed.** Use a cable that carries data. Some boards need a USB serial driver first.
+- **Which port is the board?** Chrome also lists Bluetooth ports. Pick the one named USB Serial, or with `usbserial`
+  or `usbmodem` in its name.
+- **"Nothing came back" while another program is open.** On a Mac, two programs can open the same port, and each
+  gets part of what the board sends. Close Thonny, a serial monitor or ThingStudio App, then try again.
+- **Writing takes about two minutes.** On some boards the page has to write at the slowest speed. ThingStudio App
+  writes the same image in about 30 seconds. The percentage beside the bar shows it's still going.
 - **"Couldn't open the port".** Another program has it open: ThingStudio, Thonny or a serial monitor. Close it and
   try again.
 - **Install runtime says "Waiting for the board".** Press the board's reset button while it waits.

@@ -33,6 +33,8 @@ export interface DocLink {
 export interface Advice {
   readonly text: string;
   readonly doc?: DocLink;
+  /** The raw error behind the advice, for the console and a bug report; a failure popup leaves it out. */
+  readonly raw?: string;
 }
 
 export const DOC_INSTALL_MICROPYTHON: DocLink = { label: "Installing MicroPython", path: "installing-micropython/" };
@@ -65,8 +67,9 @@ export function explainNodeError(exceptionMessage: string): Advice | null {
 
 const INSTALL_FAILURE_ADVICE: Record<string, Advice> = {
   silent: {
-    text:
-      "No reply; probably no MicroPython yet, install it first. If it has, press reset while Install runtime waits.",
+    // Reset first: it's the cheap step, and since the port lowers RTS on open (2026-12-08) it works on boards where
+    // opening the port used to hold the chip in reset.
+    text: "No reply. Press reset while Install runtime waits. Still nothing: the board may have no MicroPython yet; install it first.",
     doc: DOC_INSTALL_MICROPYTHON,
   },
   micropython: {
@@ -111,10 +114,7 @@ const NO_HELLO_ADVICE: Record<BoardReply, Advice> = {
   },
   runtime: { text: "Runtime still starting. Wait, then Tools → Check status." },
   silent: {
-    text:
-      "Nothing came back. New board? Install MicroPython." +
-      DISCONNECT_FIRST +
-      " Otherwise press reset, then Tools → Check status.",
+    text: "Nothing came back. Press reset, then Tools → Check status. Still nothing: the board may have no MicroPython yet; install it." + DISCONNECT_FIRST,
     doc: DOC_INSTALL_MICROPYTHON,
   },
   circuitpython: withDisconnect(INSTALL_FAILURE_ADVICE.circuitpython!),
@@ -130,7 +130,7 @@ function withDisconnect(advice: Advice): Advice {
  * report) and adds a next step when the backend sent a diagnosis it recognises. */
 export function explainInstallFailure(rawMessage: string, diagnosis: string | null): Advice {
   const advice = diagnosis ? INSTALL_FAILURE_ADVICE[diagnosis] : undefined;
-  return advice ? { text: `${advice.text} (${rawMessage})`, doc: advice.doc } : { text: rawMessage };
+  return advice ? { text: advice.text, doc: advice.doc, raw: rawMessage } : { text: rawMessage };
 }
 
 /** Classifies the plain text lines a board printed since a HELLO_REQUEST. Mirrors raw_repl.py's

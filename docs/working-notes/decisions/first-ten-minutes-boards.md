@@ -20,3 +20,11 @@ Status: decision. Detail file for `decisions.md`'s "First ten minutes on real bo
   console still gets the line, for bug reports. Both transports (ThingStudio Web and the App) use the same dialog.
   This widens `AGENTS.md`'s "Console messages: terse" for these failures only; ordinary console chatter stays one
   line.
+- **2026-12-09 — The kind table is one data file, read by both transports.** `editor/src/definitions/
+  usb-connections.json` (shipped with the definitions to the App, `tools/build_assets.py`), read by
+  `definitions/usb-connections.ts` and the backend's `usb_connections.py`. First use: DTR/RTS right after opening a
+  port. Known bridge vendors get both lines low; anything else (the chip's own USB, unknown vendors) RTS low, DTR
+  high. Unknown defaults to the native row because DTR low may silence TinyUSB CDC, and RTS low is what frees a
+  board held in reset. Proposed as internal data, not a cross-subsystem interface: Mike to confirm.
+  A second kind would need: a new entry under `kinds` with its ids and `afterOpen`, and the two readers'
+  matching rule if it matches on more than the vendor id.

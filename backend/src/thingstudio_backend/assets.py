@@ -91,6 +91,7 @@ def missing_assets(dirs: AssetDirs) -> list[str]:
         (dirs.runtime_src.parent / "runtime_manifest.py", "device runtime"),
         (dirs.definitions / "boards", "board definitions"),
         (dirs.definitions / "processors", "processor definitions"),
+        (dirs.definitions / "usb-connections.json", "USB connection table"),
         (dirs.builds, "firmware catalogue"),
     ]
     return [f"{what} ({path})" for path, what in checks if not path.exists()]

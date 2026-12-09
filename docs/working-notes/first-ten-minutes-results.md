@@ -8,6 +8,7 @@ Status: in progress, 2026-12-08. Results for `first-ten-minutes-briefing.md`; ho
 | Board | Kind | USB ids | USB serial number | Reset wiring |
 |---|---|---|---|---|
 | ESP32-C5-340X (C5-KITC-A V1.2), UART socket | A, bridge | 1A86:7523 (CH340E) | none | RTS drives EN directly; BOOT not wired (board notes) |
+| Same board, native socket | B, USB-Serial/JTAG | 303A:1001 | MAC address | the peripheral's own reset logic |
 
 ## Table (kind × question × transport)
 
@@ -23,6 +24,8 @@ Web = Chrome on macOS, web.thingstudio.net 0.16.1. App = backend from the repo a
 | A | Editor connect | **can't, badly**: board held in reset, blamed on missing MicroPython (below) | no HELLO, "New board? Install MicroPython" (board had MicroPython, no boot file: the advice names the wrong step) |
 | A | Flash write speed | 115200 after esptool-js's own fallback: 2 MB in 124 s (Chrome), 122 s (Firefox) | 460800 held: 32.4 s, hash verified |
 | A | Deploy blink | works mechanically; **nothing blinks** (WS2812, below) | |
+| B (C5 native) | Lines vs output | REPL answers under all four DTR/RTS states (pyserial, 2026-12-09); opening with DTR low resets the chip, with DTR high it doesn't | |
+| B | 6 Install, connect | | after the fix: install 0.3 s on a running listener; connect, HELLO in 0.2 s |
 
 | A | 5 Power cut mid-flash | works: caught in 3 s, "Write failed at 30% (Serial data stream stopped: Possible serial noise or corruption.) …Connect and write it again… try another USB cable". Cause misnamed (device lost, not noise); `port.connected` would tell. Reconnect by signals alone (ROM untouched) | |
 | A | 7 Port busy (ts-rig holding it) | **can't, badly**: macOS lets both open it; bytes split between the two; editor says "No reply… New board? Install MicroPython." | |
@@ -51,7 +54,16 @@ demo, which is out of date.
      waiting install finished within 3 s and the editor received HELLO at once.
    - Fix is kind-dependent: bridges want both lines low (idle for both reset circuits; DTR high with RTS low pulls
      IO0 low, so a later reset would land in the bootloader). Native USB CDC under MicroPython may drop output
-     with DTR low, so it should keep DTR high and lower only RTS. **Test DTR on a native-USB board before fixing.**
+     with DTR low, so it should keep DTR high and lower only RTS. **Tested on kind B (C5 native, 2026-12-09)**:
+     output under every DTR/RTS state, and DTR high avoids a reset at open. Kind C (TinyUSB) still untested.
+   - **Fixed 2026-12-09**, both transports, from one table (`editor/src/definitions/usb-connections.json`, read by
+     `definitions/usb-connections.ts` and the backend's `usb_connections.py`): known bridge vendors get both lines
+     low; anything else RTS low, DTR high. Web: `openSerialLink` and `WebSerialTransport.connect` take the signals
+     from their callers. App: `SerialConnection`, and the raw ports for Install runtime and Remove flow. Kind A
+     rerun pending (needs the UART socket on the rig).
+   - Also found on kind B: the App's Install runtime sent only Ctrl-C, which a running listener ignores, so with the
+     board no longer reset at open it waited 60 s. Now it sends STOP_TO_PROMPT after each Ctrl-C, as the install
+     page does (frame from the protocol vectors, tested).
 2. **Blink on a WS2812 LED reports success and nothing happens.** The editor's LED hint says "RGB_LED = GPIO 27.
    Use one in gpio out to blink it"; gpio out can't drive a WS2812; deploy says "flow is running". The board
    descriptor has no way to say an LED is addressable. A new field is an interface change: **Mike's call.**
@@ -64,6 +76,11 @@ demo, which is out of date.
 - **460800 never reached on the web (kind A).** esptool-js changes baud by reopening the port; the reopen resets
   the chip (RTS→EN), the stub is lost, esptool-js falls back to 115200 by itself. Write: 2 MB in 124 s. Nothing on
   the page says so. Compare with the App (pyserial changes baud without reopening).
+- **Fixed 2026-12-09:** a refused picker now says the browser refused it, and a cancel is a plain "no port
+  chosen" (install page and editor). A write that stops with the port gone says the board disconnected. The App's
+  wrong-chip flash says which chip the board is and what to pick. Failures in connect, no reply and Install
+  runtime open a popup on both pages. Progress bars show a percentage. Browser wording names Firefox.
+  No-reply advice puts reset first. The runtimeBuild hint no longer suggests a reinstall.
 - **A refused `requestPort()` reads as "No port chosen"** (`install/main.ts`, both buttons): the error is
   discarded, so a security refusal looks like a cancel. The editor shows a cancel as "[connect failed] Failed to
   execute 'requestPort'…: No port selected by the user."

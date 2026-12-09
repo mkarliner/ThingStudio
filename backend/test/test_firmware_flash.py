@@ -42,6 +42,9 @@ if argv and argv[0] == "image_info":
     print("Image header, 16 bytes:")
     print("Detected image type: " + os.environ.get("FAKE_IMAGE_TYPE", "ESP32-S3"))
     sys.exit(0)
+if os.environ.get("FAKE_WRONG_CHIP"):
+    print("A fatal error occurred: This chip is " + os.environ["FAKE_WRONG_CHIP"] + ", not ESP32. Wrong --chip argument?")
+    sys.exit(2)
 print("Writing at 0x00000000... (50 %)")
 print("Writing at 0x00001000... (100 %)")
 print("Hash of data verified.")
@@ -592,6 +595,19 @@ def test_an_esptool_failure_names_the_exit_code_and_the_port(store, tmp_path, fa
     settled(job)
     assert job.state == "failed"
     assert "esptool exited 2" in job.error and "/dev/fake" in job.error
+
+
+def test_a_wrong_chip_family_says_which_chip_the_board_is(store, tmp_path, fake_tool, monkeypatch):
+    monkeypatch.setenv("FAKE_WRONG_CHIP", "ESP32-C5")
+    image = tmp_path / "any.bin"
+    image.write_bytes(b"bytes")
+    job = FirmwareJobs(store).start(
+        {"target": {"kind": "serial", "value": "/dev/fake"}, "family": "esp32", "imagePath": str(image)}
+    )
+    settled(job)
+    assert job.state == "failed"
+    assert "This board is an ESP32-C5, not an ESP32" in job.error
+    assert "Nothing was written" in job.error and "Choose ESP32-C5" in job.error
 
 
 def test_a_second_flash_while_one_runs_is_refused(store, tmp_path, monkeypatch):

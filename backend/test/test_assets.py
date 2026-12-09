@@ -64,7 +64,8 @@ def test_no_repo_root_at_all_means_packaged(monkeypatch) -> None:
 def test_missing_assets_names_every_missing_part(tmp_path) -> None:
     missing = missing_assets(packaged_asset_dirs(tmp_path))
     assert [m.split(" (")[0] for m in missing] == [
-        "editor", "docs", "device runtime", "board definitions", "processor definitions", "firmware catalogue",
+        "editor", "docs", "device runtime", "board definitions", "processor definitions", "USB connection table",
+        "firmware catalogue",
     ]
 
 
@@ -101,6 +102,7 @@ def _fake_repo(root: Path) -> Path:
         write("device-runtime/src/__pycache__/runtime.cpython-311.pyc"),
         write("editor/src/definitions/boards/pico.json", "{}"),
         write("editor/src/definitions/processors/rp2040.json", "{}"),
+        write("editor/src/definitions/usb-connections.json", "{}"),
         write("firmware/builds.json", '{"schema": 1, "builds": []}'),
         write("firmware/catalogue-keys.json", '{"keys": {}}'),
         write(

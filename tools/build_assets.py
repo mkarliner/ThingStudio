@@ -11,6 +11,7 @@
 #   _assets/device-runtime/runtime_manifest.py
 #   _assets/device-runtime/runtime_build_sha.txt   git SHA of the last commit touching device-runtime/src
 #   _assets/definitions/{boards,processors}/*.json <- editor/src/definitions
+#   _assets/definitions/usb-connections.json      <- editor/src/definitions (DTR/RTS by connection kind)
 #   _assets/firmware/builds.json         <- firmware/builds.json (the flash catalogue)
 #   _assets/firmware/catalogue-keys.json <- firmware/catalogue-keys.json (keys that sign the site's catalogue)
 #
@@ -36,6 +37,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = REPO / "backend" / "src" / "thingstudio_backend" / "_assets"
 DEFINITION_KINDS = ("boards", "processors")
+USB_CONNECTIONS = "usb-connections.json"
 RUNTIME_BUILD_STAMP = "runtime_build_sha.txt"  # must match assets.py
 _IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store")
 
@@ -125,6 +127,8 @@ def build(repo: Path, out: Path, allow_stale: bool = False, allow_no_sha: bool =
     for kind in DEFINITION_KINDS:
         if not any((defs / kind).glob("*.json")):
             raise BuildError(f"no built-in {kind} definitions in {defs / kind}")
+    if not (defs / USB_CONNECTIONS).is_file():
+        raise BuildError(f"no USB connection table at {defs / USB_CONNECTIONS}")
     sha = runtime_sha(repo)
     if not sha and not allow_no_sha:
         raise BuildError(
@@ -148,6 +152,7 @@ def build(repo: Path, out: Path, allow_stale: bool = False, allow_no_sha: bool =
         (tmp / "definitions" / kind).mkdir(parents=True)
         for f in sorted((defs / kind).glob("*.json")):
             shutil.copy2(f, tmp / "definitions" / kind / f.name)
+    shutil.copy2(defs / USB_CONNECTIONS, tmp / "definitions" / USB_CONNECTIONS)
     builds = repo / "firmware" / "builds.json"
     if not builds.is_file():
         raise BuildError(f"no firmware catalogue at {builds}")

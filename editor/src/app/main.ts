@@ -133,6 +133,7 @@ import {
 import { choosePort, isUsbPort } from "./port-choice.js";
 import {
   DOC_BOARD_STUCK,
+  DOC_BOARD_WONT_CONNECT,
   DOC_COMMANDS,
   classifyDebugLines,
   explainInstallFailure,
@@ -202,6 +203,7 @@ import { ledPinsLine } from "./board-leds.js";
 import { installRuntimeOn } from "../install/runtime.js";
 import { catchPrompt, removeFlow as removeFlowOverRepl } from "../raw-repl/raw-repl.js";
 import { openSerialLink } from "../raw-repl/web-serial-link.js";
+import { signalsAfterOpen } from "../definitions/usb-connections.js";
 
 const el = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 
@@ -928,8 +930,28 @@ function docUrl(doc: DocLink): string {
 
 /** logLine() for board-diagnosis.ts advice: the text, then a clickable link to the docs page it
  * refers to, opened in a new tab. */
+/** A first-ten-minutes failure (connect, no reply, Install runtime): the console line stays, and a dismissable
+ * dialog says it where the console's other chatter can't bury it (decisions/first-ten-minutes-boards.md,
+ * 2026-12-08). Same dialog on both transports. The raw error stays in the console only. */
+function showFailure(title: string, advice: Advice): void {
+  const dialog = el<HTMLDialogElement>("failDialog");
+  el("failDialogTitle").textContent = title;
+  el("failDialogText").textContent = advice.text;
+  const docLine = el("failDialogDoc");
+  docLine.hidden = !advice.doc;
+  if (advice.doc) {
+    const a = document.createElement("a");
+    a.href = docUrl(advice.doc);
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = advice.doc.label;
+    docLine.replaceChildren("Help: ", a);
+  }
+  if (!dialog.open) dialog.showModal();
+}
+
 function logAdvice(prefix: string, advice: Advice, cls: "ok" | "err" | ""): void {
-  logLine(`${prefix} ${advice.text}`, cls);
+  logLine(`${prefix} ${advice.text}${advice.raw ? ` (${advice.raw})` : ""}`, cls);
   if (!advice.doc) return;
   const msgSpan = consoleEl.lastElementChild?.querySelector("span:last-child");
   if (!msgSpan) return;
@@ -3120,7 +3142,9 @@ async function installRuntimeInBrowser(): Promise<void> {
   logLine("[install runtime] checking the board, then installing the runtime -- this resets the board", "");
   const result = await installRuntimeOn(port, (text) => logLine(`[install runtime] ${text}`, ""), () => undefined);
   if (!result.ok) {
-    logAdvice("[install runtime failed]", result.advice ?? { text: "unknown failure" }, "err");
+    const advice = result.advice ?? { text: "unknown failure" };
+    logAdvice("[install runtime failed]", advice, "err");
+    showFailure("Install runtime failed", advice);
     return;
   }
   logLine(`[install runtime OK] on ${result.machine ?? "the board"}. It's restarting: click "Connect" and pick its port.`, "ok");
@@ -3174,7 +3198,9 @@ if (CAN_REACH_BOARD) {
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       const diagnosis = err instanceof InstallRuntimeError ? err.diagnosis : null;
-      logAdvice("[install runtime failed]", explainInstallFailure(message, diagnosis), "err");
+      const advice = explainInstallFailure(message, diagnosis);
+      logAdvice("[install runtime failed]", advice, "err");
+      showFailure("Install runtime failed", advice);
       return;
     } finally {
       await installer.disconnect();
@@ -3212,16 +3238,31 @@ if (CAN_REACH_BOARD) {
         return;
       }
       const t = new WebSerialTransport(transportEvents);
+      let port: WebSerialPort;
       try {
-        const port = await nav.serial.requestPort();
-        await t.connect(port);
+        port = await nav.serial.requestPort();
       } catch (err) {
-        logLine(`[connect failed] ${err instanceof Error ? err.message : String(err)}`, "err");
+        // Nothing picked (or the picker closed when the window lost focus) is a cancel, not a failure.
+        if (err instanceof Error && err.name === "NotFoundError") {
+          logLine("[connect] no port chosen", "");
+          return;
+        }
+        const text = `The browser didn't open the port list (${err instanceof Error ? err.message : String(err)}). Allow this site to use serial ports (the icon left of the address), then click Connect again.`;
+        logLine(`[connect failed] ${text}`, "err");
+        showFailure("Couldn't open the port list", { text });
+        return;
+      }
+      try {
+        await t.connect(port, undefined, signalsAfterOpen(port.getInfo?.() ?? {}));
+      } catch (err) {
+        const text = err instanceof Error ? err.message : String(err);
+        logLine(`[connect failed] ${text}`, "err");
+        showFailure("Connect failed", { text, doc: DOC_BOARD_WONT_CONNECT });
         return;
       }
       transport = t;
       setConnectedUi(true);
-      logLine("[connected @ 115200 baud, direct WebSerial -- opening the port does not reset the board]", "");
+      logLine("[connected @ 115200 baud, direct WebSerial]", "");
     } else if (!__DEMO__) {
       const wsUrl = currentBackendWsUrl();
       const portName = el<HTMLSelectElement>("backendPortSelect").value;
@@ -3260,6 +3301,7 @@ if (CAN_REACH_BOARD) {
         const message = err instanceof Error ? err.message : String(err);
         const explained = message.startsWith("NODE_ERROR:") ? explainBackendConnectError(message) : message;
         logLine(`[connect failed] ${explained}`, "err");
+        showFailure("Connect failed", { text: explained, doc: DOC_BOARD_WONT_CONNECT });
         try {
           await t.disconnect();
         } catch {
@@ -3309,7 +3351,9 @@ async function requestHelloOrExplain(): Promise<void> {
     } catch {
       if (!transport.isConnected) return; // disconnected meanwhile: the disconnect is already reported
       const reply = classifyDebugLines(debugLinesSinceRequest);
-      logAdvice("[no HELLO]", explainNoHello(reply), "err");
+      const advice = explainNoHello(reply);
+      logAdvice("[no HELLO]", advice, "err");
+      if (reply !== "runtime") showFailure("No reply from the board", advice);
     }
   } finally {
     helloRequestsPending -= 1;
@@ -3814,7 +3858,7 @@ async function removeFlowInBrowser(): Promise<void> {
   const chosen = port;
   logLine("[remove flow] stopping the board…", "");
   try {
-    const link = await catchPrompt(() => openSerialLink(chosen), Date.now() + 60_000, (text) => logLine(`[remove flow] ${text}`, ""));
+    const link = await catchPrompt(() => openSerialLink(chosen, undefined, signalsAfterOpen(chosen.getInfo?.() ?? {})), Date.now() + 60_000, (text) => logLine(`[remove flow] ${text}`, ""));
     try {
       logLine("[remove flow] Board stopped. Removing the saved flow…", "");
       await removeFlowOverRepl(link);

@@ -23,7 +23,7 @@ describe("explainInstallFailure", () => {
     const out = explainInstallFailure(SILENT_S2, "silent");
     expect(out.doc).toBe(DOC_INSTALL_MICROPYTHON);
     expect(out.text).toContain("no MicroPython yet");
-    expect(out.text).toContain(SILENT_S2);
+    expect(out.raw).toBe(SILENT_S2);
   });
 
   it("tells a board stuck in its ROM bootloader to reset without BOOT", () => {

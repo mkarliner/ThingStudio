@@ -36,9 +36,11 @@ class FakeSerialConnection:
     """Stands in for serial_relay.SerialConnection: same public shape
     (port, open/write/read_loop/close/request_stop), no real hardware."""
 
-    def __init__(self, port: str, baudrate: int = 115200) -> None:
+    def __init__(self, port: str, baudrate: int = 115200, dtr: bool | None = None, rts: bool | None = None) -> None:
         self.port = port
         self.baudrate = baudrate
+        self.dtr = dtr
+        self.rts = rts
         self.written: list[bytes] = []
         self.closed = False
         self._queue: asyncio.Queue = asyncio.Queue()
@@ -77,8 +79,8 @@ class FakeSerialConnectionFactory:
     def __init__(self) -> None:
         self.instances: list[FakeSerialConnection] = []
 
-    def __call__(self, port: str, baudrate: int = 115200) -> FakeSerialConnection:
-        conn = FakeSerialConnection(port, baudrate)
+    def __call__(self, port: str, baudrate: int = 115200, dtr: bool | None = None, rts: bool | None = None) -> FakeSerialConnection:
+        conn = FakeSerialConnection(port, baudrate, dtr, rts)
         self.instances.append(conn)
         return conn
 
@@ -186,6 +188,8 @@ async def test_connect_then_serial_to_ws_relay() -> None:
         status = await ws.receive_json()
         assert status == {"type": "status", "connected": True, "port": "/dev/fake0"}
         assert factory.instances[-1].port == "/dev/fake0"
+        # Not a USB port, so the "native" row: RTS low (nothing held in reset), DTR high.
+        assert (factory.instances[-1].dtr, factory.instances[-1].rts) == (True, False)
 
         # Feed one complete protocol frame, F64/base64-line-wrapped the way
         # the real device listener actually sends it, byte-at-a-time to
@@ -389,6 +393,7 @@ async def test_install_runtime_success() -> None:
         assert raw_ports.instances[-1].port == "/dev/fake0"
         assert raw_ports.instances[-1].closed is True  # closed after install, success or not
         assert installer.install_calls == [raw_ports.instances[-1]]
+        assert (raw_ports.instances[-1].dtr, raw_ports.instances[-1].rts) == (True, False)
         await ws.close()
 
 
@@ -626,3 +631,29 @@ async def test_second_install_on_a_busy_port_is_refused_not_run() -> None:
         assert await second.receive_json() == {"type": "install_runtime_result", "ok": True}
         await first.close()
         await second.close()
+
+
+def test_ask_listener_to_stop_is_the_spec_frame() -> None:
+    import json as _json
+    from pathlib import Path as _Path
+
+    from thingstudio_backend.ws_relay import ASK_LISTENER_TO_STOP, STOP_TO_PROMPT_FRAME
+
+    vectors = _json.loads((_Path(__file__).resolve().parents[2] / "interfaces/protocol/vectors/messages.json").read_text())
+    (vec,) = [v for v in vectors["vectors"] if v["message"] == {"type": "STOP_TO_PROMPT"}]
+    assert STOP_TO_PROMPT_FRAME.hex() == vec["frameHex"]
+    assert ASK_LISTENER_TO_STOP.startswith(b"\nF64:") and ASK_LISTENER_TO_STOP.endswith(b"\n")
+
+
+@pytest.mark.asyncio
+async def test_install_runtime_asks_a_running_listener_to_stop() -> None:
+    from thingstudio_backend.ws_relay import ASK_LISTENER_TO_STOP
+
+    factory = FakeSerialConnectionFactory()
+    raw_ports = FakeRawPortFactory()
+    async with TestClient(TestServer(_make_app(factory, raw_ports, FakeRuntimeInstaller()))) as client:
+        ws = await client.ws_connect("/ws")
+        await ws.send_json({"type": "install_runtime", "port": "/dev/fake0"})
+        await ws.receive_json()
+        assert ASK_LISTENER_TO_STOP in raw_ports.instances[-1].written
+        await ws.close()
