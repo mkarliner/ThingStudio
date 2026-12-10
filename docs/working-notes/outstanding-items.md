@@ -539,6 +539,24 @@ ThingStudioMarketing repo, not here.
 
 ## Docs / process
 
+- **[P1]** **Redirect root-level node URLs to `/nodes/<name>/` -- new item, 2026-12-10 (Mike, from the marketing
+  repo).** Assistants that read `llms-full.txt` before 9141f0dc keep handing out `docs.thingstudio.net/ble-advertise`
+  and the like, and people guess node URLs too. The docs are on GitHub Pages, so no server redirect: extend
+  `tools/mkdocs_llms_hook.py` (or add `mkdocs-redirects`) to write `<name>/index.html` for each page in
+  `docs/user-guide/nodes/`, with a `<meta http-equiv="refresh">` and a `rel="canonical"` to `/nodes/<name>/` and a
+  plain link for no-JS readers. Skip any name that is a real top-level page (none clash today). Keep the stubs
+  out of `llms.txt`, the sitemap and search. GoatCounter counts a stub visit under the old path, so the marketing
+  repo's weekly 404 check still sees how often it happens.
+- **[P1]** **AI route newcomer test -- new item, 2026-12-10 (Mike).** Run
+  [`ai-route-newcomer-test.md`](ai-route-newcomer-test.md): a fresh assistant, a newcomer's request (Freenove
+  4" board, BME280, touch, BLE advertise), with and without the ai-authoring standing instructions. Record links,
+  invented nodes, compile result and honesty about what it checked; file what it finds here.
+- **[P1]** **"Stuck, or building something?" line on the docs and in the editor -- new item, 2026-12-10 (Mike, from
+  the marketing repo).** On 2026-12-09/10 one visitor read the docs end to end, then hit four 404s from an
+  assistant, with no obvious way to say so. One short line, same wording everywhere, linking to the forum thread
+  (GitHub Discussions if that's where people should go): on every node page (an MkDocs template override, so
+  it's in one place), on `ai-authoring.md`, on the docs 404 page, and in the editor's Help menu. Not a pop-up, no
+  form, nothing collected. Wording from the marketing repo before it ships.
 - **[BACKLOG]** **Dev releases on GitHub, "use at your own peril" -- new item, 2026-12-06** (from the marketing
   repo; Mike's call). A GitHub pre-release line so a new feature (e.g. ESP32 camera support) can be shipped and
   blogged before the qualification for stable. No landing page or site of its own. What to check:
