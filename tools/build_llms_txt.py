@@ -12,6 +12,7 @@ pages in docs/user-guide/. Standard library only. `--check` reads the nav and fa
 from __future__ import annotations
 
 import argparse
+import posixpath
 import re
 import sys
 from pathlib import Path
@@ -66,6 +67,37 @@ def page_url(site_url: str, path: str) -> str:
     return site_url + p + "/"
 
 
+# Only the `](target)` half: link text can hold an image (`[![a](x)](x)`) or start on the line before.
+_LINK = re.compile(r"(\]\()([^)\s]+)(\s+\"[^\"]*\")?\)")
+
+
+def absolute_links(text: str, page_path: str, site_url: str) -> str:
+    """Rewrites a page's relative Markdown links as absolute URLs. llms-full.txt puts every page in one flat file,
+    so a link such as `(ble-advertise.md)` from nodes/index.md loses its folder, and an assistant reading it resolves
+    it against the site root: a 404 (seen in GoatCounter, 2026-12-10). Links to other pages become their page URL;
+    other files (images) become their URL beside the page. Absolute URLs, mailto: and #anchors stay as they are."""
+    page_dir = posixpath.dirname(page_path)
+
+    def fix(m: re.Match[str]) -> str:
+        target = m.group(2)
+        if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I) or target.startswith(("#", "/")):
+            return m.group(0)
+        path, _, anchor = target.partition("#")
+        resolved = posixpath.normpath(posixpath.join(page_dir, path)) if path else page_path
+        if resolved.startswith("../"):
+            return m.group(0)  # outside the docs: leave it for the docs lint to report
+        url = page_url(site_url, resolved) if resolved.endswith(".md") else site_url + resolved
+        return f"{m.group(1)}{url}{'#' + anchor if anchor else ''}{m.group(3) or ''})"
+
+    out: list[str] = []
+    in_code = False
+    for line in text.split("\n"):
+        if line.lstrip().startswith("```"):
+            in_code = not in_code
+        out.append(line if in_code else _LINK.sub(fix, line))
+    return "\n".join(out)
+
+
 def first_sentence(text: str, limit: int = 160) -> str:
     """The first prose sentence of a page, for the link's note."""
     para: list[str] = []
@@ -116,7 +148,7 @@ def build(root: Path, out_dir: Path) -> list[str]:
             text = (docs / path).read_text(encoding="utf-8")
             note = first_sentence(text)
             index.append(f"- [{title}]({page_url(site, path)})" + (f": {note}" if note else ""))
-            full += ["", "---", "", f"Source: {page_url(site, path)}", "", text.rstrip(), ""]
+            full += ["", "---", "", f"Source: {page_url(site, path)}", "", absolute_links(text, path, site).rstrip(), ""]
         index.append("")
 
     out_dir.mkdir(parents=True, exist_ok=True)

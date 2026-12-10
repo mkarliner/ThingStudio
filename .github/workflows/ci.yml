@@ -132,6 +132,7 @@ jobs:
           python-version: "3.12"
       - run: python3 tools/docs_lint.py
       - run: python3 tools/test_docs_lint.py
+      - run: python3 tools/test_build_llms_txt.py
 
   # device-runtime: headless MicroPython unix-port tests -- not added yet.
   # They need a MicroPython build (device-runtime/test/README.md: clone,
