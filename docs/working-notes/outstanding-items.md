@@ -539,6 +539,25 @@ ThingStudioMarketing repo, not here.
 
 ## Docs / process
 
+- **[BACKLOG]** **Dev releases on GitHub, "use at your own peril" -- new item, 2026-12-06** (from the marketing
+  repo; Mike's call). A GitHub pre-release line so a new feature (e.g. ESP32 camera support) can be shipped and
+  blogged before the qualification for stable. No landing page or site of its own. What to check:
+  - `release.yml` wants the tag to equal `backend/pyproject.toml`'s version: pick a scheme both accept (PEP 440
+    `0.17.0.dev1` with tag `v0.17.0.dev1`, or similar) and check `tools/make_bundle.py` and the bundle names cope.
+  - The "every firmware target has a tested image" step is stable qualification. Decide whether dev tags skip it
+    or keep it (a dev build offering an untested image is the failure that step exists to stop).
+  - Drafts are published by hand: tick "Set as a pre-release", never "latest". `install.sh` and `install.ps1`
+    follow `releases/latest`, which skips pre-releases, so they stay on stable. An opt-in way to install a dev
+    build (a flag, or download-and-run from the release page) is optional.
+  - The firmware catalogue and `tools/deploy_demo.sh` read from a release: neither should pick up a dev release.
+    web.thingstudio.net stays on stable. A second web app site for dev trials is a possible later step, not now.
+  - Release notes for a dev build say in one line that flows saved in it may not open in stable.
+
+- **[P2]** **Credit Parin Anand (@Parin-08) in the next release notes -- new item, 2026-12-02.** His
+  ThingStudio capitalisation fix (issue #29, branch `fix/thingstudio-brand-capitalization` on his fork) came in
+  by a local merge, not a PR, so GitHub's generated notes won't list him. Add a line such as "Thanks to
+  @Parin-08 for the ThingStudio capitalisation fix (#29)" by hand when drafting the release. #29 stays open:
+  the online build's tab title (`editor/vite.config.ts`) still needs to read "ThingStudio Web".
 - **[P3]** **`node-ebutton.test.ts` is flaky under a full `make test` -- new item, 2026-12-01.** "reports a real
   short press-then-release" got `[]` instead of `['press', 'release']` in a full run (131 files in parallel) and
   passed alone. The test drives the vendored EButton driver against the real clock (press at 0.3 s, release at
@@ -575,6 +594,27 @@ ThingStudioMarketing repo, not here.
 
 - **[BACKLOG]** **"Future" page in the user docs** (Mike, 2026-10-11). One clearly labelled page for planned
   features, inviting feedback, so the rest of the docs describe only the current state. Not scheduled.
+- **[BACKLOG]** **`llms.txt` on docs.thingstudio.net -- new item, 2026-12-02 (Mike, from the marketing repo).**
+  A short index for AI assistants: the AI authoring guide, the node catalog and the flow format, so someone
+  pointing Claude or a local model at the docs to write flows lands on the right pages. Fits the AI-authoring
+  pitch; the docs site already has a sitemap (MkDocs, ~96 URLs).
+- **[BACKLOG]** **`llms-full.txt` links point at pages that don't exist -- new item, 2026-12-10 (Mike, from the
+  marketing repo).** `tools/build_llms_txt.py` copies each page's Markdown as written, so relative links such as
+  `(ble-advertise.md)` from `nodes/index.md` lose their folder in the one flat file. An AI assistant reading it
+  resolves them against the site root and hands the user `docs.thingstudio.net/ble-advertise`, a 404. GoatCounter
+  on 2026-12-10 shows exactly that: `/ble-advertise`, `/gpio-out`, `/wifi-status`, `/display-spi`, one visitor
+  each. **Fixed in the working tree, 2026-12-10:** `absolute_links()` in `build_llms_txt.py` rewrites relative links
+  (pages, anchors, images) to absolute URLs; `tools/test_build_llms_txt.py` (in CI) checks the real build has none
+  left. Goes live with the next docs deploy.
+- **[BACKLOG]** **`robots.txt` on thingstudio.net with a `Sitemap:` line -- new item, 2026-12-02 (Mike).** The
+  landing site has no `sitemap.xml` (a single page); point crawlers at `https://docs.thingstudio.net/sitemap.xml`
+  instead. Two lines.
+- **[BACKLOG]** **Umami beside GoatCounter on the docs site -- new item, 2026-12-02 (Mike, from the marketing
+  repo).** A two-week trial on the landing page and docs (marketing repo `briefings/umami-trial-briefing.md`). In
+  `docs/user-guide/js/goatcounter.js`, inside the existing `docs.thingstudio.net` hostname check (the built docs
+  ship in every install and must send nothing), also add Umami's script: `src` on Mike's Umami host,
+  `data-website-id` from the Umami dashboard. No `docs` path prefix: Umami records the hostname. Update the
+  `copyright` line in `mkdocs.yml` to name both tools for the trial; wording in the briefing.
 - **[TR]** **User docs rewrite to the style guide -- new item, 2026-10-11 (Mike, docs style review).** Prioritised page
   list: P1 Getting started, `working-in-the-editor.md`, `sensor-display.md`, `debugging.md`; P2 node pages to a
   fixed layout, `boards.md`, `custom-nodes.md`, `faq.md`, `flow-lifecycle.md`; P3 background pages. Rules:
