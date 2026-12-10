@@ -4295,6 +4295,10 @@ when there is nothing to say. Other keys ride along.</p>
 <p>A function node's <code>code</code> is the body of a function in MicroPython (a subset of Python with a small standard library). Return <code>msg</code> to pass it on, or <code>None</code> to stop. With <code>outputCount</code> above 1, return a list with one
 entry per output (<code>None</code> for nothing, a list of messages for several). <code>context</code> keeps state for the node, <code>flow</code> for
 the whole flow. See <a href="../nodes/function/">function</a>. A syntax error in the code is caught by the check.</p>
+<p>Don't block. One event loop runs every node on the board, so code that waits without an <code>await</code> stops everything:
+no <code>time.sleep()</code>, and no loop that waits on a device. Wait with <code>await asyncio.sleep(...)</code>, or use a
+<a href="../nodes/delay/"><code>delay</code></a> node. The check can't catch this. See
+<a href="../background/event-driven/#the-one-rule-dont-block">event-driven programming</a>.</p>
 <p>A wire is refused if the payload types can't meet (for example a <code>bool</code> into a <code>bytes</code> input). The check reports it.
 Numbers go into <code>bool</code> inputs (zero is off), and an <code>int</code> into a <code>number</code>; a <code>number</code> into an <code>int</code> is refused.</p>
 <p>Addresses are written two ways, because the nodes differ: the <code>bme280</code> <code>address</code> is a plain number (<code>118</code> is <code>0x76</code>);
@@ -4419,6 +4423,8 @@ computer running ThingStudio. The check command loads that folder (or the one gi
 check a flow that uses the node: a bad descriptor is reported by file, and the node's wires, properties and compile
 hook are checked like a built-in's. What the Python does on the board isn't checked: test its body on its own with
 sample messages.</p>
+<p>The rule that matters most for a custom node is <a href="../custom-nodes/#dont-block">Don't block</a>: no <code>time.sleep()</code>, and no
+wait on a device without a limit. A driver ported from a plain MicroPython script usually breaks it.</p>
 <h2 id="examples-to-copy">Examples to copy</h2>
 <table>
 <thead>

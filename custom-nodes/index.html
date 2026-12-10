@@ -3595,6 +3595,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#dont-block" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Don't block
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#example-a-temperature-sensor-source" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4096,6 +4107,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#dont-block" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Don't block
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#example-a-temperature-sensor-source" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4480,6 +4502,37 @@ propagating:</p>
 </code></pre></div>
 <p>Anything else — imports, helper functions, setup code — is ordinary
 Python.</p>
+<h3 id="dont-block">Don't block</h3>
+<p>Every node on the board shares one event loop (see
+<a href="../background/event-driven/#the-one-rule-dont-block">event-driven programming</a>). While <code>run()</code> or <code>emit()</code> runs
+without reaching an <code>await</code>, nothing else runs: not the other chains, not MQTT, not the editor's connection.</p>
+<ul>
+<li><strong>Wait with <code>await asyncio.sleep_ms(...)</code></strong>, never <code>time.sleep()</code> or <code>time.sleep_ms()</code>. Add <code>import asyncio</code> at
+  the top of the file.</li>
+<li><strong>A quick bus or pin operation is fine without <code>await</code>,</strong> as long as it can't hang: an I2C or SPI read, or a DHT
+  measurement, either returns within a few milliseconds or raises an error.</li>
+<li><strong>Never wait for a device without a limit.</strong> A <code>while</code> loop that polls until the device answers waits forever if
+  the device is missing or stuck, and the whole board stops with it. Try a fixed number of times, with
+  <code>await asyncio.sleep_ms(...)</code> between tries, then raise.</li>
+<li><strong>For a sensor with a conversion time,</strong> start the conversion, <code>await</code> the delay, then read. A DS18B20 takes up
+  to 750 ms:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">ds18x20</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">machine</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">onewire</span>
+
+<span class="n">_pin</span> <span class="o">=</span> <span class="n">properties</span><span class="p">[</span><span class="s1">'pin'</span><span class="p">]</span>
+<span class="n">_ds</span> <span class="o">=</span> <span class="n">ds18x20</span><span class="o">.</span><span class="n">DS18X20</span><span class="p">(</span><span class="n">onewire</span><span class="o">.</span><span class="n">OneWire</span><span class="p">(</span><span class="n">runtime</span><span class="o">.</span><span class="n">shared</span><span class="p">(</span><span class="s1">'pin'</span><span class="p">,</span> <span class="n">_pin</span><span class="p">,</span> <span class="p">(</span><span class="s1">'onewire'</span><span class="p">,),</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">machine</span><span class="o">.</span><span class="n">Pin</span><span class="p">(</span><span class="n">_pin</span><span class="p">))))</span>
+<span class="n">_rom</span> <span class="o">=</span> <span class="n">_ds</span><span class="o">.</span><span class="n">scan</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span>
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">properties</span><span class="p">):</span>
+    <span class="n">_ds</span><span class="o">.</span><span class="n">convert_temp</span><span class="p">()</span>
+    <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">750</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s1">'payload'</span><span class="p">:</span> <span class="n">_ds</span><span class="o">.</span><span class="n">read_temp</span><span class="p">(</span><span class="n">_rom</span><span class="p">),</span> <span class="s1">'topic'</span><span class="p">:</span> <span class="s1">''</span><span class="p">}</span>
+</code></pre></div>
+<p>When you port an existing MicroPython driver, search it for <code>sleep</code> and for loops that wait on the device. Most
+drivers are written for a plain script, where blocking is harmless, and need these changes.</p>
 <h3 id="example-a-temperature-sensor-source">Example: a temperature sensor source</h3>
 <p><code>temp_sensor.node.json</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
