@@ -53,3 +53,11 @@ describe("a widget's rect in the grid", () => {
     expect(bad.errors.join("\n")).toMatch(/overlaps/);
   });
 });
+
+describe("a page in the old layout", () => {
+  it("is refused by name, not crashed on", () => {
+    const old = { s: { pages: [{ name: "p", root: { kind: "column", children: [] } }] } } as unknown as ScreensSection;
+    const out = compileScreens(old, nodes, size);
+    expect(out.errors.join("\n")).toMatch(/"root" \(rows, columns, grow\) is the old layout/);
+  });
+});

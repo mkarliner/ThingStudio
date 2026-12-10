@@ -23,8 +23,8 @@
       "id": "jrn",
       "type": "thingstudio/journal",
       "properties": {
-        "rows": 60,
-        "stepSeconds": 30,
+        "rows": 103,
+        "stepSeconds": 18,
         "steps": 0,
         "xff": 0.5
       }
@@ -60,7 +60,9 @@
       "properties": {
         "name": "tft",
         "minInterval": 200,
-        "wrap": true
+        "wrap": true,
+        "gridColumns": 12,
+        "gridRows": 0
       }
     },
     {
@@ -181,42 +183,43 @@
       "pages": [
         {
           "name": "main",
-          "root": {
-            "kind": "column",
-            "gap": 6,
-            "padding": 4,
-            "children": [
-              {
-                "kind": "text",
-                "text": "Temperature",
-                "font": "font_body20"
-              },
-              {
-                "kind": "widget",
-                "node": "temp",
-                "font": "font_digits64",
-                "unitsFont": "font_body24",
-                "alignSelf": "center"
-              },
-              {
-                "kind": "text",
-                "text": "Last 30 minutes",
-                "font": "font_body16"
-              },
-              {
-                "kind": "widget",
-                "node": "trend",
-                "alignSelf": "stretch"
-              },
-              {
-                "kind": "spacer",
-                "grow": 1
-              }
-            ]
-          }
+          "elements": [
+            {
+              "kind": "text",
+              "text": "Temperature",
+              "row": 0,
+              "col": 0,
+              "rowSpan": 1,
+              "colSpan": 12
+            },
+            {
+              "kind": "widget",
+              "node": "temp",
+              "row": 1,
+              "col": 0,
+              "rowSpan": 3,
+              "colSpan": 12
+            },
+            {
+              "kind": "text",
+              "text": "Last 30 minutes",
+              "row": 5,
+              "col": 0,
+              "rowSpan": 1,
+              "colSpan": 12
+            },
+            {
+              "kind": "widget",
+              "node": "trend",
+              "row": 6,
+              "col": 0,
+              "rowSpan": 5,
+              "colSpan": 12
+            }
+          ]
         }
       ]
     }
   },
-  "notes": "BME280 (0x76) on the touch panel I2C bus (SCL 15, SDA 16). Temperature shown large; 60 rows x 30 s = last 30 minutes as a trend. Portrait, display rotation 1."
+  "notes": "BME280 (0x76) on the touch panel I2C bus (SCL 15, SDA 16). Temperature shown large; 103 rows x 18 s = about the last 30 minutes, one row per histogram column as a trend. Portrait, display rotation 1."
 }

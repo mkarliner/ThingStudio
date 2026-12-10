@@ -129,7 +129,9 @@
         "name": "tft",
         "minInterval": 200,
         "wrap": true,
-        "touchPanelConfigId": "cfg-touch-panel"
+        "touchPanelConfigId": "cfg-touch-panel",
+        "gridColumns": 12,
+        "gridRows": 0
       }
     },
     {
@@ -353,124 +355,125 @@
       "pages": [
         {
           "name": "now",
-          "root": {
-            "kind": "column",
-            "gap": 8,
-            "padding": 6,
-            "children": [
-              {
-                "kind": "text",
-                "text": "Temperature",
-                "font": "font_body24"
-              },
-              {
-                "kind": "widget",
-                "node": "ro-temp",
-                "font": "font_digits48",
-                "unitsFont": "font_body24",
-                "alignSelf": "center"
-              },
-              {
-                "kind": "text",
-                "text": "Humidity",
-                "font": "font_body24"
-              },
-              {
-                "kind": "widget",
-                "node": "ro-hum",
-                "font": "font_digits48",
-                "unitsFont": "font_body24",
-                "alignSelf": "center"
-              },
-              {
-                "kind": "spacer",
-                "grow": 1
-              },
-              {
-                "kind": "widget",
-                "node": "btn-trend",
-                "font": "font_body24",
-                "alignSelf": "center"
-              },
-              {
-                "kind": "pagedots",
-                "alignSelf": "center"
-              }
-            ]
-          }
+          "elements": [
+            {
+              "kind": "text",
+              "text": "Temperature",
+              "row": 0,
+              "col": 0,
+              "rowSpan": 1,
+              "colSpan": 12
+            },
+            {
+              "kind": "widget",
+              "node": "ro-temp",
+              "row": 1,
+              "col": 0,
+              "rowSpan": 3,
+              "colSpan": 12
+            },
+            {
+              "kind": "text",
+              "text": "Humidity",
+              "row": 5,
+              "col": 0,
+              "rowSpan": 1,
+              "colSpan": 12
+            },
+            {
+              "kind": "widget",
+              "node": "ro-hum",
+              "row": 6,
+              "col": 0,
+              "rowSpan": 3,
+              "colSpan": 12
+            },
+            {
+              "kind": "widget",
+              "node": "btn-trend",
+              "row": 15,
+              "col": 3,
+              "rowSpan": 2,
+              "colSpan": 6
+            },
+            {
+              "kind": "pagedots",
+              "row": 17,
+              "col": 5,
+              "rowSpan": 1,
+              "colSpan": 2
+            }
+          ]
         },
         {
           "name": "trend",
-          "root": {
-            "kind": "column",
-            "gap": 8,
-            "padding": 6,
-            "children": [
-              {
-                "kind": "text",
-                "text": "Temperature, last 2 h",
-                "font": "font_body24"
-              },
-              {
-                "kind": "widget",
-                "node": "tr",
-                "height": 200,
-                "alignSelf": "stretch"
-              },
-              {
-                "kind": "spacer",
-                "grow": 1
-              },
-              {
-                "kind": "widget",
-                "node": "btn-now",
-                "font": "font_body24",
-                "alignSelf": "center"
-              },
-              {
-                "kind": "pagedots",
-                "alignSelf": "center"
-              }
-            ]
-          }
+          "elements": [
+            {
+              "kind": "text",
+              "text": "Temperature, last 2 h",
+              "row": 0,
+              "col": 0,
+              "rowSpan": 1,
+              "colSpan": 12
+            },
+            {
+              "kind": "widget",
+              "node": "tr",
+              "row": 1,
+              "col": 0,
+              "rowSpan": 8,
+              "colSpan": 12
+            },
+            {
+              "kind": "widget",
+              "node": "btn-now",
+              "row": 15,
+              "col": 3,
+              "rowSpan": 2,
+              "colSpan": 6
+            },
+            {
+              "kind": "pagedots",
+              "row": 17,
+              "col": 5,
+              "rowSpan": 1,
+              "colSpan": 2
+            }
+          ]
         }
       ],
       "modals": [
         {
           "node": "modal",
-          "root": {
-            "kind": "column",
-            "gap": 10,
-            "padding": 10,
-            "children": [
-              {
-                "kind": "spacer",
-                "grow": 1
-              },
-              {
-                "kind": "text",
-                "text": "WARNING",
-                "font": "font_body24",
-                "align": "center"
-              },
-              {
-                "kind": "text",
-                "text": "Too hot: over 28 C",
-                "font": "font_body20",
-                "align": "center"
-              },
-              {
-                "kind": "text",
-                "text": "Tap to dismiss",
-                "font": "font_body16",
-                "align": "center"
-              },
-              {
-                "kind": "spacer",
-                "grow": 1
-              }
-            ]
-          }
+          "elements": [
+            {
+              "kind": "text",
+              "text": "WARNING",
+              "row": 6,
+              "col": 0,
+              "rowSpan": 2,
+              "colSpan": 12,
+              "align": "center"
+            },
+            {
+              "kind": "text",
+              "text": "Too hot: over 28 C",
+              "row": 8,
+              "col": 0,
+              "rowSpan": 1,
+              "colSpan": 12,
+              "align": "center"
+            },
+            {
+              "kind": "text",
+              "text": "Tap to dismiss",
+              "row": 10,
+              "col": 0,
+              "rowSpan": 1,
+              "colSpan": 12,
+              "align": "center"
+            }
+          ]
         }
       ]
     }

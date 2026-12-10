@@ -9,7 +9,9 @@
         "name": "tft",
         "minInterval": 200,
         "wrap": true,
-        "touchPanelConfigId": "cfg-touch-panel"
+        "touchPanelConfigId": "cfg-touch-panel",
+        "gridColumns": 12,
+        "gridRows": 0
       }
     },
     {
@@ -238,53 +240,42 @@
       "pages": [
         {
           "name": "lamp",
-          "root": {
-            "kind": "row",
-            "gap": 8,
-            "padding": 8,
-            "children": [
-              {
-                "kind": "column",
-                "gap": 8,
-                "grow": 1,
-                "children": [
-                  {
-                    "kind": "text",
-                    "text": "Desk lamp",
-                    "font": "font_body24",
-                    "alignSelf": "center"
-                  },
-                  {
-                    "kind": "widget",
-                    "node": "n33-plug",
-                    "font": "font_body24",
-                    "alignSelf": "stretch",
-                    "grow": 1
-                  }
-                ]
-              },
-              {
-                "kind": "column",
-                "gap": 8,
-                "grow": 1,
-                "children": [
-                  {
-                    "kind": "text",
-                    "text": "Fan",
-                    "font": "font_body24",
-                    "alignSelf": "center"
-                  },
-                  {
-                    "kind": "widget",
-                    "node": "n43-fan",
-                    "font": "font_body24",
-                    "alignSelf": "stretch",
-                    "grow": 1
-                  }
-                ]
-              }
-            ]
-          }
+          "elements": [
+            {
+              "kind": "text",
+              "text": "Desk lamp",
+              "row": 0,
+              "col": 0,
+              "rowSpan": 1,
+              "colSpan": 6,
+              "align": "center"
+            },
+            {
+              "kind": "widget",
+              "node": "n33-plug",
+              "row": 1,
+              "col": 0,
+              "rowSpan": 7,
+              "colSpan": 6
+            },
+            {
+              "kind": "text",
+              "text": "Fan",
+              "row": 0,
+              "col": 6,
+              "rowSpan": 1,
+              "colSpan": 6,
+              "align": "center"
+            },
+            {
+              "kind": "widget",
+              "node": "n43-fan",
+              "row": 1,
+              "col": 6,
+              "rowSpan": 7,
+              "colSpan": 6
+            }
+          ]
         }
       ]
     }

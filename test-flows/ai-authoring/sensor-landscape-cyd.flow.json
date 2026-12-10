@@ -49,7 +49,9 @@
       "properties": {
         "name": "tft",
         "minInterval": 200,
-        "wrap": true
+        "wrap": true,
+        "gridColumns": 12,
+        "gridRows": 0
       }
     },
     {
@@ -160,51 +162,42 @@
       "pages": [
         {
           "name": "climate",
-          "root": {
-            "kind": "row",
-            "gap": 6,
-            "padding": 4,
-            "children": [
-              {
-                "kind": "column",
-                "grow": 1,
-                "gap": 4,
-                "children": [
-                  {
-                    "kind": "text",
-                    "text": "Temperature",
-                    "font": "font_body20"
-                  },
-                  {
-                    "kind": "widget",
-                    "node": "temp",
-                    "font": "font_digits32",
-                    "unitsFont": "font_body20",
-                    "alignSelf": "center"
-                  }
-                ]
-              },
-              {
-                "kind": "column",
-                "grow": 1,
-                "gap": 4,
-                "children": [
-                  {
-                    "kind": "text",
-                    "text": "Humidity",
-                    "font": "font_body20"
-                  },
-                  {
-                    "kind": "widget",
-                    "node": "hum",
-                    "font": "font_digits32",
-                    "unitsFont": "font_body20",
-                    "alignSelf": "center"
-                  }
-                ]
-              }
-            ]
-          }
+          "elements": [
+            {
+              "kind": "text",
+              "text": "Temperature",
+              "row": 1,
+              "col": 0,
+              "rowSpan": 1,
+              "colSpan": 6,
+              "align": "center"
+            },
+            {
+              "kind": "widget",
+              "node": "temp",
+              "row": 2,
+              "col": 0,
+              "rowSpan": 3,
+              "colSpan": 6
+            },
+            {
+              "kind": "text",
+              "text": "Humidity",
+              "row": 1,
+              "col": 6,
+              "rowSpan": 1,
+              "colSpan": 6,
+              "align": "center"
+            },
+            {
+              "kind": "widget",
+              "node": "hum",
+              "row": 2,
+              "col": 6,
+              "rowSpan": 3,
+              "colSpan": 6
+            }
+          ]
         }
       ]
     }

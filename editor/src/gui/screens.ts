@@ -373,7 +373,14 @@ export function compileScreens(
       return draw;
     };
 
-    const buildTable = (elements: readonly GridElement[], where: string): { leaves: [string, Rect][]; cards: Rect[]; rects: Map<string, Rect> } => {
+    const buildTable = (elements: readonly GridElement[], where: string, owner: object): { leaves: [string, Rect][]; cards: Rect[]; rects: Map<string, Rect> } => {
+      if (!Array.isArray(elements)) {
+        // A flow written before the cell grid (2026-10-24) has a "root" tree instead; say so rather than crash.
+        errors.push("root" in owner
+          ? `${where}: "root" (rows, columns, grow) is the old layout, replaced by the cell grid; give the page an "elements" list placed by row, col, rowSpan and colSpan`
+          : `${where}: has no "elements" list`);
+        return { leaves: [], cards: [], rects: new Map() };
+      }
       checkPlacement(elements, where);
       const leaves: [string, Rect][] = [];
       const cards: Rect[] = [];
@@ -441,7 +448,7 @@ export function compileScreens(
 
     const pageEntries = spec.pages.map((p) => {
       const where = `on page "${p.name}" of screen ${sname}`;
-      const table = buildTable(p.elements, where);
+      const table = buildTable(p.elements, where, p);
       rectsByPage.set(p.name, table.rects);
       return `${pyStr(p.name)}: {"parent": ${p.parent === undefined ? "None" : pyStr(p.parent)}, "widgets": [${table.leaves.map(rectPy).join(", ")}], "cards": ${rectsPy(table.cards)}}`;
     });
@@ -457,7 +464,7 @@ export function compileScreens(
       const mname = modalName(node);
       if (modalNames.has(mname) || pageNames.has(mname)) errors.push(`screen ${sname}: two pages or modals are called "${mname}"`);
       modalNames.add(mname);
-      const table = buildTable(m.elements, `in modal "${mname}" of screen ${sname}`);
+      const table = buildTable(m.elements, `in modal "${mname}" of screen ${sname}`, m);
       rectsByPage.set(mname, table.rects);
       const priority = Math.round(num(node.properties.priority, 0));
       const timeoutMs = Math.round(num(node.properties.timeout, 0) * 1000);
