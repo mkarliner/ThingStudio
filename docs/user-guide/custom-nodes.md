@@ -208,6 +208,41 @@ async def emit(properties):
 Anything else — imports, helper functions, setup code — is ordinary
 Python.
 
+### Don't block
+
+Every node on the board shares one event loop (see
+[event-driven programming](background/event-driven.md#the-one-rule-dont-block)). While `run()` or `emit()` runs
+without reaching an `await`, nothing else runs: not the other chains, not MQTT, not the editor's connection.
+
+- **Wait with `await asyncio.sleep_ms(...)`**, never `time.sleep()` or `time.sleep_ms()`. Add `import asyncio` at
+  the top of the file.
+- **A quick bus or pin operation is fine without `await`,** as long as it can't hang: an I2C or SPI read, or a DHT
+  measurement, either returns within a few milliseconds or raises an error.
+- **Never wait for a device without a limit.** A `while` loop that polls until the device answers waits forever if
+  the device is missing or stuck, and the whole board stops with it. Try a fixed number of times, with
+  `await asyncio.sleep_ms(...)` between tries, then raise.
+- **For a sensor with a conversion time,** start the conversion, `await` the delay, then read. A DS18B20 takes up
+  to 750 ms:
+
+```python
+import asyncio
+import ds18x20
+import machine
+import onewire
+
+_pin = properties['pin']
+_ds = ds18x20.DS18X20(onewire.OneWire(runtime.shared('pin', _pin, ('onewire',), lambda: machine.Pin(_pin))))
+_rom = _ds.scan()[0]
+
+async def emit(properties):
+    _ds.convert_temp()
+    await asyncio.sleep_ms(750)
+    return {'payload': _ds.read_temp(_rom), 'topic': ''}
+```
+
+When you port an existing MicroPython driver, search it for `sleep` and for loops that wait on the device. Most
+drivers are written for a plain script, where blocking is harmless, and need these changes.
+
 ### Example: a temperature sensor source
 
 `temp_sensor.node.json`:

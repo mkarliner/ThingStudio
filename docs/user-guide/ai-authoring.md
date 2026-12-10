@@ -130,6 +130,11 @@ A function node's `code` is the body of a function in MicroPython (a subset of P
 entry per output (`None` for nothing, a list of messages for several). `context` keeps state for the node, `flow` for
 the whole flow. See [function](nodes/function.md). A syntax error in the code is caught by the check.
 
+Don't block. One event loop runs every node on the board, so code that waits without an `await` stops everything:
+no `time.sleep()`, and no loop that waits on a device. Wait with `await asyncio.sleep(...)`, or use a
+[`delay`](nodes/delay.md) node. The check can't catch this. See
+[event-driven programming](background/event-driven.md#the-one-rule-dont-block).
+
 A wire is refused if the payload types can't meet (for example a `bool` into a `bytes` input). The check reports it.
 Numbers go into `bool` inputs (zero is off), and an `int` into a `number`; a `number` into an `int` is refused.
 
@@ -258,6 +263,9 @@ computer running ThingStudio. The check command loads that folder (or the one gi
 check a flow that uses the node: a bad descriptor is reported by file, and the node's wires, properties and compile
 hook are checked like a built-in's. What the Python does on the board isn't checked: test its body on its own with
 sample messages.
+
+The rule that matters most for a custom node is [Don't block](custom-nodes.md#dont-block): no `time.sleep()`, and no
+wait on a device without a limit. A driver ported from a plain MicroPython script usually breaks it.
 
 ## Examples to copy
 

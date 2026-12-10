@@ -28,6 +28,20 @@ guide is at {{DOCS_URL}}ai-authoring/.
 For a custom node (a `.node.json` and `.node.py` pair, for hardware no built-in node covers), read
 `SKILL_DIR/reference/custom-nodes.md` instead. The check can't check custom nodes.
 
+## Don't block
+
+One event loop runs every node on the board. Code that waits without an `await` stops the whole board, and the check
+can't catch it. In a `function` node or a custom node:
+
+- Never call `time.sleep()` or `time.sleep_ms()`. Use `await asyncio.sleep(...)`, or a `delay` node.
+- A quick I2C, SPI or pin read is fine, as long as it can't hang: it returns within a few milliseconds or raises.
+- Never wait for a device without a limit (a `while` loop polling until it answers). Try a fixed number of times,
+  awaiting between tries, then raise.
+- For a sensor with a conversion time, start it, `await` the delay, then read.
+- When porting a MicroPython driver, search it for `sleep` and for loops waiting on the device, and fix each one.
+
+Details: the "Don't block" section of `SKILL_DIR/reference/custom-nodes.md`.
+
 ## Write, then check
 
 Write the flow as a `.flow.json` file in the user's folder, then run:
