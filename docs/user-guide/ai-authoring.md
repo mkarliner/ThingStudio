@@ -17,6 +17,9 @@ https://docs.thingstudio.net/ai-authoring/ (the whole docs set is one file at ht
 Write the flow as a .flow.json file, run the thingstudio-compile check with --board for my board and
 --layout, fix every error and layout warning until it prints OK, then tell me: the board id you checked against, which credential
 names I must create, what you assumed about wiring, and what you could not check.
+If you can't run the check (in a chat, for example), write the file anyway, say plainly that it hasn't been
+checked, and tell me to open it in the editor (File → Open, or https://web.thingstudio.net/ with nothing to
+install), which runs the same check when I press Compile.
 Never say a flow works on the board unless you deployed it there and saw its output; otherwise say it
 passes the check. No HTTPS in http_request.
 ```
@@ -33,6 +36,10 @@ version matches your editor. Otherwise the check needs Node and the built `thing
    `board:lolin-s2-mini`, `board:pico`, `board:pico-2` and `board:pico-w`, or `processor:esp32`, `esp32-c3`, `esp32-s2`,
    `esp32-s3`, `rp2040`, `rp2350` for a bare chip; `--list-boards` shows the current list). Read every error: it names the node and
    says what is wrong. Fix them all, and every `layout:` warning, and run it again until it prints `OK`.
+   If you can't run commands (a chat assistant, for example), still write the file: say plainly that it hasn't
+   been checked, and tell the user to open it in the editor, which runs the same check when they press
+   **Compile** (**Compile → Deploy** with a board connected). The browser editor at
+   [web.thingstudio.net](https://web.thingstudio.net/) needs nothing installed.
 3. Tell the user to open the file in the editor (**File → Open**), choose the board, and deploy. If a board is
    attached and the user asks you to test it, deploy it with
    [`device_cli.py`](command-line.md#deploy-and-run-a-flow-without-the-editor) instead, and report what the board
@@ -282,5 +289,6 @@ wait on a device without a limit. A driver ported from a plain MicroPython scrip
 
 ## When you hand the flow back
 
-Tell the user, briefly: that it passes the check (and with which `--board`), which credential names to create, which
-board to choose in the editor, what you assumed about wiring, and what you could not check.
+Tell the user, briefly: that it passes the check (and with which `--board`), or that you couldn't run it; which
+credential names to create, which board to choose in the editor, what you assumed about wiring, and what you could
+not check.
