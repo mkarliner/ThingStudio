@@ -1,4 +1,5 @@
-{#- Material theme override: adds schema.org JSON-LD to the docs home page only.
+{#- Material theme override: adds schema.org JSON-LD to the docs home page only, and the "Stuck, or building
+    something?" line (partials/stuck.html) at the foot of every node page and ai-authoring.
     The full SoftwareApplication record lives on the landing page (ThingStudioWeb/index.html);
     this one shares its @id so search engines and LLMs treat them as the same product.
     No version number here on purpose: it would go stale with every release. -#}
@@ -23,5 +24,12 @@
     "sameAs": ["https://github.com/mkarliner/ThingStudio"]
   }
   </script>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  {{ super() }}
+  {% if page and page.file and (page.file.src_uri.startswith("nodes/") or page.file.src_uri == "ai-authoring.md") %}
+  {% include "partials/stuck.html" %}
   {% endif %}
 {% endblock %}
