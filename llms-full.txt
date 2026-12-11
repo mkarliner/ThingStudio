@@ -610,6 +610,10 @@ A board that already runs MicroPython needs only **Install runtime**.
 
 ## Use the editor
 
+On your first visit a welcome box says where to start: with a board, **Tools → Install firmware…**; without one,
+an example or a new flow to compile. Tick **Don't show
+this again** to keep it closed; **Help → Welcome…** shows it again. The choice is kept in your browser.
+
 Click **Connect** and pick the board's port. The console names the board's LED pins, if its definition has any.
 Then build a flow, or open one from **Examples**, and click **Compile → Deploy**.
 
@@ -621,6 +625,7 @@ flow. **Install firmware…** opens Set up a board.
 - **Flows** are saved as files you choose, with **File → Save As…**, and opened with **File → Open…**.
 - **WiFi networks and MQTT brokers** you enter are kept in this browser tab until you close it, and sent nowhere.
   **File → Forget WiFi and broker details** clears them sooner.
+- **"Don't show this again"** on the welcome box is one setting kept in this browser, and sent nowhere.
 - **The board** is reached over the USB cable. Nothing goes through a server.
 
 The site sends your browser the editor and the board images, then steps out. Its server keeps a three-day access
