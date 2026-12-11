@@ -1,147 +1,152 @@
 # Thingstudio
 
-> Thingstudio is a node-and-wire visual editor for microcontrollers. You build a flow on a canvas; it compiles to MicroPython and runs on the board. To write flows without the editor, start with the page 'Writing flows with an AI assistant' (ai-authoring), then the node catalog, and check each flow with the thingstudio-compile command.
+> Thingstudio is a node-and-wire visual editor for microcontrollers. You build a flow on a canvas; it compiles to MicroPython and runs on the board. To write flows without the editor, read llms-authoring.txt first: the page 'Writing flows with an AI assistant' (ai-authoring) and the node catalog in one file. Check each flow with the thingstudio-compile command, or open it in the editor and press Compile.
+
+## Start here to write a flow
+
+- [Authoring guide and node catalog](https://docs.thingstudio.net/llms-authoring.txt): everything needed to write a flow file, in one file of about 18k tokens. Read this first.
+- [Everything](https://docs.thingstudio.net/llms-full.txt): every page in one file, about 113k tokens.
 
 ## Pages
 
-- [Home](https://docs.thingstudio.net/): ThingStudio is a visual, low-code way to program microcontrollers.
+- [Home](https://docs.thingstudio.net/index.md): ThingStudio is a visual, low-code way to program microcontrollers.
 
 ## Background
 
-- [Event-driven programming](https://docs.thingstudio.net/background/event-driven/): An event-driven program waits for things to happen, and runs a piece of code for each one.
-- [Flows, nodes and messages](https://docs.thingstudio.net/background/flows-and-nodes/): A ThingStudio program is a **flow**: a set of **nodes** joined by **wires**.
-- [Node-RED](https://docs.thingstudio.net/background/node-red/): Node-RED is a free tool for wiring together devices, web services and APIs.
-- [MicroPython](https://docs.thingstudio.net/background/micropython/): MicroPython is a version of Python 3 made to run on microcontrollers.
+- [Event-driven programming](https://docs.thingstudio.net/background/event-driven/index.md): An event-driven program waits for things to happen, and runs a piece of code for each one.
+- [Flows, nodes and messages](https://docs.thingstudio.net/background/flows-and-nodes/index.md): A ThingStudio program is a **flow**: a set of **nodes** joined by **wires**.
+- [Node-RED](https://docs.thingstudio.net/background/node-red/index.md): Node-RED is a free tool for wiring together devices, web services and APIs.
+- [MicroPython](https://docs.thingstudio.net/background/micropython/index.md): MicroPython is a version of Python 3 made to run on microcontrollers.
 
 ## If you already know
 
-- [Node-RED](https://docs.thingstudio.net/coming-from/node-red/): Most of what you know carries over.
-- [MicroPython](https://docs.thingstudio.net/coming-from/micropython/): ThingStudio sits on top of the MicroPython you already have.
-- [Arduino and C](https://docs.thingstudio.net/coming-from/arduino/): If you've written setup() and loop() in C or C++, ThingStudio will feel different in three ways.
-- [Home Assistant and ESPHome](https://docs.thingstudio.net/coming-from/home-assistant/): ThingStudio puts a microcontroller board in Home Assistant as a device, the way an ESPHome node appears there.
+- [Node-RED](https://docs.thingstudio.net/coming-from/node-red/index.md): Most of what you know carries over.
+- [MicroPython](https://docs.thingstudio.net/coming-from/micropython/index.md): ThingStudio sits on top of the MicroPython you already have.
+- [Arduino and C](https://docs.thingstudio.net/coming-from/arduino/index.md): If you've written setup() and loop() in C or C++, ThingStudio will feel different in three ways.
+- [Home Assistant and ESPHome](https://docs.thingstudio.net/coming-from/home-assistant/index.md): ThingStudio puts a microcontroller board in Home Assistant as a device, the way an ESPHome node appears there.
 
 ## Getting started
 
-- [Use it in your browser](https://docs.thingstudio.net/in-your-browser/): ThingStudio Web runs entirely in your browser, at web.thingstudio.net.
-- [1. Install ThingStudio](https://docs.thingstudio.net/getting-started/): ThingStudio comes two ways: ThingStudio Web, which runs entirely in your browser, and ThingStudio App, installed on your computer.
-- [2. Tour the editor](https://docs.thingstudio.net/editor-tour/): Start ThingStudio if it isn't running: see step 1.
-- [3. Install MicroPython](https://docs.thingstudio.net/installing-micropython/): ThingStudio runs on top of MicroPython, so the board needs it first.
-- [4. Connect your board](https://docs.thingstudio.net/connecting/): Connect the board over USB so the editor can talk to it.
-- [5. Install the runtime](https://docs.thingstudio.net/installing-runtime/): The runtime is the part of ThingStudio that runs on the board: it receives your flows and runs them.
-- [6. Blink an LED](https://docs.thingstudio.net/first-flow/): Your first flow: make an LED blink once a second, using three nodes.
-- [Installation details](https://docs.thingstudio.net/installation-details/): How ThingStudio is packaged, where it puts its files, how to upgrade and remove it, and how to build it from source.
+- [Use it in your browser](https://docs.thingstudio.net/in-your-browser/index.md): ThingStudio Web runs entirely in your browser, at web.thingstudio.net.
+- [1. Install ThingStudio](https://docs.thingstudio.net/getting-started/index.md): ThingStudio comes two ways: ThingStudio Web, which runs entirely in your browser, and ThingStudio App, installed on your computer.
+- [2. Tour the editor](https://docs.thingstudio.net/editor-tour/index.md): Start ThingStudio if it isn't running: see step 1.
+- [3. Install MicroPython](https://docs.thingstudio.net/installing-micropython/index.md): ThingStudio runs on top of MicroPython, so the board needs it first.
+- [4. Connect your board](https://docs.thingstudio.net/connecting/index.md): Connect the board over USB so the editor can talk to it.
+- [5. Install the runtime](https://docs.thingstudio.net/installing-runtime/index.md): The runtime is the part of ThingStudio that runs on the board: it receives your flows and runs them.
+- [6. Blink an LED](https://docs.thingstudio.net/first-flow/index.md): Your first flow: make an LED blink once a second, using three nodes.
+- [Installation details](https://docs.thingstudio.net/installation-details/index.md): How ThingStudio is packaged, where it puts its files, how to upgrade and remove it, and how to build it from source.
 
 ## Tutorials
 
-- [Overview](https://docs.thingstudio.net/tutorials/): Getting started ends with a blinking LED.
-- [Tutorial flows](https://docs.thingstudio.net/tutorial-flows/): If you'd rather not build the tutorial flows from scratch, or you get stuck, their finished flow files are in the tutorials folder, below.
-- [Two more blinks](https://docs.thingstudio.net/tutorials/two-more-blinks/): If you've followed the steps in Getting started you'll now have a board with a blinking LED.
-- [Web Blink](https://docs.thingstudio.net/tutorials/blink-from-your-network/): If you've worked through Two more blinks, you have a board whose LED blinks on a timer.
-- [Blink from anywhere](https://docs.thingstudio.net/tutorials/blink-from-anywhere/): This tutorial is still being checked on a board.
-- [A sensor display](https://docs.thingstudio.net/sensor-display/): This tutorial is being reworked.
+- [Overview](https://docs.thingstudio.net/tutorials/index.md): Getting started ends with a blinking LED.
+- [Tutorial flows](https://docs.thingstudio.net/tutorial-flows/index.md): If you'd rather not build the tutorial flows from scratch, or you get stuck, their finished flow files are in the tutorials folder, below.
+- [Two more blinks](https://docs.thingstudio.net/tutorials/two-more-blinks/index.md): If you've followed the steps in Getting started you'll now have a board with a blinking LED.
+- [Web Blink](https://docs.thingstudio.net/tutorials/blink-from-your-network/index.md): If you've worked through Two more blinks, you have a board whose LED blinks on a timer.
+- [Blink from anywhere](https://docs.thingstudio.net/tutorials/blink-from-anywhere/index.md): This tutorial is still being checked on a board.
+- [A sensor display](https://docs.thingstudio.net/sensor-display/index.md): This tutorial is being reworked.
 
 ## Building flows
 
-- [Editor in depth](https://docs.thingstudio.net/working-in-the-editor/): Every port has a type: int, number, bool, string, bytes or any.
-- [Flow lifecycle](https://docs.thingstudio.net/flow-lifecycle/): How a flow is saved, opened, deployed and disconnected.
-- [The ThingStudio folder](https://docs.thingstudio.net/thingstudio-folder/): ThingStudio keeps its own files in one folder on your computer:
+- [Editor in depth](https://docs.thingstudio.net/working-in-the-editor/index.md): Every port has a type: int, number, bool, string, bytes or any.
+- [Flow lifecycle](https://docs.thingstudio.net/flow-lifecycle/index.md): How a flow is saved, opened, deployed and disconnected.
+- [The ThingStudio folder](https://docs.thingstudio.net/thingstudio-folder/index.md): ThingStudio keeps its own files in one folder on your computer:
 
 ## Boards and networks
 
-- [Supported hardware](https://docs.thingstudio.net/supported-hardware/): The processors, boards, displays, touch panels, sensors and other hardware below have built-in support.
-- [Boards and processors](https://docs.thingstudio.net/boards/): Each board and processor has a definition file that says which pins a flow may use.
-- [Kitchen-sink board](https://docs.thingstudio.net/kitchen-sink-board/): How to wire a test board for the input and output nodes: a potentiometer, a push button and a NeoPixel on a LuatOS ESP32C3-CORE.
-- [Custom firmware](https://docs.thingstudio.net/custom-firmware/): A ThingStudio custom image is MicroPython with ThingStudio's runtime and every flow library built in.
-- [Connecting over WiFi](https://docs.thingstudio.net/wifi-connection/): The editor can connect to a board over WiFi instead of USB.
-- [WiFi provisioning](https://docs.thingstudio.net/wifi-provisioning/): You can leave a flow's WiFi network and password out, and enter them on the board when it first starts.
+- [Supported hardware](https://docs.thingstudio.net/supported-hardware/index.md): The processors, boards, displays, touch panels, sensors and other hardware below have built-in support.
+- [Boards and processors](https://docs.thingstudio.net/boards/index.md): Each board and processor has a definition file that says which pins a flow may use.
+- [Kitchen-sink board](https://docs.thingstudio.net/kitchen-sink-board/index.md): How to wire a test board for the input and output nodes: a potentiometer, a push button and a NeoPixel on a LuatOS ESP32C3-CORE.
+- [Custom firmware](https://docs.thingstudio.net/custom-firmware/index.md): A ThingStudio custom image is MicroPython with ThingStudio's runtime and every flow library built in.
+- [Connecting over WiFi](https://docs.thingstudio.net/wifi-connection/index.md): The editor can connect to a board over WiFi instead of USB.
+- [WiFi provisioning](https://docs.thingstudio.net/wifi-provisioning/index.md): You can leave a flow's WiFi network and password out, and enter them on the board when it first starts.
 
 ## Pages
 
-- [Home Assistant](https://docs.thingstudio.net/home-assistant/): Home Assistant can show a ThingStudio board as a device, with its sensors, switches and controls, over MQTT.
+- [Home Assistant](https://docs.thingstudio.net/home-assistant/index.md): Home Assistant can show a ThingStudio board as a device, with its sensors, switches and controls, over MQTT.
 
 ## Node reference
 
-- [Overview](https://docs.thingstudio.net/nodes/): Every built-in node has its own page, covering what it does, its properties and its output.
+- [Overview](https://docs.thingstudio.net/nodes/index.md): Every built-in node has its own page, covering what it does, its properties and its output.
 
 ## General
 
-- [inject](https://docs.thingstudio.net/nodes/inject/): Sends one message with a fixed payload each time you click its ▶ icon while the editor is connected to the board.
-- [startup](https://docs.thingstudio.net/nodes/startup/): Sends one message with a fixed payload each time the flow starts.
-- [timer](https://docs.thingstudio.net/nodes/timer/): Sends a count that goes up by one at a fixed interval.
-- [function](https://docs.thingstudio.net/nodes/function/): Runs your own MicroPython on each message, for anything no other node does.
-- [change](https://docs.thingstudio.net/nodes/change/): Sets or deletes one value, on the message or in a flow variable, then passes the message on.
-- [delay](https://docs.thingstudio.net/nodes/delay/): Passes each message on unchanged, after a wait.
-- [filter](https://docs.thingstudio.net/nodes/filter/): Passes a message on only when it's worth sending, and drops the rest.
-- [journal](https://docs.thingstudio.net/nodes/journal/): Keeps the recent history of a number, as rows of average, minimum and maximum, the way RRDtool and Cacti do.
-- [debug](https://docs.thingstudio.net/nodes/debug/): Prints each message's payload to the console, to see what is flowing through a wire.
-- [comment](https://docs.thingstudio.net/nodes/comment/): Shows a note on the canvas.
+- [inject](https://docs.thingstudio.net/nodes/inject/index.md): Sends one message with a fixed payload each time you click its ▶ icon while the editor is connected to the board.
+- [startup](https://docs.thingstudio.net/nodes/startup/index.md): Sends one message with a fixed payload each time the flow starts.
+- [timer](https://docs.thingstudio.net/nodes/timer/index.md): Sends a count that goes up by one at a fixed interval.
+- [function](https://docs.thingstudio.net/nodes/function/index.md): Runs your own MicroPython on each message, for anything no other node does.
+- [change](https://docs.thingstudio.net/nodes/change/index.md): Sets or deletes one value, on the message or in a flow variable, then passes the message on.
+- [delay](https://docs.thingstudio.net/nodes/delay/index.md): Passes each message on unchanged, after a wait.
+- [filter](https://docs.thingstudio.net/nodes/filter/index.md): Passes a message on only when it's worth sending, and drops the rest.
+- [journal](https://docs.thingstudio.net/nodes/journal/index.md): Keeps the recent history of a number, as rows of average, minimum and maximum, the way RRDtool and Cacti do.
+- [debug](https://docs.thingstudio.net/nodes/debug/index.md): Prints each message's payload to the console, to see what is flowing through a wire.
+- [comment](https://docs.thingstudio.net/nodes/comment/index.md): Shows a note on the canvas.
 
 ## Network
 
-- [wifi status](https://docs.thingstudio.net/nodes/wifi-status/): Reports the board's WiFi connection state.
-- [wifi gate](https://docs.thingstudio.net/nodes/wifi-gate/): Passes a message through unchanged while the board's WiFi is connected, and drops it while it isn't.
-- [ntp](https://docs.thingstudio.net/nodes/ntp/): Sets the board's clock from the internet and sends the time, as text for a display or as Unix time.
-- [udp receive](https://docs.thingstudio.net/nodes/udp-receive/): Listens on a UDP port and emits one message per datagram received.
-- [mqtt subscribe](https://docs.thingstudio.net/nodes/mqtt-subscribe/): Sends a message for each message that arrives on an MQTT topic.
-- [http request](https://docs.thingstudio.net/nodes/http-request/): Makes one HTTP request per incoming message and returns the response.
-- [http in](https://docs.thingstudio.net/nodes/http-in/): Starts a web server on the board and sends a message for each request to a path.
-- [http response](https://docs.thingstudio.net/nodes/http-response/): Sends the reply to a request that arrived through an http in node.
-- [udp send](https://docs.thingstudio.net/nodes/udp-send/): Sends a message's payload as a UDP datagram to a fixed host and port.
-- [mqtt publish](https://docs.thingstudio.net/nodes/mqtt-publish/): Publishes each message's payload to an MQTT topic.
+- [wifi status](https://docs.thingstudio.net/nodes/wifi-status/index.md): Reports the board's WiFi connection state.
+- [wifi gate](https://docs.thingstudio.net/nodes/wifi-gate/index.md): Passes a message through unchanged while the board's WiFi is connected, and drops it while it isn't.
+- [ntp](https://docs.thingstudio.net/nodes/ntp/index.md): Sets the board's clock from the internet and sends the time, as text for a display or as Unix time.
+- [udp receive](https://docs.thingstudio.net/nodes/udp-receive/index.md): Listens on a UDP port and emits one message per datagram received.
+- [mqtt subscribe](https://docs.thingstudio.net/nodes/mqtt-subscribe/index.md): Sends a message for each message that arrives on an MQTT topic.
+- [http request](https://docs.thingstudio.net/nodes/http-request/index.md): Makes one HTTP request per incoming message and returns the response.
+- [http in](https://docs.thingstudio.net/nodes/http-in/index.md): Starts a web server on the board and sends a message for each request to a path.
+- [http response](https://docs.thingstudio.net/nodes/http-response/index.md): Sends the reply to a request that arrived through an http in node.
+- [udp send](https://docs.thingstudio.net/nodes/udp-send/index.md): Sends a message's payload as a UDP datagram to a fixed host and port.
+- [mqtt publish](https://docs.thingstudio.net/nodes/mqtt-publish/index.md): Publishes each message's payload to an MQTT topic.
 
 ## Bluetooth
 
-- [ble scan](https://docs.thingstudio.net/nodes/ble-scan/): Listens for Bluetooth LE advertisements, such as beacons and BLE sensors, and sends one message per advertisement.
-- [ble advertise](https://docs.thingstudio.net/nodes/ble-advertise/): Advertises over Bluetooth LE: the board's name, and each message's payload as manufacturer or service data.
-- [ble characteristic in](https://docs.thingstudio.net/nodes/ble-characteristic-in/): Sends a message each time a connected device writes a Bluetooth LE characteristic.
-- [ble characteristic out](https://docs.thingstudio.net/nodes/ble-characteristic-out/): Sets a Bluetooth LE characteristic to each message's payload, for a connected device to read, and notifies the devices that subscribed.
-- [ble uart in](https://docs.thingstudio.net/nodes/ble-uart-in/): Receives text from a connected device over Bluetooth LE, through the Nordic UART Service that terminal apps use.
-- [ble uart out](https://docs.thingstudio.net/nodes/ble-uart-out/): Sends text to the devices connected over Bluetooth LE, through the Nordic UART Service.
-- [ble read](https://docs.thingstudio.net/nodes/ble-read/): Reads a characteristic of another Bluetooth LE device for each message that arrives, and sends the value on.
-- [ble write](https://docs.thingstudio.net/nodes/ble-write/): Writes each message's payload to a characteristic of another Bluetooth LE device.
-- [ble notify](https://docs.thingstudio.net/nodes/ble-notify/): Subscribes to a characteristic of another Bluetooth LE device and sends a message each time it sends a new value.
-- [BLE config](https://docs.thingstudio.net/nodes/ble/): The board's Bluetooth name, shared by every ble node in a flow.
-- [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/): Another Bluetooth LE device the board connects to, such as a sensor or another board.
+- [ble scan](https://docs.thingstudio.net/nodes/ble-scan/index.md): Listens for Bluetooth LE advertisements, such as beacons and BLE sensors, and sends one message per advertisement.
+- [ble advertise](https://docs.thingstudio.net/nodes/ble-advertise/index.md): Advertises over Bluetooth LE: the board's name, and each message's payload as manufacturer or service data.
+- [ble characteristic in](https://docs.thingstudio.net/nodes/ble-characteristic-in/index.md): Sends a message each time a connected device writes a Bluetooth LE characteristic.
+- [ble characteristic out](https://docs.thingstudio.net/nodes/ble-characteristic-out/index.md): Sets a Bluetooth LE characteristic to each message's payload, for a connected device to read, and notifies the devices that subscribed.
+- [ble uart in](https://docs.thingstudio.net/nodes/ble-uart-in/index.md): Receives text from a connected device over Bluetooth LE, through the Nordic UART Service that terminal apps use.
+- [ble uart out](https://docs.thingstudio.net/nodes/ble-uart-out/index.md): Sends text to the devices connected over Bluetooth LE, through the Nordic UART Service.
+- [ble read](https://docs.thingstudio.net/nodes/ble-read/index.md): Reads a characteristic of another Bluetooth LE device for each message that arrives, and sends the value on.
+- [ble write](https://docs.thingstudio.net/nodes/ble-write/index.md): Writes each message's payload to a characteristic of another Bluetooth LE device.
+- [ble notify](https://docs.thingstudio.net/nodes/ble-notify/index.md): Subscribes to a characteristic of another Bluetooth LE device and sends a message each time it sends a new value.
+- [BLE config](https://docs.thingstudio.net/nodes/ble/index.md): The board's Bluetooth name, shared by every ble node in a flow.
+- [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/index.md): Another Bluetooth LE device the board connects to, such as a sensor or another board.
 
 ## Home Assistant
 
-- [ha device](https://docs.thingstudio.net/nodes/ha-device/): Makes the board a Home Assistant device, and sends Home Assistant's own status when it changes.
-- [ha sensor](https://docs.thingstudio.net/nodes/ha-sensor/): Shows the input's value in Home Assistant as a sensor: a number or text.
-- [ha binary sensor](https://docs.thingstudio.net/nodes/ha-binary-sensor/): Shows the input in Home Assistant as on or off.
-- [ha switch](https://docs.thingstudio.net/nodes/ha-switch/): A switch in Home Assistant.
-- [ha number](https://docs.thingstudio.net/nodes/ha-number/): A number in Home Assistant, set with a slider or a box.
-- [ha select](https://docs.thingstudio.net/nodes/ha-select/): A list of options in Home Assistant.
-- [ha button](https://docs.thingstudio.net/nodes/ha-button/): A button in Home Assistant.
+- [ha device](https://docs.thingstudio.net/nodes/ha-device/index.md): Makes the board a Home Assistant device, and sends Home Assistant's own status when it changes.
+- [ha sensor](https://docs.thingstudio.net/nodes/ha-sensor/index.md): Shows the input's value in Home Assistant as a sensor: a number or text.
+- [ha binary sensor](https://docs.thingstudio.net/nodes/ha-binary-sensor/index.md): Shows the input in Home Assistant as on or off.
+- [ha switch](https://docs.thingstudio.net/nodes/ha-switch/index.md): A switch in Home Assistant.
+- [ha number](https://docs.thingstudio.net/nodes/ha-number/index.md): A number in Home Assistant, set with a slider or a box.
+- [ha select](https://docs.thingstudio.net/nodes/ha-select/index.md): A list of options in Home Assistant.
+- [ha button](https://docs.thingstudio.net/nodes/ha-button/index.md): A button in Home Assistant.
 
 ## Hardware
 
-- [interrupt](https://docs.thingstudio.net/nodes/interrupt/): Sends a message the moment a pin changes state.
-- [eswitch](https://docs.thingstudio.net/nodes/eswitch/): Reports when a switch opens or closes, ignoring contact bounce.
-- [ebutton](https://docs.thingstudio.net/nodes/ebutton/): Reports presses, releases, long presses and double clicks from one button, ignoring contact bounce.
-- [adc](https://docs.thingstudio.net/nodes/adc/): Reads an analog pin, and sends the reading when it moves past the set bounds, and at a fixed interval if one is set.
-- [encoder](https://docs.thingstudio.net/nodes/encoder/): Reads a rotary encoder (a quadrature knob) and sends its value each time it turns.
-- [neopixel](https://docs.thingstudio.net/nodes/neopixel/): Lights a WS2812 (NeoPixel) strip: sets its pixels from each message, then writes the strip.
-- [gpio out](https://docs.thingstudio.net/nodes/gpio-out/): Sets a pin high or low from each message.
-- [pwm out](https://docs.thingstudio.net/nodes/pwm-out/): Drives a PWM signal on a pin, for dimming an LED, setting a motor's speed, or any other variable duty cycle.
-- [display spi](https://docs.thingstudio.net/nodes/display-spi/): Shows a frame on an SPI color TFT panel.
-- [display i2c](https://docs.thingstudio.net/nodes/display-i2c/): Shows a frame on an I2C monochrome OLED panel.
-- [bme280](https://docs.thingstudio.net/nodes/bme280/): Reads a BME280 or BMP280 temperature, humidity and pressure sensor at a fixed interval.
-- [touch](https://docs.thingstudio.net/nodes/touch-i2c/): Raw touch input, for flows that don't use the GUI: sends a message when a finger lands on a touch panel and when it lifts.
-- [i2c device](https://docs.thingstudio.net/nodes/i2c/): Talks to an I2C device that has no node of its own.
-- [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/): The pins and clock of one I2C bus, set once and shared by every node on it.
-- [Touch panels](https://docs.thingstudio.net/nodes/touch-panel/): The settings of a capacitive touch panel on an I2C bus, set once in a config node.
-- [GUI](https://docs.thingstudio.net/nodes/gui/): The GUI nodes are provisional: their properties and the page layout may change between releases.
+- [interrupt](https://docs.thingstudio.net/nodes/interrupt/index.md): Sends a message the moment a pin changes state.
+- [eswitch](https://docs.thingstudio.net/nodes/eswitch/index.md): Reports when a switch opens or closes, ignoring contact bounce.
+- [ebutton](https://docs.thingstudio.net/nodes/ebutton/index.md): Reports presses, releases, long presses and double clicks from one button, ignoring contact bounce.
+- [adc](https://docs.thingstudio.net/nodes/adc/index.md): Reads an analog pin, and sends the reading when it moves past the set bounds, and at a fixed interval if one is set.
+- [encoder](https://docs.thingstudio.net/nodes/encoder/index.md): Reads a rotary encoder (a quadrature knob) and sends its value each time it turns.
+- [neopixel](https://docs.thingstudio.net/nodes/neopixel/index.md): Lights a WS2812 (NeoPixel) strip: sets its pixels from each message, then writes the strip.
+- [gpio out](https://docs.thingstudio.net/nodes/gpio-out/index.md): Sets a pin high or low from each message.
+- [pwm out](https://docs.thingstudio.net/nodes/pwm-out/index.md): Drives a PWM signal on a pin, for dimming an LED, setting a motor's speed, or any other variable duty cycle.
+- [display spi](https://docs.thingstudio.net/nodes/display-spi/index.md): Shows a frame on an SPI color TFT panel.
+- [display i2c](https://docs.thingstudio.net/nodes/display-i2c/index.md): Shows a frame on an I2C monochrome OLED panel.
+- [bme280](https://docs.thingstudio.net/nodes/bme280/index.md): Reads a BME280 or BMP280 temperature, humidity and pressure sensor at a fixed interval.
+- [touch](https://docs.thingstudio.net/nodes/touch-i2c/index.md): Raw touch input, for flows that don't use the GUI: sends a message when a finger lands on a touch panel and when it lifts.
+- [i2c device](https://docs.thingstudio.net/nodes/i2c/index.md): Talks to an I2C device that has no node of its own.
+- [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/index.md): The pins and clock of one I2C bus, set once and shared by every node on it.
+- [Touch panels](https://docs.thingstudio.net/nodes/touch-panel/index.md): The settings of a capacitive touch panel on an I2C bus, set once in a config node.
+- [GUI](https://docs.thingstudio.net/nodes/gui/index.md): The GUI nodes are provisional: their properties and the page layout may change between releases.
 
 ## Extending and automating
 
-- [Node conventions](https://docs.thingstudio.net/node-conventions/): A node moves a message from one point in a flow to the next.
-- [Writing custom nodes](https://docs.thingstudio.net/custom-nodes/): A custom node is two files sharing a base name: <name>.node.json (the descriptor) and <name>.node.py (the behavior), placed in the backend's ~/.thingstudio/cus…
-- [Writing flows with an AI assistant](https://docs.thingstudio.net/ai-authoring/): This page is for an AI assistant (or a person) writing a ThingStudio flow file or a custom node in the user's folder, without the editor.
-- [Check a flow without the editor](https://docs.thingstudio.net/check-a-flow/): thingstudio-compile compiles and checks a flow file from the command line, with the same errors the editor gives.
-- [Command line](https://docs.thingstudio.net/command-line/): Options for starting ThingStudio, a way to install the runtime and run flows without the editor, and a check for a flow file.
-- [Node catalog](https://docs.thingstudio.net/nodes-catalog/): This is the flow-file reference.
+- [Node conventions](https://docs.thingstudio.net/node-conventions/index.md): A node moves a message from one point in a flow to the next.
+- [Writing custom nodes](https://docs.thingstudio.net/custom-nodes/index.md): A custom node is two files sharing a base name: <name>.node.json (the descriptor) and <name>.node.py (the behavior), placed in the backend's ~/.thingstudio/cus…
+- [Writing flows with an AI assistant](https://docs.thingstudio.net/ai-authoring/index.md): This page is for an AI assistant (or a person) writing a ThingStudio flow file or a custom node in the user's folder, without the editor.
+- [Check a flow without the editor](https://docs.thingstudio.net/check-a-flow/index.md): thingstudio-compile compiles and checks a flow file from the command line, with the same errors the editor gives.
+- [Command line](https://docs.thingstudio.net/command-line/index.md): Options for starting ThingStudio, a way to install the runtime and run flows without the editor, and a check for a flow file.
+- [Node catalog](https://docs.thingstudio.net/nodes-catalog/index.md): This is the flow-file reference.
 
 ## Troubleshooting
 
-- [Debugging & troubleshooting](https://docs.thingstudio.net/debugging/): The **console** shows what the board and ThingStudio report: deploy results, node errors, and what debug nodes and print() send.
-- [FAQ](https://docs.thingstudio.net/faq/): Ask questions, and show what you've built, in GitHub Discussions.
+- [Debugging & troubleshooting](https://docs.thingstudio.net/debugging/index.md): The **console** shows what the board and ThingStudio report: deploy results, node errors, and what debug nodes and print() send.
+- [FAQ](https://docs.thingstudio.net/faq/index.md): Ask questions, and show what you've built, in GitHub Discussions.

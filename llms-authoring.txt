@@ -1,0 +1,1523 @@
+# Thingstudio: writing flows with an AI assistant
+
+> Thingstudio is a node-and-wire visual editor for microcontrollers. You build a flow on a canvas; it compiles to MicroPython and runs on the board. To write flows without the editor, read llms-authoring.txt first: the page 'Writing flows with an AI assistant' (ai-authoring) and the node catalog in one file. Check each flow with the thingstudio-compile command, or open it in the editor and press Compile.
+
+
+---
+
+Source: https://docs.thingstudio.net/ai-authoring/
+
+# Writing flows with an AI assistant
+
+This page is for an AI assistant (or a person) writing a ThingStudio flow file or a custom node in the user's folder,
+without the editor. It is complete on its own, with two companions: the generated [node catalog](https://docs.thingstudio.net/nodes-catalog/), and
+the `thingstudio-compile` command ([Check a flow without the editor](https://docs.thingstudio.net/check-a-flow/)). With a board attached,
+`device_cli.py` deploys and runs the flow ([Command line](https://docs.thingstudio.net/command-line/#deploy-and-run-a-flow-without-the-editor)).
+This page and the node catalog are one plain-text file at
+[`/llms-authoring.txt`](https://docs.thingstudio.net/llms-authoring.txt) (about 18k tokens): read that if you can
+fetch only one thing. The whole docs set is one file at `/llms-full.txt` (over 100k tokens), with an index at
+`/llms.txt`, and every page's Markdown is at its URL plus `index.md`.
+
+**Rules that bite.** Each of these has been broken by an assistant writing a flow from this page:
+
+- **A BLE advertisement is 31 bytes, name and payload together.** Bytes left = 31 − 3 − (name length + 2) − 4, so
+  the name `RoomSensor` leaves 12. Send numbers packed (`struct.pack('<h', round(t * 100))` is 2 bytes), not as
+  text, and shorten the name first if it doesn't fit. See [ble advertise](https://docs.thingstudio.net/nodes/ble-advertise/).
+- **If you can't run the check, still write the file**, say it hasn't been checked, and send the user to the
+  editor's **Compile** (see [The loop](#the-loop)).
+- **The check won't catch:** payload sizes (a BLE payload that doesn't fit is dropped on the board), the units a
+  widget shows (a `gui_readout`'s `units` is a fixed property: convert °C to °F and the label still says °C), or
+  what happens on the board. Check those yourself and tell the user what you couldn't.
+
+## Setting up your assistant
+
+Paste this into the assistant's standing instructions (a project's instructions, `AGENTS.md`, `CLAUDE.md`, or a custom
+GPT/Gem), so it reads this page before it writes a flow:
+
+```text
+When I ask for a Thingstudio flow or custom node, first read the Thingstudio authoring guide and node catalog:
+https://docs.thingstudio.net/llms-authoring.txt (the guide alone is https://docs.thingstudio.net/ai-authoring/).
+Write the flow as a .flow.json file, run the thingstudio-compile check with --board for my board and
+--layout, fix every error and layout warning until it prints OK, then tell me: the board id you checked against, which credential
+names I must create, what you assumed about wiring, and what you could not check.
+If you can't run the check (in a chat, for example), write the file anyway, say plainly that it hasn't been
+checked, and tell me to open it in the editor (File → Open, or https://web.thingstudio.net/ with nothing to
+install), which runs the same check when I press Compile.
+Never say a flow works on the board unless you deployed it there and saw its output; otherwise say it
+passes the check. No HTTPS in http_request.
+```
+
+Claude users can add the ThingStudio skill instead: `thingstudio-flow-author-<version>.zip`, from the releases page,
+carries this guide, the node catalog, the examples and the check command, so the assistant needs nothing else.
+Upload the zip as a skill in Claude, or unzip it into `~/.claude/skills/` for Claude Code. Use the skill whose
+version matches your editor. Otherwise the check needs Node and the built `thingstudio-compile.mjs`.
+
+## The loop
+
+1. Write the flow as a `.flow.json` file.
+2. Run `node dist-cli/thingstudio-compile.mjs --board board:lolin-s2-mini --layout my.flow.json` (the board ids are `board:cyd`, `board:freenove-s3-4in`,
+   `board:lolin-s2-mini`, `board:pico`, `board:pico-2` and `board:pico-w`, or `processor:esp32`, `esp32-c3`, `esp32-s2`,
+   `esp32-s3`, `rp2040`, `rp2350` for a bare chip; `--list-boards` shows the current list). Read every error: it names the node and
+   says what is wrong. Fix them all, and every `layout:` warning, and run it again until it prints `OK`.
+   If you can't run commands (a chat assistant, for example), still write the file: say plainly that it hasn't
+   been checked, and tell the user to open it in the editor, which runs the same check when they press
+   **Compile** (**Compile → Deploy** with a board connected). The browser editor at
+   [web.thingstudio.net](https://web.thingstudio.net/) needs nothing installed.
+3. Tell the user to open the file in the editor (**File → Open**), choose the board, and deploy. If a board is
+   attached and the user asks you to test it, deploy it with
+   [`device_cli.py`](https://docs.thingstudio.net/command-line/#deploy-and-run-a-flow-without-the-editor) instead, and report what the board
+   printed. That result is for that board only.
+
+The check is the same compile the editor runs, so a flow that passes it opens and compiles in the editor. It loads
+the user's custom node packages the way the editor does. It can't check credentials, what a custom node's Python does
+on the board, or the hardware. Don't claim a flow works on a board unless you deployed it
+there and saw it run; otherwise say it passes the check.
+
+## The flow file
+
+A JSON object. These keys matter:
+
+| Key | What |
+| --- | --- |
+| `formatVersion` | `1` |
+| `flowName` | A name for the flow. |
+| `nodes` | `[{ "id", "type", "properties" }]`. `id` is any unique string. `type` is `thingstudio/<kind>`. |
+| `edges` | `[[fromId, outputNumber, toId, inputNumber]]`. Numbers start at 0, in the order the [catalog](https://docs.thingstudio.net/nodes-catalog/) lists the ports. |
+| `configs` | `[{ "id", "type", "properties" }]`: shared settings (I2C bus, WiFi, MQTT broker, touch panel). |
+| `screens` | The pages of any GUI screen, keyed by that node's id. See [GUI](#gui-screens). |
+| `panes`, `paneOf` | Optional. Tabs in the editor and which tab each node is on; leave them out and everything lands on one tab. When you edit a file that has them, put new nodes in `paneOf` too (copy the pattern). |
+| `layout` | `{ "<nodeId>": { "pos": [x, y] } }`. Optional, but give positions: without them every node lands at 0,0. |
+| `notes` | Optional text shown in the editor's Notes panel. Say what the flow is for and how it is wired. |
+
+A property you leave out gets the default listed in the [catalog](https://docs.thingstudio.net/nodes-catalog/). Use the catalog's names and types
+exactly: `intervalMs`, not `interval`. Values and ranges are checked by the compile, which says what is allowed.
+
+Give every node a position, laid out as described in [Layout](#layout).
+
+A complete flow, a blinking LED on a LOLIN S2 Mini (its LED is pin 15):
+
+```json
+{
+  "formatVersion": 1,
+  "flowName": "blink",
+  "nodes": [
+    { "id": "tick", "type": "thingstudio/timer", "properties": { "intervalMs": 500 } },
+    { "id": "flip", "type": "thingstudio/function",
+      "properties": { "code": "msg['payload'] = msg['payload'] % 2\nreturn msg", "outputCount": 1 } },
+    { "id": "led", "type": "thingstudio/gpio_out", "properties": { "pin": 15 } }
+  ],
+  "edges": [["tick", 0, "flip", 0], ["flip", 0, "led", 0]],
+  "layout": { "tick": { "pos": [80, 200] }, "flip": { "pos": [300, 200] }, "led": { "pos": [520, 200] } },
+  "configs": []
+}
+```
+
+## Layout
+
+The user reads the flow on the editor's canvas, and the editor shows it exactly where the file puts it. It does not
+rearrange the nodes or zoom to fit. Lay it out the way a careful person would:
+
+- **Left to right.** Sources (timers, inputs, subscriptions) on the left, outputs on the right, and every wire running
+  to a node further right. Don't wrap a long chain back to the left edge on a second row.
+- **Feedback wires run back.** A two-faced node, such as a toggle `gui button`, can take its own result back: its
+  output goes through other nodes and returns to its input with the real state. Put the two-faced node in the source
+  column and its chain to the right; the one wire back to its input is the only wire that runs right to left.
+- **Columns about 220 px apart**, left edge to left edge. Nodes are 84-132 px wide, so that leaves about 90 px for the
+  wire. Use the same column positions for the whole flow, so columns line up.
+- **Tight rows.** Nodes are 34 px tall (a function node with several outputs is taller). Stack branches in one
+  column about 36 px apart (y about 70 apart), and separate chains about 66 px apart (y about 100 apart).
+- **One chain per job**, stacked top to bottom: inputs and processing first, display or output last. Unwired nodes
+  (GUI buttons that only appear on a screen, for example) go together at the bottom left.
+- **Straight wires.** A node fed by one node sits at that node's y. When one node feeds several, the first sits level
+  with it and the rest stack below; a node fed by several sits level with the first of them, or between them.
+- **Start near (80, 80)**, so the flow is on screen when it opens.
+
+`--layout` checks these rules and reports problems as `layout:` warnings. `--relayout` rewrites the positions to
+follow them, which makes a good first pass for a new flow. When you edit the user's own flow, keep their layout: place
+only the nodes you add, and don't relayout it unless they ask.
+
+## Which node
+
+| To... | Use |
+| --- | --- |
+| send a message every so often, or once at start | `timer`, `startup`, `inject` |
+| read a BME280 / BMP280 | `bme280` (payload is a dict with `temperature`, `humidity`, `pressure`; pick one out in a `function`) |
+| read another I2C chip | `i2c` on a shared `i2c-bus` config |
+| react to a switch or button | `eswitch` (a debounced switch: open and close events); `ebutton` for press, release, long-press and double-click; `interrupt` for raw edges |
+| drive a pin | `gpio_out` (on/off), `pwm_out` |
+| change or route a message | `function`; `filter` to pass only changes; `delay` |
+| keep a number's history | `journal`, shown by a histogram (`gui_trend`) |
+| show the time | `ntp` (two for time and date: `format` `time` and `date`) |
+| talk MQTT / HTTP / UDP | `mqtt_publish`, `mqtt_subscribe`, `http_request`, `http_in` and `http_response`, `udp_send`, `udp_receive` |
+| draw on a screen | `gui_screen` with `gui_*` widgets, wired to `display_spi` |
+
+## Messages and the function node
+
+Every message is a dict: `msg = {'payload': ..., 'topic': ...}`. `payload` is what nodes read; `topic` is a string, `''`
+when there is nothing to say. Other keys ride along.
+
+A function node's `code` is the body of a function in MicroPython (a subset of Python with a small standard library). Return `msg` to pass it on, or `None` to stop. With `outputCount` above 1, return a list with one
+entry per output (`None` for nothing, a list of messages for several). `context` keeps state for the node, `flow` for
+the whole flow. See [function](https://docs.thingstudio.net/nodes/function/). A syntax error in the code is caught by the check.
+
+Don't block. One event loop runs every node on the board, so code that waits without an `await` stops everything:
+no `time.sleep()`, and no loop that waits on a device. Wait with `await asyncio.sleep(...)`, or use a
+[`delay`](https://docs.thingstudio.net/nodes/delay/) node. The check can't catch this. See
+[event-driven programming](https://docs.thingstudio.net/background/event-driven/#the-one-rule-dont-block).
+
+A wire is refused if the payload types can't meet (for example a `bool` into a `bytes` input). The check reports it.
+Numbers go into `bool` inputs (zero is off), and an `int` into a `number`; a `number` into an `int` is refused.
+
+Addresses are written two ways, because the nodes differ: the `bme280` `address` is a plain number (`118` is `0x76`);
+a touch panel config's `address` is text (`"0x38"`). The [catalog](https://docs.thingstudio.net/nodes-catalog/) notes which.
+
+A node that uses the network (`mqtt_publish`, `http_request`, `http_in` and so on) uses the flow's WiFi: add a WiFi config to
+`configs` and it is picked up; the node has no WiFi property of its own.
+
+Things to know before you pick a node:
+
+- `http_request` is plain `http://` only (no HTTPS), GET or POST. A reply with any status is passed on with an integer
+  `msg['status']`; a failed connection or a timeout sends nothing on and logs an error. So test `msg['status'] == 200`
+  in a `function`, and expect no message at all when the server is unreachable.
+- `mqtt_subscribe` payloads arrive as text when they decode, otherwise bytes. For a number, use `float(msg['payload'])`
+  in a `function`.
+- `function` code can `import` standard modules (`json`, `framebuf`, `time`) inside the body.
+- `http_in` gives a `payload` of `None` and `http_response` sets no `Content-Type`. Use port 80 unless something else
+  on the board already uses it.
+- `bme280` has no input: it reads on its own interval. To answer a web request with a current value, keep the
+  latest reading with `flow.set('temp', ...)` in a `function` after the sensor, and read it with `flow.get('temp')`
+  in a `function` between `http_in` and `http_response` (send a 503 before the first reading arrives).
+- To print text on a `display_i2c` (SSD1306), draw with `framebuf` in a `function` and send the buffer: see
+  [display i2c](https://docs.thingstudio.net/nodes/display-i2c/#behavior). Its address property is `addr`, a plain number (`60` is `0x3C`).
+
+## Pins: take them from the board
+
+Never guess a pin. List the boards with `--list-boards`, run `--board-info board:<id>` for what each pin does (the
+LED, the buttons, the display, the I2C pins) and which to avoid, and check the finished flow with `--board board:<id>`. If the user's board is not listed, say so, ask for the pins, and point them to the MicroPython documentation
+for their board (docs.micropython.org). Don't pretend a board is supported.
+
+Things the pin check cannot catch: a pin that exists but is wired to something else on the user's board. When the
+user has told you the wiring, use it; when they haven't, say what you assumed.
+
+## Config nodes and credentials
+
+A node that needs shared settings names a config by id: `"i2cConfigId": "cfg-i2c"`, with the config in `configs`:
+
+```json
+{ "id": "cfg-i2c", "type": "thingstudio/config/i2c-bus", "properties": { "bus": 0, "scl": 15, "sda": 16, "freq": 100000 } }
+```
+
+The [catalog](https://docs.thingstudio.net/nodes-catalog/) lists each config type's fields. WiFi and MQTT configs hold a **credential name**:
+
+```json
+{ "id": "cfg-wifi", "type": "thingstudio/config/wifi", "properties": { "credentialName": "home", "security": "password" } }
+```
+
+**Never write a password, SSID or broker secret into a flow file.** Write a `credentialName` and tell the user which
+names to create in the editor's credential store (they are saved there, not in the file). The check uses stand-ins
+for them and says so.
+
+## GUI screens
+
+A touch or plain display is two nodes wired together, `gui_screen` then `display_spi`, plus widget nodes (`gui_label`,
+`gui_readout`, `gui_bar`, `gui_trend`, `gui_led`, `gui_button`) that you wire data into. Where each widget sits is in
+`screens`:
+
+```json
+"screens": { "<screenId>": { "pages": [
+  { "name": "main", "elements": [
+    { "card": true, "row": 0, "col": 0, "rowSpan": 1, "colSpan": 12 },
+    { "kind": "text", "text": "Living room", "row": 0, "col": 0, "colSpan": 8 },
+    { "kind": "widget", "node": "<readoutId>", "row": 1, "col": 0, "rowSpan": 4, "colSpan": 12 },
+    { "kind": "pagedots", "row": 15, "col": 4, "colSpan": 4 }
+  ] }
+] } }
+```
+
+Rules that cause most failures:
+
+- The screen's `width` and `height` are the **panel's own size** (320 × 480 for the Freenove 4") whatever the orientation.
+  Portrait needs nothing more: leave `orientation` empty and use the board's `rotation` (1 for the Freenove). To turn
+  the picture, set the `orientation` property of `display_spi` to `"90"`, `"180"` or `"270"` (clockwise), not the
+  screen's size.
+- A navigate button's `target` is `next`, `prev`, `back`, `home` or the `name` of a page in `screens`; when you edit an
+  existing flow, read the page names from its `screens` section.
+- Fonts are chosen to fit an element's cells; nothing in a layout is in pixels. A character no font has is an
+  error.
+- A widget is placed once per page, drawn the same on every page it is on. Its cells decide its size.
+- A page is a cell grid: the gui screen has `gridColumns` (12 by default) and `gridRows` (`0` = from the display's
+  shape). Every element has `row`, `col` (0-based) and spans; an element outside the grid, two on the same cells,
+  or one whose text cannot fit is an error naming it and the page.
+- With an `orientation`, `xstart` and `ystart` must be `-1`, which means "no offset" (the CYD example flow uses 0,
+  which an orientation refuses; `-1` is always allowed). At `"90"` or `"270"` the picture is the panel turned, so a
+  320 x 480 panel gives 480 wide by 320 high to lay out.
+- A modal is laid out in `screens.<screenId>.modals`, not in `pages`: see the format below.
+- A histogram (`gui_trend`) takes a journal's first output, and a journal takes numbers: `sensor → journal → histogram`.
+
+A modal (`gui_modal`, with `screen` set to the `gui_screen` node's id) is listed next to `pages`. Its `elements` are
+what it shows, and not the modal node itself:
+
+```json
+"modals": [ { "node": "<modalNodeId>", "elements": [
+  { "kind": "text", "text": "Too hot", "row": 0, "col": 0, "rowSpan": 2, "colSpan": 8 },
+  { "kind": "widget", "node": "<labelId>", "row": 2, "col": 0, "rowSpan": 2, "colSpan": 12 }
+] } ]
+```
+
+Any message opens it; a message with `payload` `None` closes it; `timeout` (seconds, `0` for never) closes it by
+itself; a navigate button with `target` `back` acknowledges it. Its output sends `'ack'`, `'timeout'` or `'closed'`.
+
+Placement keys, in `screens` (a page is `{"name", "elements": [...]}`; a modal is `{"node", "elements": [...]}`):
+
+| Element | Keys |
+| --- | --- |
+| any element | `row`, `col` (0-based cells), `rowSpan`, `colSpan` (default 1), `card` (draw a panel behind), `align` |
+| `widget` | `kind: "widget"`, `node` (the widget node's id) |
+| `text` | `kind: "text"`, `text` |
+| page dots | `kind: "pagedots"` |
+| panel | `card: true` (no `node` or `text`) |
+
+No element takes a font, height, width, gap or padding: fonts follow the cells and spacing is the screen's gutter. The button's own behaviour (`mode`, `target`,
+`onValue`, ...) is on the node: see the [catalog](https://docs.thingstudio.net/nodes-catalog/). For a toggle that follows a real device (a smart
+plug), `gui.md` has the wiring.
+
+Read [GUI nodes](https://docs.thingstudio.net/nodes/gui/) for the details, and copy from
+`test-flows/gui-headliner-sensor-freenove-s3-4in.flow.json` (a sensor display with histograms, a clock and MQTT) and
+`test-flows/gui-touch-freenove-s3-4in.flow.json` (buttons).
+
+## Custom nodes
+
+If no node does the job and a function node is not enough, write a custom node: `<name>.node.json` and
+`<name>.node.py`. [Writing custom nodes](https://docs.thingstudio.net/custom-nodes/) is complete on its own (as plain Markdown:
+https://docs.thingstudio.net/custom-nodes/index.md). The two files go in `~/.thingstudio/custom-nodes/` on the
+computer running ThingStudio. The check command loads that folder (or the one given with `--custom-nodes <dir>`), so
+check a flow that uses the node: a bad descriptor is reported by file, and the node's wires, properties and compile
+hook are checked like a built-in's. What the Python does on the board isn't checked: test its body on its own with
+sample messages.
+
+The rule that matters most for a custom node is [Don't block](https://docs.thingstudio.net/custom-nodes/#dont-block): no `time.sleep()`, and no
+wait on a device without a limit. A driver ported from a plain MicroPython script usually breaks it.
+
+## Examples to copy
+
+| Task | File |
+| --- | --- |
+| Blink an LED, keep state in the node | `tutorials/blink.flow.json` |
+| Read and set a GPIO pin | `tutorials/two-more-blinks.flow.json` |
+| Blink an LED from an HTTP request (WiFi, `http in`) | `tutorials/http-blink.flow.json` |
+| Publish to MQTT | `test-flows/basic-mqtt.flow.json` |
+| Call a web service | `test-flows/basic-http-request.flow.json` |
+| A BME280 reading | `test-flows/bmp280-test-flow.flow.json` |
+| A sensor on a display, with histograms and a clock | `test-flows/gui-headliner-sensor-freenove-s3-4in.flow.json` |
+| Touch buttons | `test-flows/gui-touch-freenove-s3-4in.flow.json` |
+
+## When you hand the flow back
+
+Tell the user, briefly: that it passes the check (and with which `--board`), or that you couldn't run it; which
+credential names to create, which board to choose in the editor, what you assumed about wiring, and what you could
+not check.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes-catalog/
+
+# Node catalog
+
+<!-- Generated by `node dist-cli/thingstudio-compile.mjs --describe-all --markdown`. Do not edit by hand: a test fails when it is out of date. -->
+
+This is the flow-file reference. It lists every node a `.flow.json` can use, with the exact names a flow file needs:
+the node's type, its ports, and its properties with their types, defaults and allowed values. The editor's code
+generates it, so it matches what the compiler accepts.
+
+It does not explain how to use a node. Each entry links to the node's page, which says what the node does and what
+each property means. To build a flow in the editor, start from the [node reference](https://docs.thingstudio.net/nodes/). To write or check
+a flow file without the editor, see [Check a flow without the editor](https://docs.thingstudio.net/check-a-flow/) and [AI authoring](https://docs.thingstudio.net/ai-authoring/).
+
+In a flow file a node's type is `thingstudio/` followed by the type shown here: `wifi_status` is written
+`thingstudio/wifi_status`. A property's editor label is the name the node's page uses for it. A port described as
+"message, payload bool" carries a message whose `payload` is a bool.
+
+Ports are numbered from 0 in a flow file's `edges`: `[fromNodeId, outputNumber, toNodeId, inputNumber]`, in the order listed here.
+
+## general
+
+### change
+
+Sets or deletes one value on each message, then passes the message on.
+
+Type: `change`. Kind: transform. Palette group: general.
+
+Properties explained: [change](https://docs.thingstudio.net/nodes/change/)
+
+- Inputs: message, any payload
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `operation` | operation | string | `"set"` | one of `set`, `delete` |
+| `scope` | target | string | `"msg"` | one of `msg`, `flow` |
+| `property` | property / name | string | `"payload"` |  |
+| `valueFrom` | value from | string | `"literal"` | one of `literal`, `msg`, `flow` |
+| `valueType` | literal type | string | `"string"` | one of `string`, `number`, `bool` |
+| `value` | value / source property | string | `""` |  |
+
+### comment
+
+Shows a note on the canvas; does nothing on the board.
+
+Type: `comment`. Kind: canvas only. Palette group: general.
+
+Properties explained: [comment](https://docs.thingstudio.net/nodes/comment/)
+
+- Inputs: none
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `text` | text | string | `""` |  |
+| `width` | width (characters) | number | `32` |  |
+| `lines` | max lines | number | `8` |  |
+
+### debug
+
+Prints a message's payload to the console.
+
+Type: `debug`. Kind: sink. Palette group: general.
+
+Properties explained: [debug](https://docs.thingstudio.net/nodes/debug/)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `fullMessage` | full message | boolean | `false` |  |
+
+### delay
+
+Holds each message for a set time, then passes it on unchanged.
+
+Type: `delay`. Kind: transform. Palette group: general.
+
+Properties explained: [delay](https://docs.thingstudio.net/nodes/delay/)
+
+- Inputs: message, any payload
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `delayMs` | delay (ms) | number | `1000` |  |
+
+### filter
+
+Passes a message on only when it is worth sending, and drops the rest.
+
+Type: `filter`. Kind: transform. Palette group: general.
+
+Properties explained: [filter](https://docs.thingstudio.net/nodes/filter/)
+
+- Inputs: message, any payload
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `mode` | mode | string | `"change"` | one of `change`, `deadband`, `rate` |
+| `threshold` | threshold | number | `1` |  |
+| `intervalMs` | interval (ms) | number | `1000` |  |
+| `ignoreFirst` | ignore first message | boolean | `false` |  |
+| `perTopic` | separately for each topic | boolean | `true` |  |
+
+### function
+
+Runs your own MicroPython on each message.
+
+Type: `function`. Kind: transform. Palette group: general.
+
+Properties explained: [function](https://docs.thingstudio.net/nodes/function/)
+
+- Inputs: message, any payload
+- Outputs: message, any payload (the number of outputs is the node's `outputCount` property)
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `code` | code | string | `"msg['payload'] = msg['payload']\nreturn msg\n"` | the body of a MicroPython function; `msg` in, return the message, None, or a list with one entry per output |
+| `outputCount` | outputs | number | `1` | how many outputs, 1 to 10 |
+
+### inject
+
+Sends one message with a fixed payload when you click its ▶ icon.
+
+Type: `inject`. Kind: source. Palette group: general.
+
+Properties explained: [inject](https://docs.thingstudio.net/nodes/inject/)
+
+- Inputs: none
+- Outputs: message, payload bool
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `payloadType` | payload type | string | `"bool"` | one of `bool`, `number`, `string` |
+| `payloadValue` | value | string | `"true"` |  |
+
+### journal
+
+Keeps the recent history of a number as rows of average, minimum and maximum.
+
+Type: `journal`. Kind: transform. Palette group: general.
+
+Properties explained: [journal](https://docs.thingstudio.net/nodes/journal/)
+
+- Inputs: message, any payload
+- Outputs: series (any); rollup (any)
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `rows` | rows kept | number | `60` | how many rows are kept, 1 to 256 |
+| `stepSeconds` | seconds per row (0 = one row per message) | number | `60` | seconds per row; 0 makes every message its own row |
+| `steps` | rows per roll-up (0 = none) | number | `0` | rows per roll-up to the second output; 0 sends none |
+| `xff` | gaps allowed in a roll-up (0 to 1) | number | `0.5` | 0 to 1: a roll-up becomes a gap if more than this fraction of its rows are gaps |
+
+### startup
+
+Sends one message with a fixed payload each time the flow starts.
+
+Type: `startup`. Kind: source. Palette group: general.
+
+Properties explained: [startup](https://docs.thingstudio.net/nodes/startup/)
+
+- Inputs: none
+- Outputs: message, payload bool
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `payloadType` | payload type | string | `"bool"` | one of `bool`, `number`, `string`, `reason` |
+| `payloadValue` | value | string | `"true"` |  |
+
+### timer
+
+Sends an increasing count at a fixed interval.
+
+Type: `timer`. Kind: source. Palette group: general.
+
+Properties explained: [timer](https://docs.thingstudio.net/nodes/timer/)
+
+- Inputs: none
+- Outputs: message, payload int
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `intervalMs` | interval (ms) | number | `1000` | milliseconds between messages; the payload is a count that rises 1, 2, 3.. |
+
+## GUI
+
+### bar
+
+Shows `msg.payload` as a bar that fills between two values.
+
+Type: `gui_bar`. Kind: sink. Palette group: GUI.
+
+Properties explained: [bar](https://docs.thingstudio.net/nodes/gui/)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `""` |  |
+| `style` | style | string | `"solid"` | one of `solid`, `segments` |
+| `segments` | cells | number | `10` |  |
+| `lo` | empty at | number | `0` | the value at which the bar is empty |
+| `hi` | full at | number | `100` | the value at which the bar is full |
+| `staleAfter` | stale after (s, 0 = never) | number | `0` | seconds without a new value before it dims; 0 = never |
+
+### button
+
+A touch button: its input sets what it shows, and it sends a message when tapped.
+
+Type: `gui_button`. Kind: sink. Palette group: GUI.
+
+Properties explained: [button](https://docs.thingstudio.net/nodes/gui/)
+
+- Inputs: message, any payload
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | topic | string | `""` |  |
+| `mode` | mode | string | `"momentary"` | one of `momentary`, `toggle`, `navigate`; momentary, toggle or navigate |
+| `style` | style | string | `"box"` | one of `box`, `filled`, `switch` |
+| `valueType` | value type | string | `"bool"` | one of `bool`, `string`, `number`; bool, string or number: the type of what it sends |
+| `fireOn` | send on | string | `"release"` | one of `release`, `press`; release (default: the finger lifts inside the button) or press |
+| `text` | board label (drawn on the button) | string | `""` | what is drawn on the button; empty uses `name` |
+| `value` | sends (the payload) | string | `""` | momentary: what it sends; empty sends true, 'ON' or 1 by valueType |
+| `maxChars` | room for (characters, if no text) | number | `8` | room for this many characters (a value replaces the text) |
+| `onValue` | on sends | string | `""` | toggle: what it sends to turn on |
+| `offValue` | off sends | string | `""` | toggle: what it sends to turn off |
+| `onText` | on shows | string | `"ON"` |  |
+| `offText` | off shows | string | `"OFF"` |  |
+| `initial` | starts on (when nothing is wired in) | boolean | `false` |  |
+| `pendingTimeout` | wait for confirmation (s, 5 or more) | number | `5` | toggle with a wired input: seconds to wait for the input to confirm before going back |
+| `target` | goes to | string | `""` | navigate: next, prev, back, home or a page name from `screens` |
+
+### label
+
+Shows `msg.payload` as text.
+
+Type: `gui_label`. Kind: sink. Palette group: GUI.
+
+Properties explained: [label](https://docs.thingstudio.net/nodes/gui/)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `""` |  |
+| `font` | font (blank = fit the cells) | string | `""` | one of ``, `font_body12`, `font_body16`, `font_body20`, `font_body24`, `font_digits16`, `font_digits24`, `font_digits32`, `font_digits48`, `font_digits64`, `font_seg748`, `font_seg764`, `font_seg796` |
+| `maxChars` | room for (characters) | number | `8` | room for this many characters |
+| `staleAfter` | stale after (s, 0 = never) | number | `0` | seconds without a new value before it dims; 0 = never |
+
+### light
+
+A light that is on when `msg.payload` is true and off when it is false.
+
+Type: `gui_led`. Kind: sink. Palette group: GUI.
+
+Properties explained: [light](https://docs.thingstudio.net/nodes/gui/)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `""` |  |
+| `style` | style | string | `"light"` | one of `light`, `chip` |
+| `onText` | chip when on | string | `"On"` |  |
+| `offText` | chip when off | string | `"Off"` |  |
+| `staleAfter` | stale after (s, 0 = never) | number | `0` | seconds without a new value before it goes grey; 0 = never |
+
+### modal
+
+A full-screen message: any payload opens it, `None` closes it.
+
+Type: `gui_modal`. Kind: sink. Palette group: GUI.
+
+Properties explained: [modal](https://docs.thingstudio.net/nodes/gui/)
+
+- Inputs: message, any payload
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `""` |  |
+| `screen` | screen | string | `""` | the id of the gui_screen node this modal belongs to |
+| `priority` | priority | number | `0` | a higher priority takes the screen from a lower one; the other waits |
+| `timeout` | close after (s, 0 = never) | number | `0` | seconds before the modal closes itself; 0 never |
+
+### navigator
+
+Takes page commands (next, prev, back, home or a page name) and sends the page when it changes.
+
+Type: `gui_navigator`. Kind: transform. Palette group: GUI.
+
+Properties explained: [navigator](https://docs.thingstudio.net/nodes/gui/)
+
+- Inputs: message, any payload
+- Outputs: page (string)
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"navigator"` |  |
+| `screen` | screen | string | `""` |  |
+
+### readout
+
+Shows `msg.payload` as a number with units.
+
+Type: `gui_readout`. Kind: sink. Palette group: GUI.
+
+Properties explained: [readout](https://docs.thingstudio.net/nodes/gui/)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `""` |  |
+| `font` | font (blank = fit the cells) | string | `""` | one of ``, `font_body12`, `font_body16`, `font_body20`, `font_body24`, `font_digits16`, `font_digits24`, `font_digits32`, `font_digits48`, `font_digits64`, `font_seg748`, `font_seg764`, `font_seg796` |
+| `caption` | caption (above the number) | string | `""` |  |
+| `units` | units | string | `""` | text shown after the number |
+| `decimals` | decimals | number | `1` |  |
+| `lo` | lowest value | number | `0` | lowest value it will show; with hi, sizes the space the number gets |
+| `hi` | highest value | number | `100` | highest value it will show; with lo, sizes the space the number gets |
+| `staleAfter` | stale after (s, 0 = never) | number | `0` | seconds without a new value before it dims; 0 = never |
+
+### screen
+
+Draws a display's pages of widgets and sends the screen to a display spi node.
+
+Type: `gui_screen`. Kind: source. Palette group: GUI.
+
+Properties explained: [screen](https://docs.thingstudio.net/nodes/gui/)
+
+- Inputs: none
+- Outputs: frame (bytes)
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"screen"` |  |
+| `minInterval` | fastest redraw (ms) | number | `200` | least milliseconds between screen updates |
+| `wrap` | next/prev wrap round | boolean | `true` | whether next/prev wrap around at the ends of the pages |
+| `gridColumns` | grid columns | number | `12` |  |
+| `gridRows` | grid rows (0 = from the display's shape) | number | `0` |  |
+| `touchPanelConfigId` | touch panel (blank: no touch) | string | `""` | the touch-panel config to read touches from; empty for none; the id of a `thingstudio/config/touch-panel` config |
+| `themeConfigId` | shared theme config (older flows) | string | `""` | the id of a `thingstudio/config/gui-theme` config |
+| `themePreset` | theme | string | `""` | one of `dark-slate`, `light-paper`, `vivid`, `` |
+| `bg` | background | colour | none |  |
+| `card` | card | colour | none |  |
+| `fg` | foreground | colour | none |  |
+| `muted` | muted (stale values) | colour | none |  |
+| `track` | track (bar and cell background) | colour | none |  |
+| `accent` | accent (bars, lights) | colour | none |  |
+| `on_accent` | text on accent | colour | none |  |
+| `ok` | ok | colour | none |  |
+| `warn` | warn | colour | none |  |
+| `alarm` | alarm | colour | none |  |
+
+### histogram
+
+A moving histogram: a row of bars, oldest on the left, newest on the right.
+
+Type: `gui_trend`. Kind: sink. Palette group: GUI.
+
+Properties explained: [histogram](https://docs.thingstudio.net/nodes/gui/)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `""` |  |
+| `lo` | bottom at | number | `0` | value at the bottom of the bars; the range is fixed |
+| `hi` | top at | number | `100` | value at the top of the bars; the range is fixed |
+| `columns` | columns (natural width) | number | `60` | natural width in bars; in a layout it can stretch to show more |
+| `colWidth` | column width (px) | number | `3` | pixels per bar |
+| `height` | height (px) | number | `48` | natural height in pixels |
+| `staleAfter` | stale after (s, 0 = never) | number | `0` | seconds without a new row before it dims; 0 = never |
+
+## hardware
+
+### adc
+
+Reads an ADC pin and sends a message when the reading leaves, or returns to, a set range.
+
+Type: `adc`. Kind: source. Palette group: hardware.
+
+Properties explained: [adc](https://docs.thingstudio.net/nodes/adc/)
+
+- Inputs: none
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `pin` | pin | number | `34` | the ADC pin to read; on ESP32, use an ADC1 pin if the flow uses WiFi (ADC2 can't with the radio on) |
+| `mode` | mode | string | `"relative"` | one of `relative`, `absolute`; relative (current value +- delta) or absolute (lower..upper) |
+| `delta` | delta (counts) | number | `2000` | relative mode: how far the reading must move from the last sent one to fire |
+| `lower` | lower | number | `0` | absolute mode: the low bound |
+| `upper` | upper | number | `50000` | absolute mode: the high bound |
+| `sense` | sense | string | `"outside"` | one of `outside`, `inside`; outside (fire when the value leaves the bounds) or inside (fire when it returns) |
+| `pollMs` | poll (ms) | number | `0` | also send every this many ms; 0 = only on a bounds crossing |
+
+### bme280
+
+Reads a BME280 or BMP280 temperature, humidity and pressure sensor at a fixed interval.
+
+Type: `bme280`. Kind: source. Palette group: hardware.
+
+Properties explained: [bme280](https://docs.thingstudio.net/nodes/bme280/)
+
+- Inputs: none
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `i2cConfigId` | I2C bus | string | `""` | the id of a `thingstudio/config/i2c-bus` config |
+| `address` | address | number | `118` | one of `118`, `119`; the I2C address as a plain number: 118 is 0x76, 119 is 0x77 |
+| `intervalMs` | interval (ms) | number | `5000` | milliseconds between readings, at least 100 |
+
+### display i2c
+
+Pushes an already-rendered frame to an I2C monochrome OLED panel.
+
+Type: `display_i2c`. Kind: sink. Palette group: hardware.
+
+Properties explained: [display i2c](https://docs.thingstudio.net/nodes/display-i2c/)
+
+- Inputs: frame (bytes)
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `controller` | controller | string | `"ssd1306"` | one of `ssd1306` |
+| `i2cConfigId` | I2C bus | string | `""` | the id of a `thingstudio/config/i2c-bus` config |
+| `addr` | address | number | `60` | the I2C address as a plain number: 60 is 0x3C, the usual SSD1306 address |
+| `width` | width (px) | number | `128` |  |
+| `height` | height (px, multiple of 8) | number | `64` |  |
+
+### display spi
+
+Pushes an already-rendered frame to an SPI color TFT panel.
+
+Type: `display_spi`. Kind: sink. Palette group: hardware.
+
+Properties explained: [display spi](https://docs.thingstudio.net/nodes/display-spi/)
+
+- Inputs: frame (bytes)
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `orientation` | orientation | string | `""` | one of ``, `0`, `90`, `180`, `270`; empty = off (the raw `rotation`), or 0, 90, 180, 270 as a string: the picture turned clockwise. Portrait 320x480 needs none |
+| `controller` | controller | string | `"st7789"` | one of `st7789`, `st7796` |
+| `frameFormat` | frame format | string | `"rgb565"` | one of `rgb565`, `gs4`, `gs2`, `mono`; rgb565, gs4, gs2 or mono; must match the gui screen |
+| `palette` | palette | object | `[0,65535,63488,2016,31,65504,2047,63519,33808,16904,50712,64800,32768,1024,16,1040]` |  |
+| `spiBus` | SPI bus | number | `2` |  |
+| `baudrate` | baudrate | number | `40000000` |  |
+| `spiMode` | SPI mode (0-3) | number | `0` |  |
+| `sck` | sck pin | number | `12` |  |
+| `mosi` | mosi pin | number | `11` |  |
+| `dc` | dc pin | number | `13` |  |
+| `cs` | cs pin (-1 = not wired) | number | `-1` | GPIO, or -1 for none |
+| `reset` | reset pin (-1 = not wired) | number | `-1` | GPIO, or -1 for none |
+| `backlight` | backlight pin (-1 = not wired) | number | `-1` | GPIO, or -1 for none |
+| `width` | width (px) | number | `135` | the panel's own width in pixels |
+| `height` | height (px) | number | `240` | the panel's own height in pixels |
+| `rotation` | rotation (0-7) | number | `1` | how the panel is mounted, 0 to 7 (MADCTL); with an orientation, 0 to 3 only |
+| `colorOrder` | color order | string | `"bgr"` | one of `bgr`, `rgb` |
+| `invertColors` | invert colors | boolean | `false` |  |
+| `dataLatchOrder` | data latch order (MH bit) | boolean | `true` |  |
+| `xstart` | xstart (-1 = auto) | number | `-1` | -1 lets the driver choose; set both only for an unusual panel offset |
+| `ystart` | ystart (-1 = auto) | number | `-1` |  |
+
+### ebutton
+
+Reports press, release, long-press and double-click events from one debounced button.
+
+Type: `ebutton`. Kind: source. Palette group: hardware.
+
+Properties explained: [ebutton](https://docs.thingstudio.net/nodes/ebutton/)
+
+- Inputs: none
+- Outputs: message, payload string
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `pin` | pin | number | `5` |  |
+| `pull` | pull | string | `"none"` | one of `none`, `up`, `down` |
+| `senseMode` | sense | string | `"auto"` | one of `auto`, `0`, `1` |
+| `suppress` | suppress (delay/suppress release in favor of double/long) | boolean | `false` |  |
+| `debounceMs` | debounce (ms) | number | `50` |  |
+| `longPressMs` | long press (ms) | number | `1000` |  |
+| `doubleClickMs` | double click (ms) | number | `400` |  |
+
+### encoder
+
+Reads a rotary encoder and sends its value each time it turns.
+
+Type: `encoder`. Kind: source. Palette group: hardware.
+
+Properties explained: [encoder](https://docs.thingstudio.net/nodes/encoder/)
+
+- Inputs: none
+- Outputs: message, payload number
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `pinX` | pin x | number | `10` | one of the two quadrature switch pins |
+| `pinY` | pin y | number | `11` | the other quadrature switch pin |
+| `div` | divide by (div) | number | `1` | divide the count by this to track detents; 1 counts every pulse |
+| `value` | start value | number | `0` | the starting value |
+| `vmin` | lowest (blank for none) | string | `""` | lowest value, or blank for no limit |
+| `vmax` | highest (blank for none) | string | `""` | highest value, or blank for no limit |
+| `mod` | wrap at (blank for none) | string | `""` | wrap the value at this number, or blank for none |
+| `delay` | settle (ms) | number | `100` | ms to wait for motion to settle; also limits how often it sends |
+
+### eswitch
+
+Reports when a debounced switch opens or closes.
+
+Type: `eswitch`. Kind: source. Palette group: hardware.
+
+Properties explained: [eswitch](https://docs.thingstudio.net/nodes/eswitch/)
+
+- Inputs: none
+- Outputs: message, payload bool
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `pin` | pin | number | `4` |  |
+| `pull` | pull | string | `"none"` | one of `none`, `up`, `down` |
+| `lopen` | open level (lopen) | number | `1` | one of `1`, `0` |
+| `debounceMs` | debounce (ms) | number | `50` |  |
+
+### gpio out
+
+Drives a GPIO pin high or low from each incoming message.
+
+Type: `gpio_out`. Kind: sink. Palette group: hardware.
+
+Properties explained: [gpio out](https://docs.thingstudio.net/nodes/gpio-out/)
+
+- Inputs: signal (bool)
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `pin` | pin | number | `12` |  |
+
+### i2c device
+
+Talks to an I2C device that has no node of its own; each message does one transfer.
+
+Type: `i2c`. Kind: transform. Palette group: hardware.
+
+Properties explained: [i2c device](https://docs.thingstudio.net/nodes/i2c/)
+
+- Inputs: message, any payload
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `i2cConfigId` | I2C bus | string | `""` | the id of a `thingstudio/config/i2c-bus` config |
+| `operation` | operation | string | `"read"` | one of `read`, `write`, `scan` |
+| `address` | address | string | `""` |  |
+| `register` | register | string | `""` |  |
+| `length` | length (bytes) | number | `1` |  |
+
+### interrupt
+
+Fires immediately when a GPIO pin changes state.
+
+Type: `interrupt`. Kind: source. Palette group: hardware.
+
+Properties explained: [interrupt](https://docs.thingstudio.net/nodes/interrupt/)
+
+- Inputs: none
+- Outputs: message, payload bool
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `pin` | pin | number | `4` |  |
+| `edge` | edge | string | `"rising"` | one of `rising`, `falling`, `both` |
+
+### neopixel
+
+Drives a WS2812 (NeoPixel) strip: sets the pixels from each message and writes.
+
+Type: `neopixel`. Kind: sink. Palette group: hardware.
+
+Properties explained: [neopixel](https://docs.thingstudio.net/nodes/neopixel/)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `pin` | pin | number | `13` | the strip's data pin |
+| `count` | count | number | `8` | how many pixels on the strip |
+| `order` | order | string | `"GRB"` | one of `GRB`, `RGB`, `RGBW`, `GRBW`; RGB, GRB, RGBW or GRBW: the wire colour order of your strip |
+
+### pwm out
+
+Drives a PWM signal on a GPIO pin, for dimming or any variable duty cycle.
+
+Type: `pwm_out`. Kind: sink. Palette group: hardware.
+
+Properties explained: [pwm out](https://docs.thingstudio.net/nodes/pwm-out/)
+
+- Inputs: duty (number)
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `pin` | pin | number | `12` |  |
+| `freq` | frequency (Hz) | number | `1000` |  |
+
+### touch
+
+Raw touch input from an I2C touch panel: sends a message when a finger lands and when it lifts.
+
+Type: `touch_i2c`. Kind: source. Palette group: hardware.
+
+Properties explained: [touch](https://docs.thingstudio.net/nodes/touch-i2c/)
+
+- Inputs: none
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `touchPanelConfigId` | Touch panel | string | `""` | the id of a `thingstudio/config/touch-panel` config |
+| `orientation` | orientation | string | `""` | one of ``, `0`, `90`, `180`, `270` |
+
+## home assistant
+
+### ha binary sensor
+
+Shows each message's payload in Home Assistant as on or off.
+
+Type: `ha_binary_sensor`. Kind: sink. Palette group: home assistant.
+
+Properties explained: [ha binary sensor](https://docs.thingstudio.net/nodes/ha-binary-sensor/)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Binary sensor"` |  |
+| `deviceClass` | device class | string | `"none"` | one of `none`, `door`, `window`, `motion`, `occupancy`, `presence`, `opening`, `moisture`, `light`, `power`, `problem` |
+| `onStart` | on start | string | `"unknown"` | one of `unknown`, `off`, `on` |
+
+### ha button
+
+A button in Home Assistant: sends a message each time it is pressed.
+
+Type: `ha_button`. Kind: source. Palette group: home assistant.
+
+Properties explained: [ha button](https://docs.thingstudio.net/nodes/ha-button/)
+
+- Inputs: none
+- Outputs: message, payload bool
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Button"` |  |
+
+### ha device
+
+Makes the board a Home Assistant device over MQTT, and sends Home Assistant's own online/offline status.
+
+Type: `ha_device`. Kind: source. Palette group: home assistant.
+
+Properties explained: [ha device](https://docs.thingstudio.net/nodes/ha-device/)
+
+- Inputs: none
+- Outputs: message, payload string
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `deviceName` | device name | string | `""` |  |
+| `area` | area | string | `""` |  |
+| `prefix` | discovery prefix | string | `"homeassistant"` |  |
+| `brokerConfigId` | MQTT Broker | string | `""` | the id of a `thingstudio/config/mqtt-broker` config |
+| `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
+| `board` | board | string | `""` |  |
+
+### ha number
+
+A number in Home Assistant: sends the value out, and shows the value you send back.
+
+Type: `ha_number`. Kind: sink. Palette group: home assistant.
+
+Properties explained: [ha number](https://docs.thingstudio.net/nodes/ha-number/)
+
+- Inputs: message, any payload
+- Outputs: message, payload number
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Number"` |  |
+| `min` | min | number | `0` |  |
+| `max` | max | number | `100` |  |
+| `step` | step | number | `1` |  |
+| `unit` | unit | string | `""` |  |
+| `mode` | mode | string | `"slider"` | one of `slider`, `box` |
+| `onStart` | on start | string | `"unknown"` |  |
+
+### ha select
+
+A list of options in Home Assistant: sends the chosen one out, and shows the option you send back.
+
+Type: `ha_select`. Kind: sink. Palette group: home assistant.
+
+Properties explained: [ha select](https://docs.thingstudio.net/nodes/ha-select/)
+
+- Inputs: message, any payload
+- Outputs: message, payload string
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Select"` |  |
+| `options` | options | string | `"off\non"` |  |
+| `onStart` | on start | string | `"unknown"` |  |
+
+### ha sensor
+
+Shows each message's payload in Home Assistant as a sensor: a number or text.
+
+Type: `ha_sensor`. Kind: sink. Palette group: home assistant.
+
+Properties explained: [ha sensor](https://docs.thingstudio.net/nodes/ha-sensor/)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Sensor"` |  |
+| `deviceClass` | device class | string | `"none"` | one of `none`, `temperature`, `humidity`, `pressure`, `illuminance`, `voltage`, `current`, `power`, `energy`, `battery`, `signal_strength`, `duration` |
+| `unit` | unit | string | `""` |  |
+| `stateClass` | state class | string | `"none"` | one of `none`, `measurement`, `total`, `total_increasing` |
+| `icon` | icon | string | `""` |  |
+
+### ha switch
+
+A switch in Home Assistant: sends the command out, and shows the state you send back.
+
+Type: `ha_switch`. Kind: sink. Palette group: home assistant.
+
+Properties explained: [ha switch](https://docs.thingstudio.net/nodes/ha-switch/)
+
+- Inputs: message, any payload
+- Outputs: message, payload bool
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `name` | name | string | `"Switch"` |  |
+| `deviceClass` | device class | string | `"none"` | one of `none`, `switch`, `outlet` |
+| `onStart` | on start | string | `"unknown"` | one of `unknown`, `off`, `on`, `restore` |
+
+## network
+
+### ble advertise
+
+Advertises over Bluetooth LE: the board's name, and each message's payload as manufacturer or service data.
+
+Type: `ble_advertise`. Kind: sink. Palette group: network.
+
+Properties explained: [ble advertise](https://docs.thingstudio.net/nodes/ble-advertise/)
+
+- Inputs: message, any payload
+- Outputs: none
+- Needs hardware: ble (checked against the board at compile time)
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `field` | payload goes in | string | `"manufacturer"` | one of `manufacturer`, `service`, `none`; manufacturer (payload after a 2-byte manufacturer id), service (after a service UUID) or none (name only) |
+| `mfrId` | manufacturer id | string | `"0xFFFF"` | manufacturer id, decimal or hex with 0x; 0xFFFF is for testing |
+| `serviceUuid` | service UUID | string | `"fcd2"` | service UUID for service data: 16-bit (fcd2, BTHome) or 128-bit |
+| `advIntervalMs` | interval (ms) | number | `500` | how often the advertisement is sent, 20-10240 ms |
+| `bleConfigId` | BLE | string | `""` | the flow's BLE config, whose name is advertised; name and payload share 31 bytes; the id of a `thingstudio/config/ble` config |
+
+### ble characteristic in
+
+Sends a message each time a connected device writes a Bluetooth LE characteristic.
+
+Type: `ble_characteristic_in`. Kind: source. Palette group: network.
+
+Properties explained: [ble characteristic in](https://docs.thingstudio.net/nodes/ble-characteristic-in/)
+
+- Inputs: none
+- Outputs: message, payload bytes
+- Needs hardware: ble (checked against the board at compile time)
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `serviceUuid` | service UUID | string | `""` | the service it belongs to: 16-bit (181a) or 128-bit; nodes for one service's characteristics share it |
+| `charUuid` | characteristic UUID | string | `""` | the characteristic a connected device writes: 16-bit or 128-bit |
+| `encoding` | encoding | string | `"bytes"` | one of `bytes`, `text`, `int8`, `uint8`, `int16`, `uint16`, `int32`, `uint32`, `float32`; how the written bytes become payload: bytes, text, int8/uint8/int16/uint16/int32/uint32 or float32 (little-endian); sets the output type |
+| `bleConfigId` | BLE | string | `""` | the id of a `thingstudio/config/ble` config |
+
+### ble characteristic out
+
+Sets a Bluetooth LE characteristic to each message's payload for a connected device to read, and notifies subscribed devices.
+
+Type: `ble_characteristic_out`. Kind: sink. Palette group: network.
+
+Properties explained: [ble characteristic out](https://docs.thingstudio.net/nodes/ble-characteristic-out/)
+
+- Inputs: message, any payload
+- Outputs: none
+- Needs hardware: ble (checked against the board at compile time)
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `serviceUuid` | service UUID | string | `""` | the service it belongs to: 16-bit (181a) or 128-bit |
+| `charUuid` | characteristic UUID | string | `""` | the characteristic a connected device reads: 16-bit or 128-bit; one out node per characteristic |
+| `encoding` | encoding | string | `"bytes"` | one of `bytes`, `text`, `int8`, `uint8`, `int16`, `uint16`, `int32`, `uint32`, `float32`; how payload becomes bytes: as for ble_characteristic_in; a value that doesn't fit is reported and dropped |
+| `notify` | notify | boolean | `true` | also push each value to subscribed devices |
+| `bleConfigId` | BLE | string | `""` | the id of a `thingstudio/config/ble` config |
+
+### ble notify
+
+Subscribes to a characteristic of another Bluetooth LE device and sends a message for each new value.
+
+Type: `ble_notify`. Kind: source. Palette group: network.
+
+Properties explained: [ble notify](https://docs.thingstudio.net/nodes/ble-notify/)
+
+- Inputs: none
+- Outputs: message, payload bytes
+- Needs hardware: ble (checked against the board at compile time)
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `peerConfigId` | BLE peer | string | `""` | the ble peer config; the id of a `thingstudio/config/ble-peer` config |
+| `serviceUuid` | service UUID | string | `""` | the peer's service: 16-bit or 128-bit |
+| `charUuid` | characteristic UUID | string | `""` | the characteristic subscribed to (notify, or indicate if that's all it has) |
+| `encoding` | encoding | string | `"bytes"` | one of `bytes`, `text`, `int8`, `uint8`, `int16`, `uint16`, `int32`, `uint32`, `float32`; how each value becomes payload; sets the output type |
+
+### ble read
+
+Reads a characteristic of another Bluetooth LE device for each message that arrives, and sends the value on.
+
+Type: `ble_read`. Kind: transform. Palette group: network.
+
+Properties explained: [ble read](https://docs.thingstudio.net/nodes/ble-read/)
+
+- Inputs: message, any payload
+- Outputs: message, payload bytes
+- Needs hardware: ble (checked against the board at compile time)
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `peerConfigId` | BLE peer | string | `""` | the ble peer config: the device to connect to, by address or name; the id of a `thingstudio/config/ble-peer` config |
+| `serviceUuid` | service UUID | string | `""` | the peer's service: 16-bit or 128-bit |
+| `charUuid` | characteristic UUID | string | `""` | the characteristic read for each message in |
+| `encoding` | encoding | string | `"bytes"` | one of `bytes`, `text`, `int8`, `uint8`, `int16`, `uint16`, `int32`, `uint32`, `float32`; how the bytes read become payload (bytes, text, int8..uint32, float32 little-endian); sets the output type |
+
+### ble scan
+
+Listens for Bluetooth LE advertisements, such as beacons and BLE sensors, and sends one message per advertisement.
+
+Type: `ble_scan`. Kind: source. Palette group: network.
+
+Properties explained: [ble scan](https://docs.thingstudio.net/nodes/ble-scan/)
+
+- Inputs: none
+- Outputs: message, payload bytes
+- Needs hardware: ble (checked against the board at compile time)
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `namePrefix` | name starts with | string | `""` | only devices whose advertised name starts with this; many send a name only to an active scan |
+| `addr` | address | string | `""` | only this device, aa:bb:cc:dd:ee:ff |
+| `mfrId` | manufacturer id | string | `""` | only this manufacturer id, decimal or hex with 0x (0x0499 Ruuvi) |
+| `serviceUuid` | service UUID | string | `""` | only advertisements listing this service or carrying its data: 16-bit (fcd2, BTHome) or 128-bit |
+| `active` | active scan | boolean | `false` | also request each device's scan response (usually its name) |
+| `repeatMs` | repeat window (ms) | number | `1000` | drop an advertisement identical to the same device's last one within this time; 0 sends all |
+| `scanIntervalMs` | scan interval (ms) | number | `320` | how often the radio listens, 2.5-10240 ms; every ble_scan in a flow must agree |
+| `scanWindowMs` | scan window (ms) | number | `30` | how long each listen lasts, up to the interval; longer misses less and leaves WiFi less time |
+
+### ble uart in
+
+Receives text from a connected device over Bluetooth LE, through the Nordic UART Service.
+
+Type: `ble_uart_in`. Kind: source. Palette group: network.
+
+Properties explained: [ble uart in](https://docs.thingstudio.net/nodes/ble-uart-in/)
+
+- Inputs: none
+- Outputs: message, payload string
+- Needs hardware: ble (checked against the board at compile time)
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `lines` | one message per line | boolean | `true` | one message per line the connected device sends (\n ends a line, \r is dropped); off: one per write |
+| `bleConfigId` | BLE | string | `""` | the id of a `thingstudio/config/ble` config |
+
+### ble uart out
+
+Sends text to the devices connected over Bluetooth LE, through the Nordic UART Service.
+
+Type: `ble_uart_out`. Kind: sink. Palette group: network.
+
+Properties explained: [ble uart out](https://docs.thingstudio.net/nodes/ble-uart-out/)
+
+- Inputs: message, any payload
+- Outputs: none
+- Needs hardware: ble (checked against the board at compile time)
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `newline` | end with a newline | boolean | `true` | add \n after each payload |
+| `bleConfigId` | BLE | string | `""` | the id of a `thingstudio/config/ble` config |
+
+### ble write
+
+Writes each message's payload to a characteristic of another Bluetooth LE device.
+
+Type: `ble_write`. Kind: sink. Palette group: network.
+
+Properties explained: [ble write](https://docs.thingstudio.net/nodes/ble-write/)
+
+- Inputs: message, any payload
+- Outputs: none
+- Needs hardware: ble (checked against the board at compile time)
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `peerConfigId` | BLE peer | string | `""` | the ble peer config; the id of a `thingstudio/config/ble-peer` config |
+| `serviceUuid` | service UUID | string | `""` | the peer's service: 16-bit or 128-bit |
+| `charUuid` | characteristic UUID | string | `""` | the characteristic written |
+| `encoding` | encoding | string | `"bytes"` | one of `bytes`, `text`, `int8`, `uint8`, `int16`, `uint16`, `int32`, `uint32`, `float32`; how payload becomes bytes; a value that doesn't fit is reported and dropped |
+| `response` | wait for the peer's response | boolean | `true` | wait for the peer to confirm each write; off writes without response |
+
+### http in
+
+Starts (or joins) an HTTP server on the board and sends a message for each matching request.
+
+Type: `http_in`. Kind: source. Palette group: network.
+
+Properties explained: [http in](https://docs.thingstudio.net/nodes/http-in/)
+
+- Inputs: none
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `port` | port | number | `8080` |  |
+| `path` | path | string | `"/"` |  |
+| `method` | method | string | `"GET"` | one of `GET`, `POST` |
+| `responseTimeoutMs` | response timeout (ms) | number | `10000` |  |
+| `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
+
+### http request
+
+Makes one HTTP request per incoming message and returns the response.
+
+Type: `http_request`. Kind: transform. Palette group: network.
+
+Properties explained: [http request](https://docs.thingstudio.net/nodes/http-request/)
+
+- Inputs: message, any payload
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `url` | url | string | `""` |  |
+| `method` | method | string | `"GET"` | one of `GET`, `POST` |
+| `timeoutMs` | timeout (ms) | number | `5000` |  |
+| `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
+
+### http response
+
+Completes a request that arrived through an http in node.
+
+Type: `http_response`. Kind: sink. Palette group: network.
+
+Properties explained: [http response](https://docs.thingstudio.net/nodes/http-response/)
+
+- Inputs: message, any payload
+- Outputs: none
+- Properties: none
+
+### mqtt publish
+
+Publishes each message's payload to an MQTT topic.
+
+Type: `mqtt_publish`. Kind: sink. Palette group: network.
+
+Properties explained: [mqtt publish](https://docs.thingstudio.net/nodes/mqtt-publish/)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `topic` | topic | string | `""` |  |
+| `retain` | retain | boolean | `false` |  |
+| `qos` | qos | number | `0` | one of `0`, `1`; 0 or 1 |
+| `brokerConfigId` | MQTT Broker | string | `""` | the id of a `thingstudio/config/mqtt-broker` config |
+| `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
+
+### mqtt subscribe
+
+Sends one message for each message that arrives on a subscribed MQTT topic.
+
+Type: `mqtt_subscribe`. Kind: sink. Palette group: network.
+
+Properties explained: [mqtt subscribe](https://docs.thingstudio.net/nodes/mqtt-subscribe/)
+
+- Inputs: message, any payload
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `topic` | topic | string | `""` |  |
+| `qos` | qos | number | `0` | one of `0`, `1` |
+| `dynamic` | dynamic subscription | boolean | `false` |  |
+| `brokerConfigId` | MQTT Broker | string | `""` | the id of a `thingstudio/config/mqtt-broker` config |
+| `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
+
+### ntp
+
+Sets the board's clock from the internet and sends the time.
+
+Type: `ntp`. Kind: sink. Palette group: network.
+
+Properties explained: [ntp](https://docs.thingstudio.net/nodes/ntp/)
+
+- Inputs: message, any payload
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `server` | NTP server | string | `"pool.ntp.org"` |  |
+| `utcOffset` | UTC offset (hours) | number | `0` | hours from UTC for standard time, -12 to 14 (5.5 for India); the summer hour is added by `dst` |
+| `dst` | daylight saving | string | `"eu"` | one of `eu`, `none`; eu adds the UK/EU summer hour automatically; none adds nothing |
+| `format` | format | string | `"time"` | one of `time`, `time_seconds`, `time_12h`, `date`, `date_iso`, `iso`, `unix`; what goes in payload: unix (int), time (14:05), time_seconds, time_12h (2:05 pm), date (Wed 14 Oct), date_iso, iso. Every message also carries all seven as fields of those names |
+| `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
+
+### udp receive
+
+Listens on a UDP port and sends one message per datagram received.
+
+Type: `udp_receive`. Kind: source. Palette group: network.
+
+Properties explained: [udp receive](https://docs.thingstudio.net/nodes/udp-receive/)
+
+- Inputs: none
+- Outputs: message, payload bytes
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `port` | port | number | `9998` |  |
+| `pollMs` | poll interval (ms) | number | `20` |  |
+| `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
+
+### udp send
+
+Sends each message's payload as a UDP datagram to a fixed host and port.
+
+Type: `udp_send`. Kind: sink. Palette group: network.
+
+Properties explained: [udp send](https://docs.thingstudio.net/nodes/udp-send/)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `host` | host | string | `""` |  |
+| `port` | port | number | `9999` |  |
+| `timeoutMs` | timeout (ms) | number | `2000` |  |
+| `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
+
+### wifi gate
+
+Passes a message through unchanged while the board's WiFi is connected, and drops it while it isn't.
+
+Type: `wifi_gate`. Kind: transform. Palette group: network.
+
+Properties explained: [wifi gate](https://docs.thingstudio.net/nodes/wifi-gate/)
+
+- Inputs: message, any payload
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
+
+### wifi status
+
+Reports the board's WiFi connection state.
+
+Type: `wifi_status`. Kind: source. Palette group: network.
+
+Properties explained: [wifi status](https://docs.thingstudio.net/nodes/wifi-status/)
+
+- Inputs: none
+- Outputs: message, payload bool
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `pollMs` | poll interval (ms) | number | `5000` |  |
+| `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
+
+## Config nodes
+
+A config node is listed under `configs` in a flow file as `{id, type, properties}`, with the full type shown here. A node names it by id in a property such as `i2cConfigId`. Credentials are saved by name (`credentialName`), never as secrets in the file.
+
+### BLE
+
+Type: `thingstudio/config/ble` (one per flow).
+
+- `name`, text: What other devices show when they find the board, up to 26 bytes. Shorter leaves more room in an advertisement.
+
+Defaults: `{"name":"thingstudio"}`
+
+### BLE peer
+
+Type: `thingstudio/config/ble-peer`.
+
+- `addr`, text: aa:bb:cc:dd:ee:ff. Leave blank to find the device by its name instead.
+- `namePrefix`, text: Used when there's no address. Phones change their address; most sensors don't.
+- `timeoutMs`, number: How long finding and connecting may each take before it tries again.
+
+Defaults: `{"addr":"","namePrefix":"","timeoutMs":10000}`
+
+### GUI theme
+
+Type: `thingstudio/config/gui-theme`.
+
+- `preset`, select: one of `dark-slate`, `light-paper`, `vivid`, ``; Choosing a starting point replaces the colours below; editing one makes the theme custom.
+- `bg`, colour
+- `card`, colour
+- `fg`, colour
+- `muted`, colour
+- `track`, colour
+- `accent`, colour
+- `on_accent`, colour
+- `ok`, colour
+- `warn`, colour
+- `alarm`, colour
+
+Defaults: `{"preset":"dark-slate","bg":4258,"card":8484,"fg":65535,"muted":35953,"track":16904,"accent":16113,"on_accent":2113,"ok":15974,"warn":64608,"alarm":63488}`
+
+### I2C bus
+
+Type: `thingstudio/config/i2c-bus`.
+
+- `bus`, number
+- `scl`, pin
+- `sda`, pin
+- `freq`, number: 100000 suits most sensors; 400000 for displays that can take it.
+
+Defaults: `{"bus":0,"scl":null,"sda":null,"freq":100000}`
+
+### MQTT Broker
+
+Type: `thingstudio/config/mqtt-broker` (one per flow).
+
+- `credentialName`, credential
+
+Defaults: `{"credentialName":""}`
+
+### Touch panel
+
+Type: `thingstudio/config/touch-panel`.
+
+- `controller`, select: one of `ft6336u`; Other controllers (GT911, CST820) aren't supported yet.
+- `i2cConfigId`, configRef: the id of a `thingstudio/config/i2c-bus` config
+- `address`, text: 7-bit, e.g. 0x38.
+- `rstPin`, pin: Blank if the panel has none.
+- `pollMs`, number
+- `width`, number
+- `height`, number: The panel's own size. If the display is rotated, tick swap/flip until a touch lands where you pressed.
+- `swapXY`, boolean
+- `flipX`, boolean
+- `flipY`, boolean
+
+Defaults: `{"controller":"ft6336u","i2cConfigId":"","address":"0x38","rstPin":"","pollMs":20,"width":320,"height":480,"swapXY":false,"flipX":false,"flipY":false}`
+
+### WiFi
+
+Type: `thingstudio/config/wifi` (one per flow).
+
+- `credentialName`, credential
+- `security`, select: one of `password`, `open`, `unmanaged`
+- `allowReprovisioning`, boolean: Off by default: the device only opens its setup AP on first run. Turning this on lets it reopen that AP any time WiFi drops, not just once -- only do this on a trusted, physically-controlled network. Anyone in radio range while WiFi is down could otherwise connect to the AP and redirect this device to a different network.
+
+Defaults: `{"credentialName":"","security":"password","allowReprovisioning":false}`

@@ -4106,6 +4106,7 @@
               
               <article class="md-content__inner md-typeset">
                 
+  
                   
 
 
@@ -4118,7 +4119,10 @@
 without the editor. It is complete on its own, with two companions: the generated <a href="../nodes-catalog/">node catalog</a>, and
 the <code>thingstudio-compile</code> command (<a href="../check-a-flow/">Check a flow without the editor</a>). With a board attached,
 <code>device_cli.py</code> deploys and runs the flow (<a href="../command-line/#deploy-and-run-a-flow-without-the-editor">Command line</a>).
-The whole docs set is also one file at <code>/llms-full.txt</code> on the docs site, with an index at <code>/llms.txt</code>.</p>
+This page and the node catalog are one plain-text file at
+<a href="https://docs.thingstudio.net/llms-authoring.txt"><code>/llms-authoring.txt</code></a> (about 18k tokens): read that if you can
+fetch only one thing. The whole docs set is one file at <code>/llms-full.txt</code> (over 100k tokens), with an index at
+<code>/llms.txt</code>, and every page's Markdown is at its URL plus <code>index.md</code>.</p>
 <p><strong>Rules that bite.</strong> Each of these has been broken by an assistant writing a flow from this page:</p>
 <ul>
 <li><strong>A BLE advertisement is 31 bytes, name and payload together.</strong> Bytes left = 31 − 3 − (name length + 2) − 4, so
@@ -4133,8 +4137,8 @@ The whole docs set is also one file at <code>/llms-full.txt</code> on the docs s
 <h2 id="setting-up-your-assistant">Setting up your assistant</h2>
 <p>Paste this into the assistant's standing instructions (a project's instructions, <code>AGENTS.md</code>, <code>CLAUDE.md</code>, or a custom
 GPT/Gem), so it reads this page before it writes a flow:</p>
-<div class="highlight"><pre><span></span><code>When I ask for a Thingstudio flow or custom node, first read the Thingstudio authoring guide:
-https://docs.thingstudio.net/ai-authoring/ (the whole docs set is one file at https://docs.thingstudio.net/llms-full.txt).
+<div class="highlight"><pre><span></span><code>When I ask for a Thingstudio flow or custom node, first read the Thingstudio authoring guide and node catalog:
+https://docs.thingstudio.net/llms-authoring.txt (the guide alone is https://docs.thingstudio.net/ai-authoring/).
 Write the flow as a .flow.json file, run the thingstudio-compile check with --board for my board and
 --layout, fix every error and layout warning until it prints OK, then tell me: the board id you checked against, which credential
 names I must create, what you assumed about wiring, and what you could not check.
@@ -4436,7 +4440,8 @@ plug), <code>gui.md</code> has the wiring.</p>
 <code>test-flows/gui-touch-freenove-s3-4in.flow.json</code> (buttons).</p>
 <h2 id="custom-nodes">Custom nodes</h2>
 <p>If no node does the job and a function node is not enough, write a custom node: <code>&lt;name&gt;.node.json</code> and
-<code>&lt;name&gt;.node.py</code>. <a href="../custom-nodes/">Writing custom nodes</a> is complete on its own. The two files go in <code>~/.thingstudio/custom-nodes/</code> on the
+<code>&lt;name&gt;.node.py</code>. <a href="../custom-nodes/">Writing custom nodes</a> is complete on its own (as plain Markdown:
+https://docs.thingstudio.net/custom-nodes/index.md). The two files go in <code>~/.thingstudio/custom-nodes/</code> on the
 computer running ThingStudio. The check command loads that folder (or the one given with <code>--custom-nodes &lt;dir&gt;</code>), so
 check a flow that uses the node: a bad descriptor is reported by file, and the node's wires, properties and compile
 hook are checked like a built-in's. What the Python does on the board isn't checked: test its body on its own with
@@ -4503,6 +4508,10 @@ not check.</p>
 
 
                 
+  
+  <p class="ts-stuck">Stuck, or building something? Say so in <a href="https://github.com/mkarliner/ThingStudio/discussions">Discussions</a>. A one-line post is fine.</p>
+  
+
               </article>
             </div>
           
