@@ -2,6 +2,17 @@
 
 Advertises over Bluetooth LE: the board's name, and each message's payload as manufacturer or service data.
 
+**Rules that bite.** Name and payload share 31 bytes, and a payload that doesn't fit is dropped on the board, not
+caught by the compile.
+
+- **Work out the bytes left before you choose a payload:** 31 − 3 (flags) − (name length + 2) − 4 (manufacturer or
+  16-bit service header) = bytes left. For a 10-letter name such as `RoomSensor`: 31 − 3 − 12 − 4 = **12 bytes**.
+  The default name, `thingstudio`, leaves 11; `Freenove-Weather` leaves 6.
+- **Send numbers packed, not as text:** `struct.pack('<h', round(t * 100))` is 2 bytes for a temperature;
+  `'T=21.4C H=48.2%'` is 15 and doesn't fit after `RoomSensor`.
+- **If it still doesn't fit, shorten the name first** (in the [BLE config](ble.md)): every letter you cut is a byte
+  for the payload.
+
 ## Properties
 
 - **payload goes in** — **manufacturer data**, **service data**, or **nothing (name only)**. Default **manufacturer
@@ -16,8 +27,20 @@ Advertises over Bluetooth LE: the board's name, and each message's payload as ma
 ## Wiring
 
 **Input** — `payload` replaces the data: bytes as they are, text as UTF-8. With **nothing (name only)** it's
-ignored. Pack a number with `struct.pack` in a [function](function.md) node first, for example
-`struct.pack('<h', round(t * 100))`. Unwired, the node advertises the name only.
+ignored. Unwired, the node advertises the name only.
+
+Pack numbers in a [function](function.md) node first. Temperature and humidity in 4 bytes, each a signed or
+unsigned 16-bit number in hundredths, little-endian:
+
+```python
+import struct
+msg['payload'] = struct.pack('<hH', round(msg['payload']['temperature'] * 100),
+                             round(msg['payload']['humidity'] * 100))
+return msg
+```
+
+nRF Connect shows this as hex after the manufacturer id: `5C 08 D4 12` is 21.40 °C and 48.20 %. Text is easier to
+read but costs a byte per character: `'21.4'` is 4 bytes for one value, and only fits with a short name.
 
 This node has no output.
 
