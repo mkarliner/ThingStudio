@@ -4051,7 +4051,7 @@ those functions where they're quick to run:</p>
 <li><strong>Test code that uses ThingStudio's own modules</strong> (<a href="../custom-nodes/#libraries-you-can-import">Libraries you can import</a>, such as
   the flow's WiFi and MQTT client) against doubles: small stand-ins written from what the guide says each function does,
   and no more. Make a double strict where the guide is (a wrong argument type, a call in the wrong order fails the
-  test). If your code needs behaviour the guide doesn't describe, that's a question for ThingStudio, not a double.</li>
+  test). If your code needs behavior the guide doesn't describe, that's a question for ThingStudio, not a double.</li>
 <li><strong><a href="../custom-nodes/#dont-block">Don't block</a></strong>: where your node waits on something, a test that runs its
   coroutine under the unix port's <code>asyncio</code> with a double that never answers shows whether it gives up in time.</li>
 </ul>
@@ -4071,8 +4071,8 @@ those functions where they're quick to run:</p>
 <h2 id="what-not-to-do">What not to do</h2>
 <ul>
 <li><strong>Don't test against ThingStudio's source.</strong> Test against a build of it, as a user would. Its code, tests and
-  fixtures aren't documentation: behaviour that only they describe can change without notice.</li>
-<li><strong>Don't write doubles for undocumented behaviour.</strong> Ask ThingStudio to document it, and test what the guide says
+  fixtures aren't documentation: behavior that only they describe can change without notice.</li>
+<li><strong>Don't write doubles for undocumented behavior.</strong> Ask ThingStudio to document it, and test what the guide says
   meanwhile.</li>
 <li><strong>Don't install test builds into <code>~/.thingstudio/</code>.</strong> Build and test in a work folder of their own, so the
   ThingStudio you use day to day isn't touched.</li>

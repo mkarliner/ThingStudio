@@ -70,7 +70,7 @@ those functions where they're quick to run:
 - **Test code that uses ThingStudio's own modules** ([Libraries you can import](https://docs.thingstudio.net/custom-nodes/#libraries-you-can-import), such as
   the flow's WiFi and MQTT client) against doubles: small stand-ins written from what the guide says each function does,
   and no more. Make a double strict where the guide is (a wrong argument type, a call in the wrong order fails the
-  test). If your code needs behaviour the guide doesn't describe, that's a question for ThingStudio, not a double.
+  test). If your code needs behavior the guide doesn't describe, that's a question for ThingStudio, not a double.
 - **[Don't block](https://docs.thingstudio.net/custom-nodes/#dont-block)**: where your node waits on something, a test that runs its
   coroutine under the unix port's `asyncio` with a double that never answers shows whether it gives up in time.
 
@@ -91,8 +91,8 @@ A board pass shows what neither level above can: the real network, the real hard
 ## What not to do
 
 - **Don't test against ThingStudio's source.** Test against a build of it, as a user would. Its code, tests and
-  fixtures aren't documentation: behaviour that only they describe can change without notice.
-- **Don't write doubles for undocumented behaviour.** Ask ThingStudio to document it, and test what the guide says
+  fixtures aren't documentation: behavior that only they describe can change without notice.
+- **Don't write doubles for undocumented behavior.** Ask ThingStudio to document it, and test what the guide says
   meanwhile.
 - **Don't install test builds into `~/.thingstudio/`.** Build and test in a work folder of their own, so the
   ThingStudio you use day to day isn't touched.

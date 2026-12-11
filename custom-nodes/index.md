@@ -780,7 +780,7 @@ Check a flow that uses your node and it reports load and compile errors the same
 node dist-cli/thingstudio-compile.mjs --board board:cyd my.flow.json
 ```
 
-To test a node beyond that, its logic off the board and its behaviour on one, see
+To test a node beyond that, its logic off the board and its behavior on one, see
 [Testing custom nodes](https://docs.thingstudio.net/testing-custom-nodes/).
 
 **Deploy time** — `.node.py` is spliced into the flow as-is;
