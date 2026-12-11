@@ -408,6 +408,20 @@ ThingStudioMarketing repo, not here.
 
 ## UI / editor
 
+- **[P1]** **Welcome dialog in ThingStudio Web, first visit -- new item, 2026-12-11 (Mike).** The landing page's
+  big "Run in your browser" button lands a newcomer in the editor with no next step; the demo banner's one line
+  is easy to miss. On first load, a dialog that offers the two routes, each with a button:
+  - Title: **Welcome to ThingStudio Web**
+  - "No board yet? Open an example, change it, and press Compile to see the Python it makes." → **Open an
+    example** (opens the Examples menu)
+  - "Got a board? Set it up once: the Set up a board page puts MicroPython and the ThingStudio runtime on it.
+    Then plug it in and click Connect." → **Set up my board** (`/setup`, new tab). Only where the browser can
+    reach a board; otherwise one line saying it needs Chrome, Edge or Firefox on a desktop, or ThingStudio App.
+  - "New to it? [Getting started](https://docs.thingstudio.net/getting-started/) goes from a new board to a
+    blinking LED." (and the quickstart video link)
+  - **[ ] Don't show this again**, unticked; Esc or ✕ closes it for this visit only. Kept in localStorage
+    (`thingstudio.welcomeDismissed`), nothing sent. Help → **Welcome…** shows it again.
+  Wording is a draft: final copy from the marketing repo. Not in the installed App, which has its own first run.
 - **[TR]** **[P2]** **The compile-hook wasm needs Wasm exnref; older browsers will fail every hooked compile -- new
   item, 2026-11-09.** `micropython-wasi.wasm` is post-processed with Binaryen's `--translate-to-exnref`
   (`micropython-wasi/README.md`), so loading it needs exception handling with exnref: Chrome/Edge 137+ (May 2025),
