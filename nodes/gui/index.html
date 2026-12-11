@@ -4309,13 +4309,15 @@ display.</p>
 column, 0-based; a size is a row span and a column span. Nothing is in pixels, so the same layout works on a
 different panel.</p>
 <p>Select the gui screen node and open <strong>Properties</strong>: each page lists its elements. <strong>⚙</strong> on an element opens
-<strong>row</strong>, <strong>col</strong>, <strong>rows</strong> and <strong>cols</strong>; tick <strong>panel</strong> to draw a card behind those cells. <strong>+ add…</strong> puts a
-widget, text, page dots or a panel on the page (it starts at row 0, column 0 — set its cells after).
+<strong>row</strong>, <strong>col</strong>, <strong>rows</strong> and <strong>cols</strong>. <strong>+ add…</strong> puts a widget, text, page dots or a panel on the page (it starts
+at row 0, column 0 — set its cells after). A panel is a card drawn behind whatever shares its cells: to put a widget
+on a card, add a panel with the same cells as the widget, or more.
 The same widget can be on several pages of a screen (a navigation button on every page, say), and it must have
 the same span on each. A widget belongs to one screen.</p>
 <p>Text sizes itself: the compiler picks the largest font that fits the element's cells, and Deploy says which
 element, on which page, when even the smallest does not fit. Two elements on the same cells, a span outside the
-grid, or a panel on top of another panel are also Deploy errors naming the element. The editor doesn't draw the
+grid, a panel on top of another panel, or an element that is both a panel and a widget or text are also Deploy
+errors naming the element. The editor doesn't draw the
 page; the outline is a view of the flow file's <code>"screens"</code> section, which you can also edit by hand.</p>
 <p>To put the page dots in a footer, give them the last grid row. The current page's dot is drawn as a pill.</p>
 <h2 id="widgets">Widgets</h2>

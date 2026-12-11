@@ -4389,6 +4389,8 @@ for them and says so.</p>
 <li>With an <code>orientation</code>, <code>xstart</code> and <code>ystart</code> must be <code>-1</code>, which means "no offset" (the CYD example flow uses 0,
   which an orientation refuses; <code>-1</code> is always allowed). At <code>"90"</code> or <code>"270"</code> the picture is the panel turned, so a
   320 x 480 panel gives 480 wide by 320 high to lay out.</li>
+<li>A panel (<code>"card": true</code>) is its own element, with cells and nothing else. To put a widget on a card, add a panel
+  with the same cells; <code>"card": true</code> on the widget's own element is an error.</li>
 <li>A modal is laid out in <code>screens.&lt;screenId&gt;.modals</code>, not in <code>pages</code>: see the format below.</li>
 <li>A histogram (<code>gui_trend</code>) takes a journal's first output, and a journal takes numbers: <code>sensor → journal → histogram</code>.</li>
 </ul>
@@ -4412,7 +4414,7 @@ itself; a navigate button with <code>target</code> <code>back</code> acknowledge
 <tbody>
 <tr>
 <td>any element</td>
-<td><code>row</code>, <code>col</code> (0-based cells), <code>rowSpan</code>, <code>colSpan</code> (default 1), <code>card</code> (draw a panel behind), <code>align</code></td>
+<td><code>row</code>, <code>col</code> (0-based cells), <code>rowSpan</code>, <code>colSpan</code> (default 1), <code>align</code></td>
 </tr>
 <tr>
 <td><code>widget</code></td>
@@ -4428,7 +4430,7 @@ itself; a navigate button with <code>target</code> <code>back</code> acknowledge
 </tr>
 <tr>
 <td>panel</td>
-<td><code>card: true</code> (no <code>node</code> or <code>text</code>)</td>
+<td><code>card: true</code> and its cells, nothing else. It is its own element, drawn behind whatever shares its cells: to put a widget on a card, add a panel with the same cells. <code>card</code> on a widget or text is an error.</td>
 </tr>
 </tbody>
 </table>

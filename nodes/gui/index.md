@@ -71,14 +71,16 @@ column, 0-based; a size is a row span and a column span. Nothing is in pixels, s
 different panel.
 
 Select the gui screen node and open **Properties**: each page lists its elements. **⚙** on an element opens
-**row**, **col**, **rows** and **cols**; tick **panel** to draw a card behind those cells. **+ add…** puts a
-widget, text, page dots or a panel on the page (it starts at row 0, column 0 — set its cells after).
+**row**, **col**, **rows** and **cols**. **+ add…** puts a widget, text, page dots or a panel on the page (it starts
+at row 0, column 0 — set its cells after). A panel is a card drawn behind whatever shares its cells: to put a widget
+on a card, add a panel with the same cells as the widget, or more.
 The same widget can be on several pages of a screen (a navigation button on every page, say), and it must have
 the same span on each. A widget belongs to one screen.
 
 Text sizes itself: the compiler picks the largest font that fits the element's cells, and Deploy says which
 element, on which page, when even the smallest does not fit. Two elements on the same cells, a span outside the
-grid, or a panel on top of another panel are also Deploy errors naming the element. The editor doesn't draw the
+grid, a panel on top of another panel, or an element that is both a panel and a widget or text are also Deploy
+errors naming the element. The editor doesn't draw the
 page; the outline is a view of the flow file's `"screens"` section, which you can also edit by hand.
 
 To put the page dots in a footer, give them the last grid row. The current page's dot is drawn as a pill.

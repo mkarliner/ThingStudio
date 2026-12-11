@@ -5756,14 +5756,16 @@ column, 0-based; a size is a row span and a column span. Nothing is in pixels, s
 different panel.
 
 Select the gui screen node and open **Properties**: each page lists its elements. **⚙** on an element opens
-**row**, **col**, **rows** and **cols**; tick **panel** to draw a card behind those cells. **+ add…** puts a
-widget, text, page dots or a panel on the page (it starts at row 0, column 0 — set its cells after).
+**row**, **col**, **rows** and **cols**. **+ add…** puts a widget, text, page dots or a panel on the page (it starts
+at row 0, column 0 — set its cells after). A panel is a card drawn behind whatever shares its cells: to put a widget
+on a card, add a panel with the same cells as the widget, or more.
 The same widget can be on several pages of a screen (a navigation button on every page, say), and it must have
 the same span on each. A widget belongs to one screen.
 
 Text sizes itself: the compiler picks the largest font that fits the element's cells, and Deploy says which
 element, on which page, when even the smallest does not fit. Two elements on the same cells, a span outside the
-grid, or a panel on top of another panel are also Deploy errors naming the element. The editor doesn't draw the
+grid, a panel on top of another panel, or an element that is both a panel and a widget or text are also Deploy
+errors naming the element. The editor doesn't draw the
 page; the outline is a view of the flow file's `"screens"` section, which you can also edit by hand.
 
 To put the page dots in a footer, give them the last grid row. The current page's dot is drawn as a pill.
@@ -7072,6 +7074,8 @@ Rules that cause most failures:
 - With an `orientation`, `xstart` and `ystart` must be `-1`, which means "no offset" (the CYD example flow uses 0,
   which an orientation refuses; `-1` is always allowed). At `"90"` or `"270"` the picture is the panel turned, so a
   320 x 480 panel gives 480 wide by 320 high to lay out.
+- A panel (`"card": true`) is its own element, with cells and nothing else. To put a widget on a card, add a panel
+  with the same cells; `"card": true` on the widget's own element is an error.
 - A modal is laid out in `screens.<screenId>.modals`, not in `pages`: see the format below.
 - A histogram (`gui_trend`) takes a journal's first output, and a journal takes numbers: `sensor → journal → histogram`.
 
@@ -7092,11 +7096,11 @@ Placement keys, in `screens` (a page is `{"name", "elements": [...]}`; a modal i
 
 | Element | Keys |
 | --- | --- |
-| any element | `row`, `col` (0-based cells), `rowSpan`, `colSpan` (default 1), `card` (draw a panel behind), `align` |
+| any element | `row`, `col` (0-based cells), `rowSpan`, `colSpan` (default 1), `align` |
 | `widget` | `kind: "widget"`, `node` (the widget node's id) |
 | `text` | `kind: "text"`, `text` |
 | page dots | `kind: "pagedots"` |
-| panel | `card: true` (no `node` or `text`) |
+| panel | `card: true` and its cells, nothing else. It is its own element, drawn behind whatever shares its cells: to put a widget on a card, add a panel with the same cells. `card` on a widget or text is an error. |
 
 No element takes a font, height, width, gap or padding: fonts follow the cells and spacing is the screen's gutter. The button's own behaviour (`mode`, `target`,
 `onValue`, ...) is on the node: see the [catalog](https://docs.thingstudio.net/nodes-catalog/). For a toggle that follows a real device (a smart
