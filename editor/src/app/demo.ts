@@ -8,6 +8,7 @@
 
 import { DEMO_EXAMPLES, type DemoExample } from "./demo-examples.js";
 import { hasSavedCredential, putCredential, type CredentialType } from "./rete/saved-values.js";
+import { setupWelcome, showWelcomeIfFirstVisit } from "./welcome.js";
 
 /** Made-up values for the WiFi networks and brokers the examples use, so every example compiles as it opens.
  * They live in this page's memory only (saved-values.ts), like anything a visitor types into those fields. */
@@ -103,4 +104,20 @@ export async function startDemo(hooks: DemoHooks): Promise<void> {
   );
   const first = DEMO_EXAMPLES[0];
   if (first) await open(first);
+
+  // The first visit's welcome, over the opened example. "Open an example" opens the Examples menu the way a
+  // click on it does (menus.ts), so the menu's own keyboard and close rules apply. After the current click has
+  // finished: menus.ts closes every menu on a click outside one, and the dialog's button is outside.
+  const showWelcome = setupWelcome({
+    openExamples: () =>
+      setTimeout(() => {
+        const button = list.parentElement?.querySelector<HTMLButtonElement>(":scope > .menu-button");
+        if (button && list.hidden) button.click();
+        (list.querySelector<HTMLElement>("button") ?? button)?.focus();
+      }, 0),
+    // The menu items' own handlers (main.ts), so the dialog does exactly what the menus do.
+    newFlow: () => document.getElementById("clear-canvas")?.click(),
+    installFirmware: () => document.getElementById("btnInstallFirmware")?.click(),
+  });
+  showWelcomeIfFirstVisit(showWelcome);
 }

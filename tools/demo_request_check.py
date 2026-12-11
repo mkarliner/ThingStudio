@@ -124,12 +124,35 @@ def open_menu(page, list_id: str) -> None:
     page.locator(f"#{list_id}").locator("xpath=..").locator(".menu-button").click()
 
 
+def open_welcome(page) -> None:
+    """Help → Welcome…"""
+    page.locator("#btnWelcome").locator("xpath=..").locator("xpath=..").locator(".menu-button").click()
+    page.click("#btnWelcome")
+    page.wait_for_selector("#welcomeDialog[open]", timeout=5000)
+
+
 def run(page, check: Check, tmp: Path) -> list[dict]:
     # Predicates are functions, not expression strings: Playwright evaluates a string with eval(), which the
     # demo's Content-Security-Policy rightly refuses.
     page.wait_for_function("() => document.getElementById('console')?.textContent.includes('[flow loaded')", timeout=READY_TIMEOUT_MS)
     page.wait_for_function("() => document.getElementById('console')?.textContent.includes('[mpy-cross WASM ready]')", timeout=READY_TIMEOUT_MS)
     check.report("opens with an example loaded", True, last_line_with(page, ("[flow loaded",)))
+
+    # The first visit's welcome dialog (src/app/welcome.ts): open over the example; the "Got a board?" button
+    # follows Web Serial like the banner; "New flow" empties the canvas; "Open an example" opens the Examples menu.
+    page.wait_for_selector("#welcomeDialog[open]", timeout=READY_TIMEOUT_MS)
+    serial_now = page.evaluate("() => 'serial' in navigator")
+    setup_shown = page.locator("#welcomeSetup").is_visible()
+    check.report("welcome dialog on a first visit", True)
+    check.report("welcome's board line follows Web Serial", setup_shown == serial_now, f"Install firmware shown: {setup_shown}")
+    page.click("#welcomeNewFlow")
+    page.wait_for_function("() => !document.querySelector('#welcomeDialog[open]')", timeout=5000)
+    check.report("welcome's New flow empties the canvas", page.locator("[data-testid='title']").count() == 0)
+    open_welcome(page)
+    page.click("#welcomeExamples")
+    page.wait_for_selector("#examplesMenuList:not([hidden])", timeout=5000)
+    check.report("welcome's Open an example opens the Examples menu", not page.locator("#welcomeDialog").is_visible())
+    page.keyboard.press("Escape")
 
     visible = {sel: page.locator(sel).is_visible() for sel in ("#demo-banner", "#btnCompile", "#btnConnect", "#btnDeploy", "#backendPortSelect", "#btnSaveFlow", "#cmdInput")}
     check.report("banner and Compile shown", visible["#demo-banner"] and visible["#btnCompile"])
@@ -246,6 +269,15 @@ def main() -> int:
             page.goto(base_url)
             examples = run(page, check, tmp)
             version = (page.text_content("#demo-version") or "").strip()
+            # "Don't show this again", then a new visit: no dialog. Help → Welcome… still shows it.
+            open_welcome(page)
+            page.check("#welcomeDontShow")
+            page.keyboard.press("Escape")
+            page.reload()
+            page.wait_for_function("() => document.getElementById('console')?.textContent.includes('[flow loaded')", timeout=READY_TIMEOUT_MS)
+            page.wait_for_timeout(500)
+            check.report("welcome stays closed after Don't show this again", not page.locator("#welcomeDialog").is_visible())
+            page.evaluate("() => localStorage.removeItem('thingstudio.welcomeDismissed')")
             page.close()
 
             narrow = ctx.new_page()
@@ -265,6 +297,13 @@ def main() -> int:
             noserial.add_init_script("delete Navigator.prototype.serial;")
             noserial.goto(base_url)
             noserial.wait_for_function("() => document.getElementById('console')?.textContent.includes('[flow loaded')", timeout=READY_TIMEOUT_MS)
+            noserial.wait_for_selector("#welcomeDialog[open]", timeout=READY_TIMEOUT_MS)
+            check.report(
+                "no Web Serial: welcome says which browsers reach a board",
+                not noserial.locator("#welcomeSetup").is_visible()
+                and noserial.locator("#welcomeDialog p.no-board-only").is_visible(),
+            )
+            noserial.keyboard.press("Escape")
             shown = [s for s in ("#btnConnect", "#btnDeploy", "#cmdInput") if noserial.locator(s).is_visible()]
             check.report(
                 "no Web Serial: board controls hidden, demo banner shown",

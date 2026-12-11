@@ -408,7 +408,9 @@ ThingStudioMarketing repo, not here.
 
 ## UI / editor
 
-- **[P1]** **Welcome dialog in ThingStudio Web, first visit -- new item, 2026-12-11 (Mike).** The landing page's
+- **[P1]** **Welcome dialog in ThingStudio Web, first visit -- new item, 2026-12-11 (Mike).** **Built 2026-12-11** (`editor/src/app/welcome.ts`,
+  `#welcomeDialog`; checked by `tools/demo_request_check.py`), with Mike's wording (got a board first; no board yet;
+  stuck), not the draft below. Still open: the quickstart video link (no video URL in the repo to link to). The landing page's
   big "Run in your browser" button lands a newcomer in the editor with no next step; the demo banner's one line
   is easy to miss. On first load, a dialog that offers the two routes, each with a button:
   - Title: **Welcome to ThingStudio Web**

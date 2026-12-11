@@ -210,6 +210,11 @@
   dialog .dialog-board { font-weight: 600; }
   dialog a { color: var(--accent); }
   dialog .dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  dialog .dialog-buttons.welcome-action { justify-content: flex-start; margin: -4px 0 14px; }
+  body.demo:not(.board) dialog .dialog-buttons.welcome-action.board-only { display: none; }
+  dialog form { position: relative; }
+  dialog .dialog-close { position: absolute; top: -6px; right: -6px; border: none; background: none; color: var(--dim);
+    font-size: 14px; cursor: pointer; padding: 2px 6px; }
   /* Install firmware (2026-10-25): a form with radios, two selects, a file and a progress line. */
   dialog fieldset { border: 1px solid var(--border); border-radius: 6px; padding: 8px; margin: 0 0 10px; }
   dialog fieldset legend { font-size: 12px; color: var(--dim); padding: 0 4px; }
@@ -339,6 +344,7 @@
         <div class="menu-list menu-right" role="menu" hidden>
           <button id="btnDocs" role="menuitem" title="The user guide, served by ThingStudio itself, so it works offline">User guide</button>
           <button id="btnDocsGettingStarted" role="menuitem">Getting started</button>
+          <button id="btnWelcome" class="demo-only" role="menuitem" title="The welcome dialog shown on a first visit">Welcome…</button>
           <a class="menu-link" role="menuitem" href="https://github.com/mkarliner/ThingStudio/issues" target="_blank" rel="noopener">Report a problem</a>
           <hr />
           <button id="btnAbout" role="menuitem">About ThingStudio</button>
@@ -399,6 +405,26 @@
   <p>The editor needs a desktop browser.</p>
   <p><a href="https://thingstudio.net/">Back to thingstudio.net</a></p>
 </div>
+
+<!-- ThingStudio Web's first-visit welcome (welcome.ts). Draft wording: the final copy comes from the marketing
+     repo. The board-only / no-board-only lines follow the same body classes as the demo banner. -->
+<dialog id="welcomeDialog" class="demo-only" aria-labelledby="welcomeTitle">
+  <form method="dialog">
+    <button class="dialog-close" value="close" title="Close for now" aria-label="Close">✕</button>
+    <h2 id="welcomeTitle">Welcome to ThingStudio Web</h2>
+    <p class="board-only"><strong>Got a board?</strong> Use <strong>Tools → Install firmware…</strong>, then
+      <strong>Install runtime</strong>. A board that already runs MicroPython needs only Install runtime. Then plug
+      it in and click <strong>Connect</strong>.</p>
+    <div class="dialog-buttons welcome-action board-only"><button id="welcomeSetup" type="button" class="primary" autofocus>Install firmware…</button></div>
+    <p class="no-board-only"><strong>Got a board?</strong> This browser can't reach it. Use Chrome, Edge or Firefox on
+      a desktop, or <a href="https://thingstudio.net/" target="_blank" rel="noopener">install ThingStudio App</a>.</p>
+    <p><strong>No board yet?</strong> You can still open an example or make a new flow, and compile it.</p>
+    <div class="dialog-buttons welcome-action"><button id="welcomeExamples" type="button">Open an example</button><button id="welcomeNewFlow" type="button">New flow</button></div>
+    <p><strong>Stuck?</strong> Read more in the <a href="https://docs.thingstudio.net/in-your-browser/" target="_blank" rel="noopener">user guide</a>,
+      or say so in <a href="https://github.com/mkarliner/ThingStudio/discussions" target="_blank" rel="noopener">Discussions</a>.</p>
+    <label class="check"><input id="welcomeDontShow" type="checkbox" /> Don't show this again</label>
+  </form>
+</dialog>
 
 <!-- WiFi transport (2026-09-24): main.ts opens these. -->
 <dialog id="aboutDialog">
