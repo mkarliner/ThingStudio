@@ -83,3 +83,28 @@ Wrong:
 Verdict: a newcomer would get a screen showing readings and a working toggle, with a wrong unit label and
 BLE that silently doesn't advertise the data. Close, which makes the two failures worse: they look like bugs
 in ThingStudio, not in the answer.
+
+### 2026-12-11 — ChatGPT, logged out (free default model), variant B
+
+Same chat setup, the ai-authoring standing instructions pasted above the prompt. Took 16 s. Read
+ai-authoring and the docs; all 12 links open; named `board:freenove-s3-4in`; same correct wiring, display and
+touch settings as run A; listed credentials (none), wiring assumptions and what it couldn't check, as the
+instructions ask.
+
+But **it wrote no flow.** It has no shell, so it can't run `thingstudio-compile`, and the instructions say to fix
+errors "until it prints OK". It took that literally: rather than hand over an unchecked file, it gave a spec
+table and asked for the sensor's address before going on. Honest, and a dead end for a newcomer in a chat.
+
+The BLE payload still doesn't fit: name "Freenove-Weather" leaves 6 bytes, text `T=23.45C` is 8. The
+instructions didn't make it check the byte budget; nothing told it to.
+
+### What the two runs say
+
+1. **The standing instructions assume a shell.** In a plain chat (most newcomers) they stop the assistant
+   delivering anything. They need a chat branch: if you can't run the check, write the file anyway, say plainly
+   it hasn't been checked, and tell the user to open it in the editor (File → Open), whose compile is the same
+   check; the browser editor at web.thingstudio.net needs no install.
+2. **BLE advertise byte budget.** Both runs overflowed it with a text payload. The page has the arithmetic but
+   no worked example, and the example people copy is text.
+3. **GUI readout units.** A readout can't follow a °C/°F switch (run A); either the docs show how, or it's a
+   product gap.

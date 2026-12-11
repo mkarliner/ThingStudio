@@ -551,6 +551,20 @@ ThingStudioMarketing repo, not here.
   [`ai-route-newcomer-test.md`](ai-route-newcomer-test.md): a fresh assistant, a newcomer's request (Freenove
   4" board, BME280, touch, BLE advertise), with and without the ai-authoring standing instructions. Record links,
   invented nodes, compile result and honesty about what it checked; file what it finds here.
+- **[P1]** **ai-authoring standing instructions need a chat branch -- new item, 2026-12-11 (AI route newcomer
+  test, run B).** In a plain ChatGPT chat they made the assistant refuse to write the flow, because it can't run
+  `thingstudio-compile` and the text says fix errors "until it prints OK". Add: if you can't run the check, write
+  the file anyway, say it hasn't been checked, and tell the user to open it in the editor (File → Open, or
+  web.thingstudio.net with no install), whose compile is the same check. Then re-run variant B.
+- **[P1]** **ble advertise: a worked byte-budget example -- new item, 2026-12-11 (newcomer test, runs A and B).**
+  Both ChatGPT runs chose a name and a text payload that don't fit in 31 bytes ("RoomSensor" + 15-byte text;
+  "Freenove-Weather" + 8-byte text). Put a worked example near the top of `nodes/ble-advertise.md` (name length
+  → bytes left), lead with the compact binary `struct.pack` payload, and say a short name is the first fix. Check
+  the deploy-time message names the byte count too.
+- **[P2]** **gui readout units that follow a °C/°F switch -- new item, 2026-12-11 (newcomer test, run A).** The
+  assistant converted the number but left the readout's fixed units at °C. Find out whether a message can set
+  the units (a `units` key, or two readouts on two pages); document it on the GUI page if so, otherwise decide
+  whether it's worth adding.
 - **[P1]** **"Stuck, or building something?" line on the docs and in the editor -- new item, 2026-12-10 (Mike, from
   the marketing repo).** On 2026-12-09/10 one visitor read the docs end to end, then hit four 404s from an
   assistant, with no obvious way to say so. One short line, same wording everywhere, linking to the forum thread
