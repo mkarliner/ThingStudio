@@ -780,6 +780,9 @@ Check a flow that uses your node and it reports load and compile errors the same
 node dist-cli/thingstudio-compile.mjs --board board:cyd my.flow.json
 ```
 
+To test a node beyond that, its logic off the board and its behaviour on one, see
+[Testing custom nodes](testing-custom-nodes.md).
+
 **Deploy time** — `.node.py` is spliced into the flow as-is;
 ThingStudio doesn't check it. A typo surfaces as a runtime error (e.g.
 `NameError`) reported from the device, attributed to your node.
