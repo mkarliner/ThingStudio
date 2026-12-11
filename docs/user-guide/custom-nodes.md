@@ -5,6 +5,23 @@ descriptor) and `<name>.node.py` (the behavior), placed in the backend's
 `~/.thingstudio/custom-nodes/` directory. ThingStudio loads it for you,
 and you drag it onto the canvas like any built-in node.
 
+**Rules that bite.** Each of these has been broken by an assistant writing a node from this page:
+
+- **A node type is `namespace/name`**, each part lowercase letters, digits and underscores, starting with a letter:
+  `"type": "esp32_cam/camera"`. A bundle folder may use hyphens (`esp32-cam/`), but the type can't, so
+  `esp32-cam/camera` is refused.
+- **A platform call that is a coroutine is awaited**: `frame = await cam.acapture()`. Without `await` you get a
+  coroutine object, not the result, and nothing fails until the board runs it.
+- **A test fake for a platform module copies the firmware's own stubs or API docs**, `async def` included:
+  `async def acapture(self): return b'...'`. A fake written to match your own node agrees with its mistakes.
+- **Anything opened at top level gets a cleanup**:
+  `runtime.register_cleanup('cam', lambda: cam.deinit())` (see [Cleanup](#cleanup)).
+- **A compile hook's `boardId` is the bare id**: `ai-thinker-esp32-cam`, not `board:ai-thinker-esp32-cam` (see
+  [Compile time](#compile-time-namecompilepy)).
+
+Every descriptor rule is listed in [Descriptor rules in one place](#descriptor-rules-in-one-place), so you have no
+reason to read the compiler.
+
 ## Loading a custom node
 
 Put both files in `~/.thingstudio/custom-nodes/` on the computer running
@@ -165,6 +182,36 @@ sets the poll interval, a whole number of milliseconds, 1 or more. An `eventSour
 **`requires`** (optional) — hardware the node needs, as `{ "capabilities": ["ble"] }`. The words are the board
 definitions' capabilities (`wifi`, `ble`, `espnow`, `pio`, see [Boards](boards.md)). On a board without one, the
 palette grays the node out and the compile refuses it, naming the missing capability.
+
+### Descriptor rules in one place
+
+Everything the loader checks in a `.node.json`. A package that breaks one isn't loaded, and the console (or the check
+command) names the file and the rule.
+
+- `type`: required, `namespace/name`; each part a lowercase letter, then lowercase letters, digits or `_`. Not
+  `thingstudio/...`.
+- `kind`: required, `source`, `transform` or `sink`. `label`: required, not empty.
+- Ports, by kind: `source` 0 inputs and 1 output; `transform` 1 input and 1 or more outputs; `sink` 1 input and 0
+  outputs (a two-faced sink, `"eventSource": true`, has exactly 1 output).
+- A port's `name` is a Python name (letters, digits, `_`, not starting with a digit). Its `type` is `int`, `number`,
+  `bool`, `string`, `bytes` or `any`, or `{property, map, default}`, where `property` names a `select` property and
+  every `map` key is one of its option values.
+- A property's `name` is a Python name, unique in the node. `kind` is `text`, `textarea`, `number`, `boolean`,
+  `select`, `configRef`, `pin`, `target` or `nodeId`. `label` is required.
+- `default` matches the kind: a number for `number` and `pin`, `true`/`false` for `boolean`, a string for the rest
+  (`""` for `configRef`, `target` and `nodeId`). A `select` needs non-empty `options` (`{value, label}`), and its
+  `default` is one of the values.
+- `configType` is required on a `configRef`. `singleton` is only allowed on a `configRef`; `pinUse`, `pinPull` and
+  `addressable` only on a `pin`; `integer` (parse `"0x2a"` or `"42"` to a whole number) only on `text`.
+- `rows` is a whole number of 1 or more; `min` and `max` are numbers; `step` is a number or `"any"`; `help` and
+  `placeholder` aren't empty. `visibleWhen` has `field` and exactly one of `equals`, `notEquals`, `in` (a non-empty
+  array), `gt`, `gte`, `lt`, `lte` (numbers).
+- A polled `source` declares a property named `intervalMs` with kind `number`. `"eventSource": true` (a source or
+  a two-faced sink; not a transform) or `"runOnce": true` (a source only; not with `eventSource`) replaces it.
+- `requires` is `{"capabilities": [...]}` and nothing else. `group` isn't empty; `priority` is a number.
+  `title`, `description` and `presetType` aren't empty; `hidden` and `screenOutline` are `true` or `false`.
+- File names: `<name>.node.json` with `<name>.node.py` beside it (and an optional `<name>.compile.py`). A bundle
+  folder's name is lowercase letters, digits, `-` and `_`, starting with a letter or digit.
 
 ## The behavior: `<name>.node.py`
 
@@ -674,6 +721,14 @@ A package can also include an optional compile-time hook, `<name>.compile.py`, d
 def compile(ctx, properties):
     return {"properties": {...}, "errors": [...]}
 ```
+
+**Rules that bite:**
+
+- **`boardId` is the bare board id.** `ctx["target"]["boardId"]`, and a `target` property's `boardId` in
+  `.node.py`, are `ai-thinker-esp32-cam`, while the check command's `--board` takes `board:ai-thinker-esp32-cam`.
+  Test `ctx["target"] and ctx["target"]["boardId"] == "ai-thinker-esp32-cam"`. `processorId` is bare too
+  (`esp32`). Guard for `None`: `ctx["target"]` is `None` when nothing is chosen, and `boardId` is `None` when the
+  flow is checked against a bare processor (`--board processor:esp32`).
 
 It runs in the editor when the flow is compiled — never on the board. `properties` is what the flow file holds
 for this node; `ctx` describes the flow:

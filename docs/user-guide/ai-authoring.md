@@ -6,6 +6,17 @@ the `thingstudio-compile` command ([Check a flow without the editor](check-a-flo
 `device_cli.py` deploys and runs the flow ([Command line](command-line.md#deploy-and-run-a-flow-without-the-editor)).
 The whole docs set is also one file at `/llms-full.txt` on the docs site, with an index at `/llms.txt`.
 
+**Rules that bite.** Each of these has been broken by an assistant writing a flow from this page:
+
+- **A BLE advertisement is 31 bytes, name and payload together.** Bytes left = 31 − 3 − (name length + 2) − 4, so
+  the name `RoomSensor` leaves 12. Send numbers packed (`struct.pack('<h', round(t * 100))` is 2 bytes), not as
+  text, and shorten the name first if it doesn't fit. See [ble advertise](nodes/ble-advertise.md).
+- **If you can't run the check, still write the file**, say it hasn't been checked, and send the user to the
+  editor's **Compile** (see [The loop](#the-loop)).
+- **The check won't catch:** payload sizes (a BLE payload that doesn't fit is dropped on the board), the units a
+  widget shows (a `gui_readout`'s `units` is a fixed property: convert °C to °F and the label still says °C), or
+  what happens on the board. Check those yourself and tell the user what you couldn't.
+
 ## Setting up your assistant
 
 Paste this into the assistant's standing instructions (a project's instructions, `AGENTS.md`, `CLAUDE.md`, or a custom
