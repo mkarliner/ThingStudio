@@ -3,7 +3,8 @@
 
   The layout editor for a gui screen node: each page (and modal) is a list of elements placed on the screen's
   cell grid (gui-grid-layout-scoping.md, 2026-10-24). Row/column are 0-based cells; spans default to 1. A panel
-  is an element with `card` ticked, drawn behind whatever shares its cells. Edits go through gui/screen-edit.ts
+  is its own element (`card: true`, added with "+ add… → panel"), drawn behind whatever shares its cells. There is
+  no panel tick box on a row: ticking it on a widget turned the widget into an empty panel (2026-12-11). Edits go through gui/screen-edit.ts
   into screens-store.ts; whether the result fits is decided at Deploy (and shown below the outline when the
   layout is compiled). Not a visual grid yet -- that is the next step -- but every value is a cell, not a pixel.
 -->
@@ -46,7 +47,7 @@
       </div>
     </template>
 
-    <p class="hint">Rows and columns are cells of the screen's grid (0-based); spans default to 1. Tick <em>panel</em> to draw a card behind the cells.</p>
+    <p class="hint">Rows and columns are cells of the screen's grid (0-based); spans default to 1. To draw a card behind some cells, add a <em>panel</em> with the same cells.</p>
   </div>
 </template>
 
@@ -157,14 +158,6 @@ const ElementRows = defineComponent({
           field("rows", "rowSpan", 34, true),
           field("cols", "colSpan", 34, true),
         ];
-        extras.push(h("label", { class: "f", title: "draw a card behind these cells" }, [
-          "panel",
-          h("input", {
-            type: "checkbox",
-            checked: e.card === true,
-            onChange: (ev: Event) => emit("op", { op: "props", target: p.target, index: r.index, props: { card: (ev.target as HTMLInputElement).checked ? true : undefined } }),
-          }),
-        ]));
         if (e.kind === "text") {
           extras.push(field("text", "text", 110, false));
           extras.push(h("label", { class: "f" }, [

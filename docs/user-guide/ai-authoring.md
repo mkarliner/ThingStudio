@@ -242,6 +242,8 @@ Rules that cause most failures:
 - With an `orientation`, `xstart` and `ystart` must be `-1`, which means "no offset" (the CYD example flow uses 0,
   which an orientation refuses; `-1` is always allowed). At `"90"` or `"270"` the picture is the panel turned, so a
   320 x 480 panel gives 480 wide by 320 high to lay out.
+- A panel (`"card": true`) is its own element, with cells and nothing else. To put a widget on a card, add a panel
+  with the same cells; `"card": true` on the widget's own element is an error.
 - A modal is laid out in `screens.<screenId>.modals`, not in `pages`: see the format below.
 - A histogram (`gui_trend`) takes a journal's first output, and a journal takes numbers: `sensor → journal → histogram`.
 
@@ -262,11 +264,11 @@ Placement keys, in `screens` (a page is `{"name", "elements": [...]}`; a modal i
 
 | Element | Keys |
 | --- | --- |
-| any element | `row`, `col` (0-based cells), `rowSpan`, `colSpan` (default 1), `card` (draw a panel behind), `align` |
+| any element | `row`, `col` (0-based cells), `rowSpan`, `colSpan` (default 1), `align` |
 | `widget` | `kind: "widget"`, `node` (the widget node's id) |
 | `text` | `kind: "text"`, `text` |
 | page dots | `kind: "pagedots"` |
-| panel | `card: true` (no `node` or `text`) |
+| panel | `card: true` and its cells, nothing else. It is its own element, drawn behind whatever shares its cells: to put a widget on a card, add a panel with the same cells. `card` on a widget or text is an error. |
 
 No element takes a font, height, width, gap or padding: fonts follow the cells and spacing is the screen's gutter. The button's own behaviour (`mode`, `target`,
 `onValue`, ...) is on the node: see the [catalog](nodes-catalog.md). For a toggle that follows a real device (a smart

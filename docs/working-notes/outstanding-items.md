@@ -608,7 +608,9 @@ ThingStudioMarketing repo, not here.
   it's in one place), on `ai-authoring.md`, on the docs 404 page, and in the editor's Help menu. Not a pop-up, no
   form, nothing collected. Wording from the marketing repo before it ships.
 - **[P1]** **A GUI widget placed with `"card": true` is dropped -- new item, 2026-12-11 (newcomer test, variant B
-  re-run).** ChatGPT placed two `gui_label`s with `"card": true` in their screen elements; the compile treated each as
+  re-run).** **Done 2026-12-11 (Mike: option A):** the compile refuses `card` with `kind`, `node` or `text`,
+  naming both and saying to add a separate panel; ai-authoring and the gui page say a panel is its own element; the
+  screen outline loses its per-row panel tick box, which turned a widget into an empty panel. ChatGPT placed two `gui_label`s with `"card": true` in their screen elements; the compile treated each as
   a bare panel and warned "widget isn't placed on any screen", so the readings never show. ai-authoring's placement
   table says `card` is allowed on "any element". Decide which is right: draw the widget on a card (the docs' reading),
   or refuse `card` on a widget with an error that says to add a separate panel element. A chat assistant never sees

@@ -144,6 +144,18 @@ describe("compiling a GUI flow", () => {
     );
   });
 
+  it("refuses an element that is both a panel and a widget or text, naming both", () => {
+    const g = heroGraph();
+    const base = (g.screens as ScreensSection).screen!;
+    const on = (element: object): ScreensSection => ({
+      screen: { ...base, pages: [{ name: "home", elements: [element as never] }] },
+    });
+    expect(() => compile({ ...g, screens: on({ kind: "widget", node: "temp", row: 0, col: 0, rowSpan: 4, colSpan: 12, card: true }) }, buildRegistry()))
+      .toThrow(/panel at row 0, column 0 on page "home" of screen "tft" is also widget "temp": an element can't be both/);
+    expect(() => compile({ ...g, screens: on({ kind: "text", text: "Hi", row: 0, col: 0, colSpan: 4, card: true }) }, buildRegistry()))
+      .toThrow(/is also text "Hi"/);
+  });
+
   it("refuses a widget placed twice, text no font can set, and an unknown node", () => {
     const g = heroGraph();
     const base = (g.screens as ScreensSection).screen!;

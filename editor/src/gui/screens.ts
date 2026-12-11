@@ -24,7 +24,8 @@ export interface GridElement {
   readonly col: number;
   readonly rowSpan?: number;
   readonly colSpan?: number;
-  /** A panel drawn behind this span (and anything placed on it). Its own `node`/`text` are not used. */
+  /** A panel drawn behind this span (and anything placed on it). A panel is its own element: one that also has a
+   * `kind`, `node` or `text` is refused (checkPlacement), since that widget or text would never be drawn. */
   readonly card?: boolean;
   /** Defaults to "widget" when `node` is set, else "text". */
   readonly kind?: "widget" | "text" | "pagedots";
@@ -234,6 +235,16 @@ export function compileScreens(
       for (const e of elements) {
         const { rs, cs } = spanOf(e);
         const label = elementLabel(e);
+        // An assistant read "card: draw a panel behind" as a widget property (newcomer test, 2026-12-11): the widget
+        // was dropped with only a "not placed" warning. A panel is its own element; say so instead of dropping it.
+        if (e.card && (e.node !== undefined || e.text !== undefined || e.kind !== undefined)) {
+          const what = e.node !== undefined ? `widget "${e.node}"` : e.text !== undefined ? `text "${e.text}"` : `a "${e.kind}" element`;
+          errors.push(
+            `${label} ${where} is also ${what}: an element can't be both. Put the panel in its own element ` +
+            `({"card": true, "row", "col", "rowSpan", "colSpan"}) with the same cells, and drop "card" from this one`,
+          );
+          continue;
+        }
         if (!Number.isInteger(e.row) || !Number.isInteger(e.col) || e.row < 0 || e.col < 0) {
           errors.push(`${label} ${where}: row and column must be whole cells, got row ${String(e.row)}, column ${String(e.col)}`);
           continue;
