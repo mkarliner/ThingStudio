@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://docs.thingstudio.net/ai-authoring/">
       
       
-        <link rel="prev" href="../custom-nodes/">
+        <link rel="prev" href="../testing-custom-nodes/">
       
       
         <link rel="next" href="../check-a-flow/">
@@ -3526,6 +3526,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing-custom-nodes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing custom nodes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -4192,7 +4220,7 @@ there and saw it run; otherwise say it passes the check.</p>
 </tr>
 <tr>
 <td><code>nodes</code></td>
-<td><code>[{ "id", "type", "properties" }]</code>. <code>id</code> is any unique string. <code>type</code> is <code>thingstudio/&lt;kind&gt;</code>.</td>
+<td><code>[{ "id", "type", "properties" }]</code>. <code>id</code> is any unique string. <code>type</code> is <code>thingstudio/&lt;kind&gt;</code> for a built-in node; for a <a href="#custom-nodes">custom node</a>, the <code>type</code> in its descriptor, exactly as written there.</td>
 </tr>
 <tr>
 <td><code>edges</code></td>
@@ -4444,10 +4472,11 @@ plug), <code>gui.md</code> has the wiring.</p>
 <p>If no node does the job and a function node is not enough, write a custom node: <code>&lt;name&gt;.node.json</code> and
 <code>&lt;name&gt;.node.py</code>. <a href="../custom-nodes/">Writing custom nodes</a> is complete on its own (as plain Markdown:
 https://docs.thingstudio.net/custom-nodes/index.md). The two files go in <code>~/.thingstudio/custom-nodes/</code> on the
-computer running ThingStudio. The check command loads that folder (or the one given with <code>--custom-nodes &lt;dir&gt;</code>), so
+computer running ThingStudio. In a flow file, the node's <code>type</code> is the <code>type</code> in its descriptor, exactly as written
+(for example <code>custom/doubler</code>), not <code>thingstudio/&lt;kind&gt;</code>. The check command loads that folder (or the one given with <code>--custom-nodes &lt;dir&gt;</code>), so
 check a flow that uses the node: a bad descriptor is reported by file, and the node's wires, properties and compile
 hook are checked like a built-in's. What the Python does on the board isn't checked: test its body on its own with
-sample messages.</p>
+sample messages, as <a href="../testing-custom-nodes/">Testing custom nodes</a> describes.</p>
 <p>The rule that matters most for a custom node is <a href="../custom-nodes/#dont-block">Don't block</a>: no <code>time.sleep()</code>, and no
 wait on a device without a limit. A driver ported from a plain MicroPython script usually breaks it.</p>
 <h2 id="examples-to-copy">Examples to copy</h2>

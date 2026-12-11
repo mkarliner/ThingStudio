@@ -74,7 +74,8 @@ Example — a node that doubles a numeric payload:
 
 **`type`** (required) — unique id, shaped `namespace/name` (lowercase
 letters, digits, underscores). Must not start with `thingstudio/` —
-reserved for built-in nodes.
+reserved for built-in nodes. A flow file names the node by this same
+string, as written: `"type": "custom/doubler"`.
 
 **`kind`** (required) — one of:
 
@@ -778,6 +779,9 @@ Check a flow that uses your node and it reports load and compile errors the same
 ```sh
 node dist-cli/thingstudio-compile.mjs --board board:cyd my.flow.json
 ```
+
+To test a node beyond that, its logic off the board and its behaviour on one, see
+[Testing custom nodes](https://docs.thingstudio.net/testing-custom-nodes/).
 
 **Deploy time** — `.node.py` is spliced into the flow as-is;
 ThingStudio doesn't check it. A typo surfaces as a runtime error (e.g.

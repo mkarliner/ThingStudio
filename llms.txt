@@ -5,7 +5,7 @@
 ## Start here to write a flow
 
 - [Authoring guide and node catalog](https://docs.thingstudio.net/llms-authoring.txt): everything needed to write a flow file, in one file of about 18k tokens. Read this first.
-- [Everything](https://docs.thingstudio.net/llms-full.txt): every page in one file, about 114k tokens.
+- [Everything](https://docs.thingstudio.net/llms-full.txt): every page in one file, about 116k tokens.
 
 ## Nodes
 
@@ -156,6 +156,7 @@ Every node and config a flow file can use, by palette group. The backticked type
 
 - [Node conventions](https://docs.thingstudio.net/node-conventions/index.md): A node moves a message from one point in a flow to the next.
 - [Writing custom nodes](https://docs.thingstudio.net/custom-nodes/index.md): A custom node is two files sharing a base name: <name>.node.json (the descriptor) and <name>.node.py (the behavior), placed in the backend's ~/.thingstudio/cus…
+- [Testing custom nodes](https://docs.thingstudio.net/testing-custom-nodes/index.md): How to show that a set of custom nodes works: first that every flow using them compiles or is refused as it should be, then that their logic gives the right an…
 - [Writing flows with an AI assistant](https://docs.thingstudio.net/ai-authoring/index.md): This page is for an AI assistant (or a person) writing a ThingStudio flow file or a custom node in the user's folder, without the editor.
 - [Check a flow without the editor](https://docs.thingstudio.net/check-a-flow/index.md): thingstudio-compile compiles and checks a flow file from the command line, with the same errors the editor gives.
 - [Command line](https://docs.thingstudio.net/command-line/index.md): Options for starting ThingStudio, a way to install the runtime and run flows without the editor, and a check for a flow file.

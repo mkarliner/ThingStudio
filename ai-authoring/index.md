@@ -72,7 +72,7 @@ A JSON object. These keys matter:
 | --- | --- |
 | `formatVersion` | `1` |
 | `flowName` | A name for the flow. |
-| `nodes` | `[{ "id", "type", "properties" }]`. `id` is any unique string. `type` is `thingstudio/<kind>`. |
+| `nodes` | `[{ "id", "type", "properties" }]`. `id` is any unique string. `type` is `thingstudio/<kind>` for a built-in node; for a [custom node](#custom-nodes), the `type` in its descriptor, exactly as written there. |
 | `edges` | `[[fromId, outputNumber, toId, inputNumber]]`. Numbers start at 0, in the order the [catalog](https://docs.thingstudio.net/nodes-catalog/) lists the ports. |
 | `configs` | `[{ "id", "type", "properties" }]`: shared settings (I2C bus, WiFi, MQTT broker, touch panel). |
 | `screens` | The pages of any GUI screen, keyed by that node's id. See [GUI](#gui-screens). |
@@ -283,10 +283,11 @@ Read [GUI nodes](https://docs.thingstudio.net/nodes/gui/) for the details, and c
 If no node does the job and a function node is not enough, write a custom node: `<name>.node.json` and
 `<name>.node.py`. [Writing custom nodes](https://docs.thingstudio.net/custom-nodes/) is complete on its own (as plain Markdown:
 https://docs.thingstudio.net/custom-nodes/index.md). The two files go in `~/.thingstudio/custom-nodes/` on the
-computer running ThingStudio. The check command loads that folder (or the one given with `--custom-nodes <dir>`), so
+computer running ThingStudio. In a flow file, the node's `type` is the `type` in its descriptor, exactly as written
+(for example `custom/doubler`), not `thingstudio/<kind>`. The check command loads that folder (or the one given with `--custom-nodes <dir>`), so
 check a flow that uses the node: a bad descriptor is reported by file, and the node's wires, properties and compile
 hook are checked like a built-in's. What the Python does on the board isn't checked: test its body on its own with
-sample messages.
+sample messages, as [Testing custom nodes](https://docs.thingstudio.net/testing-custom-nodes/) describes.
 
 The rule that matters most for a custom node is [Don't block](https://docs.thingstudio.net/custom-nodes/#dont-block): no `time.sleep()`, and no
 wait on a device without a limit. A driver ported from a plain MicroPython script usually breaks it.
