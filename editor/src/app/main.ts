@@ -1686,7 +1686,7 @@ let transport: DeviceTransport = __DEMO__ ? NO_TRANSPORT : new WebSerialTranspor
 // one click racing to decide which it was.
 fireInjectNode.value = (node) => {
   if (!transport.isConnected) {
-    logLine(__DEMO__ && !CAN_REACH_BOARD ? "[demo] ▶ fires an inject on a connected board. This browser can't reach one: use Chrome or Edge on a desktop." : "[inject: connect to a device first -- clicking only fires while live]", "");
+    logLine(__DEMO__ && !CAN_REACH_BOARD ? "[demo] ▶ fires an inject on a connected board. This browser can't reach one: use Chrome, Edge or Firefox on a desktop." : "[inject: connect to a device first -- clicking only fires while live]", "");
     return;
   }
   logLine(`[inject: firing node ${node.id}]`, "");
@@ -3573,7 +3573,7 @@ if (CAN_REACH_BOARD) {
       // extended further here.
       const nav = navigator as unknown as { serial?: { requestPort(): Promise<WebSerialPort> } };
       if (!nav.serial) {
-        logLine('[Web Serial API not available -- use Chrome or Edge, served over http(s)://, or switch to "Via backend"]', "err");
+        logLine('[Web Serial API not available -- use Chrome, Edge or Firefox, served over http(s)://, or switch to "Via backend"]', "err");
         return;
       }
       const t = new WebSerialTransport(transportEvents);

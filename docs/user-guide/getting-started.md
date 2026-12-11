@@ -1,7 +1,7 @@
 # Getting started
 
 ThingStudio comes two ways: ThingStudio Web, which runs entirely in your browser, and ThingStudio App, installed
-on your computer. The steps below install the App. To start in Chrome or Edge with nothing to install, see
+on your computer. The steps below install the App. To start in Chrome, Edge or Firefox with nothing to install, see
 [Use it in your browser](in-your-browser.md). The App adds a WiFi link to the board, custom nodes and the command
 line. It runs a small server on your computer and opens in your browser, so there's no window of its own.
 
