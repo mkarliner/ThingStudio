@@ -286,7 +286,7 @@ https://docs.thingstudio.net/custom-nodes/index.md). The two files go in `~/.thi
 computer running ThingStudio. The check command loads that folder (or the one given with `--custom-nodes <dir>`), so
 check a flow that uses the node: a bad descriptor is reported by file, and the node's wires, properties and compile
 hook are checked like a built-in's. What the Python does on the board isn't checked: test its body on its own with
-sample messages.
+sample messages, as [Testing custom nodes](testing-custom-nodes.md) describes.
 
 The rule that matters most for a custom node is [Don't block](custom-nodes.md#dont-block): no `time.sleep()`, and no
 wait on a device without a limit. A driver ported from a plain MicroPython script usually breaks it.
