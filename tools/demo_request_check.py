@@ -147,7 +147,14 @@ def run(page, check: Check, tmp: Path) -> list[dict]:
     check.report("welcome's board line follows Web Serial", setup_shown == serial_now, f"Install firmware shown: {setup_shown}")
     page.click("#welcomeNewFlow")
     page.wait_for_function("() => !document.querySelector('#welcomeDialog[open]')", timeout=5000)
-    check.report("welcome's New flow empties the canvas", page.locator("[data-testid='title']").count() == 0)
+    # New flow clears the canvas asynchronously: wait for it rather than counting at once (a slow CI runner).
+    try:
+        page.wait_for_function("() => document.querySelectorAll(\"[data-testid='title']\").length === 0", timeout=10000)
+        emptied = True
+    except Exception:
+        emptied = False
+    check.report("welcome's New flow empties the canvas", emptied,
+                 "" if emptied else f"{page.locator('[data-testid=title]').count()} node(s) left")
     open_welcome(page)
     page.click("#welcomeExamples")
     page.wait_for_selector("#examplesMenuList:not([hidden])", timeout=5000)
@@ -269,10 +276,10 @@ def main() -> int:
             page.goto(base_url)
             examples = run(page, check, tmp)
             version = (page.text_content("#demo-version") or "").strip()
-            # "Don't show this again", then a new visit: no dialog. Help → Welcome… still shows it.
+            # "Don't show this again", then a new visit: no dialog. Help → Welcome… still shows it. The page is
+            # reloaded with the dialog still open: the tick is saved when it changes, not only when the dialog closes.
             open_welcome(page)
             page.check("#welcomeDontShow")
-            page.keyboard.press("Escape")
             page.reload()
             page.wait_for_function("() => document.getElementById('console')?.textContent.includes('[flow loaded')", timeout=READY_TIMEOUT_MS)
             page.wait_for_timeout(500)

@@ -66,6 +66,9 @@ export function setupWelcome(hooks: WelcomeHooks, store: KeyValueStore | null = 
     dontShow.checked = welcomeDismissed(store);
     if (!dialog.open) dialog.showModal();
   };
+  // Saved as soon as the box changes, not only on close: someone who ticks it and then reloads or leaves the page
+  // never closes the dialog (the release check caught this, 2026-12-11).
+  dontShow.addEventListener("change", () => rememberWelcomeChoice(store, dontShow.checked));
   dialog.addEventListener("close", () => rememberWelcomeChoice(store, dontShow.checked));
   document.getElementById("welcomeExamples")?.addEventListener("click", () => {
     dialog.close();
