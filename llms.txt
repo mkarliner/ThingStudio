@@ -5,11 +5,103 @@
 ## Start here to write a flow
 
 - [Authoring guide and node catalog](https://docs.thingstudio.net/llms-authoring.txt): everything needed to write a flow file, in one file of about 18k tokens. Read this first.
-- [Everything](https://docs.thingstudio.net/llms-full.txt): every page in one file, about 113k tokens.
+- [Everything](https://docs.thingstudio.net/llms-full.txt): every page in one file, about 114k tokens.
+
+## Nodes
+
+Every node and config a flow file can use, by palette group. The backticked type is what a node's `type` holds; the link is the node's page (what it does, what each property means). Exact property names, types and defaults are in the node catalog: https://docs.thingstudio.net/nodes-catalog/index.md. What all nodes share (pins, buses, status): https://docs.thingstudio.net/nodes/index.md
+
+### general
+
+- `thingstudio/change` [change](https://docs.thingstudio.net/nodes/change/index.md) (transform): Sets or deletes one value on each message, then passes the message on.
+- `thingstudio/comment` [comment](https://docs.thingstudio.net/nodes/comment/index.md) (canvas only): Shows a note on the canvas; does nothing on the board.
+- `thingstudio/debug` [debug](https://docs.thingstudio.net/nodes/debug/index.md) (sink): Prints a message's payload to the console.
+- `thingstudio/delay` [delay](https://docs.thingstudio.net/nodes/delay/index.md) (transform): Holds each message for a set time, then passes it on unchanged.
+- `thingstudio/filter` [filter](https://docs.thingstudio.net/nodes/filter/index.md) (transform): Passes a message on only when it is worth sending, and drops the rest.
+- `thingstudio/function` [function](https://docs.thingstudio.net/nodes/function/index.md) (transform): Runs your own MicroPython on each message.
+- `thingstudio/inject` [inject](https://docs.thingstudio.net/nodes/inject/index.md) (source): Sends one message with a fixed payload when you click its ▶ icon.
+- `thingstudio/journal` [journal](https://docs.thingstudio.net/nodes/journal/index.md) (transform): Keeps the recent history of a number as rows of average, minimum and maximum.
+- `thingstudio/startup` [startup](https://docs.thingstudio.net/nodes/startup/index.md) (source): Sends one message with a fixed payload each time the flow starts.
+- `thingstudio/timer` [timer](https://docs.thingstudio.net/nodes/timer/index.md) (source): Sends an increasing count at a fixed interval.
+
+### GUI
+
+- `thingstudio/gui_bar` [bar](https://docs.thingstudio.net/nodes/gui/index.md#gui-bar) (sink): Shows `msg.payload` as a bar that fills between two values.
+- `thingstudio/gui_button` [button](https://docs.thingstudio.net/nodes/gui/index.md#buttons) (sink): A touch button: its input sets what it shows, and it sends a message when tapped.
+- `thingstudio/gui_label` [label](https://docs.thingstudio.net/nodes/gui/index.md#gui-label) (sink): Shows `msg.payload` as text.
+- `thingstudio/gui_led` [light](https://docs.thingstudio.net/nodes/gui/index.md#gui-light) (sink): A light that is on when `msg.payload` is true and off when it is false.
+- `thingstudio/gui_modal` [modal](https://docs.thingstudio.net/nodes/gui/index.md#modals-in-the-flow-file) (sink): A full-screen message: any payload opens it, `None` closes it.
+- `thingstudio/gui_navigator` [navigator](https://docs.thingstudio.net/nodes/gui/index.md) (transform): Takes page commands (next, prev, back, home or a page name) and sends the page when it changes.
+- `thingstudio/gui_readout` [readout](https://docs.thingstudio.net/nodes/gui/index.md#gui-readout) (sink): Shows `msg.payload` as a number with units.
+- `thingstudio/gui_screen` [screen](https://docs.thingstudio.net/nodes/gui/index.md#gui-screen) (source): Draws a display's pages of widgets and sends the screen to a display spi node.
+- `thingstudio/gui_trend` [histogram](https://docs.thingstudio.net/nodes/gui/index.md#histogram) (sink): A moving histogram: a row of bars, oldest on the left, newest on the right.
+
+### hardware
+
+- `thingstudio/adc` [adc](https://docs.thingstudio.net/nodes/adc/index.md) (source): Reads an ADC pin and sends a message when the reading leaves, or returns to, a set range.
+- `thingstudio/bme280` [bme280](https://docs.thingstudio.net/nodes/bme280/index.md) (source): Reads a BME280 or BMP280 temperature, humidity and pressure sensor at a fixed interval.
+- `thingstudio/display_i2c` [display i2c](https://docs.thingstudio.net/nodes/display-i2c/index.md) (sink): Pushes an already-rendered frame to an I2C monochrome OLED panel.
+- `thingstudio/display_spi` [display spi](https://docs.thingstudio.net/nodes/display-spi/index.md) (sink): Pushes an already-rendered frame to an SPI color TFT panel.
+- `thingstudio/ebutton` [ebutton](https://docs.thingstudio.net/nodes/ebutton/index.md) (source): Reports press, release, long-press and double-click events from one debounced button.
+- `thingstudio/encoder` [encoder](https://docs.thingstudio.net/nodes/encoder/index.md) (source): Reads a rotary encoder and sends its value each time it turns.
+- `thingstudio/eswitch` [eswitch](https://docs.thingstudio.net/nodes/eswitch/index.md) (source): Reports when a debounced switch opens or closes.
+- `thingstudio/gpio_out` [gpio out](https://docs.thingstudio.net/nodes/gpio-out/index.md) (sink): Drives a GPIO pin high or low from each incoming message.
+- `thingstudio/i2c` [i2c device](https://docs.thingstudio.net/nodes/i2c/index.md) (transform): Talks to an I2C device that has no node of its own; each message does one transfer.
+- `thingstudio/interrupt` [interrupt](https://docs.thingstudio.net/nodes/interrupt/index.md) (source): Fires immediately when a GPIO pin changes state.
+- `thingstudio/neopixel` [neopixel](https://docs.thingstudio.net/nodes/neopixel/index.md) (sink): Drives a WS2812 (NeoPixel) strip: sets the pixels from each message and writes.
+- `thingstudio/pwm_out` [pwm out](https://docs.thingstudio.net/nodes/pwm-out/index.md) (sink): Drives a PWM signal on a GPIO pin, for dimming or any variable duty cycle.
+- `thingstudio/touch_i2c` [touch](https://docs.thingstudio.net/nodes/touch-i2c/index.md) (source): Raw touch input from an I2C touch panel: sends a message when a finger lands and when it lifts.
+
+### home assistant
+
+- `thingstudio/ha_binary_sensor` [ha binary sensor](https://docs.thingstudio.net/nodes/ha-binary-sensor/index.md) (sink): Shows each message's payload in Home Assistant as on or off.
+- `thingstudio/ha_button` [ha button](https://docs.thingstudio.net/nodes/ha-button/index.md) (source): A button in Home Assistant: sends a message each time it is pressed.
+- `thingstudio/ha_device` [ha device](https://docs.thingstudio.net/nodes/ha-device/index.md) (source): Makes the board a Home Assistant device over MQTT, and sends Home Assistant's own online/offline status.
+- `thingstudio/ha_number` [ha number](https://docs.thingstudio.net/nodes/ha-number/index.md) (sink): A number in Home Assistant: sends the value out, and shows the value you send back.
+- `thingstudio/ha_select` [ha select](https://docs.thingstudio.net/nodes/ha-select/index.md) (sink): A list of options in Home Assistant: sends the chosen one out, and shows the option you send back.
+- `thingstudio/ha_sensor` [ha sensor](https://docs.thingstudio.net/nodes/ha-sensor/index.md) (sink): Shows each message's payload in Home Assistant as a sensor: a number or text.
+- `thingstudio/ha_switch` [ha switch](https://docs.thingstudio.net/nodes/ha-switch/index.md) (sink): A switch in Home Assistant: sends the command out, and shows the state you send back.
+
+### network
+
+- `thingstudio/ble_advertise` [ble advertise](https://docs.thingstudio.net/nodes/ble-advertise/index.md) (sink): Advertises over Bluetooth LE: the board's name, and each message's payload as manufacturer or service data.
+- `thingstudio/ble_characteristic_in` [ble characteristic in](https://docs.thingstudio.net/nodes/ble-characteristic-in/index.md) (source): Sends a message each time a connected device writes a Bluetooth LE characteristic.
+- `thingstudio/ble_characteristic_out` [ble characteristic out](https://docs.thingstudio.net/nodes/ble-characteristic-out/index.md) (sink): Sets a Bluetooth LE characteristic to each message's payload for a connected device to read, and notifies subscribed devices.
+- `thingstudio/ble_notify` [ble notify](https://docs.thingstudio.net/nodes/ble-notify/index.md) (source): Subscribes to a characteristic of another Bluetooth LE device and sends a message for each new value.
+- `thingstudio/ble_read` [ble read](https://docs.thingstudio.net/nodes/ble-read/index.md) (transform): Reads a characteristic of another Bluetooth LE device for each message that arrives, and sends the value on.
+- `thingstudio/ble_scan` [ble scan](https://docs.thingstudio.net/nodes/ble-scan/index.md) (source): Listens for Bluetooth LE advertisements, such as beacons and BLE sensors, and sends one message per advertisement.
+- `thingstudio/ble_uart_in` [ble uart in](https://docs.thingstudio.net/nodes/ble-uart-in/index.md) (source): Receives text from a connected device over Bluetooth LE, through the Nordic UART Service.
+- `thingstudio/ble_uart_out` [ble uart out](https://docs.thingstudio.net/nodes/ble-uart-out/index.md) (sink): Sends text to the devices connected over Bluetooth LE, through the Nordic UART Service.
+- `thingstudio/ble_write` [ble write](https://docs.thingstudio.net/nodes/ble-write/index.md) (sink): Writes each message's payload to a characteristic of another Bluetooth LE device.
+- `thingstudio/http_in` [http in](https://docs.thingstudio.net/nodes/http-in/index.md) (source): Starts (or joins) an HTTP server on the board and sends a message for each matching request.
+- `thingstudio/http_request` [http request](https://docs.thingstudio.net/nodes/http-request/index.md) (transform): Makes one HTTP request per incoming message and returns the response.
+- `thingstudio/http_response` [http response](https://docs.thingstudio.net/nodes/http-response/index.md) (sink): Completes a request that arrived through an http in node.
+- `thingstudio/mqtt_publish` [mqtt publish](https://docs.thingstudio.net/nodes/mqtt-publish/index.md) (sink): Publishes each message's payload to an MQTT topic.
+- `thingstudio/mqtt_subscribe` [mqtt subscribe](https://docs.thingstudio.net/nodes/mqtt-subscribe/index.md) (sink): Sends one message for each message that arrives on a subscribed MQTT topic.
+- `thingstudio/ntp` [ntp](https://docs.thingstudio.net/nodes/ntp/index.md) (sink): Sets the board's clock from the internet and sends the time.
+- `thingstudio/udp_receive` [udp receive](https://docs.thingstudio.net/nodes/udp-receive/index.md) (source): Listens on a UDP port and sends one message per datagram received.
+- `thingstudio/udp_send` [udp send](https://docs.thingstudio.net/nodes/udp-send/index.md) (sink): Sends each message's payload as a UDP datagram to a fixed host and port.
+- `thingstudio/wifi_gate` [wifi gate](https://docs.thingstudio.net/nodes/wifi-gate/index.md) (transform): Passes a message through unchanged while the board's WiFi is connected, and drops it while it isn't.
+- `thingstudio/wifi_status` [wifi status](https://docs.thingstudio.net/nodes/wifi-status/index.md) (source): Reports the board's WiFi connection state.
+
+### Config nodes
+
+- `thingstudio/config/ble` [BLE](https://docs.thingstudio.net/nodes/ble/index.md) (config, one per flow): The board's Bluetooth name, shared by every ble node in a flow. Fields: `name`.
+- `thingstudio/config/ble-peer` [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/index.md) (config): Another Bluetooth LE device the board connects to, such as a sensor or another board. Fields: `addr`, `namePrefix`, `timeoutMs`.
+- `thingstudio/config/gui-theme` [GUI theme](https://docs.thingstudio.net/nodes/gui/index.md#themes) (config): Colours for the flow's GUI screens: a preset, and any colour roles changed. Fields: `preset`, `bg`, `card`, `fg`, `muted`, `track`, `accent`, `on_accent`, `ok`, `warn`, `alarm`.
+- `thingstudio/config/i2c-bus` [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/index.md) (config): The pins and clock of one I2C bus, set once and shared by every node on it. Fields: `bus`, `scl`, `sda`, `freq`.
+- `thingstudio/config/mqtt-broker` [MQTT Broker](https://docs.thingstudio.net/nodes/mqtt-publish/index.md) (config, one per flow): The flow's MQTT broker, by credential name; the mqtt and ha nodes use it. Fields: `credentialName`.
+- `thingstudio/config/touch-panel` [Touch panel](https://docs.thingstudio.net/nodes/touch-panel/index.md) (config): The settings of a capacitive touch panel on an I2C bus, set once in a config node. Fields: `controller`, `i2cConfigId`, `address`, `rstPin`, `pollMs`, `width`, `height`, `swapXY`, `flipX`, `flipY`.
+- `thingstudio/config/wifi` [WiFi](https://docs.thingstudio.net/ai-authoring/index.md#config-nodes-and-credentials) (config, one per flow): The flow's WiFi network, by credential name; every node that uses the network joins it. Fields: `credentialName`, `security`, `allowReprovisioning`.
+
+### More nodes: ThingStudioExtras
+
+- [ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras) (plain text: https://raw.githubusercontent.com/mkarliner/ThingStudioExtras/main/README.md): optional custom node sets that don't ship with ThingStudio, each a bundle folder to copy into `~/.thingstudio/custom-nodes/`, and worked examples for writing your own. The README lists the sets and the ThingStudio version each needs. Custom nodes need the ThingStudio App; ThingStudio Web has none.
 
 ## Pages
 
 - [Home](https://docs.thingstudio.net/index.md): ThingStudio is a visual, low-code way to program microcontrollers.
+- [Home Assistant](https://docs.thingstudio.net/home-assistant/index.md): Home Assistant can show a ThingStudio board as a device, with its sensors, switches and controls, over MQTT.
 
 ## Background
 
@@ -59,83 +151,6 @@
 - [Custom firmware](https://docs.thingstudio.net/custom-firmware/index.md): A ThingStudio custom image is MicroPython with ThingStudio's runtime and every flow library built in.
 - [Connecting over WiFi](https://docs.thingstudio.net/wifi-connection/index.md): The editor can connect to a board over WiFi instead of USB.
 - [WiFi provisioning](https://docs.thingstudio.net/wifi-provisioning/index.md): You can leave a flow's WiFi network and password out, and enter them on the board when it first starts.
-
-## Pages
-
-- [Home Assistant](https://docs.thingstudio.net/home-assistant/index.md): Home Assistant can show a ThingStudio board as a device, with its sensors, switches and controls, over MQTT.
-
-## Node reference
-
-- [Overview](https://docs.thingstudio.net/nodes/index.md): Every built-in node has its own page, covering what it does, its properties and its output.
-
-## General
-
-- [inject](https://docs.thingstudio.net/nodes/inject/index.md): Sends one message with a fixed payload each time you click its ▶ icon while the editor is connected to the board.
-- [startup](https://docs.thingstudio.net/nodes/startup/index.md): Sends one message with a fixed payload each time the flow starts.
-- [timer](https://docs.thingstudio.net/nodes/timer/index.md): Sends a count that goes up by one at a fixed interval.
-- [function](https://docs.thingstudio.net/nodes/function/index.md): Runs your own MicroPython on each message, for anything no other node does.
-- [change](https://docs.thingstudio.net/nodes/change/index.md): Sets or deletes one value, on the message or in a flow variable, then passes the message on.
-- [delay](https://docs.thingstudio.net/nodes/delay/index.md): Passes each message on unchanged, after a wait.
-- [filter](https://docs.thingstudio.net/nodes/filter/index.md): Passes a message on only when it's worth sending, and drops the rest.
-- [journal](https://docs.thingstudio.net/nodes/journal/index.md): Keeps the recent history of a number, as rows of average, minimum and maximum, the way RRDtool and Cacti do.
-- [debug](https://docs.thingstudio.net/nodes/debug/index.md): Prints each message's payload to the console, to see what is flowing through a wire.
-- [comment](https://docs.thingstudio.net/nodes/comment/index.md): Shows a note on the canvas.
-
-## Network
-
-- [wifi status](https://docs.thingstudio.net/nodes/wifi-status/index.md): Reports the board's WiFi connection state.
-- [wifi gate](https://docs.thingstudio.net/nodes/wifi-gate/index.md): Passes a message through unchanged while the board's WiFi is connected, and drops it while it isn't.
-- [ntp](https://docs.thingstudio.net/nodes/ntp/index.md): Sets the board's clock from the internet and sends the time, as text for a display or as Unix time.
-- [udp receive](https://docs.thingstudio.net/nodes/udp-receive/index.md): Listens on a UDP port and emits one message per datagram received.
-- [mqtt subscribe](https://docs.thingstudio.net/nodes/mqtt-subscribe/index.md): Sends a message for each message that arrives on an MQTT topic.
-- [http request](https://docs.thingstudio.net/nodes/http-request/index.md): Makes one HTTP request per incoming message and returns the response.
-- [http in](https://docs.thingstudio.net/nodes/http-in/index.md): Starts a web server on the board and sends a message for each request to a path.
-- [http response](https://docs.thingstudio.net/nodes/http-response/index.md): Sends the reply to a request that arrived through an http in node.
-- [udp send](https://docs.thingstudio.net/nodes/udp-send/index.md): Sends a message's payload as a UDP datagram to a fixed host and port.
-- [mqtt publish](https://docs.thingstudio.net/nodes/mqtt-publish/index.md): Publishes each message's payload to an MQTT topic.
-
-## Bluetooth
-
-- [ble scan](https://docs.thingstudio.net/nodes/ble-scan/index.md): Listens for Bluetooth LE advertisements, such as beacons and BLE sensors, and sends one message per advertisement.
-- [ble advertise](https://docs.thingstudio.net/nodes/ble-advertise/index.md): Advertises over Bluetooth LE: the board's name, and each message's payload as manufacturer or service data.
-- [ble characteristic in](https://docs.thingstudio.net/nodes/ble-characteristic-in/index.md): Sends a message each time a connected device writes a Bluetooth LE characteristic.
-- [ble characteristic out](https://docs.thingstudio.net/nodes/ble-characteristic-out/index.md): Sets a Bluetooth LE characteristic to each message's payload, for a connected device to read, and notifies the devices that subscribed.
-- [ble uart in](https://docs.thingstudio.net/nodes/ble-uart-in/index.md): Receives text from a connected device over Bluetooth LE, through the Nordic UART Service that terminal apps use.
-- [ble uart out](https://docs.thingstudio.net/nodes/ble-uart-out/index.md): Sends text to the devices connected over Bluetooth LE, through the Nordic UART Service.
-- [ble read](https://docs.thingstudio.net/nodes/ble-read/index.md): Reads a characteristic of another Bluetooth LE device for each message that arrives, and sends the value on.
-- [ble write](https://docs.thingstudio.net/nodes/ble-write/index.md): Writes each message's payload to a characteristic of another Bluetooth LE device.
-- [ble notify](https://docs.thingstudio.net/nodes/ble-notify/index.md): Subscribes to a characteristic of another Bluetooth LE device and sends a message each time it sends a new value.
-- [BLE config](https://docs.thingstudio.net/nodes/ble/index.md): The board's Bluetooth name, shared by every ble node in a flow.
-- [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/index.md): Another Bluetooth LE device the board connects to, such as a sensor or another board.
-
-## Home Assistant
-
-- [ha device](https://docs.thingstudio.net/nodes/ha-device/index.md): Makes the board a Home Assistant device, and sends Home Assistant's own status when it changes.
-- [ha sensor](https://docs.thingstudio.net/nodes/ha-sensor/index.md): Shows the input's value in Home Assistant as a sensor: a number or text.
-- [ha binary sensor](https://docs.thingstudio.net/nodes/ha-binary-sensor/index.md): Shows the input in Home Assistant as on or off.
-- [ha switch](https://docs.thingstudio.net/nodes/ha-switch/index.md): A switch in Home Assistant.
-- [ha number](https://docs.thingstudio.net/nodes/ha-number/index.md): A number in Home Assistant, set with a slider or a box.
-- [ha select](https://docs.thingstudio.net/nodes/ha-select/index.md): A list of options in Home Assistant.
-- [ha button](https://docs.thingstudio.net/nodes/ha-button/index.md): A button in Home Assistant.
-
-## Hardware
-
-- [interrupt](https://docs.thingstudio.net/nodes/interrupt/index.md): Sends a message the moment a pin changes state.
-- [eswitch](https://docs.thingstudio.net/nodes/eswitch/index.md): Reports when a switch opens or closes, ignoring contact bounce.
-- [ebutton](https://docs.thingstudio.net/nodes/ebutton/index.md): Reports presses, releases, long presses and double clicks from one button, ignoring contact bounce.
-- [adc](https://docs.thingstudio.net/nodes/adc/index.md): Reads an analog pin, and sends the reading when it moves past the set bounds, and at a fixed interval if one is set.
-- [encoder](https://docs.thingstudio.net/nodes/encoder/index.md): Reads a rotary encoder (a quadrature knob) and sends its value each time it turns.
-- [neopixel](https://docs.thingstudio.net/nodes/neopixel/index.md): Lights a WS2812 (NeoPixel) strip: sets its pixels from each message, then writes the strip.
-- [gpio out](https://docs.thingstudio.net/nodes/gpio-out/index.md): Sets a pin high or low from each message.
-- [pwm out](https://docs.thingstudio.net/nodes/pwm-out/index.md): Drives a PWM signal on a pin, for dimming an LED, setting a motor's speed, or any other variable duty cycle.
-- [display spi](https://docs.thingstudio.net/nodes/display-spi/index.md): Shows a frame on an SPI color TFT panel.
-- [display i2c](https://docs.thingstudio.net/nodes/display-i2c/index.md): Shows a frame on an I2C monochrome OLED panel.
-- [bme280](https://docs.thingstudio.net/nodes/bme280/index.md): Reads a BME280 or BMP280 temperature, humidity and pressure sensor at a fixed interval.
-- [touch](https://docs.thingstudio.net/nodes/touch-i2c/index.md): Raw touch input, for flows that don't use the GUI: sends a message when a finger lands on a touch panel and when it lifts.
-- [i2c device](https://docs.thingstudio.net/nodes/i2c/index.md): Talks to an I2C device that has no node of its own.
-- [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/index.md): The pins and clock of one I2C bus, set once and shared by every node on it.
-- [Touch panels](https://docs.thingstudio.net/nodes/touch-panel/index.md): The settings of a capacitive touch panel on an I2C bus, set once in a config node.
-- [GUI](https://docs.thingstudio.net/nodes/gui/index.md): The GUI nodes are provisional: their properties and the page layout may change between releases.
 
 ## Extending and automating
 
