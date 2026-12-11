@@ -4,7 +4,10 @@ This page is for an AI assistant (or a person) writing a ThingStudio flow file o
 without the editor. It is complete on its own, with two companions: the generated [node catalog](nodes-catalog.md), and
 the `thingstudio-compile` command ([Check a flow without the editor](check-a-flow.md)). With a board attached,
 `device_cli.py` deploys and runs the flow ([Command line](command-line.md#deploy-and-run-a-flow-without-the-editor)).
-The whole docs set is also one file at `/llms-full.txt` on the docs site, with an index at `/llms.txt`.
+This page and the node catalog are one plain-text file at
+[`/llms-authoring.txt`](https://docs.thingstudio.net/llms-authoring.txt) (about 18k tokens): read that if you can
+fetch only one thing. The whole docs set is one file at `/llms-full.txt` (over 100k tokens), with an index at
+`/llms.txt`, and every page's Markdown is at its URL plus `index.md`.
 
 **Rules that bite.** Each of these has been broken by an assistant writing a flow from this page:
 
@@ -23,8 +26,8 @@ Paste this into the assistant's standing instructions (a project's instructions,
 GPT/Gem), so it reads this page before it writes a flow:
 
 ```text
-When I ask for a Thingstudio flow or custom node, first read the Thingstudio authoring guide:
-https://docs.thingstudio.net/ai-authoring/ (the whole docs set is one file at https://docs.thingstudio.net/llms-full.txt).
+When I ask for a Thingstudio flow or custom node, first read the Thingstudio authoring guide and node catalog:
+https://docs.thingstudio.net/llms-authoring.txt (the guide alone is https://docs.thingstudio.net/ai-authoring/).
 Write the flow as a .flow.json file, run the thingstudio-compile check with --board for my board and
 --layout, fix every error and layout warning until it prints OK, then tell me: the board id you checked against, which credential
 names I must create, what you assumed about wiring, and what you could not check.
@@ -276,7 +279,8 @@ Read [GUI nodes](nodes/gui.md) for the details, and copy from
 ## Custom nodes
 
 If no node does the job and a function node is not enough, write a custom node: `<name>.node.json` and
-`<name>.node.py`. [Writing custom nodes](custom-nodes.md) is complete on its own. The two files go in `~/.thingstudio/custom-nodes/` on the
+`<name>.node.py`. [Writing custom nodes](custom-nodes.md) is complete on its own (as plain Markdown:
+https://docs.thingstudio.net/custom-nodes/index.md). The two files go in `~/.thingstudio/custom-nodes/` on the
 computer running ThingStudio. The check command loads that folder (or the one given with `--custom-nodes <dir>`), so
 check a flow that uses the node: a bad descriptor is reported by file, and the node's wires, properties and compile
 hook are checked like a built-in's. What the Python does on the board isn't checked: test its body on its own with

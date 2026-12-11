@@ -3,8 +3,16 @@
 """Writes llms.txt and llms-full.txt for the docs site (the llmstxt.org convention, so an AI assistant can find and read
 the docs). Run after `mkdocs build`; the files go in the site directory.
 
-  llms.txt       a title, a summary and a link to every page in the nav, grouped as the nav groups them
-  llms-full.txt  the text of every page in nav order, each under its URL
+  llms.txt            a title, a summary and a link to every page's Markdown, grouped as the nav groups them, with
+                      llms-authoring.txt listed first
+  llms-full.txt       the text of every page in nav order, each under its URL
+  llms-authoring.txt  ai-authoring.md then nodes-catalog.md: what an assistant needs to write a flow, small enough
+                      for a local model or a chat's web fetch (llms-full.txt is ~110k tokens)
+  <page>/index.md     each page's Markdown beside its HTML, links made absolute, so a reader gets the text without
+                      ~4,200 lines of navigation
+  <name>/index.html   a redirect from each node's old root-level URL (/ble-advertise/) to /nodes/<name>/, which
+                      assistants that read an older llms-full.txt still hand out. Not in llms.txt, the sitemap or
+                      search (MkDocs writes those from the nav and pages, before this runs).
 
 Reads mkdocs.yml's `nav` (a plain line parse: sections are `- Name:` lines, pages are `- Title: path.md`) and the
 pages in docs/user-guide/. Standard library only. `--check` reads the nav and fails if a page it names is missing.
@@ -20,8 +28,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SUMMARY = (
     "Thingstudio is a node-and-wire visual editor for microcontrollers. You build a flow on a canvas; it compiles to "
-    "MicroPython and runs on the board. To write flows without the editor, start with the page 'Writing flows with an AI "
-    "assistant' (ai-authoring), then the node catalog, and check each flow with the thingstudio-compile command."
+    "MicroPython and runs on the board. To write flows without the editor, read llms-authoring.txt first: the page "
+    "'Writing flows with an AI assistant' (ai-authoring) and the node catalog in one file. Check each flow with the "
+    "thingstudio-compile command, or open it in the editor and press Compile."
 )
 
 
@@ -65,6 +74,60 @@ def page_url(site_url: str, path: str) -> str:
         p = p[: -len("index")]
         return site_url + p
     return site_url + p + "/"
+
+
+def page_md_url(site_url: str, path: str) -> str:
+    """The URL of a page's Markdown copy, index.md beside its HTML."""
+    return page_url(site_url, path) + "index.md"
+
+
+def page_md_file(out_dir: Path, path: str) -> Path:
+    """Where a page's Markdown copy goes in the built site: the folder its index.html is in."""
+    p = path[:-3] if path.endswith(".md") else path
+    if p == "index" or p.endswith("/index"):
+        p = p[: -len("index")]
+    else:
+        p = p + "/"
+    return out_dir / p / "index.md"
+
+
+# Pages in llms-authoring.txt, in this order.
+AUTHORING = ("ai-authoring.md", "nodes-catalog.md")
+
+REDIRECT = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moved to {url}</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{url}">
+<meta http-equiv="refresh" content="1; url={rel}">
+<script src="../js/goatcounter.js"></script>
+</head>
+<body>
+<p>This page has moved to <a href="{rel}">{url}</a>.</p>
+</body>
+</html>
+"""
+
+
+def write_redirects(docs: Path, out_dir: Path, site_url: str) -> list[str]:
+    """A redirect page at /<name>/ for each node page, nodes/<name>.md, unless a real page is already there. It loads
+    the GoatCounter script and waits a second, so a visit still counts under the old path (the marketing repo's weekly
+    check watches those)."""
+    written = []
+    for page in sorted((docs / "nodes").glob("*.md")):
+        name = page.stem
+        if name == "index" or (docs / f"{name}.md").exists() or (docs / name).is_dir():
+            continue
+        target = out_dir / name / "index.html"
+        if target.exists():  # a real page MkDocs built: never overwrite it
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        # Relative refresh and link, so the offline copy the backend serves at /docs/ stays offline.
+        target.write_text(REDIRECT.format(url=f"{site_url}nodes/{name}/", rel=f"../nodes/{name}/"), encoding="utf-8")
+        written.append(name)
+    return written
 
 
 # Only the `](target)` half: link text can hold an image (`[![a](x)](x)`) or start on the line before.
@@ -122,6 +185,11 @@ def first_sentence(text: str, limit: int = 160) -> str:
     return (out[: limit - 1] + "…") if len(out) > limit else out
 
 
+def approx_ktokens(text: str) -> int:
+    """A rough token count in thousands, at four bytes a token, for the sizes llms.txt quotes."""
+    return max(1, round(len(text.encode("utf-8")) / 4000))
+
+
 def site_url_of(mkdocs_yml: Path) -> str:
     m = re.search(r"^site_url:\s*(\S+)", mkdocs_yml.read_text(encoding="utf-8"), re.M)
     url = m.group(1) if m else "/"
@@ -137,8 +205,16 @@ def build(root: Path, out_dir: Path) -> list[str]:
     if missing:
         raise SystemExit("nav names pages that do not exist: " + ", ".join(missing))
 
-    index = ["# Thingstudio", "", f"> {SUMMARY}", ""]
+    index = [
+        "# Thingstudio", "", f"> {SUMMARY}", "",
+        "## Start here to write a flow", "",
+        f"- [Authoring guide and node catalog]({site}llms-authoring.txt): everything needed to write a flow file, "
+        f"in one file of about {{authoring}}k tokens. Read this first.",
+        f"- [Everything]({site}llms-full.txt): every page in one file, about {{full}}k tokens.", "",
+    ]
     full = ["# Thingstudio documentation", "", f"> {SUMMARY}", ""]
+    authoring = ["# Thingstudio: writing flows with an AI assistant", "", f"> {SUMMARY}", ""]
+    out_dir.mkdir(parents=True, exist_ok=True)
     for section, pages in nav:
         if section:
             index += [f"## {section}", ""]
@@ -147,13 +223,27 @@ def build(root: Path, out_dir: Path) -> list[str]:
         for title, path in pages:
             text = (docs / path).read_text(encoding="utf-8")
             note = first_sentence(text)
-            index.append(f"- [{title}]({page_url(site, path)})" + (f": {note}" if note else ""))
-            full += ["", "---", "", f"Source: {page_url(site, path)}", "", absolute_links(text, path, site).rstrip(), ""]
+            absolute = absolute_links(text, path, site).rstrip()
+            index.append(f"- [{title}]({page_md_url(site, path)})" + (f": {note}" if note else ""))
+            full += ["", "---", "", f"Source: {page_url(site, path)}", "", absolute, ""]
+            md = page_md_file(out_dir, path)
+            md.parent.mkdir(parents=True, exist_ok=True)
+            md.write_text(absolute + "\n", encoding="utf-8")
         index.append("")
+    for path in AUTHORING:
+        text = absolute_links((docs / path).read_text(encoding="utf-8"), path, site).rstrip()
+        authoring += ["", "---", "", f"Source: {page_url(site, path)}", "", text, ""]
 
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "llms.txt").write_text("\n".join(index).rstrip() + "\n", encoding="utf-8")
-    (out_dir / "llms-full.txt").write_text("\n".join(full).rstrip() + "\n", encoding="utf-8")
+    full_text = "\n".join(full).rstrip() + "\n"
+    authoring_text = "\n".join(authoring).rstrip() + "\n"
+    tokens = {"authoring": approx_ktokens(authoring_text), "full": approx_ktokens(full_text)}
+    index_text = "\n".join(index).rstrip() + "\n"
+    for key, value in tokens.items():
+        index_text = index_text.replace("{" + key + "}", str(value), 1)
+    (out_dir / "llms.txt").write_text(index_text, encoding="utf-8")
+    (out_dir / "llms-full.txt").write_text(full_text, encoding="utf-8")
+    (out_dir / "llms-authoring.txt").write_text(authoring_text, encoding="utf-8")
+    write_redirects(docs, out_dir, site)
     return [p for _, pages in nav for _, p in pages]
 
 
@@ -173,7 +263,8 @@ def main() -> int:
         print(f"nav ok: {sum(len(p) for _, p in nav)} pages")
         return 0
     pages = build(args.root, out)
-    print(f"wrote {out / 'llms.txt'} and {out / 'llms-full.txt'} ({len(pages)} pages)")
+    print(f"wrote llms.txt, llms-full.txt, llms-authoring.txt, each page's index.md and the node redirects to {out} "
+          f"({len(pages)} pages)")
     return 0
 
 

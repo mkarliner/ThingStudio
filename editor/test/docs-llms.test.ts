@@ -1,4 +1,5 @@
-// tools/build_llms_txt.py and its mkdocs hook: llms.txt and llms-full.txt for the docs site. Run for real with python3
+// tools/build_llms_txt.py and its mkdocs hook: llms.txt, llms-full.txt, llms-authoring.txt, each page's index.md and
+// the old node URLs' redirects, for the docs site. Run for real with python3
 // into a temp directory; the hook is called the way mkdocs calls it.
 
 import { execFileSync } from "node:child_process";
@@ -19,8 +20,9 @@ describe("llms.txt for the docs site", () => {
 
   it("lists the AI-authoring page and the node catalog with their URLs", () => {
     expect(index).toMatch(/^# Thingstudio\n\n> /);
-    expect(index).toMatch(/\[Writing flows with an AI assistant\]\(https:\/\/docs\.thingstudio\.net\/ai-authoring\/\): /);
-    expect(index).toMatch(/\[Node catalog\]\(https:\/\/docs\.thingstudio\.net\/nodes-catalog\/\)/);
+    expect(index).toMatch(/\[Writing flows with an AI assistant\]\(https:\/\/docs\.thingstudio\.net\/ai-authoring\/index\.md\): /);
+    expect(index).toMatch(/\[Node catalog\]\(https:\/\/docs\.thingstudio\.net\/nodes-catalog\/index\.md\)/);
+    expect(index.match(/\]\(([^)\s]+)\)/)![1]).toBe("https://docs.thingstudio.net/llms-authoring.txt");
   });
 
   it("lists every page in the nav, and llms-full.txt carries each one's text", () => {
@@ -31,7 +33,8 @@ describe("llms.txt for the docs site", () => {
       const text = readFileSync(join(root, "docs", "user-guide", p), "utf8");
       expect(full, p).toContain(text.trimEnd().split("\n")[0]!);
     }
-    expect(index.match(/^- \[/gm)!.length).toBe(pages.length);
+    // Every nav page, plus the two whole-docs files under "Start here to write a flow".
+    expect(index.match(/^- \[/gm)!.length).toBe(pages.length + 2);
   });
 
   it("the check mode passes on the real nav", () => {
@@ -39,11 +42,14 @@ describe("llms.txt for the docs site", () => {
     expect(r).toMatch(/nav ok/);
   });
 
-  it("the mkdocs hook writes both files into the site directory", () => {
+  it("the mkdocs hook writes the files into the site directory", () => {
     const site = mkdtempSync(join(tmpdir(), "thingstudio-site-"));
     const script = `import sys; sys.path.insert(0, ${JSON.stringify(join(root, "tools"))}); import mkdocs_llms_hook as h; h.on_post_build({"config_file_path": ${JSON.stringify(join(root, "mkdocs.yml"))}, "site_dir": ${JSON.stringify(site)}})`;
     execFileSync("python3", ["-I", "-c", script], { stdio: "pipe" });
     expect(readFileSync(join(site, "llms.txt"), "utf8")).toContain("# Thingstudio");
     expect(readFileSync(join(site, "llms-full.txt"), "utf8")).toContain("Source: https://docs.thingstudio.net/ai-authoring/");
+    expect(readFileSync(join(site, "llms-authoring.txt"), "utf8")).toContain("Source: https://docs.thingstudio.net/nodes-catalog/");
+    expect(readFileSync(join(site, "ai-authoring", "index.md"), "utf8")).toMatch(/^# Writing flows with an AI assistant/);
+    expect(readFileSync(join(site, "ble-advertise", "index.html"), "utf8")).toContain("url=../nodes/ble-advertise/");
   });
 });

@@ -44,14 +44,89 @@ class AbsoluteLinks(unittest.TestCase):
         self.assertEqual(self.fix(t), t)
 
 
+class MarkdownCopies(unittest.TestCase):
+    def test_md_url(self):
+        self.assertEqual(b.page_md_url(SITE, "nodes/ble-advertise.md"), SITE + "nodes/ble-advertise/index.md")
+        self.assertEqual(b.page_md_url(SITE, "index.md"), SITE + "index.md")
+        self.assertEqual(b.page_md_url(SITE, "nodes/index.md"), SITE + "nodes/index.md")
+
+    def test_md_file(self):
+        out = Path("/s")
+        self.assertEqual(b.page_md_file(out, "faq.md"), out / "faq" / "index.md")
+        self.assertEqual(b.page_md_file(out, "index.md"), out / "index.md")
+        self.assertEqual(b.page_md_file(out, "nodes/index.md"), out / "nodes" / "index.md")
+
+
 class BuiltFile(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name)
+        b.build(b.ROOT, cls.out)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def read(self, name):
+        return (self.out / name).read_text(encoding="utf-8")
+
     def test_no_relative_links_in_real_docs(self):
+        for name in ("llms-full.txt", "llms-authoring.txt"):
+            bad = sorted({m for m in re.findall(r"\]\(([^)\s]+)", self.read(name))
+                          if not re.match(r"^(https?:|mailto:|#)", m)})
+            self.assertEqual(bad, [], f"relative links left in {name}")
+
+    def test_llms_txt_links_md_files_that_exist(self):
+        links = re.findall(r"\]\(([^)\s]+)\)", self.read("llms.txt"))
+        pages = [u for u in links if not u.endswith(".txt")]
+        self.assertTrue(pages)
+        for url in pages:
+            self.assertTrue(url.startswith(SITE) and url.endswith(".md"), url)
+            self.assertTrue((self.out / url[len(SITE):]).is_file(), f"{url} is not in the build")
+        for url in links:
+            if url.endswith(".txt"):
+                self.assertTrue((self.out / url[len(SITE):]).is_file(), f"{url} is not in the build")
+
+    def test_authoring_file_first_and_small(self):
+        index = self.read("llms.txt")
+        first = re.search(r"\]\(([^)\s]+)\)", index).group(1)
+        self.assertEqual(first, SITE + "llms-authoring.txt")
+        size = (self.out / "llms-authoring.txt").stat().st_size
+        self.assertLess(size, 100_000, f"llms-authoring.txt is {size} bytes")
+        text = self.read("llms-authoring.txt")
+        self.assertIn("Source: " + SITE + "ai-authoring/", text)
+        self.assertIn("Source: " + SITE + "nodes-catalog/", text)
+
+    def test_md_copy_has_absolute_links(self):
+        text = self.read("nodes/index.md")
+        self.assertIn("](https://docs.thingstudio.net/nodes/ble-advertise/)", text)
+
+    def test_redirects_for_node_pages(self):
+        stub = self.read("ble-advertise/index.html")
+        target = SITE + "nodes/ble-advertise/"
+        self.assertIn(f'rel="canonical" href="{target}"', stub)
+        self.assertIn('http-equiv="refresh" content="1; url=../nodes/ble-advertise/"', stub)
+        self.assertIn('<a href="../nodes/ble-advertise/">', stub)
+        self.assertIn('name="robots" content="noindex"', stub)
+        self.assertFalse((self.out / "index" / "index.html").exists(), "nodes/index.md got a redirect")
+        self.assertNotIn("ble-advertise/index.html", self.read("llms.txt"))
+
+
+class Redirects(unittest.TestCase):
+    def test_real_page_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as d:
-            b.build(b.ROOT, Path(d))
-            full = (Path(d) / "llms-full.txt").read_text(encoding="utf-8")
-        bad = sorted({m for m in re.findall(r"\]\(([^)\s]+)", full)
-                      if not re.match(r"^(https?:|mailto:|#)", m)})
-        self.assertEqual(bad, [], "relative links left in llms-full.txt")
+            docs = Path(d) / "docs"
+            (docs / "nodes").mkdir(parents=True)
+            for name in ("timer", "faq", "index"):
+                (docs / "nodes" / f"{name}.md").write_text("# x\n", encoding="utf-8")
+            (docs / "faq.md").write_text("# faq\n", encoding="utf-8")
+            out = Path(d) / "site"
+            (out / "timer").mkdir(parents=True)
+            (out / "timer" / "index.html").write_text("real", encoding="utf-8")
+            self.assertEqual(b.write_redirects(docs, out, SITE), [])
+            self.assertEqual((out / "timer" / "index.html").read_text(encoding="utf-8"), "real")
+            self.assertFalse((out / "faq" / "index.html").exists())
 
 
 if __name__ == "__main__":
