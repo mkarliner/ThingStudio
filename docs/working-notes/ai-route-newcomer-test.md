@@ -53,3 +53,33 @@ first, exactly as the page gives them, then the Variant A prompt.
 Each failure is one of three things: a docs gap (fix the page), a missing pointer (the assistant never found
 ai-authoring or the catalog: fix `llms.txt` or the docs home page), or a product limit (backlog item). Note
 which, here, and add the items to `outstanding-items.md`.
+
+## Runs
+
+### 2026-12-11 — ChatGPT, logged out (free default model), variant A
+
+Run by Claude in the desktop app's browser, before the 9141f0dc docs deploy. Took 17 s. It searched the web
+and read individual pages (sensor-display and nine node pages), not `llms-full.txt`, so the relative-link bug
+didn't bite. It gave click-by-click steps rather than a `.flow.json`, and didn't mention `thingstudio-compile`.
+
+Right: all 11 docs links open (none 404); found and built on `sensor-display.md`; BME280 wiring (3V3, GND,
+SCL 15, SDA 16, 0x76/0x77), I2C bus, display spi settings and FT6336U at 0x38 all match the docs; function node
+code uses the documented `msg`, `context.get/set` and list-return API; bme280 payload keys right; gui button
+toggle sends true/false; ble advertise properties right, including `0xFFFF` and the nRF Connect hint; suggested
+BTHome as the next step. No invented node types.
+
+Wrong:
+- **BLE payload doesn't fit.** Name "RoomSensor" leaves 12 bytes; its text payload `T=21.4C H=48.2%` is 15.
+  The ble advertise page has the arithmetic, but the assistant didn't apply it. It would deploy, and the
+  console would report every message as too big. Docs: a worked "how many bytes do I have" example, and
+  maybe make the binary `struct.pack` route the first example rather than text.
+- **°F shown with a °C label.** The readout's units are a fixed property, and the function never changes
+  them, so after the toggle the number is Fahrenheit and the label still says °C. Docs or product: can a
+  readout take its units from the message? If it can, say so on the GUI page; if not, it's a backlog item.
+- **Touch reset pin 18** isn't in the sensor-display tutorial or the touch panel page; unverified.
+- Said nothing about not having checked it, and gave no compile step: it presented an untested design as a
+  recipe. Variant B (with the standing instructions) is the test of whether the docs fix that.
+
+Verdict: a newcomer would get a screen showing readings and a working toggle, with a wrong unit label and
+BLE that silently doesn't advertise the data. Close, which makes the two failures worse: they look like bugs
+in ThingStudio, not in the answer.
