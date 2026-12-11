@@ -554,7 +554,7 @@ ThingStudioMarketing repo, not here.
 ## Docs / process
 
 - **[P1]** **Redirect root-level node URLs to `/nodes/<name>/` -- new item, 2026-12-10 (Mike, from the marketing
-  repo).** Assistants that read `llms-full.txt` before 9141f0dc keep handing out `docs.thingstudio.net/ble-advertise`
+  repo).** **Done 2026-12-11** (`build_llms_txt.py` writes the stubs; live). Assistants that read `llms-full.txt` before 9141f0dc keep handing out `docs.thingstudio.net/ble-advertise`
   and the like, and people guess node URLs too. The docs are on GitHub Pages, so no server redirect: extend
   `tools/mkdocs_llms_hook.py` (or add `mkdocs-redirects`) to write `<name>/index.html` for each page in
   `docs/user-guide/nodes/`, with a `<meta http-equiv="refresh">` and a `rel="canonical"` to `/nodes/<name>/` and a
@@ -566,11 +566,12 @@ ThingStudioMarketing repo, not here.
   4" board, BME280, touch, BLE advertise), with and without the ai-authoring standing instructions. Record links,
   invented nodes, compile result and honesty about what it checked; file what it finds here.
 - **[P1]** **ai-authoring standing instructions need a chat branch -- new item, 2026-12-11 (AI route newcomer
-  test, run B).** In a plain ChatGPT chat they made the assistant refuse to write the flow, because it can't run
+  test, run B).** **Done 2026-12-11**; the variant B re-run wrote a flow and said it was unchecked. In a plain ChatGPT chat they made the assistant refuse to write the flow, because it can't run
   `thingstudio-compile` and the text says fix errors "until it prints OK". Add: if you can't run the check, write
   the file anyway, say it hasn't been checked, and tell the user to open it in the editor (File → Open, or
   web.thingstudio.net with no install), whose compile is the same check. Then re-run variant B.
 - **[P1]** **ble advertise: a worked byte-budget example -- new item, 2026-12-11 (newcomer test, runs A and B).**
+  **Docs part done 2026-12-11** (the re-run's payload fit); the compile-hook warning is still open.
   Both ChatGPT runs chose a name and a text payload that don't fit in 31 bytes ("RoomSensor" + 15-byte text;
   "Freenove-Weather" + 8-byte text). Put a worked example near the top of `nodes/ble-advertise.md` (name length
   → bytes left), lead with the compact binary `struct.pack` payload, and say a short name is the first fix. Check
@@ -582,13 +583,13 @@ ThingStudioMarketing repo, not here.
   the units (a `units` key, or two readouts on two pages); document it on the GUI page if so, otherwise decide
   whether it's worth adding.
 - **[P1]** **AI files for readers with limited context -- new item, 2026-12-11 (ESP32-CAM agent runs #3, and
-  the ChatGPT newcomer runs).** `llms.txt` links to HTML pages with ~4,200 lines of navigation before the
+  the ChatGPT newcomer runs).** **Done 2026-12-11** (live: `llms-authoring.txt`, each page's `index.md`). `llms.txt` links to HTML pages with ~4,200 lines of navigation before the
   content (a local Qwen4 agent wrote HTML-to-text converters to cope); `llms-full.txt` is 428 KB, ~110k tokens,
   too big for a local model or a chat's web fetch. Build step: copy each page's Markdown into the site beside
   its HTML (`<page>/index.md`, links made absolute as in 9141f0dc) and point `llms.txt` at those; add
   `llms-authoring.txt` (ai-authoring + node catalog, ~17k tokens) and list it first in `llms.txt`.
 - **[P1]** **"Rules that bite" at the top of the pages assistants read -- new item, 2026-12-11 (agent runs #1,
-  #2, #4, #8; ChatGPT runs).** Every run missed a rule that was only in prose, or not written down: the
+  #2, #4, #8; ChatGPT runs).** **Done 2026-12-11** (live). Every run missed a rule that was only in prose, or not written down: the
   `boardId` a compile hook gets (`ai-thinker-esp32-cam`, not `board:...`), node type naming (`namespace/name`,
   lowercase, digits, underscores; folders may use hyphens), coroutine platform calls must be awaited and faked
   with `async def`, the BLE 31-byte budget. Put a short list with one correct example at the top of
@@ -600,11 +601,26 @@ ThingStudioMarketing repo, not here.
 - **[P2]** **`http_response` content type -- new item, 2026-12-11 (agent runs #6).** It sends no Content-Type, so
   a camera snapshot isn't shown as an image. Take it from `msg['contentType']` or a property; default unchanged.
 - **[P1]** **"Stuck, or building something?" line on the docs and in the editor -- new item, 2026-12-10 (Mike, from
-  the marketing repo).** On 2026-12-09/10 one visitor read the docs end to end, then hit four 404s from an
+  the marketing repo).** **Docs part done 2026-12-11** (`overrides/partials/stuck.html`, live); the editor's Help
+  menu line is still open. On 2026-12-09/10 one visitor read the docs end to end, then hit four 404s from an
   assistant, with no obvious way to say so. One short line, same wording everywhere, linking to the forum thread
   (GitHub Discussions if that's where people should go): on every node page (an MkDocs template override, so
   it's in one place), on `ai-authoring.md`, on the docs 404 page, and in the editor's Help menu. Not a pop-up, no
   form, nothing collected. Wording from the marketing repo before it ships.
+- **[P1]** **A GUI widget placed with `"card": true` is dropped -- new item, 2026-12-11 (newcomer test, variant B
+  re-run).** ChatGPT placed two `gui_label`s with `"card": true` in their screen elements; the compile treated each as
+  a bare panel and warned "widget isn't placed on any screen", so the readings never show. ai-authoring's placement
+  table says `card` is allowed on "any element". Decide which is right: draw the widget on a card (the docs' reading),
+  or refuse `card` on a widget with an error that says to add a separate panel element. A chat assistant never sees
+  a warning.
+- **[P1]** **Board pins where a chat assistant can read them -- new item, 2026-12-11 (newcomer test, variant B
+  re-run).** The guide says take pins from `--board-info`, which a chat can't run; `llms-authoring.txt` has no board
+  pins. ChatGPT put the Freenove's shared I2C bus on GPIO 8/9 (touch is on 15/16), and the check passed. Generate a
+  per-board pin table (roles, the I2C bus, what to avoid) into the docs, include it in `llms-authoring.txt`, and point
+  the "Pins" section at it for readers without a shell.
+- **[P3]** **Redirect `/nodes/touch-panels/` -- new item, 2026-12-11 (newcomer test, variant B re-run).** The one 404
+  in the re-run: an assistant guessed the plural of `touch-panel`. A redirect stub, or wait for more guesses in
+  GoatCounter.
 - **[BACKLOG]** **Dev releases on GitHub, "use at your own peril" -- new item, 2026-12-06** (from the marketing
   repo; Mike's call). A GitHub pre-release line so a new feature (e.g. ESP32 camera support) can be shipped and
   blogged before the qualification for stable. No landing page or site of its own. What to check:

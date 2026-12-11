@@ -1,6 +1,6 @@
 # AI-readable docs — briefing
 
-Status: written 2026-12-11, not started. One docs session, no editor code. For a Claude Code session in
+Status: written 2026-12-11; done and deployed the same day (variant B re-run recorded in `ai-route-newcomer-test.md`). One docs session, no editor code. For a Claude Code session in
 `~/Src/ThingStudio`. Items: the 2026-12-10/11 [P1]s in `outstanding-items.md` (Docs / process), all from real
 assistant runs:
 

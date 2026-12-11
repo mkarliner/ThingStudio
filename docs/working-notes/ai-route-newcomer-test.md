@@ -108,3 +108,47 @@ instructions didn't make it check the byte budget; nothing told it to.
    no worked example, and the example people copy is text.
 3. **GUI readout units.** A readout can't follow a °C/°F switch (run A); either the docs show how, or it's a
    product gap.
+
+### 2026-12-11 — ChatGPT, logged out (free default model), variant B, after the AI-readable docs deploy
+
+Re-run after the `ai-readable-docs-briefing.md` work went live (chat branch, rules that bite, BLE byte budget worked,
+`llms-authoring.txt`, per-page Markdown, redirects). Same setup: the standing instructions exactly as the live page
+gives them, then the variant A prompt. Run by Claude in the desktop app's browser; took 28 s.
+
+Fixed, compared with the first variant B run:
+
+- **It wrote the flow.** A complete `.flow.json`, said plainly and twice that it was "not compiler checked", gave a
+  status table of what it hadn't checked (pins, layout warnings, hardware, BLE on air), and sent the user to
+  web.thingstudio.net → File → Open → Compile. Board `board:freenove-s3-4in`; credentials: none. This is the chat
+  branch working as written.
+- **The BLE payload fits.** It led with `struct.pack('<hH', round(t * 100), round(h * 100))`, 4 bytes, and gave the
+  nRF Connect decoding with the docs' own `5C 08 D4 12` example. Name "Weather" leaves 15 bytes; without a BLE config
+  reference (see below) the default name leaves 11. Either way it fits.
+- **The °F label.** It used `gui_label`s with the unit in the text, and said why: a readout's units are fixed. The
+  "check won't catch" line did its job.
+
+Checked with `thingstudio-compile --board board:freenove-s3-4in --layout` (built from 5516d578 + this session's
+build commits): **OK, 0 errors, 2 warnings**, both "widget isn't placed on any screen" for the two labels.
+
+Still wrong:
+
+- **The two readings never show.** Its screen elements give the widgets `"card": true`. The compile then treats each
+  as a bare panel and drops the widget, with only a warning; removing `card` gives 0 warnings. ai-authoring's
+  placement table says `card` is allowed on "any element", so either the docs or the compile are wrong. A chat
+  assistant never sees the warning. New item.
+- **I2C on GPIO 8/9.** It said it wouldn't guess pins, then put the shared bus (BME280 and the FT6336U touch panel) on
+  8/9; `--board-info` gives touch on SCL 15 / SDA 16. The check passes, because 8 and 9 exist. A chat assistant
+  can't run `--board-info`, and `llms-authoring.txt` has no board pins; the first run A found them in
+  `sensor-display.md`. Docs gap: put each board's pin roles where a chat assistant reads. New item.
+- **`bleConfigId` left out of the file**, then added as a "correction" in the prose. The flow compiles without it
+  (the default name is advertised), so a user who copies the file gets "thingstudio", not "Weather".
+- **One 404 of 9 docs links:** `/nodes/touch-panels/` (the page is `touch-panel`). The 404 page now carries the
+  "Stuck, or building something?" line.
+- The C/F button is `momentary` and the display changes only at the next 5 s reading; works, slowly.
+
+Not done: opening it in ThingStudio Web (the browser pane approves web.thingstudio.net one load at a time); the CLI
+check is the same compile. No board to hand, so nothing on air.
+
+Verdict: the three fixes this session aimed at all landed: it delivered an honest, unchecked flow, the BLE payload
+fits, and the unit label is right. What's left is a flow that compiles but shows no readings and has the wrong
+I2C pins, both invisible to a chat assistant.
