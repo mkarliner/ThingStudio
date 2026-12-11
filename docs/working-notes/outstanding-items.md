@@ -560,11 +560,31 @@ ThingStudioMarketing repo, not here.
   Both ChatGPT runs chose a name and a text payload that don't fit in 31 bytes ("RoomSensor" + 15-byte text;
   "Freenove-Weather" + 8-byte text). Put a worked example near the top of `nodes/ble-advertise.md` (name length
   → bytes left), lead with the compact binary `struct.pack` payload, and say a short name is the first fix. Check
-  the deploy-time message names the byte count too.
+  the deploy-time message names the byte count too. And make the compile say it: a `ble_advertise` compile-hook
+  warning, "N bytes left for the payload", from the name and the data header, so an assistant running the check
+  sees it before the board does.
 - **[P2]** **gui readout units that follow a °C/°F switch -- new item, 2026-12-11 (newcomer test, run A).** The
   assistant converted the number but left the readout's fixed units at °C. Find out whether a message can set
   the units (a `units` key, or two readouts on two pages); document it on the GUI page if so, otherwise decide
   whether it's worth adding.
+- **[P1]** **AI files for readers with limited context -- new item, 2026-12-11 (ESP32-CAM agent runs #3, and
+  the ChatGPT newcomer runs).** `llms.txt` links to HTML pages with ~4,200 lines of navigation before the
+  content (a local Qwen4 agent wrote HTML-to-text converters to cope); `llms-full.txt` is 428 KB, ~110k tokens,
+  too big for a local model or a chat's web fetch. Build step: copy each page's Markdown into the site beside
+  its HTML (`<page>/index.md`, links made absolute as in 9141f0dc) and point `llms.txt` at those; add
+  `llms-authoring.txt` (ai-authoring + node catalog, ~17k tokens) and list it first in `llms.txt`.
+- **[P1]** **"Rules that bite" at the top of the pages assistants read -- new item, 2026-12-11 (agent runs #1,
+  #2, #4, #8; ChatGPT runs).** Every run missed a rule that was only in prose, or not written down: the
+  `boardId` a compile hook gets (`ai-thinker-esp32-cam`, not `board:...`), node type naming (`namespace/name`,
+  lowercase, digits, underscores; folders may use hyphens), coroutine platform calls must be awaited and faked
+  with `async def`, the BLE 31-byte budget. Put a short list with one correct example at the top of
+  `custom-nodes.md`, the compile-hooks section, `ai-authoring.md` and `nodes/ble-advertise.md`, and state the
+  descriptor rules in one place, so an agent has no reason to go reading the compiler (agent run H read the
+  minified compiler four times).
+- **[P2]** **`thingstudio-compile --version` -- new item, 2026-12-11 (agent runs #5).** All three agent runs tried
+  it, then grepped the bundled CLI for the build. Print the version and build commit; mention it in ai-authoring.
+- **[P2]** **`http_response` content type -- new item, 2026-12-11 (agent runs #6).** It sends no Content-Type, so
+  a camera snapshot isn't shown as an image. Take it from `msg['contentType']` or a property; default unchanged.
 - **[P1]** **"Stuck, or building something?" line on the docs and in the editor -- new item, 2026-12-10 (Mike, from
   the marketing repo).** On 2026-12-09/10 one visitor read the docs end to end, then hit four 404s from an
   assistant, with no obvious way to say so. One short line, same wording everywhere, linking to the forum thread
