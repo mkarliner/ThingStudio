@@ -14,6 +14,15 @@ import build_llms_txt as b
 SITE = "https://docs.thingstudio.net/"
 
 
+class Catalog(unittest.TestCase):
+    def test_section_anchor(self):
+        page = "# GUI\n\n## gui readout\n\n## Buttons\n\n## Modals in the flow file\n"
+        self.assertEqual(b.section_anchor(page, "readout"), "#gui-readout")
+        self.assertEqual(b.section_anchor(page, "button"), "#buttons")
+        self.assertEqual(b.section_anchor(page, "modal"), "#modals-in-the-flow-file")
+        self.assertEqual(b.section_anchor(page, "navigator"), "")
+
+
 class AbsoluteLinks(unittest.TestCase):
     def fix(self, text, page="nodes/index.md"):
         return b.absolute_links(text, page, SITE)
@@ -78,8 +87,9 @@ class BuiltFile(unittest.TestCase):
             self.assertEqual(bad, [], f"relative links left in {name}")
 
     def test_llms_txt_links_md_files_that_exist(self):
-        links = re.findall(r"\]\(([^)\s]+)\)", self.read("llms.txt"))
-        pages = [u for u in links if not u.endswith(".txt")]
+        text = self.read("llms.txt")
+        links = re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(r"(https://docs\.thingstudio\.net/\S+\.md)\b", text)
+        pages = [u.split("#")[0] for u in links if u.startswith(SITE) and not u.endswith(".txt")]
         self.assertTrue(pages)
         for url in pages:
             self.assertTrue(url.startswith(SITE) and url.endswith(".md"), url)
@@ -97,6 +107,30 @@ class BuiltFile(unittest.TestCase):
         text = self.read("llms-authoring.txt")
         self.assertIn("Source: " + SITE + "ai-authoring/", text)
         self.assertIn("Source: " + SITE + "nodes-catalog/", text)
+
+    def test_nodes_section_has_every_catalog_type(self):
+        text = self.read("llms.txt")
+        nodes = text.split("## Nodes", 1)[1].split("\n## ", 1)[0]
+        catalog = (b.ROOT / "docs" / "user-guide" / "nodes-catalog.md").read_text(encoding="utf-8")
+        types = re.findall(r"^Type: `([^`]+)`", catalog, re.M)
+        self.assertGreater(len(types), 50)
+        for t in types:
+            full = t if "/" in t else "thingstudio/" + t
+            self.assertIn(f"- `{full}`", nodes, full)
+        self.assertIn("[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras)", nodes)
+        self.assertIn("- `thingstudio/bme280` [bme280](" + SITE + "nodes/bme280/index.md) (source): ", nodes)
+        self.assertIn("- `thingstudio/gui_readout` [readout](" + SITE + "nodes/gui/index.md#gui-readout) (sink): ", nodes)
+        for line in nodes.splitlines():
+            if line.startswith("- `"):
+                self.assertRegex(line, r"\): \S", f"no one-liner: {line}")
+
+    def test_pages_listed_once_and_node_pages_only_in_nodes(self):
+        text = self.read("llms.txt")
+        self.assertEqual(text.count("\n## Pages\n"), 1)
+        rest = text.split("\n## Pages\n", 1)[1]
+        self.assertNotIn(SITE + "nodes/", rest)
+        self.assertNotIn("## Node reference", text)
+        self.assertLess(text.index("## Nodes"), text.index("## Pages"))
 
     def test_md_copy_has_absolute_links(self):
         text = self.read("nodes/index.md")

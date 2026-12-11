@@ -45,6 +45,11 @@ examples stay deleted. An example added in a later release doesn't reach
 an existing folder: copy its two files from
 [the repository](https://github.com/mkarliner/ThingStudio/tree/main/backend/src/thingstudio_backend/example_nodes).
 
+More nodes that don't ship with ThingStudio are in
+[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras): sets of custom nodes, each a
+[bundle](#bundles) folder to copy in, with the ThingStudio version each needs. Each set also explains how it's
+built, so they're worked examples for writing your own.
+
 ## The descriptor: `<name>.node.json`
 
 Example — a node that doubles a numeric payload:

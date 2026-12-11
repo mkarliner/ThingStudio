@@ -33,8 +33,12 @@ describe("llms.txt for the docs site", () => {
       const text = readFileSync(join(root, "docs", "user-guide", p), "utf8");
       expect(full, p).toContain(text.trimEnd().split("\n")[0]!);
     }
-    // Every nav page, plus the two whole-docs files under "Start here to write a flow".
-    expect(index.match(/^- \[/gm)!.length).toBe(pages.length + 2);
+    // Every nav page but the node pages (the Nodes section lists those by type), plus the two whole-docs files and
+    // the ThingStudioExtras pointer.
+    expect(index.match(/^- \[/gm)!.length).toBe(pages.filter((p) => !p.startsWith("nodes/")).length + 3);
+    for (const p of pages.filter((p) => p.startsWith("nodes/") && p !== "nodes/index.md")) {
+      expect(index, p).toContain(`https://docs.thingstudio.net/${p.slice(0, -3)}/index.md`);
+    }
   });
 
   it("the check mode passes on the real nav", () => {
