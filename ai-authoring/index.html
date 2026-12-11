@@ -4119,6 +4119,17 @@ without the editor. It is complete on its own, with two companions: the generate
 the <code>thingstudio-compile</code> command (<a href="../check-a-flow/">Check a flow without the editor</a>). With a board attached,
 <code>device_cli.py</code> deploys and runs the flow (<a href="../command-line/#deploy-and-run-a-flow-without-the-editor">Command line</a>).
 The whole docs set is also one file at <code>/llms-full.txt</code> on the docs site, with an index at <code>/llms.txt</code>.</p>
+<p><strong>Rules that bite.</strong> Each of these has been broken by an assistant writing a flow from this page:</p>
+<ul>
+<li><strong>A BLE advertisement is 31 bytes, name and payload together.</strong> Bytes left = 31 − 3 − (name length + 2) − 4, so
+  the name <code>RoomSensor</code> leaves 12. Send numbers packed (<code>struct.pack('&lt;h', round(t * 100))</code> is 2 bytes), not as
+  text, and shorten the name first if it doesn't fit. See <a href="../nodes/ble-advertise/">ble advertise</a>.</li>
+<li><strong>If you can't run the check, still write the file</strong>, say it hasn't been checked, and send the user to the
+  editor's <strong>Compile</strong> (see <a href="#the-loop">The loop</a>).</li>
+<li><strong>The check won't catch:</strong> payload sizes (a BLE payload that doesn't fit is dropped on the board), the units a
+  widget shows (a <code>gui_readout</code>'s <code>units</code> is a fixed property: convert °C to °F and the label still says °C), or
+  what happens on the board. Check those yourself and tell the user what you couldn't.</li>
+</ul>
 <h2 id="setting-up-your-assistant">Setting up your assistant</h2>
 <p>Paste this into the assistant's standing instructions (a project's instructions, <code>AGENTS.md</code>, <code>CLAUDE.md</code>, or a custom
 GPT/Gem), so it reads this page before it writes a flow:</p>

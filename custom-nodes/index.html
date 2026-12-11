@@ -3580,6 +3580,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The descriptor: &lt;name&gt;.node.json">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#descriptor-rules-in-one-place" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Descriptor rules in one place
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4092,6 +4109,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="The descriptor: &lt;name&gt;.node.json">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#descriptor-rules-in-one-place" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Descriptor rules in one place
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4340,6 +4374,22 @@
 descriptor) and <code>&lt;name&gt;.node.py</code> (the behavior), placed in the backend's
 <code>~/.thingstudio/custom-nodes/</code> directory. ThingStudio loads it for you,
 and you drag it onto the canvas like any built-in node.</p>
+<p><strong>Rules that bite.</strong> Each of these has been broken by an assistant writing a node from this page:</p>
+<ul>
+<li><strong>A node type is <code>namespace/name</code></strong>, each part lowercase letters, digits and underscores, starting with a letter:
+  <code>"type": "esp32_cam/camera"</code>. A bundle folder may use hyphens (<code>esp32-cam/</code>), but the type can't, so
+  <code>esp32-cam/camera</code> is refused.</li>
+<li><strong>A platform call that is a coroutine is awaited</strong>: <code>frame = await cam.acapture()</code>. Without <code>await</code> you get a
+  coroutine object, not the result, and nothing fails until the board runs it.</li>
+<li><strong>A test fake for a platform module copies the firmware's own stubs or API docs</strong>, <code>async def</code> included:
+  <code>async def acapture(self): return b'...'</code>. A fake written to match your own node agrees with its mistakes.</li>
+<li><strong>Anything opened at top level gets a cleanup</strong>:
+  <code>runtime.register_cleanup('cam', lambda: cam.deinit())</code> (see <a href="#cleanup">Cleanup</a>).</li>
+<li><strong>A compile hook's <code>boardId</code> is the bare id</strong>: <code>ai-thinker-esp32-cam</code>, not <code>board:ai-thinker-esp32-cam</code> (see
+  <a href="#compile-time-namecompilepy">Compile time</a>).</li>
+</ul>
+<p>Every descriptor rule is listed in <a href="#descriptor-rules-in-one-place">Descriptor rules in one place</a>, so you have no
+reason to read the compiler.</p>
 <h2 id="loading-a-custom-node">Loading a custom node</h2>
 <p>Put both files in <code>~/.thingstudio/custom-nodes/</code> on the computer running
 ThingStudio.</p>
@@ -4472,6 +4522,35 @@ sets the poll interval, a whole number of milliseconds, 1 or more. An <code>even
 <p><strong><code>requires</code></strong> (optional) — hardware the node needs, as <code>{ "capabilities": ["ble"] }</code>. The words are the board
 definitions' capabilities (<code>wifi</code>, <code>ble</code>, <code>espnow</code>, <code>pio</code>, see <a href="../boards/">Boards</a>). On a board without one, the
 palette grays the node out and the compile refuses it, naming the missing capability.</p>
+<h3 id="descriptor-rules-in-one-place">Descriptor rules in one place</h3>
+<p>Everything the loader checks in a <code>.node.json</code>. A package that breaks one isn't loaded, and the console (or the check
+command) names the file and the rule.</p>
+<ul>
+<li><code>type</code>: required, <code>namespace/name</code>; each part a lowercase letter, then lowercase letters, digits or <code>_</code>. Not
+  <code>thingstudio/...</code>.</li>
+<li><code>kind</code>: required, <code>source</code>, <code>transform</code> or <code>sink</code>. <code>label</code>: required, not empty.</li>
+<li>Ports, by kind: <code>source</code> 0 inputs and 1 output; <code>transform</code> 1 input and 1 or more outputs; <code>sink</code> 1 input and 0
+  outputs (a two-faced sink, <code>"eventSource": true</code>, has exactly 1 output).</li>
+<li>A port's <code>name</code> is a Python name (letters, digits, <code>_</code>, not starting with a digit). Its <code>type</code> is <code>int</code>, <code>number</code>,
+  <code>bool</code>, <code>string</code>, <code>bytes</code> or <code>any</code>, or <code>{property, map, default}</code>, where <code>property</code> names a <code>select</code> property and
+  every <code>map</code> key is one of its option values.</li>
+<li>A property's <code>name</code> is a Python name, unique in the node. <code>kind</code> is <code>text</code>, <code>textarea</code>, <code>number</code>, <code>boolean</code>,
+  <code>select</code>, <code>configRef</code>, <code>pin</code>, <code>target</code> or <code>nodeId</code>. <code>label</code> is required.</li>
+<li><code>default</code> matches the kind: a number for <code>number</code> and <code>pin</code>, <code>true</code>/<code>false</code> for <code>boolean</code>, a string for the rest
+  (<code>""</code> for <code>configRef</code>, <code>target</code> and <code>nodeId</code>). A <code>select</code> needs non-empty <code>options</code> (<code>{value, label}</code>), and its
+  <code>default</code> is one of the values.</li>
+<li><code>configType</code> is required on a <code>configRef</code>. <code>singleton</code> is only allowed on a <code>configRef</code>; <code>pinUse</code>, <code>pinPull</code> and
+  <code>addressable</code> only on a <code>pin</code>; <code>integer</code> (parse <code>"0x2a"</code> or <code>"42"</code> to a whole number) only on <code>text</code>.</li>
+<li><code>rows</code> is a whole number of 1 or more; <code>min</code> and <code>max</code> are numbers; <code>step</code> is a number or <code>"any"</code>; <code>help</code> and
+  <code>placeholder</code> aren't empty. <code>visibleWhen</code> has <code>field</code> and exactly one of <code>equals</code>, <code>notEquals</code>, <code>in</code> (a non-empty
+  array), <code>gt</code>, <code>gte</code>, <code>lt</code>, <code>lte</code> (numbers).</li>
+<li>A polled <code>source</code> declares a property named <code>intervalMs</code> with kind <code>number</code>. <code>"eventSource": true</code> (a source or
+  a two-faced sink; not a transform) or <code>"runOnce": true</code> (a source only; not with <code>eventSource</code>) replaces it.</li>
+<li><code>requires</code> is <code>{"capabilities": [...]}</code> and nothing else. <code>group</code> isn't empty; <code>priority</code> is a number.
+  <code>title</code>, <code>description</code> and <code>presetType</code> aren't empty; <code>hidden</code> and <code>screenOutline</code> are <code>true</code> or <code>false</code>.</li>
+<li>File names: <code>&lt;name&gt;.node.json</code> with <code>&lt;name&gt;.node.py</code> beside it (and an optional <code>&lt;name&gt;.compile.py</code>). A bundle
+  folder's name is lowercase letters, digits, <code>-</code> and <code>_</code>, starting with a letter or digit.</li>
+</ul>
 <h2 id="the-behavior-namenodepy">The behavior: <code>&lt;name&gt;.node.py</code></h2>
 <p>Ordinary MicroPython. Define exactly one top-level function, named for
 your node's <code>kind</code>:</p>
@@ -4917,6 +4996,14 @@ the real state back, without the message going round forever.</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">compile</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">properties</span><span class="p">):</span>
     <span class="k">return</span> <span class="p">{</span><span class="s2">"properties"</span><span class="p">:</span> <span class="p">{</span><span class="o">...</span><span class="p">},</span> <span class="s2">"errors"</span><span class="p">:</span> <span class="p">[</span><span class="o">...</span><span class="p">]}</span>
 </code></pre></div>
+<p><strong>Rules that bite:</strong></p>
+<ul>
+<li><strong><code>boardId</code> is the bare board id.</strong> <code>ctx["target"]["boardId"]</code>, and a <code>target</code> property's <code>boardId</code> in
+  <code>.node.py</code>, are <code>ai-thinker-esp32-cam</code>, while the check command's <code>--board</code> takes <code>board:ai-thinker-esp32-cam</code>.
+  Test <code>ctx["target"] and ctx["target"]["boardId"] == "ai-thinker-esp32-cam"</code>. <code>processorId</code> is bare too
+  (<code>esp32</code>). Guard for <code>None</code>: <code>ctx["target"]</code> is <code>None</code> when nothing is chosen, and <code>boardId</code> is <code>None</code> when the
+  flow is checked against a bare processor (<code>--board processor:esp32</code>).</li>
+</ul>
 <p>It runs in the editor when the flow is compiled — never on the board. <code>properties</code> is what the flow file holds
 for this node; <code>ctx</code> describes the flow:</p>
 <ul>

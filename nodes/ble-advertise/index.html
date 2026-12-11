@@ -3941,6 +3941,17 @@
 
 <h1 id="ble-advertise">ble advertise</h1>
 <p>Advertises over Bluetooth LE: the board's name, and each message's payload as manufacturer or service data.</p>
+<p><strong>Rules that bite.</strong> Name and payload share 31 bytes, and a payload that doesn't fit is dropped on the board, not
+caught by the compile.</p>
+<ul>
+<li><strong>Work out the bytes left before you choose a payload:</strong> 31 − 3 (flags) − (name length + 2) − 4 (manufacturer or
+  16-bit service header) = bytes left. For a 10-letter name such as <code>RoomSensor</code>: 31 − 3 − 12 − 4 = <strong>12 bytes</strong>.
+  The default name, <code>thingstudio</code>, leaves 11; <code>Freenove-Weather</code> leaves 6.</li>
+<li><strong>Send numbers packed, not as text:</strong> <code>struct.pack('&lt;h', round(t * 100))</code> is 2 bytes for a temperature;
+  <code>'T=21.4C H=48.2%'</code> is 15 and doesn't fit after <code>RoomSensor</code>.</li>
+<li><strong>If it still doesn't fit, shorten the name first</strong> (in the <a href="../ble/">BLE config</a>): every letter you cut is a byte
+  for the payload.</li>
+</ul>
 <h2 id="properties">Properties</h2>
 <ul>
 <li><strong>payload goes in</strong> — <strong>manufacturer data</strong>, <strong>service data</strong>, or <strong>nothing (name only)</strong>. Default <strong>manufacturer
@@ -3954,8 +3965,16 @@
 </ul>
 <h2 id="wiring">Wiring</h2>
 <p><strong>Input</strong> — <code>payload</code> replaces the data: bytes as they are, text as UTF-8. With <strong>nothing (name only)</strong> it's
-ignored. Pack a number with <code>struct.pack</code> in a <a href="../function/">function</a> node first, for example
-<code>struct.pack('&lt;h', round(t * 100))</code>. Unwired, the node advertises the name only.</p>
+ignored. Unwired, the node advertises the name only.</p>
+<p>Pack numbers in a <a href="../function/">function</a> node first. Temperature and humidity in 4 bytes, each a signed or
+unsigned 16-bit number in hundredths, little-endian:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="n">msg</span><span class="p">[</span><span class="s1">'payload'</span><span class="p">]</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">pack</span><span class="p">(</span><span class="s1">'&lt;hH'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">msg</span><span class="p">[</span><span class="s1">'payload'</span><span class="p">][</span><span class="s1">'temperature'</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span><span class="p">),</span>
+                             <span class="nb">round</span><span class="p">(</span><span class="n">msg</span><span class="p">[</span><span class="s1">'payload'</span><span class="p">][</span><span class="s1">'humidity'</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span><span class="p">))</span>
+<span class="k">return</span> <span class="n">msg</span>
+</code></pre></div>
+<p>nRF Connect shows this as hex after the manufacturer id: <code>5C 08 D4 12</code> is 21.40 °C and 48.20 %. Text is easier to
+read but costs a byte per character: <code>'21.4'</code> is 4 bytes for one value, and only fits with a short name.</p>
 <p>This node has no output.</p>
 <h2 id="behavior">Behavior</h2>
 <p>The board advertises the name from the moment the flow starts. Each message replaces the data, and the board sends
