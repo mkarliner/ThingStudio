@@ -8,6 +8,9 @@ To pick the next piece of work, start from `BACKLOG.md` (one row per scoped init
 
 ## Live — active handoffs and open threads
 
+- `ai-readable-docs-briefing.md` — 2026-12-11 — one docs session from the AI test runs (ChatGPT newcomer test,
+  ESP32-CAM agent runs): chat branch in the ai-authoring instructions, "rules that bite" on four pages, BLE byte
+  budget worked, per-page Markdown and `llms-authoring.txt`, redirects at old node URLs, a "Stuck?" line. One deploy.
 - `first-ten-minutes-fixes-landed-briefing.md` — 2026-12-09 — fixes landed and tested on five boards (all
   connection kinds, both transports): line states by kind, App flash dialog with chip detection, UF2 matching,
   failure popups, addressable LEDs; release 0.17.0. What's still open, and the commands that worked.
