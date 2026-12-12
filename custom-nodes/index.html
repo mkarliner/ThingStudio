@@ -4609,7 +4609,8 @@ propagating:</p>
 <div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">msg</span><span class="p">,</span> <span class="n">properties</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="s1">'got:'</span><span class="p">,</span> <span class="n">msg</span><span class="p">[</span><span class="s1">'payload'</span><span class="p">])</span>
 </code></pre></div>
-<p>Source — called once per <code>intervalMs</code>, must return a <code>msg</code>:</p>
+<p>Source — called once per <code>intervalMs</code>. Return a <code>msg</code> to send one, or <code>None</code> to send nothing this time
+(a sensor with no valid reading, say); it is called again at the next interval:</p>
 <div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">emit</span><span class="p">(</span><span class="n">properties</span><span class="p">):</span>
     <span class="k">return</span> <span class="p">{</span><span class="s1">'payload'</span><span class="p">:</span> <span class="mi">42</span><span class="p">,</span> <span class="s1">'topic'</span><span class="p">:</span> <span class="s1">''</span><span class="p">}</span>
 </code></pre></div>
@@ -5097,6 +5098,10 @@ Check a flow that uses your node and it reports load and compile errors the same
 <p><strong>Deploy time</strong> — <code>.node.py</code> is spliced into the flow as-is;
 ThingStudio doesn't check it. A typo surfaces as a runtime error (e.g.
 <code>NameError</code>) reported from the device, attributed to your node.</p>
+<p><strong>Run time</strong> — an exception from <code>run()</code> or <code>emit()</code> is a node error, and a node error stops your
+node's chain. See <a href="../debugging/#reading-a-node-error">Reading a node error</a>. So don't raise for a reading
+that can fail now and then: return <code>None</code> from <code>emit</code> to skip it, and raise only for a fault the user has
+to fix, with a message that says what to do.</p>
 <h2 id="limitations">Limitations</h2>
 <p>A polled <code>source</code> node's <code>emit</code> runs on a fixed <code>intervalMs</code> schedule; an <code>eventSource</code> source waits on <code>wait</code> instead.</p>
 <p>Two instances of the same custom node get independent setup. For a <code>pin</code> field that declares <code>pinUse</code>,
