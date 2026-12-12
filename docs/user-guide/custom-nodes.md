@@ -251,7 +251,8 @@ async def run(msg, properties):
     print('got:', msg['payload'])
 ```
 
-Source — called once per `intervalMs`, must return a `msg`:
+Source — called once per `intervalMs`. Return a `msg` to send one, or `None` to send nothing this time
+(a sensor with no valid reading, say); it is called again at the next interval:
 
 ```python
 async def emit(properties):
@@ -786,6 +787,11 @@ To test a node beyond that, its logic off the board and its behavior on one, see
 **Deploy time** — `.node.py` is spliced into the flow as-is;
 ThingStudio doesn't check it. A typo surfaces as a runtime error (e.g.
 `NameError`) reported from the device, attributed to your node.
+
+**Run time** — an exception from `run()` or `emit()` is a node error, and a node error stops your
+node's chain. See [Reading a node error](debugging.md#reading-a-node-error). So don't raise for a reading
+that can fail now and then: return `None` from `emit` to skip it, and raise only for a fault the user has
+to fix, with a message that says what to do.
 
 ## Limitations
 
