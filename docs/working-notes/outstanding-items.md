@@ -730,6 +730,12 @@ ThingStudioMarketing repo, not here.
   `EDITOR_TARGET_VERSION`; the stale "repo-root `AGENTS.md` is empty" entry and the duplicated 2026-10-17
   custom-display-node entry here.
 
+- **[DEFERRED]** **Refuse Deploy from a tab running an old editor build** -- Mike, 2026-12-16: leave it until it
+  proves a problem; it mostly affects people who build from source. Built 2026-11-04 as one commit on
+  `claude/kind-gates-wmjfjq`, never merged. Against `main` at `7c8b89d9` it conflicts in six files, so re-apply it on
+  a fresh branch rather than merge. The symptom to watch for: after an update with a tab left open, a deploy fails
+  with an `AttributeError` on a library call that looks right. Reloading the tab fixes it.
+
 ## Already tracked — v2/v3 candidates and open design-doc questions
 
 Design doc §10's own v2 candidate list (roughly priority order): full BLE/WiFi transport with pairing/auth,
