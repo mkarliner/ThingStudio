@@ -8,6 +8,12 @@ drop out of the backlog. Full reasoning stays at each pointer's target; `git log
 **Last audited 2026-10-24, against `git log` at `84dcbfc`** (see the parent file's header). Split out of the
 working list the same day, per Mike's call.
 
+## Added 2026-12-16
+
+- **Point users to ThingStudioExtras where they look for a node** -- done 2026-12-16: `nodes/index.md` ("Something
+  missing?"), `supported-hardware.md` (the ESP32-CAM's camera, and Sensors), the docs home's "Made to be extended"
+  line, and the FAQ's "Is there a node for my sensor or device?". Each says the nodes need ThingStudio App.
+
 ## Added 2026-11-28
 
 - **A function node can't feed a `number` input** -- done 2026-11-28: `any` wires into `number`/`int` and fails on
