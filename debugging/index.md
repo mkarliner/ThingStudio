@@ -80,7 +80,9 @@ For MicroPython's own `>>>` prompt, click **Stop flow & open prompt**. The flow 
 deleted. What you type in the box now goes to that prompt, and Deploy is off. Click **Restart ThingStudio** to start
 the runtime and the saved flow again.
 
-To use the prompt from another program, such as Thonny or `mpremote`, click **Connected · Disconnect** first.
+To use the prompt from another program, such as Thonny or `mpremote`, click **Stop flow & open prompt**, then
+**Connected · Disconnect** to free the port. If you only disconnect, the runtime is still running and ignores
+Ctrl-C: `mpremote` fails with `could not enter raw repl`, after a `LISTENER_IGNORED` line.
 
 ### Watching a board start up
 

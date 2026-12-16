@@ -2288,7 +2288,7 @@ See [Seeing a board's pins](https://docs.thingstudio.net/boards/#seeing-a-boards
 | Pyboard v1.0 | STM32F405 | Yes |
 | Seeed XIAO nRF52840 (Sense) | nRF52840 | Smoke tested, including the IMU |
 | Wemos D1 R32 | ESP32 | Yes, with an RM68090 parallel TFT shield (rewired, custom node) |
-| AI Thinker ESP32-CAM | ESP32 | No |
+| AI Thinker ESP32-CAM | ESP32 | Yes, with third-party camera firmware and the camera snapshot custom node (below) |
 
 No built-in node uses the ESP32-CAM's camera. The **camera snapshot** node in
 [ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras/tree/main/esp32-cam) takes JPEG pictures with it. It's a
@@ -8732,7 +8732,9 @@ For MicroPython's own `>>>` prompt, click **Stop flow & open prompt**. The flow 
 deleted. What you type in the box now goes to that prompt, and Deploy is off. Click **Restart ThingStudio** to start
 the runtime and the saved flow again.
 
-To use the prompt from another program, such as Thonny or `mpremote`, click **Connected · Disconnect** first.
+To use the prompt from another program, such as Thonny or `mpremote`, click **Stop flow & open prompt**, then
+**Connected · Disconnect** to free the port. If you only disconnect, the runtime is still running and ignores
+Ctrl-C: `mpremote` fails with `could not enter raw repl`, after a `LISTENER_IGNORED` line.
 
 ### Watching a board start up
 

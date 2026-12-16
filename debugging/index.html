@@ -4438,7 +4438,9 @@ choose the current flow, or every flow.</p>
 <p>For MicroPython's own <code>&gt;&gt;&gt;</code> prompt, click <strong>Stop flow &amp; open prompt</strong>. The flow and the runtime stop; nothing is
 deleted. What you type in the box now goes to that prompt, and Deploy is off. Click <strong>Restart ThingStudio</strong> to start
 the runtime and the saved flow again.</p>
-<p>To use the prompt from another program, such as Thonny or <code>mpremote</code>, click <strong>Connected · Disconnect</strong> first.</p>
+<p>To use the prompt from another program, such as Thonny or <code>mpremote</code>, click <strong>Stop flow &amp; open prompt</strong>, then
+<strong>Connected · Disconnect</strong> to free the port. If you only disconnect, the runtime is still running and ignores
+Ctrl-C: <code>mpremote</code> fails with <code>could not enter raw repl</code>, after a <code>LISTENER_IGNORED</code> line.</p>
 <h3 id="watching-a-board-start-up">Watching a board start up</h3>
 <p>To see a board's own startup messages, connect with <code>mpremote connect PORT</code> and no further command, or a serial
 monitor that doesn't send Ctrl-C when it opens. A working runtime prints <code>LISTENER_BOOTING</code>, then
