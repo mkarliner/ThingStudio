@@ -34,6 +34,12 @@ on:
       - "firmware/catalogue-keys.json"
   workflow_dispatch: {}
 
+# One publish at a time, the newest push winning: two merges seconds apart (#41 and #42, 2026-12-12) ran side by
+# side, and the older build was pushed last and stayed live.
+concurrency:
+  group: docs-publish
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
