@@ -34,7 +34,8 @@ ThingStudio is designed to be private, and as open and hackable as possible:
 - **Git friendly.** ThingStudio's files, your programs and your board definitions, are plain, indented
   JSON that you save where you like. They diff cleanly and sit happily in a git repository. Passwords and
   other credentials are stored separately, so a committed program holds no secrets.
-- **Made to be extended.** Write your own [custom nodes](https://docs.thingstudio.net/custom-nodes/), and add your own
+- **Made to be extended.** Write your own [custom nodes](https://docs.thingstudio.net/custom-nodes/), or copy in ready-made ones from
+  [ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras). Add your own
   [boards](https://docs.thingstudio.net/boards/#adding-a-board) and [processors](https://docs.thingstudio.net/boards/#adding-a-processor). You drop their files into
   a folder. There's nothing to rebuild.
 - **Free and open source.** ThingStudio is under the
@@ -2289,6 +2290,11 @@ See [Seeing a board's pins](https://docs.thingstudio.net/boards/#seeing-a-boards
 | Wemos D1 R32 | ESP32 | Yes, with an RM68090 parallel TFT shield (rewired, custom node) |
 | AI Thinker ESP32-CAM | ESP32 | No |
 
+No built-in node uses the ESP32-CAM's camera. The **camera snapshot** node in
+[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras/tree/main/esp32-cam) takes JPEG pictures with it. It's a
+custom node, so it needs ThingStudio App, and the board needs third-party firmware with a camera driver. The node's
+README says which, and how to install it.
+
 MicroPython can be written onto any board in this list from the editor, with **Tools → Install firmware…**: a
 serial port for the ESP32 family, a mounted drive for RP2040, RP2350 and nRF52 boards, or an image file you
 downloaded. A board in this list preselects its build, but any board on a supported chip can be flashed the same
@@ -2320,7 +2326,9 @@ Touch in the [GUI nodes](https://docs.thingstudio.net/nodes/gui/) is provisional
 | BME280 | [bme280](https://docs.thingstudio.net/nodes/bme280/) | Yes, on a Pico |
 | BMP280 | [bme280](https://docs.thingstudio.net/nodes/bme280/) | Untested |
 
-Other I2C devices can be read with a [function](https://docs.thingstudio.net/nodes/function/) node and the chip's datasheet.
+For another sensor, look for a ready-made custom node in
+[ThingStudioExtras](https://docs.thingstudio.net/nodes/#something-missing). Other I2C devices can be read with a
+[function](https://docs.thingstudio.net/nodes/function/) node and the chip's datasheet.
 
 ## Other hardware
 
@@ -2994,6 +3002,9 @@ fixed value, so on that chip the entity stays unknown.
 4. Deploy. The board appears under Settings → Devices & services → MQTT under the **device name** you gave
    **ha device**, or, with that empty, the board's network name (**Network name** in **Tools → Board settings…**).
 
+A new entity can take a minute to show up on a device page that's already open in Home Assistant. If it's missing,
+reload the page or search for it under Settings → Entities.
+
 Each entity node's id becomes part of the entity's id in Home Assistant, so the same node keeps the same entity
 across deploys, renames and restarts. Deleting a node and adding a new one makes a new entity; the old one is removed
 on the next deploy.
@@ -3218,6 +3229,11 @@ Some settings are set once and shared by the nodes that use them:
   [touch panels](https://docs.thingstudio.net/nodes/touch-panel/).
 
 ## Something missing?
+
+[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras) has sets of ready-made nodes that don't ship with
+ThingStudio, such as Wake on LAN and a camera node for the ESP32-CAM. Its README lists the sets, the state each is in
+and the ThingStudio version each needs. They are custom nodes, so they need ThingStudio App: ThingStudio Web can't use
+them. To install a set, copy its [bundle](https://docs.thingstudio.net/custom-nodes/#bundles) folder into `~/.thingstudio/custom-nodes/`.
 
 A [function](https://docs.thingstudio.net/nodes/function/) node covers most gaps: a comparison, a sum, a calculation on a reading. For
 something you'll use again, [write a custom node](https://docs.thingstudio.net/custom-nodes/).
@@ -6426,6 +6442,10 @@ I2C node can join the same bus a built-in `i2c`/`bme280` node uses:
 _i2c = runtime.shared('i2c', properties['bus']['bus'])  # the flow's shared bus, by its number
 ```
 
+In a flow file the property holds the config's `id`, the same as a built-in node's `i2cConfigId`
+(`"bus": "cfg-i2c"`, with `{ "id": "cfg-i2c", "type": "thingstudio/config/i2c-bus", ... }` in `configs`);
+ThingStudio hands your code that config's properties instead.
+
 The bus/pins come from the config; keep the same `runtime.shared` key a built-in would use so a
 clash is reported, not silently shared. A network config (WiFi, MQTT broker) gives Python only
 the credential's name: [The flow's WiFi](#the-flows-wifi-ts_wifi) says how a node reaches the network.
@@ -9040,6 +9060,13 @@ passwords: the WiFi and broker logins stay on your computer
 ([The ThingStudio folder](https://docs.thingstudio.net/thingstudio-folder/#credentials)). Don't paste the **Compiled source** panel, a downloaded
 `.py` or the console's compiled output: they contain the resolved WiFi password and broker login. If you pasted it somewhere
 public, change the password.
+
+## Is there a node for my sensor or device?
+
+Look in the [node reference](https://docs.thingstudio.net/nodes/#which-node-do-i-need) first, then in
+[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras), which has ready-made custom nodes that don't ship with
+ThingStudio. They need ThingStudio App, not ThingStudio Web. If neither has it, use a
+[function](https://docs.thingstudio.net/nodes/function/) node or [write a custom node](https://docs.thingstudio.net/custom-nodes/).
 
 ## Why does my ESP32 have so little free memory?
 

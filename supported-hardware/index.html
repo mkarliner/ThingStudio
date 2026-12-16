@@ -4185,6 +4185,10 @@ See <a href="../boards/#seeing-a-boards-pins">Seeing a board's pins</a>.</p>
 </tr>
 </tbody>
 </table>
+<p>No built-in node uses the ESP32-CAM's camera. The <strong>camera snapshot</strong> node in
+<a href="https://github.com/mkarliner/ThingStudioExtras/tree/main/esp32-cam">ThingStudioExtras</a> takes JPEG pictures with it. It's a
+custom node, so it needs ThingStudio App, and the board needs third-party firmware with a camera driver. The node's
+README says which, and how to install it.</p>
 <p>MicroPython can be written onto any board in this list from the editor, with <strong>Tools → Install firmware…</strong>: a
 serial port for the ESP32 family, a mounted drive for RP2040, RP2350 and nRF52 boards, or an image file you
 downloaded. A board in this list preselects its build, but any board on a supported chip can be flashed the same
@@ -4262,7 +4266,9 @@ way. The Pyboard is the exception: it installs over DFU, which the editor doesn'
 </tr>
 </tbody>
 </table>
-<p>Other I2C devices can be read with a <a href="../nodes/function/">function</a> node and the chip's datasheet.</p>
+<p>For another sensor, look for a ready-made custom node in
+<a href="../nodes/#something-missing">ThingStudioExtras</a>. Other I2C devices can be read with a
+<a href="../nodes/function/">function</a> node and the chip's datasheet.</p>
 <h2 id="other-hardware">Other hardware</h2>
 <table>
 <thead>

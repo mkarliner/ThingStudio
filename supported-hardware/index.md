@@ -45,6 +45,11 @@ See [Seeing a board's pins](https://docs.thingstudio.net/boards/#seeing-a-boards
 | Wemos D1 R32 | ESP32 | Yes, with an RM68090 parallel TFT shield (rewired, custom node) |
 | AI Thinker ESP32-CAM | ESP32 | No |
 
+No built-in node uses the ESP32-CAM's camera. The **camera snapshot** node in
+[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras/tree/main/esp32-cam) takes JPEG pictures with it. It's a
+custom node, so it needs ThingStudio App, and the board needs third-party firmware with a camera driver. The node's
+README says which, and how to install it.
+
 MicroPython can be written onto any board in this list from the editor, with **Tools → Install firmware…**: a
 serial port for the ESP32 family, a mounted drive for RP2040, RP2350 and nRF52 boards, or an image file you
 downloaded. A board in this list preselects its build, but any board on a supported chip can be flashed the same
@@ -76,7 +81,9 @@ Touch in the [GUI nodes](https://docs.thingstudio.net/nodes/gui/) is provisional
 | BME280 | [bme280](https://docs.thingstudio.net/nodes/bme280/) | Yes, on a Pico |
 | BMP280 | [bme280](https://docs.thingstudio.net/nodes/bme280/) | Untested |
 
-Other I2C devices can be read with a [function](https://docs.thingstudio.net/nodes/function/) node and the chip's datasheet.
+For another sensor, look for a ready-made custom node in
+[ThingStudioExtras](https://docs.thingstudio.net/nodes/#something-missing). Other I2C devices can be read with a
+[function](https://docs.thingstudio.net/nodes/function/) node and the chip's datasheet.
 
 ## Other hardware
 

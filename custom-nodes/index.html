@@ -4713,6 +4713,9 @@ I2C node can join the same bus a built-in <code>i2c</code>/<code>bme280</code> n
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><span class="n">_i2c</span> <span class="o">=</span> <span class="n">runtime</span><span class="o">.</span><span class="n">shared</span><span class="p">(</span><span class="s1">'i2c'</span><span class="p">,</span> <span class="n">properties</span><span class="p">[</span><span class="s1">'bus'</span><span class="p">][</span><span class="s1">'bus'</span><span class="p">])</span>  <span class="c1"># the flow's shared bus, by its number</span>
 </code></pre></div>
+<p>In a flow file the property holds the config's <code>id</code>, the same as a built-in node's <code>i2cConfigId</code>
+(<code>"bus": "cfg-i2c"</code>, with <code>{ "id": "cfg-i2c", "type": "thingstudio/config/i2c-bus", ... }</code> in <code>configs</code>);
+ThingStudio hands your code that config's properties instead.</p>
 <p>The bus/pins come from the config; keep the same <code>runtime.shared</code> key a built-in would use so a
 clash is reported, not silently shared. A network config (WiFi, MQTT broker) gives Python only
 the credential's name: <a href="#the-flows-wifi-ts_wifi">The flow's WiFi</a> says how a node reaches the network.</p>

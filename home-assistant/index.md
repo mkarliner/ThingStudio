@@ -58,6 +58,9 @@ fixed value, so on that chip the entity stays unknown.
 4. Deploy. The board appears under Settings → Devices & services → MQTT under the **device name** you gave
    **ha device**, or, with that empty, the board's network name (**Network name** in **Tools → Board settings…**).
 
+A new entity can take a minute to show up on a device page that's already open in Home Assistant. If it's missing,
+reload the page or search for it under Settings → Entities.
+
 Each entity node's id becomes part of the entity's id in Home Assistant, so the same node keeps the same entity
 across deploys, renames and restarts. Deleting a node and adding a new one makes a new entity; the old one is removed
 on the next deploy.

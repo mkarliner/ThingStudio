@@ -15,6 +15,13 @@ passwords: the WiFi and broker logins stay on your computer
 `.py` or the console's compiled output: they contain the resolved WiFi password and broker login. If you pasted it somewhere
 public, change the password.
 
+## Is there a node for my sensor or device?
+
+Look in the [node reference](https://docs.thingstudio.net/nodes/#which-node-do-i-need) first, then in
+[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras), which has ready-made custom nodes that don't ship with
+ThingStudio. They need ThingStudio App, not ThingStudio Web. If neither has it, use a
+[function](https://docs.thingstudio.net/nodes/function/) node or [write a custom node](https://docs.thingstudio.net/custom-nodes/).
+
 ## Why does my ESP32 have so little free memory?
 
 An ESP32's RAM is shared between MicroPython and the chip's own software: ESP-IDF, its FreeRTOS scheduler, and
