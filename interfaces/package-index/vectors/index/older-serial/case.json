@@ -1,0 +1,17 @@
+{
+  "name": "older-serial",
+  "about": "Serial 7, but this App has already accepted serial 8.",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "test",
+    "savedSerial": 8,
+    "appSpecs": {},
+    "signedBy": "main"
+  },
+  "expect": {
+    "index": {
+      "outcome": "refused",
+      "reason": "serial-older"
+    }
+  }
+}

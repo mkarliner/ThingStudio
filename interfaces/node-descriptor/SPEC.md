@@ -1,5 +1,9 @@
 # Node descriptor — v2 specification
 
+Spec version **2.0** in `../versions.json` (numbered 2026-12-18). An add-on that carries files in this format
+requires it (`../package-index/SPEC.md` §4.2): bump the minor for an addition older readers can ignore, the major
+for anything else, in the same change as the spec.
+
 Status: v2, in progress (2026-10-14). This is what a *node type* declares: its id, kind, ports,
 palette styling, property schema and hardware requirements. v1 described two separate mechanisms
 (built-in TypeScript vs custom JSON); v2 converges them on one **`NodeDescriptor`** data shape. The

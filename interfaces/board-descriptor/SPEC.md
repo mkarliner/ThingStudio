@@ -1,5 +1,9 @@
 # Board and processor descriptor — v1 specification
 
+Spec version **1.0** in `../versions.json` (numbered 2026-12-18). An add-on that carries files in this format
+requires it (`../package-index/SPEC.md` §4.2): bump the minor for an addition older readers can ignore, the major
+for anything else, in the same change as the spec.
+
 Status: v1, shipped. This is the format of the JSON files a user writes in `~/.thingstudio/boards/` and
 `~/.thingstudio/processors/`, and the built-ins the editor ships in `editor/src/definitions/{boards,processors}/`.
 Both come from the same format, so a built-in is just a file that happens to ship with the editor.

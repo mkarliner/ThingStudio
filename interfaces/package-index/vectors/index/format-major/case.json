@@ -1,0 +1,17 @@
+{
+  "name": "format-major",
+  "about": "formatVersion 2.0: this App implements package-index 1.x.",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "test",
+    "savedSerial": null,
+    "appSpecs": {},
+    "signedBy": "main"
+  },
+  "expect": {
+    "index": {
+      "outcome": "refused",
+      "reason": "format-major"
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # Package index: install Extras from inside the App (scoping)
 
-**Status: scoped, 2026-12-18.** Mike's decisions are below; the spec (order of work, step 1) is next and needs his
-approval before code. Nothing is built.
+**Status: scoped, 2026-12-18; spec written the same day, pending Mike's approval** (`../../interfaces/package-index/SPEC.md`).
+Mike's decisions are below. No code until he approves the spec.
 
 Goal: ThingStudio App lists the ThingStudioExtras sets and installs, updates and removes them on request: board
 definitions, custom-node bundles (with their libraries), presets and example flows. Today a user copies a set's
@@ -25,6 +25,14 @@ not this one.
    expected to grow quickly.
 6. **The UI name is "Add-ons"** for the moment (the menu item, the docs page). "Package" stays the word in the spec
    and the code.
+
+## Spec review (Mike, 2026-12-18)
+
+The spec's open points were decided before writing it: `package-index-spec-briefing.md`, "Decided in review". Where
+they change the shape above: compatibility is `requires` (spec versions, a new `interfaces/versions.json`) instead of
+`minThingStudio`; a package lists `versions`; `signingKey` is dropped (the `.sig` names its key); there is no
+`installed.json` (the `packages/` folders are the record); libraries keep their no-override rule and `thingstudio/`
+node types stay core's; built-in boards and processors move to loading from the install (step 4).
 
 ## What already exists (checked against the code, 2026-12-18)
 
@@ -147,7 +155,9 @@ loaders, the dialog, and the Extras release workflow. Most of the trust code is 
 ## Order of work
 
 1. The spec in `interfaces/package-index/`, with vectors (a good index, a bad signature, an old serial, a hash
-   mismatch, an unknown content kind). Mike approves it.
+   mismatch, an unknown content kind). Mike approves it. **Written 2026-12-18, pending approval:**
+   `../../interfaces/package-index/SPEC.md`, schemas, `vectors/` (22 index cases, 29 zip cases), `../../interfaces/versions.json`,
+   `editor/test/package-index-schema.test.ts`.
 2. The Extras side: `package.json` per set and the release script, producing a real signed index.
 3. Backend: fetch and verify (shared with `catalogue_source.py`), install, update, remove, `installed.json`; the
    conformance test.

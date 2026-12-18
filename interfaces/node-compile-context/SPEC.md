@@ -1,5 +1,9 @@
 # Node compile context — v1 specification (draft)
 
+Spec version **1.0** in `../versions.json` (numbered 2026-12-18). An add-on that carries files in this format
+requires it (`../package-index/SPEC.md` §4.2): bump the minor for an addition older readers can ignore, the major
+for anything else, in the same change as the spec.
+
 Status: **draft, 2026-10-18, pending Mike's review.** This defines the compile-time half a package may have: the
 optional `<name>.compile.py` hook, the context it receives, and the data it may return. It is the interface behind
 `package-compile-hooks-scoping.md` (option 3) and the architecture review

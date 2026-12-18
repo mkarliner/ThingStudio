@@ -1,0 +1,7 @@
+{
+  "$comment": "TEST KEYS ONLY: the public half of the keys make_vectors.py derives from published seeds. In the shape of an App's package-index/keys/<index id>.json. Never ship these.",
+  "keys": {
+    "main": "YQxtNQaBFS2yvVjA7BlNC1kMJ7ZeuB9pmxAur1Q7Aow=",
+    "spare": "mujvHDBdgiHGuseIfcESrX6gIW/QJr1fA4Y/2Ykt/EQ="
+  }
+}

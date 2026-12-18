@@ -1,0 +1,17 @@
+{
+  "name": "unknown-key",
+  "about": "Signed by a key id this App's keys file for the index does not list.",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "test",
+    "savedSerial": null,
+    "appSpecs": {},
+    "signedBy": "stranger"
+  },
+  "expect": {
+    "index": {
+      "outcome": "refused",
+      "reason": "unknown-key"
+    }
+  }
+}

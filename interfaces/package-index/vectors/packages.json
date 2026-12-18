@@ -1,0 +1,2616 @@
+[
+  {
+    "name": "good",
+    "about": "The vl53l0x zip of the worked example: installs these files under packages/thingstudio-extras/vl53l0x/.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      }
+    ],
+    "expect": {
+      "outcome": "installed",
+      "files": [
+        "README.md",
+        "custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "custom-nodes/vl53l0x/README.md",
+        "custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "custom-nodes/vl53l0x/vl53l0x.node.json",
+        "custom-nodes/vl53l0x/vl53l0x.node.py",
+        "examples/distance-debug.flow.json",
+        "package.json"
+      ]
+    }
+  },
+  {
+    "name": "has-code-true-but-none",
+    "about": "hasCode true with no code inside: allowed (it only over-warns).",
+    "package": {
+      "id": "ai-thinker-boards",
+      "name": "AI Thinker boards",
+      "summary": "Board definitions for AI Thinker ESP32 modules.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/ai-thinker-boards",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "board-descriptor": "1.0"
+          },
+          "contains": [
+            "boards"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/ai-thinker-boards-1.0.0/ai-thinker-boards-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "ai-thinker-boards/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "ai-thinker-boards",
+          "name": "AI Thinker boards",
+          "summary": "Board definitions for AI Thinker ESP32 modules.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/ai-thinker-boards",
+          "version": "1.0.0",
+          "requires": {
+            "board-descriptor": "1.0"
+          },
+          "contains": [
+            "boards"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "ai-thinker-boards/boards/esp32-cam.json",
+        "text": "{}\n"
+      }
+    ],
+    "expect": {
+      "outcome": "installed",
+      "files": [
+        "boards/esp32-cam.json",
+        "package.json"
+      ]
+    }
+  },
+  {
+    "name": "size-mismatch",
+    "about": "The download is not the size the index declares.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "override": {
+      "size": 1
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "size-mismatch"
+    }
+  },
+  {
+    "name": "hash-mismatch",
+    "about": "Right size, wrong sha256.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "override": {
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "hash-mismatch"
+    }
+  },
+  {
+    "name": "dotdot-path",
+    "about": "An entry climbs out of the package folder.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "vl53l0x/../evil.py",
+        "text": "x\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "path-outside"
+    }
+  },
+  {
+    "name": "absolute-path",
+    "about": "An entry with an absolute path.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "/etc/evil",
+        "text": "x\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "path-absolute"
+    }
+  },
+  {
+    "name": "backslash-path",
+    "about": "A Windows separator in an entry name.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "vl53l0x\\examples\\x.flow.json",
+        "text": "{}\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "path-invalid"
+    }
+  },
+  {
+    "name": "drive-letter",
+    "about": "A drive letter in an entry name.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "C:/evil.py",
+        "text": "x\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "path-invalid"
+    }
+  },
+  {
+    "name": "symlink",
+    "about": "A symlink entry, even one pointing inside the folder.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "vl53l0x/examples/link.flow.json",
+        "symlink": "distance-debug.flow.json"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "not-regular"
+    }
+  },
+  {
+    "name": "encrypted-entry",
+    "about": "An entry with the zip encryption flag set.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "vl53l0x/examples/secret.flow.json",
+        "text": "{}\n",
+        "encrypted": true
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "encrypted"
+    }
+  },
+  {
+    "name": "two-top-level-folders",
+    "about": "A second folder beside the package's.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "other/x.txt",
+        "text": "x\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "layout"
+    }
+  },
+  {
+    "name": "wrong-folder-name",
+    "about": "The one top-level folder isn't named after the package id.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x-1.0.0/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x-1.0.0/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x-1.0.0/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x-1.0.0/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x-1.0.0/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x-1.0.0/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x-1.0.0/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x-1.0.0/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x-1.0.0/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "layout"
+    }
+  },
+  {
+    "name": "duplicate-entry",
+    "about": "The same name twice.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "again\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "duplicate-name"
+    }
+  },
+  {
+    "name": "case-only-duplicate",
+    "about": "Two names differing only in case collide on macOS.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "vl53l0x/readme.md",
+        "text": "x\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "duplicate-name"
+    }
+  },
+  {
+    "name": "macos-junk",
+    "about": "A .DS_Store entry (a zip made in Finder; __MACOSX/ is refused the same way).",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "vl53l0x/.DS_Store",
+        "text": "x"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "junk-entry"
+    }
+  },
+  {
+    "name": "pycache",
+    "about": "A __pycache__ folder.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/__pycache__/vl53l0x.cpython-312.pyc",
+        "text": "x"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "junk-entry"
+    }
+  },
+  {
+    "name": "too-many-entries",
+    "about": "2,001 entries.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "vl53l0x/examples/e{n}.flow.json",
+        "text": "{}\n",
+        "repeat": 1992
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "too-many-entries"
+    }
+  },
+  {
+    "name": "unpacked-too-large",
+    "about": "About 3 MB that unpacks to 54 MB: eleven entries of 4.9 MB, each about 19:1, so only the total trips.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "vl53l0x/examples/big0.flow.json",
+        "lines": 100000
+      },
+      {
+        "name": "vl53l0x/examples/big1.flow.json",
+        "lines": 100000
+      },
+      {
+        "name": "vl53l0x/examples/big2.flow.json",
+        "lines": 100000
+      },
+      {
+        "name": "vl53l0x/examples/big3.flow.json",
+        "lines": 100000
+      },
+      {
+        "name": "vl53l0x/examples/big4.flow.json",
+        "lines": 100000
+      },
+      {
+        "name": "vl53l0x/examples/big5.flow.json",
+        "lines": 100000
+      },
+      {
+        "name": "vl53l0x/examples/big6.flow.json",
+        "lines": 100000
+      },
+      {
+        "name": "vl53l0x/examples/big7.flow.json",
+        "lines": 100000
+      },
+      {
+        "name": "vl53l0x/examples/big8.flow.json",
+        "lines": 100000
+      },
+      {
+        "name": "vl53l0x/examples/big9.flow.json",
+        "lines": 100000
+      },
+      {
+        "name": "vl53l0x/examples/big10.flow.json",
+        "lines": 100000
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "unpacked-too-large"
+    }
+  },
+  {
+    "name": "ratio",
+    "about": "One entry that expands more than 100:1.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "vl53l0x/examples/bomb.flow.json",
+        "zeros": 1000000
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "ratio"
+    }
+  },
+  {
+    "name": "has-code-false-but-code",
+    "about": "hasCode false, but a .node.py is inside: refused, whatever folder it is in.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": false,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": false
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "has-code-mismatch"
+    }
+  },
+  {
+    "name": "has-code-false-but-mpy",
+    "about": "hasCode false on a boards-only package hiding an .mpy file.",
+    "package": {
+      "id": "ai-thinker-boards",
+      "name": "AI Thinker boards",
+      "summary": "Board definitions for AI Thinker ESP32 modules.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/ai-thinker-boards",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "board-descriptor": "1.0"
+          },
+          "contains": [
+            "boards"
+          ],
+          "hasCode": false,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/ai-thinker-boards-1.0.0/ai-thinker-boards-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "ai-thinker-boards/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "ai-thinker-boards",
+          "name": "AI Thinker boards",
+          "summary": "Board definitions for AI Thinker ESP32 modules.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/ai-thinker-boards",
+          "version": "1.0.0",
+          "requires": {
+            "board-descriptor": "1.0"
+          },
+          "contains": [
+            "boards"
+          ],
+          "hasCode": false
+        }
+      },
+      {
+        "name": "ai-thinker-boards/boards/esp32-cam.json",
+        "text": "{}\n"
+      },
+      {
+        "name": "ai-thinker-boards/boards/helper.mpy",
+        "text": "M"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "has-code-mismatch"
+    }
+  },
+  {
+    "name": "undeclared-folder",
+    "about": "A presets/ folder that contains doesn't declare.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "vl53l0x/presets/vl53l0x/vl53l0x/desk.json",
+        "text": "{}\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "contains-mismatch"
+    }
+  },
+  {
+    "name": "declared-folder-missing",
+    "about": "contains says examples, but there is no examples/ folder.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "contains-mismatch"
+    }
+  },
+  {
+    "name": "unexpected-top-level-file",
+    "about": "A file at the top that isn't one of the allowed few.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      },
+      {
+        "name": "vl53l0x/install.sh",
+        "text": "rm -rf ~\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "layout"
+    }
+  },
+  {
+    "name": "no-manifest",
+    "about": "No package.json.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "no-manifest"
+    }
+  },
+  {
+    "name": "manifest-version-differs",
+    "about": "package.json says 1.0.1; the index entry says 1.0.0.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.1",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "manifest-mismatch"
+    }
+  },
+  {
+    "name": "manifest-requires-differs",
+    "about": "package.json's requires differs from the index entry's.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "manifest-mismatch"
+    }
+  },
+  {
+    "name": "manifest-display-differs",
+    "about": "Only the summary differs: allowed, the index wins in the dialog.",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "Distance in mm.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      }
+    ],
+    "expect": {
+      "outcome": "installed",
+      "files": [
+        "README.md",
+        "custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "custom-nodes/vl53l0x/README.md",
+        "custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "custom-nodes/vl53l0x/vl53l0x.node.json",
+        "custom-nodes/vl53l0x/vl53l0x.node.py",
+        "examples/distance-debug.flow.json",
+        "package.json"
+      ]
+    }
+  },
+  {
+    "name": "manifest-invalid",
+    "about": "package.json fails its schema (hasCode is a string).",
+    "package": {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip"
+        }
+      ]
+    },
+    "zip": [
+      {
+        "name": "vl53l0x/package.json",
+        "json": {
+          "formatVersion": "1.0",
+          "id": "vl53l0x",
+          "name": "VL53L0X distance sensor",
+          "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+          "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": "yes"
+        }
+      },
+      {
+        "name": "vl53l0x/README.md",
+        "text": "# VL53L0X\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.json",
+        "text": "{\"type\": \"vl53l0x/vl53l0x\"}\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.node.py",
+        "text": "# node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/vl53l0x.compile.py",
+        "text": "# hook\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/lib/vl53l0x.py",
+        "text": "# driver\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/README.md",
+        "text": "# VL53L0X node\n"
+      },
+      {
+        "name": "vl53l0x/custom-nodes/vl53l0x/LICENSE-vl53l0x-arduino.txt",
+        "text": "MIT\n"
+      },
+      {
+        "name": "vl53l0x/examples/distance-debug.flow.json",
+        "text": "{\"formatVersion\": 1}\n"
+      }
+    ],
+    "expect": {
+      "outcome": "refused",
+      "reason": "manifest-invalid",
+      "manifestSchema": "invalid"
+    }
+  }
+]

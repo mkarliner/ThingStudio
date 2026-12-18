@@ -1,0 +1,27 @@
+{
+  "name": "entry-bad-id",
+  "about": "An entry whose id has capitals fails the entry schema: refused (named by position), the rest listed.",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "test",
+    "savedSerial": null,
+    "appSpecs": {},
+    "signedBy": "main"
+  },
+  "expect": {
+    "index": {
+      "outcome": "accepted"
+    },
+    "entries": {
+      "vl53l0x": {
+        "schema": "valid",
+        "outcome": "listed"
+      },
+      "#2": {
+        "schema": "invalid",
+        "outcome": "refused",
+        "reason": "entry-invalid"
+      }
+    }
+  }
+}

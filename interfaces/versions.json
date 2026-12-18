@@ -1,0 +1,12 @@
+{
+  "$comment": "The version of each interface spec this tree implements, major.minor (package-index/SPEC.md §4). An add-on's requires is checked against this table: same major, its minor no higher. Bump a spec's minor for an addition an older reader can ignore, its major for anything else, in the same change as the spec. A spec missing here can't be required by an add-on.",
+  "specs": {
+    "package-index": "1.0",
+    "node-descriptor": "2.0",
+    "node-compile-context": "1.0",
+    "library-format": "1.0",
+    "board-descriptor": "1.0",
+    "runtime-api": "1.0",
+    "flow-file": "1.0"
+  }
+}

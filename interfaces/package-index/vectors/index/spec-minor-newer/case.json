@@ -1,0 +1,28 @@
+{
+  "name": "spec-minor-newer",
+  "about": "vl53l0x needs node-descriptor 2.1; this App has 2.0. Listed greyed with the reason, not installable.",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "test",
+    "savedSerial": null,
+    "appSpecs": {},
+    "signedBy": "main"
+  },
+  "expect": {
+    "index": {
+      "outcome": "accepted"
+    },
+    "entries": {
+      "vl53l0x": {
+        "schema": "valid",
+        "outcome": "listed",
+        "installable": false,
+        "reason": "spec-too-new"
+      },
+      "wake-on-lan": {
+        "schema": "valid",
+        "outcome": "listed"
+      }
+    }
+  }
+}

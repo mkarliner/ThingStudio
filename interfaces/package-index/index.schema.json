@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thingstudio.net/schemas/package-index/index.schema.json",
+  "title": "ThingStudio package index (index.json)",
+  "description": "The index ThingStudio App installs add-ons from. Authoritative prose: interfaces/package-index/SPEC.md. The App validates the top level against this schema, and each entry of packages separately against #/$defs/package: a bad entry refuses that add-on, not the index (SPEC.md §8). Unknown properties are allowed at every level and ignored (SPEC.md §9).",
+  "type": "object",
+  "required": ["formatVersion", "id", "name", "serial", "packages"],
+  "properties": {
+    "formatVersion": { "$ref": "#/$defs/specVersion", "description": "The package-index spec version this file follows, e.g. \"1.0\". Another major refuses the whole index; a higher minor is read, unknown fields ignored." },
+    "id": { "$ref": "#/$defs/id", "description": "The index's id, e.g. thingstudio-extras. Must equal the id the App has this index configured under." },
+    "name": { "type": "string", "minLength": 1, "description": "Shown in the Add-ons dialog." },
+    "serial": { "type": "integer", "minimum": 0, "description": "Raised by one with every publish. An App refuses a serial older than one it has accepted for this index id." },
+    "packages": {
+      "type": "array",
+      "items": { "type": "object" },
+      "description": "The add-ons. Each entry is checked on its own against #/$defs/package."
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$",
+      "maxLength": 64,
+      "description": "Lowercase letters, digits and -, not starting or ending with -; at most 64 characters. Used as a folder name."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "description": "X.Y.Z, three numbers without leading zeros, compared as numbers left to right. No v, no suffix."
+    },
+    "specVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "description": "major.minor of an interface spec, as in interfaces/versions.json."
+    },
+    "requires": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/specVersion" },
+      "description": "Spec name -> the version this add-on needs. Must-understand: a spec the App doesn't know refuses the add-on."
+    },
+    "contains": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" },
+      "description": "Content kinds, each a top-level folder of the package: boards, processors, custom-nodes, libraries, presets, examples. Open list, must-understand: a kind the App doesn't know refuses the add-on."
+    },
+    "versionEntry": {
+      "type": "object",
+      "required": ["version", "requires", "contains", "hasCode", "url", "sha256", "size"],
+      "properties": {
+        "version": { "$ref": "#/$defs/version" },
+        "requires": { "$ref": "#/$defs/requires" },
+        "contains": { "$ref": "#/$defs/contains" },
+        "hasCode": { "type": "boolean", "description": "True when the package carries Python (.py or .mpy files). The installer recomputes it; declared false with code inside refuses the add-on." },
+        "url": { "type": "string", "pattern": "^https://[^\\s]+$", "description": "The zip. HTTPS only; any host, since sha256 pins it." },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Lowercase hex sha256 of the zip's exact bytes." },
+        "size": { "type": "integer", "minimum": 1, "maximum": 10485760, "description": "The zip's size in bytes, at most 10 MB (10,485,760)." }
+      }
+    },
+    "package": {
+      "type": "object",
+      "required": ["id", "name", "versions"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id", "description": "Unique within this index. Names the zip's top-level folder and the install folder." },
+        "name": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "description": "One or two sentences for the dialog." },
+        "docs": { "type": "string", "pattern": "^https://[^\\s]+$", "description": "Where to read more." },
+        "versions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/versionEntry" },
+          "description": "Installable versions. Listed newest first by convention; the App doesn't rely on the order. A version listed twice refuses the add-on."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://thingstudio.net/schemas/package-index/package.schema.json",
+  "title": "ThingStudio package manifest (<package id>/package.json)",
+  "description": "The manifest inside an add-on's zip, and so inside its install folder: what the package is, without the index. Authoritative prose: interfaces/package-index/SPEC.md §6. id, version, contains and requires must equal the index entry the zip was installed from. Unknown properties are allowed and ignored.",
+  "type": "object",
+  "required": ["formatVersion", "id", "name", "version", "requires", "contains", "hasCode"],
+  "properties": {
+    "formatVersion": { "$ref": "index.schema.json#/$defs/specVersion" },
+    "id": { "$ref": "index.schema.json#/$defs/id" },
+    "name": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string" },
+    "docs": { "type": "string", "pattern": "^https://[^\\s]+$" },
+    "version": { "$ref": "index.schema.json#/$defs/version" },
+    "requires": { "$ref": "index.schema.json#/$defs/requires" },
+    "contains": { "$ref": "index.schema.json#/$defs/contains" },
+    "hasCode": { "type": "boolean" }
+  }
+}

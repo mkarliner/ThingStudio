@@ -1,0 +1,26 @@
+{
+  "name": "equal-serial",
+  "about": "The same serial as the saved copy is accepted (the firmware catalogue's rule).",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "test",
+    "savedSerial": 7,
+    "appSpecs": {},
+    "signedBy": "main"
+  },
+  "expect": {
+    "index": {
+      "outcome": "accepted"
+    },
+    "entries": {
+      "vl53l0x": {
+        "schema": "valid",
+        "outcome": "listed"
+      },
+      "wake-on-lan": {
+        "schema": "valid",
+        "outcome": "listed"
+      }
+    }
+  }
+}

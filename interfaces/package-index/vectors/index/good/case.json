@@ -1,0 +1,26 @@
+{
+  "name": "good",
+  "about": "The worked example of SPEC.md §10: two packages, signed by main.",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "test",
+    "savedSerial": null,
+    "appSpecs": {},
+    "signedBy": "main"
+  },
+  "expect": {
+    "index": {
+      "outcome": "accepted"
+    },
+    "entries": {
+      "vl53l0x": {
+        "schema": "valid",
+        "outcome": "listed"
+      },
+      "wake-on-lan": {
+        "schema": "valid",
+        "outcome": "listed"
+      }
+    }
+  }
+}

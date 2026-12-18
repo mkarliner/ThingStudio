@@ -1,0 +1,17 @@
+{
+  "name": "bad-signature",
+  "about": "index.json was changed after signing (one byte of the name).",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "test",
+    "savedSerial": null,
+    "appSpecs": {},
+    "signedBy": "tampered"
+  },
+  "expect": {
+    "index": {
+      "outcome": "refused",
+      "reason": "signature-invalid"
+    }
+  }
+}

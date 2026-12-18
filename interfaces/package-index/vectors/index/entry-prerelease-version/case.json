@@ -1,0 +1,27 @@
+{
+  "name": "entry-prerelease-version",
+  "about": "version 1.2.0-rc1: suffixes aren't allowed in an index.",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "test",
+    "savedSerial": null,
+    "appSpecs": {},
+    "signedBy": "main"
+  },
+  "expect": {
+    "index": {
+      "outcome": "accepted"
+    },
+    "entries": {
+      "vl53l0x": {
+        "schema": "valid",
+        "outcome": "listed"
+      },
+      "wake-on-lan": {
+        "schema": "invalid",
+        "outcome": "refused",
+        "reason": "entry-invalid"
+      }
+    }
+  }
+}

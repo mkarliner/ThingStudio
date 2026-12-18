@@ -1,0 +1,27 @@
+{
+  "name": "older-version-for-older-app",
+  "about": "Two versions listed; this App has node-descriptor 2.0, so it offers 1.0.0, not 1.1.0.",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "test",
+    "savedSerial": null,
+    "appSpecs": {},
+    "signedBy": "main"
+  },
+  "expect": {
+    "index": {
+      "outcome": "accepted"
+    },
+    "entries": {
+      "vl53l0x": {
+        "schema": "valid",
+        "outcome": "listed",
+        "offered": "1.0.0"
+      },
+      "wake-on-lan": {
+        "schema": "valid",
+        "outcome": "listed"
+      }
+    }
+  }
+}

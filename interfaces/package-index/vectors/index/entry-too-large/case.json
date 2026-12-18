@@ -1,0 +1,27 @@
+{
+  "name": "entry-too-large",
+  "about": "A zip declared over 10 MB fails the entry schema, so it is refused before any download.",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "test",
+    "savedSerial": null,
+    "appSpecs": {},
+    "signedBy": "main"
+  },
+  "expect": {
+    "index": {
+      "outcome": "accepted"
+    },
+    "entries": {
+      "vl53l0x": {
+        "schema": "valid",
+        "outcome": "listed"
+      },
+      "wake-on-lan": {
+        "schema": "invalid",
+        "outcome": "refused",
+        "reason": "entry-invalid"
+      }
+    }
+  }
+}

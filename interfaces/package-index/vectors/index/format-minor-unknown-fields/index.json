@@ -1,0 +1,61 @@
+{
+  "formatVersion": "1.1",
+  "id": "thingstudio-extras",
+  "name": "ThingStudio Extras",
+  "serial": 7,
+  "packages": [
+    {
+      "id": "vl53l0x",
+      "name": "VL53L0X distance sensor",
+      "summary": "A node that reads distance in millimetres from a VL53L0X time-of-flight sensor over I2C.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/vl53l0x",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "node-compile-context": "1.0",
+            "library-format": "1.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/vl53l0x-1.0.0/vl53l0x-1.0.0.zip",
+          "sha256": "1d4a752e3c996652aaa173a478b52462bf62cb9148efce2a73476193332fc5c6",
+          "size": 2040,
+          "releaseNotes": "First release."
+        }
+      ],
+      "icon": "https://example.org/vl.png"
+    },
+    {
+      "id": "wake-on-lan",
+      "name": "Wake-on-LAN",
+      "summary": "A node that sends a Wake-on-LAN magic packet to wake a computer on the board's network.",
+      "docs": "https://github.com/mkarliner/ThingStudioExtras/tree/main/wake-on-lan",
+      "versions": [
+        {
+          "version": "1.2.0",
+          "requires": {
+            "node-descriptor": "2.0",
+            "runtime-api": "1.0",
+            "flow-file": "1.0"
+          },
+          "contains": [
+            "custom-nodes",
+            "examples"
+          ],
+          "hasCode": true,
+          "url": "https://github.com/mkarliner/ThingStudioExtras/releases/download/wake-on-lan-1.2.0/wake-on-lan-1.2.0.zip",
+          "sha256": "68881e86602b9b01fb4bf607f4eb6105183f2546e6b6a50e7a6e850a55e2472a",
+          "size": 9113
+        }
+      ]
+    }
+  ],
+  "homepage": "https://github.com/mkarliner/ThingStudioExtras"
+}

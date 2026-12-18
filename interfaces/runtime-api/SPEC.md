@@ -1,5 +1,9 @@
 # Device runtime API and dependency manifest — v1 specification
 
+Spec version **1.0** in `../versions.json` (numbered 2026-12-18). An add-on that carries files in this format
+requires it (`../package-index/SPEC.md` §4.2): bump the minor for an addition older readers can ignore, the major
+for anything else, in the same change as the spec.
+
 Status: v1, shipped. This is the second cross-subsystem interface (after `../protocol/`). It is the contract
 between the **editor's generated flow code** and the **device runtime** it runs on: what names generated Python may
 call on the `runtime` module, and what the runtime's own file/dependency manifest looks like. Get it wrong and a

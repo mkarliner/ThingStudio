@@ -1,0 +1,27 @@
+{
+  "name": "unknown-contains",
+  "about": "wake-on-lan declares a content kind this App doesn't know: that add-on is refused, the rest listed.",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "test",
+    "savedSerial": null,
+    "appSpecs": {},
+    "signedBy": "main"
+  },
+  "expect": {
+    "index": {
+      "outcome": "accepted"
+    },
+    "entries": {
+      "vl53l0x": {
+        "schema": "valid",
+        "outcome": "listed"
+      },
+      "wake-on-lan": {
+        "schema": "valid",
+        "outcome": "refused",
+        "reason": "unknown-contains"
+      }
+    }
+  }
+}

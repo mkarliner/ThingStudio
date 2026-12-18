@@ -1,0 +1,17 @@
+{
+  "name": "id-mismatch",
+  "about": "Fetched from the URL configured for thingstudio-extras, but the index says another id.",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "test",
+    "savedSerial": null,
+    "appSpecs": {},
+    "signedBy": "main"
+  },
+  "expect": {
+    "index": {
+      "outcome": "refused",
+      "reason": "id-mismatch"
+    }
+  }
+}

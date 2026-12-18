@@ -1,0 +1,27 @@
+{
+  "name": "duplicate-version",
+  "about": "vl53l0x lists 1.0.0 twice: that add-on is refused.",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "test",
+    "savedSerial": null,
+    "appSpecs": {},
+    "signedBy": "main"
+  },
+  "expect": {
+    "index": {
+      "outcome": "accepted"
+    },
+    "entries": {
+      "vl53l0x": {
+        "schema": "valid",
+        "outcome": "refused",
+        "reason": "duplicate-version"
+      },
+      "wake-on-lan": {
+        "schema": "valid",
+        "outcome": "listed"
+      }
+    }
+  }
+}

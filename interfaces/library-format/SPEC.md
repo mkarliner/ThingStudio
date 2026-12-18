@@ -1,5 +1,9 @@
 # Library format — v1 specification (draft)
 
+Spec version **1.0** in `../versions.json` (numbered 2026-12-18). An add-on that carries files in this format
+requires it (`../package-index/SPEC.md` §4.2): bump the minor for an addition older readers can ignore, the major
+for anything else, in the same change as the spec.
+
 Status: **draft, 2026-11-24.** Approved by Mike (2026-11-24, as part of the Home Assistant plan:
 `docs/working-notes/user-libraries-and-frozen-builds-scoping.md` part A, plus bundles). Implemented in the backend and
 editor on the `user-libraries` branch, 2026-11-24; not yet released or checked on hardware.

@@ -8,8 +8,9 @@ To pick the next piece of work, start from `BACKLOG.md` (one row per scoped init
 
 ## Live — active handoffs and open threads
 
-- `package-index-spec-briefing.md` — 2026-12-18 — write `interfaces/package-index/` (add-on index and archive
-  format, schemas, vectors, schema test) as step 1 of `package-index-scoping.md`; spec only, for Mike's approval.
+- `package-index-spec-briefing.md` — 2026-12-18 — `interfaces/package-index/` (add-on index and archive format,
+  schemas, vectors, schema test), step 1 of `package-index-scoping.md`: seven points decided with Mike, spec written,
+  pending his approval.
 - `ai-readable-docs-briefing.md` — 2026-12-11 — one docs session from the AI test runs (ChatGPT newcomer test,
   ESP32-CAM agent runs): chat branch in the ai-authoring instructions, "rules that bite" on four pages, BLE byte
   budget worked, per-page Markdown and `llms-authoring.txt`, redirects at old node URLs, a "Stuck?" line. One deploy.

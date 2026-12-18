@@ -1,0 +1,17 @@
+{
+  "name": "no-keys",
+  "about": "No keys shipped for this index: the App doesn't fetch it and says Add-ons aren't available yet.",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "none",
+    "savedSerial": null,
+    "appSpecs": {},
+    "signedBy": "main"
+  },
+  "expect": {
+    "index": {
+      "outcome": "refused",
+      "reason": "no-keys"
+    }
+  }
+}
