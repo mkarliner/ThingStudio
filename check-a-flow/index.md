@@ -41,6 +41,8 @@ The exit code is 0 for a valid flow, 1 for a flow with errors, and 2 for a bad c
 
 ## Options
 
+`--help` lists every option.
+
 - `--board board:freenove-s3-4in` checks pins against that board. `--list-boards` shows the choices. Without a
   board, pins are checked against the widest range and a warning says so.
 - `--board-info board:freenove-s3-4in` prints that board's labelled pins (the LED, the display, the I2C pins), the
@@ -56,6 +58,8 @@ The exit code is 0 for a valid flow, 1 for a flow with errors, and 2 for a bad c
 - `--describe timer` prints a node's type, ports and properties with their defaults. `--describe-all` prints every
   node and config node (add `--json` for JSON). The same list is on the [node catalog](https://docs.thingstudio.net/nodes-catalog/) page,
   generated from the code.
+- `--spec-versions` prints the interface spec versions this build implements, the ones an add-on's `requires` is
+  checked against (see [requires](https://docs.thingstudio.net/publishing-add-ons/#requires)). Add `--json` for JSON.
 - `--custom-nodes ~/my-nodes` loads custom node packages from that folder. Without it, the check loads
   `~/.thingstudio/custom-nodes/` when it exists, as the editor does. `--no-custom-nodes` loads none.
 - `--no-syntax` skips the MicroPython syntax check. `--arch` sets its `-march`; the default is the `--board`'s

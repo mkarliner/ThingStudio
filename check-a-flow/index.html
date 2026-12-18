@@ -3557,6 +3557,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../publishing-add-ons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Publishing add-ons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ai-authoring/" class="md-nav__link">
         
   
@@ -4012,6 +4040,7 @@ npm run build:cli
 </code></pre></div>
 <p>The exit code is 0 for a valid flow, 1 for a flow with errors, and 2 for a bad command or a file it can't read.</p>
 <h2 id="options">Options</h2>
+<p><code>--help</code> lists every option.</p>
 <ul>
 <li><code>--board board:freenove-s3-4in</code> checks pins against that board. <code>--list-boards</code> shows the choices. Without a
   board, pins are checked against the widest range and a warning says so.</li>
@@ -4028,6 +4057,8 @@ npm run build:cli
 <li><code>--describe timer</code> prints a node's type, ports and properties with their defaults. <code>--describe-all</code> prints every
   node and config node (add <code>--json</code> for JSON). The same list is on the <a href="../nodes-catalog/">node catalog</a> page,
   generated from the code.</li>
+<li><code>--spec-versions</code> prints the interface spec versions this build implements, the ones an add-on's <code>requires</code> is
+  checked against (see <a href="../publishing-add-ons/#requires">requires</a>). Add <code>--json</code> for JSON.</li>
 <li><code>--custom-nodes ~/my-nodes</code> loads custom node packages from that folder. Without it, the check loads
   <code>~/.thingstudio/custom-nodes/</code> when it exists, as the editor does. <code>--no-custom-nodes</code> loads none.</li>
 <li><code>--no-syntax</code> skips the MicroPython syntax check. <code>--arch</code> sets its <code>-march</code>; the default is the <code>--board</code>'s
