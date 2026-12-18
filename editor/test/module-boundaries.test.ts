@@ -12,7 +12,8 @@
 //   - `protocol/` is the wire layer and imports no other editor subsystem.
 //   - `compiler/` (the engine) does not import `node-library/` (which registers
 //     into it) or `app/` (the canvas).
-//   - no editor source imports outside editor/src (except the demo's example flows, as text).
+//   - no editor source imports outside editor/src (except the demo's example flows, as text, ts_ha.py, and
+//     interfaces/versions.json for the CLI).
 //   - `install/` (the install page) imports only `definitions/`, `raw-repl/` and `app/board-diagnosis.ts`.
 //   - `raw-repl/` (MicroPython's raw REPL) imports no other editor subsystem.
 // Adding a legitimate new cross-layer edge means updating this list on purpose,
@@ -86,8 +87,16 @@ describe("editor module boundaries", () => {
   const allowedTsHa = (e: Edge): boolean =>
     e.from === "node-library/core-packages/ha-shared.ts" && e.spec === HA_TS_SOURCE;
 
+  // The third (2026-12-18): `thingstudio-compile --spec-versions` prints interfaces/versions.json as it was at build
+  // time, so a package publisher reads `requires` from the build their add-on is tested against
+  // (interfaces/package-index/SPEC.md §4.2). One file, read-only, outside src.
+  const VERSIONS_JSON = "../../../interfaces/versions.json";
+  const allowedVersions = (e: Edge): boolean => e.from === "cli/spec-versions.ts" && e.spec === VERSIONS_JSON;
+
   it("no editor source imports outside editor/src", () => {
-    const bad = violations((e) => e.toTop === "(outside src)" && !allowedOutside(e) && !allowedTsHa(e));
+    const bad = violations(
+      (e) => e.toTop === "(outside src)" && !allowedOutside(e) && !allowedTsHa(e) && !allowedVersions(e),
+    );
     expect(bad, `relative imports must resolve inside editor/src: ${bad.join(", ")}`).toEqual([]);
   });
 

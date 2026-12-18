@@ -161,6 +161,7 @@ nav:
       - Node conventions: node-conventions.md
       - Writing custom nodes: custom-nodes.md
       - Testing custom nodes: testing-custom-nodes.md
+      - Publishing add-ons: publishing-add-ons.md
       - Writing flows with an AI assistant: ai-authoring.md
       - Check a flow without the editor: check-a-flow.md
       - Command line: command-line.md

@@ -101,7 +101,7 @@ describe("SPEC.md's worked example", () => {
       const marker = `<!-- vector: ${path} -->`;
       const at = spec.indexOf(marker);
       expect(at, `SPEC.md has no ${marker}`).toBeGreaterThan(-1);
-      const block = /```json\n([\s\S]*?)```/.exec(spec.slice(at))![1];
+      const block = /```json\n([\s\S]*?)```/.exec(spec.slice(at))![1]!;
       expect(block).toBe(read(path));
     });
   }
@@ -110,7 +110,7 @@ describe("SPEC.md's worked example", () => {
     const marker = "<!-- vector: packages.json good vl53l0x/package.json -->";
     const at = spec.indexOf(marker);
     expect(at, `SPEC.md has no ${marker}`).toBeGreaterThan(-1);
-    const block = /```json\n([\s\S]*?)```/.exec(spec.slice(at))![1];
+    const block = /```json\n([\s\S]*?)```/.exec(spec.slice(at))![1]!;
     const good = (json("vectors/packages.json") as any[]).find((c) => c.name === "good");
     expect(JSON.parse(block)).toEqual(good.zip.find((e: any) => e.name === "vl53l0x/package.json").json);
   });

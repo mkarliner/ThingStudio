@@ -15,6 +15,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { boardChoices, boardInfo, checkFlowText, nativeArchFor, relayoutFlowText, type CheckResult, type CustomNodes } from "./check-flow.js";
 import { loadAllCustomNodes, type CustomNodeListing, type CustomNodeSource } from "../app/custom-node-loader.js";
 import { buildCatalog, findNode, renderMarkdown, renderNode } from "./describe.js";
+import { renderSpecVersions, specVersions } from "./spec-versions.js";
 
 const USAGE = `thingstudio-compile: compile and check a Thingstudio flow file without the editor.
 
@@ -35,6 +36,7 @@ Options:
   --board-info <choice>  Print a board's labelled pins, usable pins and the ones to avoid, as JSON
   --describe <node>  Print a node's type, ports and properties with their defaults ("timer" or "thingstudio/timer")
   --describe-all     Print every node and config node (with --json for JSON, --markdown for the catalog page)
+  --spec-versions    Print the interface spec versions this build implements, for an add-on's requires (with --json for JSON)
   --help             This text
 
 Checks: the file parses, every node type exists, every wire is one the editor would accept, the flow compiles
@@ -59,10 +61,11 @@ interface Args {
   relayout: boolean;
   customNodesDir?: string;
   noCustomNodes: boolean;
+  specVersions: boolean;
 }
 
 function parseArgs(argv: string[]): Args | string {
-  const a: Args = { files: [], json: false, strict: false, syntax: true, describeAll: false, markdown: false, layout: false, relayout: false, noCustomNodes: false };
+  const a: Args = { files: [], json: false, strict: false, syntax: true, describeAll: false, markdown: false, layout: false, relayout: false, noCustomNodes: false, specVersions: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     const value = (): string | undefined => {
@@ -77,6 +80,7 @@ function parseArgs(argv: string[]): Args | string {
       case "--layout": a.layout = true; break;
       case "--relayout": a.relayout = true; a.layout = true; break;
       case "--describe-all": a.describeAll = true; break;
+      case "--spec-versions": a.specVersions = true; break;
       case "--board-info": { const v = value(); if (!v) return "--board-info needs a value (see --list-boards)"; a.boardInfo = v; break; }
       case "--markdown": a.markdown = true; break;
       case "--describe": { const v = value(); if (!v) return "--describe needs a node name, e.g. timer"; a.describe = v; break; }
@@ -91,7 +95,7 @@ function parseArgs(argv: string[]): Args | string {
         a.files.push(arg);
     }
   }
-  if (a.describe || a.describeAll || a.boardInfo) return a;
+  if (a.describe || a.describeAll || a.boardInfo || a.specVersions) return a;
   if (a.files.length === 0) return "no flow file given";
   if (a.out && a.files.length > 1) return "--out takes one flow file";
   return a;
@@ -222,6 +226,10 @@ async function main(): Promise<number> {
   if (args === "boards") { console.log(boardChoices().join("\n")); return 0; }
   if (typeof args === "string") { console.error(`thingstudio-compile: ${args}\n\n${USAGE}`); return 2; }
 
+  if (args.specVersions) {
+    console.log(args.json ? JSON.stringify(specVersions(), null, 2) : renderSpecVersions());
+    return 0;
+  }
   if (args.boardInfo) {
     const info = boardInfo(args.boardInfo);
     if (!info) { console.error(`thingstudio-compile: unknown board \"${args.boardInfo}\". Choices: ${boardChoices().join(", ")}`); return 1; }

@@ -67,3 +67,44 @@ starting with `rm -f .git/index.lock`. Zsh, no comments in command blocks.
 - Then the Extras step 2 briefing: written in Extras (`docs/working-notes/`), using only the guide page and the CLI.
   Every set's `THINGSTUDIO_VERSION` re-pinned to a commit with `--spec-versions` (each set's tests re-run at the new
   pin), so `requires` comes from the build each set is tested against.
+
+## Landed (2026-12-18)
+
+Uncommitted at the end of the session; Mike commits.
+
+- **`docs/user-guide/publishing-add-ons.md`**, in the nav after Testing custom nodes. The publisher's half of the
+  spec: ids, the zip and what it must not contain, the limits, `package.json`, `hasCode`, `requires` with the kinds
+  table, `index.json`, signing, and SPEC §10 as the worked example, with the test keys marked and their seed
+  derivation given so a publisher can check their own signing tool. A script in the session checked that the page's
+  `index.json`, `.sig`, test keys and `package.json` blocks equal the `good` vectors byte for byte, and that the seed
+  reproduces the signature. `docs_lint.py` passes (no baseline change); `mkdocs build --strict` passes.
+- **`thingstudio-compile --spec-versions`** (with `--json`): new `editor/src/cli/spec-versions.ts` imports
+  `interfaces/versions.json` at build time. A third allowed edge outside `editor/src` in
+  `test/module-boundaries.test.ts`, on purpose. `test/cli-spec-versions.test.ts` (2 tests) checks it equals the file.
+  In the CLI's help and in `check-a-flow.md`'s Options, which is where the CLI's flags are listed (the briefing said
+  `command-line.md`; that page lists the backend's and `device_cli.py`'s options and links to `check-a-flow.md`).
+  `check-a-flow.md` now lists every flag except `--markdown` (for regenerating the node catalog) and says
+  `--help` lists them all.
+- **`tools/catalogue_sign.py`**: `keygen <id> --keys <file>`, `sign --file <f> --keys <file>`, `verify --file <f>
+  --keys <file>`. `--file` signs the bytes as they are (no serial raised) and writes `<file>.sig`. A named keys
+  file's private keys are `<keys file name>-<id>.pem` in `~/.thingstudio-signing/`, so Extras' `main` can't collide
+  with the firmware's `catalogue-main.pem`. Without the options, nothing changed (bench.py, CI and the Docs workflow
+  untouched). Three new tests in `backend/test/test_catalogue_sign.py`, one signing `vectors/index/good/index.json`
+  with the test key and matching its `.sig` byte for byte. `test_catalogue_sign.py` and `test_catalogue_source.py`:
+  19 pass.
+- Fixed in passing: `editor/test/package-index-schema.test.ts` line 113 failed `tsc --noEmit` (a possibly undefined
+  regex group under `noUncheckedIndexedAccess`); `![1]!` now.
+- Editor, in a workspace copy (Node 22.24.0, `npm ci --ignore-scripts`): full vitest 1630 pass, 2 skipped;
+  `tsc --noEmit` clean; `npm run build:cli` and the built CLI's `--spec-versions` checked by hand.
+
+**Commit for Extras to pin to:** the commit of this work, once pushed to `main` (the first with `--spec-versions`).
+Its hash goes into Extras' brief, which has a placeholder for it.
+
+What the page couldn't say without the spec, or chose not to:
+
+- **The App's side doesn't exist yet** (step 3). The page states the App's checks in the present tense, as the
+  style guide asks, though nothing enforces them today. Mike, 2026-12-18: publish now, in the nav; the audience is
+  Extras.
+- No link to `add-ons.md` (it doesn't exist; an HTML comment marks where the line goes).
+- SPEC §13's step 2 note (`catalogue_sign.py` hard-codes the firmware paths) is now out of date; left alone, since
+  the spec changes only with Mike's permission.

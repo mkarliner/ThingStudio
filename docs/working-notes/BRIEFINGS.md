@@ -10,7 +10,7 @@ To pick the next piece of work, start from `BACKLOG.md` (one row per scoped init
 
 - `package-index-publisher-docs-briefing.md` — 2026-12-18 — step 1b of `package-index-scoping.md`: a user-guide
   page for add-on publishers, `thingstudio-compile --spec-versions`, `catalogue_sign.py` for any file, so Extras can
-  do step 2 from the guide alone.
+  do step 2 from the guide alone. Written 2026-12-18, uncommitted; Extras' step 2 brief written.
 - `package-index-spec-briefing.md` — 2026-12-18 — `interfaces/package-index/` (add-on index and archive format,
   schemas, vectors, schema test), step 1 of `package-index-scoping.md`: seven points decided with Mike, spec written
   and approved.

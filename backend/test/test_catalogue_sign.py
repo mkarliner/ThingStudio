@@ -71,3 +71,73 @@ def test_the_wrong_passphrase_and_an_unlisted_key_are_refused(repo):
 
 def test_verify_without_keys_says_signing_is_not_set_up(repo):
     assert "not set up" in tool.verify()
+
+
+# -- any file, with --file and --keys (a package index: interfaces/package-index/SPEC.md §3.4) --------------------
+
+VECTORS = REPO / "interfaces" / "package-index" / "vectors"
+
+
+def _test_key_pem(tmp_path, label: str, passphrase: str) -> bytes:
+    # The vectors' test keys, derived from the seeds in make_vectors.py, as an encrypted PEM like keygen writes.
+    import hashlib
+
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    seed = hashlib.sha256(f"thingstudio package-index TEST KEY {label}".encode()).digest()
+    return Ed25519PrivateKey.from_private_bytes(seed).private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+        serialization.BestAvailableEncryption(passphrase.encode()))
+
+
+def test_signs_the_package_index_vector_exactly_as_the_spec_does(repo, tmp_path):
+    work = tmp_path / "index"
+    work.mkdir()
+    body = (VECTORS / "index" / "good" / "index.json").read_bytes()
+    (work / "index.json").write_bytes(body)
+    keys = work / "test-keys.json"
+    keys.write_bytes((VECTORS / "test-keys.json").read_bytes())
+    tool.KEY_DIR.mkdir()
+    tool.private_key_path("main", keys).write_bytes(_test_key_pem(tmp_path, "main", PASS))
+    assert tool.private_key_path("main", keys).name == "test-keys-main.pem"
+
+    out = tool.sign_file(work / "index.json", keys, "main", PASS)
+    assert out == work / "index.json.sig"
+    assert (work / "index.json").read_bytes() == body
+    assert out.read_bytes() == (VECTORS / "index" / "good" / "index.json.sig").read_bytes()
+    assert tool.verify(work / "index.json", keys) == ""
+    assert cs.verify(body, out.read_bytes(), cs.load_keys(keys))["serial"] == 7
+
+    (work / "index.json").write_bytes(body.replace(b'"serial": 7', b'"serial": 8'))
+    assert "changed since it was signed" in tool.verify(work / "index.json", keys)
+
+
+def test_keygen_with_named_keys_leaves_the_firmware_keys_alone(repo, tmp_path):
+    keys = tmp_path / "thingstudio-extras.json"
+    path = tool.keygen("main", PASS, keys)
+    assert path.name == "thingstudio-extras-main.pem" and stat.S_IMODE(path.stat().st_mode) == 0o600
+    assert list(tool.load_keys(keys)) == ["main"]
+    assert not (repo / "catalogue-keys.json").exists()
+    tool.keygen("main", PASS)
+    assert tool.private_key_path("main").name == "catalogue-main.pem"
+
+    target = tmp_path / "index.json"
+    target.write_text('{"serial": 1}\n')
+    tool.sign_file(target, keys, "main", PASS)
+    assert tool.verify(target, keys) == ""
+    assert tool.verify(target, repo / "catalogue-keys.json") != ""
+    with pytest.raises(tool.SignError, match="no key 'spare'"):
+        tool.sign_file(target, keys, "spare", PASS)
+
+
+def test_cli_needs_file_and_keys_together(repo, tmp_path, capsys):
+    with pytest.raises(SystemExit):
+        tool.main(["sign", "--file", str(tmp_path / "index.json")])
+    with pytest.raises(SystemExit):
+        tool.main(["verify", "--keys", str(tmp_path / "k.json")])
+    keys = tmp_path / "k.json"
+    target = tmp_path / "index.json"
+    target.write_text("{}\n")
+    assert tool.main(["verify", "--file", str(target), "--keys", str(keys)]) == 1
+    assert "no keys in" in capsys.readouterr().err
