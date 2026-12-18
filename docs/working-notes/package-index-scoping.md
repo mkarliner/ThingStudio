@@ -28,6 +28,10 @@ not this one.
 
 ## What already exists (checked against the code, 2026-12-18)
 
+- **This was foreseen.** `decisions/firmware-catalogue.md`, "Future: manufacturer-supplied catalogue repositories"
+  (Mike, 2026-10-25): a list of sources, each an index with its own signature, an explicit "add this repository"
+  action with a trust prompt, hashes pinned inside the source. This scoping is that, for add-ons, Extras first.
+
 - **The firmware catalogue** (`backend/src/thingstudio_backend/catalogue_source.py`, `decisions/firmware-catalogue.md`)
   already fetches an index over HTTPS, checks a detached Ed25519 signature against keys shipped with the install
   (`firmware/catalogue-keys.json`, signed by `tools/catalogue_sign.py`), refuses rollback by serial, pins every image
@@ -85,8 +89,8 @@ unchanged; a refused file names its package.
 ### 4. Trust
 
 - Every zip is pinned by sha256 in a signed index; HTTPS only. A hash mismatch writes nothing.
-- The Extras index is signed with **its own key**, using `catalogue_sign.py`, and the App ships the public key in a
-  keys file of its own. Not the firmware key: a leak in the Extras release workflow must not be able to sign firmware.
+- The Extras index is signed with **its own key**, using `catalogue_sign.py` (on Mike's machine, never in CI), and
+  the App ships the public key in a keys file of its own. Not the firmware key: a leak in the Extras release workflow must not be able to sign firmware.
 - With no key shipped, the manager says it isn't available yet rather than installing unsigned packages (as the
   firmware catalogue does).
 - The install dialog states plainly when `hasCode` is true: the package runs Python on the board, and its compile hooks
@@ -104,7 +108,9 @@ and the board list, as the existing reload actions do. No automatic updates.
 - Each set gets a `package.json` (id, name, summary, version, `minThingStudio` from its `THINGSTUDIO_VERSION`,
   contains).
 - A release workflow: run each set's compile tests, zip each set in the install layout, compute sha256, write
-  `index.json` with a higher serial, sign it, publish both on GitHub Pages. A set whose tests fail isn't published.
+  `index.json` with a higher serial. **Signing happens on Mike's machine, not in CI** (the firmware catalogue's rule,
+  `tools/catalogue_sign.py`: the private key never enters a repository or CI). The workflow publishes on GitHub
+  Pages only an index whose signature verifies. A set whose tests fail isn't published.
 - The README's "copy the folder into `custom-nodes/`" stays as the manual route.
 
 ## Left open for later (what "no corner" costs now)
