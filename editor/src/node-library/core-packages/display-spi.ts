@@ -383,7 +383,8 @@ _spi = runtime.shared(
     'spi', properties['spiBus'], (properties['sck'], properties['mosi'], properties['baudrate'], properties['spiMode']),
     lambda: machine.SPI(properties['spiBus'], baudrate=properties['baudrate'],
                         polarity=properties['spiMode'] >> 1, phase=properties['spiMode'] & 1,
-                        sck=machine.Pin(properties['sck']), mosi=machine.Pin(properties['mosi'])))
+                        sck=machine.Pin(properties['sck']), mosi=machine.Pin(properties['mosi']),
+                        **({'miso': None} if __import__('sys').platform == 'esp32' else {})))
 _dc = runtime.shared('pin', properties['dc'], ('out', 'none'), lambda: machine.Pin(properties['dc'], machine.Pin.OUT))
 _cs = None
 if properties['cs'] >= 0:

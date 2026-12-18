@@ -129,7 +129,7 @@ export function sharedSpi(
       key: varName,
       code:
         `${varName} = runtime.shared('spi', ${bus}, (${sckArg}, ${mosiArg}, ${baudrate}), lambda: machine.SPI(${bus}, ` +
-        `baudrate=${baudrate}, polarity=0, phase=0, sck=machine.Pin(${sckArg}), mosi=machine.Pin(${mosiArg})))`,
+        `baudrate=${baudrate}, polarity=0, phase=0, sck=machine.Pin(${sckArg}), mosi=machine.Pin(${mosiArg}), **({'miso': None} if __import__('sys').platform == 'esp32' else {})))`,
     },
   };
 }

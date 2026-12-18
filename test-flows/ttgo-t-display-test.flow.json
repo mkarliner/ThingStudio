@@ -1,0 +1,436 @@
+{
+  "formatVersion": 1,
+  "flowName": "ttgo-t-display-test",
+  "notes": "Board test for the LILYGO TTGO T-Display v1.1 (choose 'LILYGO TTGO T-Display (v1.1)' in the Board menu). Needs the custom firmware for classic ESP32: the board has no PSRAM.\n\nWhat you should see, in portrait with the USB socket at the bottom:\n- 'T-Display' at the top and an uptime that rises once a second: the display, SPI and GUI work.\n- Button: each press on either button shows which button and the event (press, release, double, long).\n- Count: BUTTON_1 (GPIO 35) adds one, BUTTON_2 (GPIO 0, BOOT) takes one away, a long press on either sets it back to 0.\n- Battery: the voltage on GPIO 34 times 2 (the board's divider), every 2 s. GPIO 14 is set high at startup to connect the divider. On USB with no battery it reads the charger's output, roughly 4 to 5 V.\n\nDisplay settings are the ones proven on the same 1.14\" panel on the TiDAL badge: ST7789 135x240, rotation 0, RGB order, colors inverted, MH bit off, offset 52/40. SPI mode 3, as in the first probe that lit the panel (mode 0 not retried since the MISO fix). SPI clock 26 MHz: MOSI 19 isn't SPI bus 2's fast pin.",
+  "nodes": [
+    {
+      "id": "tick",
+      "type": "thingstudio/timer",
+      "properties": {
+        "intervalMs": 1000
+      }
+    },
+    {
+      "id": "uptime",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "s = msg['payload']\nmsg['payload'] = 'up %d:%02d' % (s // 60, s % 60)\nreturn msg\n",
+        "outputCount": 1
+      }
+    },
+    {
+      "id": "up",
+      "type": "thingstudio/gui_label",
+      "properties": {
+        "name": "Uptime",
+        "maxChars": 9,
+        "staleAfter": 3
+      }
+    },
+    {
+      "id": "button1",
+      "type": "thingstudio/ebutton",
+      "properties": {
+        "pin": 35,
+        "pull": "none",
+        "senseMode": "0",
+        "suppress": false,
+        "debounceMs": 50,
+        "longPressMs": 1000,
+        "doubleClickMs": 400
+      }
+    },
+    {
+      "id": "button2",
+      "type": "thingstudio/ebutton",
+      "properties": {
+        "pin": 0,
+        "pull": "up",
+        "senseMode": "0",
+        "suppress": false,
+        "debounceMs": 50,
+        "longPressMs": 1000,
+        "doubleClickMs": 400
+      }
+    },
+    {
+      "id": "b1",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "msg['topic'] = 'B1'\nreturn msg\n",
+        "outputCount": 1
+      }
+    },
+    {
+      "id": "b2",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "msg['topic'] = 'B2'\nreturn msg\n",
+        "outputCount": 1
+      }
+    },
+    {
+      "id": "keys",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "ev = msg['payload']\nn = flow.get('count', 0)\nstep = 1 if msg['topic'] == 'B1' else -1\nlabel = msg['topic'] + ' ' + ev\nif ev == 'press':\n    n += step\nelif ev == 'long':\n    n = 0\nelse:\n    return [{'topic': '', 'payload': label}, None]\nflow.set('count', n)\nreturn [{'topic': '', 'payload': label}, {'topic': '', 'payload': n}]\n",
+        "outputCount": 2
+      }
+    },
+    {
+      "id": "last",
+      "type": "thingstudio/gui_label",
+      "properties": {
+        "name": "Last button",
+        "maxChars": 9,
+        "staleAfter": 0
+      }
+    },
+    {
+      "id": "count",
+      "type": "thingstudio/gui_readout",
+      "properties": {
+        "name": "Count",
+        "units": "",
+        "decimals": 0,
+        "lo": -99,
+        "hi": 99,
+        "staleAfter": 0
+      }
+    },
+    {
+      "id": "start",
+      "type": "thingstudio/startup",
+      "properties": {
+        "payloadType": "bool",
+        "payloadValue": "true"
+      }
+    },
+    {
+      "id": "batt-en",
+      "type": "thingstudio/gpio_out",
+      "properties": {
+        "pin": 14
+      }
+    },
+    {
+      "id": "battery",
+      "type": "thingstudio/adc",
+      "properties": {
+        "pin": 34,
+        "mode": "relative",
+        "delta": 1000,
+        "pollMs": 2000
+      }
+    },
+    {
+      "id": "volts",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "# The board halves the battery voltage before GPIO 34.\nmsg['payload'] = round(msg['payload']['volts'] * 2, 2)\nreturn msg\n",
+        "outputCount": 1
+      }
+    },
+    {
+      "id": "batt",
+      "type": "thingstudio/gui_readout",
+      "properties": {
+        "name": "Battery",
+        "units": "V",
+        "decimals": 2,
+        "lo": 0,
+        "hi": 6,
+        "staleAfter": 10
+      }
+    },
+    {
+      "id": "screen",
+      "type": "thingstudio/gui_screen",
+      "properties": {
+        "name": "screen",
+        "minInterval": 200,
+        "wrap": true,
+        "gridColumns": 6,
+        "gridRows": 11
+      }
+    },
+    {
+      "id": "display",
+      "type": "thingstudio/display_spi",
+      "properties": {
+        "controller": "st7789",
+        "frameFormat": "gs4",
+        "spiBus": 2,
+        "baudrate": 26000000,
+        "spiMode": 3,
+        "sck": 18,
+        "mosi": 19,
+        "dc": 16,
+        "cs": 5,
+        "reset": 23,
+        "backlight": 4,
+        "width": 135,
+        "height": 240,
+        "rotation": 0,
+        "colorOrder": "rgb",
+        "invertColors": true,
+        "dataLatchOrder": false,
+        "xstart": 52,
+        "ystart": 40
+      }
+    }
+  ],
+  "edges": [
+    [
+      "tick",
+      0,
+      "uptime",
+      0
+    ],
+    [
+      "uptime",
+      0,
+      "up",
+      0
+    ],
+    [
+      "button1",
+      0,
+      "b1",
+      0
+    ],
+    [
+      "button2",
+      0,
+      "b2",
+      0
+    ],
+    [
+      "start",
+      0,
+      "batt-en",
+      0
+    ],
+    [
+      "battery",
+      0,
+      "volts",
+      0
+    ],
+    [
+      "volts",
+      0,
+      "batt",
+      0
+    ],
+    [
+      "screen",
+      0,
+      "display",
+      0
+    ],
+    [
+      "b1",
+      0,
+      "keys",
+      0
+    ],
+    [
+      "b2",
+      0,
+      "keys",
+      0
+    ],
+    [
+      "keys",
+      0,
+      "last",
+      0
+    ],
+    [
+      "keys",
+      1,
+      "count",
+      0
+    ]
+  ],
+  "screens": {
+    "screen": {
+      "pages": [
+        {
+          "name": "main",
+          "elements": [
+            {
+              "kind": "text",
+              "text": "T-Display",
+              "row": 0,
+              "col": 0,
+              "rowSpan": 1,
+              "colSpan": 6
+            },
+            {
+              "kind": "widget",
+              "node": "up",
+              "row": 1,
+              "col": 0,
+              "rowSpan": 1,
+              "colSpan": 6
+            },
+            {
+              "kind": "text",
+              "text": "Button",
+              "row": 2,
+              "col": 0,
+              "rowSpan": 1,
+              "colSpan": 6
+            },
+            {
+              "kind": "widget",
+              "node": "last",
+              "row": 3,
+              "col": 0,
+              "rowSpan": 2,
+              "colSpan": 6
+            },
+            {
+              "kind": "text",
+              "text": "Count",
+              "row": 5,
+              "col": 0,
+              "rowSpan": 1,
+              "colSpan": 6
+            },
+            {
+              "kind": "widget",
+              "node": "count",
+              "row": 6,
+              "col": 0,
+              "rowSpan": 2,
+              "colSpan": 6
+            },
+            {
+              "kind": "text",
+              "text": "Battery",
+              "row": 8,
+              "col": 0,
+              "rowSpan": 1,
+              "colSpan": 6
+            },
+            {
+              "kind": "widget",
+              "node": "batt",
+              "row": 9,
+              "col": 0,
+              "rowSpan": 2,
+              "colSpan": 6
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "layout": {
+    "tick": {
+      "pos": [
+        80,
+        80
+      ]
+    },
+    "uptime": {
+      "pos": [
+        300,
+        80
+      ]
+    },
+    "up": {
+      "pos": [
+        520,
+        80
+      ]
+    },
+    "button1": {
+      "pos": [
+        80,
+        180
+      ]
+    },
+    "button2": {
+      "pos": [
+        80,
+        250
+      ]
+    },
+    "b1": {
+      "pos": [
+        300,
+        180
+      ]
+    },
+    "b2": {
+      "pos": [
+        300,
+        250
+      ]
+    },
+    "keys": {
+      "pos": [
+        520,
+        215
+      ]
+    },
+    "last": {
+      "pos": [
+        740,
+        215
+      ]
+    },
+    "count": {
+      "pos": [
+        740,
+        285
+      ]
+    },
+    "start": {
+      "pos": [
+        80,
+        385
+      ]
+    },
+    "batt-en": {
+      "pos": [
+        300,
+        385
+      ]
+    },
+    "battery": {
+      "pos": [
+        80,
+        485
+      ]
+    },
+    "volts": {
+      "pos": [
+        300,
+        485
+      ]
+    },
+    "batt": {
+      "pos": [
+        520,
+        485
+      ]
+    },
+    "screen": {
+      "pos": [
+        80,
+        585
+      ]
+    },
+    "display": {
+      "pos": [
+        300,
+        585
+      ]
+    }
+  }
+}

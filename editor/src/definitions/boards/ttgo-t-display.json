@@ -1,0 +1,22 @@
+{
+  "name": "LILYGO TTGO T-Display (v1.1, ESP32, ST7789 1.14\")",
+  "processor": "esp32",
+  "variant": "thingstudio-classic-esp32",
+  "wifi": true,
+  "match": [],
+  "pins": {
+    "TFT_SCK": 18,
+    "TFT_MOSI": 19,
+    "TFT_CS": 5,
+    "TFT_DC": 16,
+    "TFT_RST": 23,
+    "BACKLIGHT": 4,
+    "BUTTON_1": 35,
+    "BUTTON_2": 0,
+    "BATTERY": 34,
+    "BATTERY_EN": 14,
+    "SDA": 21,
+    "SCL": 22
+  },
+  "notes": "Reports itself as a generic ESP32 (esptool says ESP32-D0WDQ6), so pick it by hand in the Board menu. 4 MB flash, no PSRAM: use the custom firmware for classic ESP32 for GUI flows. 1.14\" 135x240 ST7789V IPS on SPI bus 2: SCK 18, MOSI 19, CS 5, DC 16, reset 23, backlight 4 (PWM dims it). MOSI 19 isn't the bus's fast pin, so keep the SPI clock at 27 MHz or below. The panel needs colors inverted, RGB order, and the 52/40 offset (the display node's -1 default for 135x240). Two buttons, both pulled up on the board and low when pressed: BUTTON_1 on 35 (input only, no internal pull) and BUTTON_2 on 0 (also BOOT, a strapping pin). Battery voltage on 34 through a 1:2 divider that is only connected while BATTERY_EN (14) is high. Grove I2C on 21/22. Pins from LILYGO's TTGO-T-Display README (V1.1); check your own unit."
+}

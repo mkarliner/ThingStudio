@@ -343,6 +343,10 @@ def build_version(builds: list[Build], build_id: str, version: str) -> tuple[Bui
 
 # esptool 5 prints "Chip type:          ESP32-C5 (revision v1.0)"; 4.x printed "Chip is ESP32-C5 (revision v1.0)".
 _CHIP_LINE = re.compile(r"^(?:Chip type:\s+|Chip is )(ESP32[^\s(]*)(.*)$", re.MULTILINE)
+# The families after the classic ESP32 print their family name ("ESP32-S3", "ESP32-C6"); the classic ESP32 prints its
+# package instead ("ESP32-D0WDQ6", "ESP32-D0WD-V3", "ESP32-PICO-D4", "ESP32-S0WD"), so anything else is "ESP32"
+# (2026-12-18, TTGO T-Display v1: "ESP32-D0WDQ6" matched no family and the dialog said there was no image).
+_LATER_FAMILY = re.compile(r"ESP32-[SCHP]\d+")
 _DETECT_TIMEOUT_S = 30
 _ESPRESSIF_VID = 0x303A
 _USB_JTAG_SERIAL_PID = 0x1001
@@ -450,9 +454,11 @@ def detect_chip(port: str, known: dict[str, Family]) -> dict:
         last = re.sub(r"^(ERROR:\s*)?(A (fatal|serial exception) error occurred:\s*)?", "", error)
         raise FirmwareError("connect", f"The board on {port} didn't answer as an ESP32 bootloader ({last[:160]}). {advice}")
     chip = match.group(1)
+    if not _LATER_FAMILY.fullmatch(chip):
+        chip = "ESP32"
     return {
         "chip": chip,
-        "description": (chip + match.group(2)).strip(),
+        "description": (match.group(1) + match.group(2)).strip(),
         "family": family_for_image_name(chip, known),
     }
 

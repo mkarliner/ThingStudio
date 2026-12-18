@@ -694,6 +694,13 @@ def test_detect_names_the_chip_and_its_family(store, fake_tool, monkeypatch):
     assert command(fake_tool) == ["--port", "/dev/fake", "--after", "no-reset", "chip-id"]
 
 
+@pytest.mark.parametrize("package", ["ESP32-D0WDQ6", "ESP32-D0WD-V3", "ESP32-PICO-D4", "ESP32-S0WD"])
+def test_detect_a_classic_esp32_named_by_its_package_is_the_esp32_family(store, fake_tool, monkeypatch, package):
+    monkeypatch.setenv("FAKE_CHIP", f"{package} (revision v1.0)")
+    found = detect_chip("/dev/fake", families(store))
+    assert found == {"chip": "ESP32", "description": f"{package} (revision v1.0)", "family": "esp32"}
+
+
 def test_detect_a_chip_with_no_family_here_says_so_with_none(store, fake_tool, monkeypatch):
     monkeypatch.setenv("FAKE_CHIP", "ESP32-C5 (revision v1.0)")
     found = detect_chip("/dev/fake", families(store))
