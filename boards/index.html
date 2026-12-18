@@ -4173,6 +4173,11 @@ see <a href="#adding-a-processor">Adding a processor</a>.</p>
 <td>Pick by hand. Display, touch, SD, RGB LED and speaker pins are labelled.</td>
 </tr>
 <tr>
+<td>LILYGO TTGO T-Display (v1.1)</td>
+<td>ESP32</td>
+<td>Pick by hand. 135x240 ST7789 on SPI bus 2: set the display's colors inverted, color order RGB, and the SPI clock to 27 MHz or less. Buttons on 35 (<code>BUTTON_1</code>) and 0 (<code>BUTTON_2</code>, also BOOT), low when pressed. Battery voltage on 34 at half scale, only while <code>BATTERY_EN</code> (14) is high. No PSRAM: use the <a href="../custom-firmware/">custom firmware for classic ESP32</a> for GUI flows.</td>
+</tr>
+<tr>
 <td>Freenove ESP32-S3 Display 4.0" (FNK0104S, ST7796)</td>
 <td>ESP32-S3</td>
 <td>Pick by hand. Display and touch pins are labelled. 320x480, SPI bus 1. Rotation 1 is portrait. For landscape, set the display's <code>orientation</code> to 90 (or 270 for the other way up) and keep the screen and display at 320x480. Display and touch (FT6336U) work.</td>

@@ -39,6 +39,7 @@ See [Seeing a board's pins](https://docs.thingstudio.net/boards/#seeing-a-boards
 | [Kitchen sink](https://docs.thingstudio.net/kitchen-sink-board/) (LuatOS ESP32C3-CORE) | ESP32-C3 | Yes, with the adc, ebutton, neopixel and [Home Assistant](https://docs.thingstudio.net/home-assistant/) nodes |
 | ESP32-C5-340X (ESP32-C5-KITC-A) | ESP32-C5 | Yes, with the ble nodes (scan, advertise, characteristics, UART) |
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Yes, display only. |
+| LILYGO TTGO T-Display (v1.1) | ESP32 | Yes, display |
 | Freenove ESP32-S3 Display 4.0" (FNK0104S) | ESP32-S3 | Yes, with the display and touch |
 | Pyboard v1.0 | STM32F405 | Yes |
 | Seeed XIAO nRF52840 (Sense) | nRF52840 | Smoke tested, including the IMU |
