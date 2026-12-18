@@ -118,7 +118,9 @@ explicitly), and a CH340 on a VM loses the port on some closes (EIO until replug
 in one session, never a probe that opens and closes; confirmed 2026-10-25 as one open per replug, since a
 clean close wedges it every time), and a just-rebooted board answering the first line it reads as garbled
 (ROM boot log still in the UART FIFO: blank line, then retry), and serial line states by USB connection kind
-(RTS→EN bridges held in reset on open; TinyUSB's device swap under esptool; macOS sharing one port). 26 entries:
+(RTS→EN bridges held in reset on open; TinyUSB's device swap under esptool; macOS sharing one port), and ESP32
+hardware SPI filling in the bus's default MISO for an unnamed pin -- GPIO 19 on bus 2, the TTGO T-Display's MOSI, so
+the panel stayed black until `miso=None` (2026-12-18). 27 entries:
 `docs/working-notes/learnings/hardware-bringup-hil-rig.md`.
 
 ## Editor / build tooling

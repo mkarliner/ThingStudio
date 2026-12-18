@@ -343,3 +343,20 @@ committed -- if this VM stays in the loop, `install.sh` should grow the same sin
   everything. Wording that says "erases everything" is true only for the ESP32 path.
 - **No line state silenced a native-USB board's output** on any of three (C5 USB-Serial/JTAG, S3 TinyUSB, RP2040
   TinyUSB, MicroPython 1.29). DTR high stays the native row's setting: it avoids the JTAG reset at open.
+
+## ESP32 hardware SPI fills in the bus's default MISO, which can be your MOSI (2026-12-18, TTGO T-Display v1.1)
+
+- **Symptom:** backlight on, panel black, no error anywhere. `display_spi` on SPI bus 2 with SCK 18, MOSI 19.
+  Mode 0 or 3, 26 or 10 MHz, flow or bare REPL: all black. The same driver on `SoftSPI` with the same pins lit
+  the panel at once.
+- **Cause:** the ESP32 port's `machine.SPI` takes the bus's default for any pin not passed
+  (`machine_hw_spi_argcheck`: `MP_OBJ_NULL` gets the default, `None` gets -1). Bus 2's default MISO is GPIO 19, so
+  `SPI(2, sck=Pin(18), mosi=Pin(19))` also claims 19 as MISO, an input, and MOSI never reaches the panel. SPI is
+  write-only from our side, so nothing fails. The CYD and TiDAL never showed it: their MOSI isn't a default MISO.
+- **Fix:** `display_spi` and `sharedSpi` (hardware-shared.ts) pass `miso=None` when `sys.platform == 'esp32'`,
+  decided on the board. rp2 also accepts `None`, but nrf's `machine.SPI` would call `mp_hal_get_pin_obj(None)` once
+  all three pins are given, so the kwarg is ESP32-only. Inlined in the generated code, not a `runtime` helper, so
+  no runtime update is needed.
+- **Trap on the way:** a mode-3 probe and a SoftSPI probe were sent together and the red screen was credited to
+  mode 3, which went into the board notes as a requirement. Send one probe per message when the result decides a
+  fix.
