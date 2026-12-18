@@ -1,8 +1,7 @@
 # Package index spec — briefing
 
-Status: written 2026-12-18; the seven points decided with Mike the same day (below); **spec written the same day,
-pending Mike's approval** (`interfaces/package-index/`). Two changes made while writing it are listed under
-"Written" at the end, for that review. One session, spec only: no backend, editor or Extras code. For a Claude
+Status: written 2026-12-18; the seven points decided with Mike the same day (below); **spec written and approved
+by Mike the same day** (`interfaces/package-index/`), with the five changes listed under "Written" at the end. One session, spec only: no backend, editor or Extras code. For a Claude
 Code session in `~/Src/ThingStudio`. The result goes to Mike for approval before anything implements it.
 
 ## Goal
@@ -141,7 +140,7 @@ session's workspace, `npm ci` there and run the new schema test there. Hand Mike
 a version line in the five specs it numbers, `editor/test/package-index-schema.test.ts` (58 tests, passing in a
 workspace copy), a row in `interfaces/README.md`.
 
-Changed while writing, for Mike's review:
+Changed while writing, approved by Mike (2026-12-18):
 
 - **`node-descriptor` is 2.0, not 1.0**: its spec already calls itself v2.
 - **`runtime-api` is `api.json`'s version (1.0), not the runtime's `runtimeVersion` (16.0.0)**: the runtime's major

@@ -8,9 +8,12 @@ To pick the next piece of work, start from `BACKLOG.md` (one row per scoped init
 
 ## Live — active handoffs and open threads
 
+- `package-index-publisher-docs-briefing.md` — 2026-12-18 — step 1b of `package-index-scoping.md`: a user-guide
+  page for add-on publishers, `thingstudio-compile --spec-versions`, `catalogue_sign.py` for any file, so Extras can
+  do step 2 from the guide alone.
 - `package-index-spec-briefing.md` — 2026-12-18 — `interfaces/package-index/` (add-on index and archive format,
-  schemas, vectors, schema test), step 1 of `package-index-scoping.md`: seven points decided with Mike, spec written,
-  pending his approval.
+  schemas, vectors, schema test), step 1 of `package-index-scoping.md`: seven points decided with Mike, spec written
+  and approved.
 - `ai-readable-docs-briefing.md` — 2026-12-11 — one docs session from the AI test runs (ChatGPT newcomer test,
   ESP32-CAM agent runs): chat branch in the ai-authoring instructions, "rules that bite" on four pages, BLE byte
   budget worked, per-page Markdown and `llms-authoring.txt`, redirects at old node URLs, a "Stuck?" line. One deploy.

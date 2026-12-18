@@ -1,7 +1,7 @@
 # Package index: install Extras from inside the App (scoping)
 
-**Status: scoped, 2026-12-18; spec written the same day, pending Mike's approval** (`../../interfaces/package-index/SPEC.md`).
-Mike's decisions are below. No code until he approves the spec.
+**Status: scoped, 2026-12-18; spec written and approved by Mike the same day** (`../../interfaces/package-index/SPEC.md`). Mike's
+decisions are below. Next: step 1b (publisher docs), then step 2.
 
 Goal: ThingStudio App lists the ThingStudioExtras sets and installs, updates and removes them on request: board
 definitions, custom-node bundles (with their libraries), presets and example flows. Today a user copies a set's
@@ -155,9 +155,12 @@ loaders, the dialog, and the Extras release workflow. Most of the trust code is 
 ## Order of work
 
 1. The spec in `interfaces/package-index/`, with vectors (a good index, a bad signature, an old serial, a hash
-   mismatch, an unknown content kind). Mike approves it. **Written 2026-12-18, pending approval:**
+   mismatch, an unknown content kind). Mike approves it. **Written and approved 2026-12-18:**
    `../../interfaces/package-index/SPEC.md`, schemas, `vectors/` (22 index cases, 29 zip cases), `../../interfaces/versions.json`,
    `editor/test/package-index-schema.test.ts`.
+1b. **Publisher docs** (Mike, 2026-12-18): Extras may read only the user guide, so the publisher's half of the spec
+   goes in the guide, the spec-version table comes from `thingstudio-compile --spec-versions`, and
+   `catalogue_sign.py` signs any file. `package-index-publisher-docs-briefing.md`. Then re-pin the Extras sets.
 2. The Extras side: `package.json` per set and the release script, producing a real signed index.
 3. Backend: fetch and verify (shared with `catalogue_source.py`), install, update, remove, `installed.json`; the
    conformance test.

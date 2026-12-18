@@ -18,7 +18,7 @@ with permission."**
 | Library format (your own libraries; a bundle's `lib/`) | **draft, implemented on `user-libraries`** | [`library-format/SPEC.md`](library-format/SPEC.md) |
 | Board / processor descriptor (`~/.thingstudio/{boards,processors}/*.json`) | shipped | [`board-descriptor/SPEC.md`](board-descriptor/SPEC.md) |
 | Home Assistant over MQTT (board ↔ HA discovery) | frozen v1.2, moving into core | [`home-assistant/SPEC.md`](home-assistant/SPEC.md) |
-| Package index (add-on index, signature and zip; ThingStudio App installs from it) | **draft, pending review** | [`package-index/SPEC.md`](package-index/SPEC.md) |
+| Package index (add-on index, signature and zip; ThingStudio App installs from it) | **approved 2026-12-18, not implemented** | [`package-index/SPEC.md`](package-index/SPEC.md) |
 
 [`versions.json`](versions.json) gives each spec's version as major.minor; an add-on's `requires` is checked against
 it (`package-index/SPEC.md` §4.2). Change a spec, bump its line in the same change.

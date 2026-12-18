@@ -1,6 +1,7 @@
 # Package index — v1 specification
 
-Status: **v1.0, draft, pending Mike's review** (written 2026-12-18). Nothing implements it yet. The points marked
+Status: **v1.0, approved by Mike 2026-12-18** (the seven decisions, and the five changes made while writing it). Nothing
+implements it yet. The points marked
 *decided* were settled with Mike before it was written (`../../docs/working-notes/package-index-spec-briefing.md`,
 "Decided in review"); the rest follows from them.
 
