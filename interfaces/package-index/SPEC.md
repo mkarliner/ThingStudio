@@ -555,5 +555,5 @@ step 4 briefing; it is here so it isn't lost.
   `versions.json` and the release script starts requiring it.
 - **Not in v1**: a settings screen for adding index URLs, recording a maker's key on first use, dependencies
   between packages, firmware images in an index, ThingStudio Web (scoping, "Left open").
-- **Step 2 note**: `catalogue_sign.py` hard-codes the firmware paths; the Extras release needs it to take a file
-  and a keys path, or a thin wrapper.
+- **Signing tool**: `../../tools/catalogue_sign.py` signs any file with `--file` and `--keys` (2026-12-18), as the
+  user guide's *Publishing add-ons* describes for publishers.
