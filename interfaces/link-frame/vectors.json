@@ -1,0 +1,99 @@
+{
+  "secret": "correct horse battery staple, but longer and random in real use",
+  "key": "af3960a62ac3ab1f777fbed74c3f4ef7754f00f5fd95682d4c5febafd4996bda",
+  "accept": [
+    {
+      "name": "a reading",
+      "sender": "garden",
+      "boot": 7,
+      "seq": 42,
+      "msg": {
+        "topic": "bme280",
+        "payload": {
+          "t": 21.5,
+          "h": 48,
+          "ok": true,
+          "note": null,
+          "list": [
+            1,
+            -2,
+            "x"
+          ]
+        }
+      },
+      "frame": "01000667617264656e000000070000002aa265746f70696366626d65323830677061796c6f6164a56174fb403580000000000061681830626f6bf5646e6f7465f6646c6973748301216178cef32bf5a088e435"
+    },
+    {
+      "name": "large counters, one-byte name",
+      "sender": "g",
+      "boot": 4294967295,
+      "seq": 65536,
+      "msg": {
+        "payload": 0
+      },
+      "frame": "01000167ffffffff00010000a1677061796c6f616400a6a456364f5d8f1d"
+    },
+    {
+      "name": "sixteen-byte name, text payload",
+      "sender": "abcdefghijklmnop",
+      "boot": 1,
+      "seq": 0,
+      "msg": {
+        "payload": "hello"
+      },
+      "frame": "0100106162636465666768696a6b6c6d6e6f700000000100000000a1677061796c6f61646568656c6c6fe786cca164fbae15"
+    }
+  ],
+  "refuse": [
+    {
+      "name": "a tag that doesn't match",
+      "reason": "tag",
+      "frame": "01000667617264656e000000070000002aa265746f70696366626d65323830677061796c6f6164a56174fb403580000000000061681830626f6bf5646e6f7465f6646c6973748301216178cef32bf5a088e434"
+    },
+    {
+      "name": "signed with another secret",
+      "reason": "tag",
+      "frame": "01000667617264656e000000070000002aa265746f70696366626d65323830677061796c6f6164a56174fb403580000000000061681830626f6bf5646e6f7465f6646c69737483012161783c41efd1935595cb"
+    },
+    {
+      "name": "version 2",
+      "reason": "version",
+      "frame": "02000667617264656e000000070000002aa265746f70696366626d65323830677061796c6f6164a56174fb403580000000000061681830626f6bf5646e6f7465f6646c69737483012161787d285c39038099bf"
+    },
+    {
+      "name": "the encrypted flag set (reserved in version 1)",
+      "reason": "flags",
+      "frame": "01010667617264656e000000070000002aa265746f70696366626d65323830677061796c6f6164a56174fb403580000000000061681830626f6bf5646e6f7465f6646c69737483012161781dc5ef8152355f04"
+    },
+    {
+      "name": "too short to be a frame",
+      "reason": "length",
+      "frame": "01000667617264656e000000070000002aa26574"
+    },
+    {
+      "name": "a sender name longer than 16 bytes",
+      "reason": "sender",
+      "frame": "0100116162636465666768696a6b6c6d6e6f7071000000070000002aa265746f70696366626d65323830677061796c6f6164a56174fb403580000000000061681830626f6bf5646e6f7465f6646c69737483012161784623a14b0dd28aca"
+    },
+    {
+      "name": "an empty sender name",
+      "reason": "sender",
+      "frame": "010000000000070000002aa265746f70696366626d65323830677061796c6f6164a56174fb403580000000000061681830626f6bf5646e6f7465f6646c6973748301216178c584715e71e45807"
+    },
+    {
+      "name": "bytes left over after the CBOR",
+      "reason": "body",
+      "frame": "01000667617264656e000000070000002aa265746f70696366626d65323830677061796c6f6164a56174fb403580000000000061681830626f6bf5646e6f7465f6646c697374830121617800de3a555d6b308b4c"
+    },
+    {
+      "name": "CBOR cut short",
+      "reason": "body",
+      "frame": "01000667617264656e000000070000002aa265746f70696366626d65323830677061796c6f6164a56174fb403580000000000061681830626f6bf5646e6f7465f6646c69737483012161b7a03a909312c458"
+    },
+    {
+      "name": "CBOR that isn't a map",
+      "reason": "body",
+      "frame": "01000667617264656e000000070000002a820102463867324aee6721"
+    }
+  ]
+}

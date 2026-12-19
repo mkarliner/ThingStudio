@@ -34,7 +34,7 @@ export interface CredentialTypeDescriptor {
   /** "wifi" or "mqtt-broker" -- matches persisted_store.py's own
    * `_CREDENTIAL_TYPES` and the `{type}` path segment in admin_api.py's
    * `/api/credentials/{type}` routes. */
-  type: "wifi" | "mqtt-broker";
+  type: "wifi" | "mqtt-broker" | "link";
   /** Short label for the widget, e.g. "WiFi credential". */
   label: string;
   fields: CredentialFieldDescriptor[];
@@ -72,5 +72,14 @@ export const CREDENTIAL_TYPES: Record<string, CredentialTypeDescriptor> = {
       { name: "password", label: "password", kind: "password", placeholder: "optional" },
     ],
     defaults: { broker: "", port: 1883, username: "", password: "" },
+  },
+  // A radio link's shared secret (2026-12-19): every board on the link has the same one, and signs its frames with
+  // its SHA-256 (interfaces/link-frame/SPEC.md). Long and random: the frames' tags can be checked against guesses.
+  link: {
+    type: "link",
+    label: "link secret",
+    namePlaceholder: "e.g. home-sensors",
+    fields: [{ name: "secret", label: "secret", kind: "password", placeholder: "long and random, the same on every board" }],
+    defaults: { secret: "" },
   },
 };

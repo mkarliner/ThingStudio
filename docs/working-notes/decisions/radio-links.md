@@ -41,3 +41,14 @@ Status: decision, started 2026-12-19. The plan is `radio-links-roadmap-briefing.
 - **2026-12-19, no power pin on the LoRa config.** VEXT on the Heltec V3 is on at reset (GPIO 36 reads low; it is
   active low), and with it driven off the SX1262 still starts and works (`pocs/lora-spike/vextoff.py`). VEXT powers
   the OLED and the 3.3 V header pin only. A board whose radio is switched gets the field when it turns up.
+- **2026-12-19, step 4: the link frame is a spec (Mike).** `interfaces/link-frame/SPEC.md` v1.0 with
+  `vectors.json` from a stdlib-only reference (`make_vectors.py`): version, flags, sender (1-16 bytes), boot, seq,
+  CBOR msg, 8-byte truncated HMAC-SHA256 with key = SHA-256(secret). A frame is one datagram; its length comes from
+  the transport, and the CBOR must end exactly at the tag (Mike asked how the body's length is known). Map key order
+  isn't part of the format: MicroPython's dicts have none, found when the vectors were checked on the unix port.
+  `cbor2` vendored from micropython-lib for the body (the runtime's `cbor.py` has no arrays or null, and extending it
+  would mean a runtime bump on every board).
+- **2026-12-19, the transport is the node's, not the link config's.** Decision 3 said a link's config chooses its
+  transport. Built instead: link out and link in each pick a LoRa radio and a link, because the resource checks reach
+  only one config level down, and a link (a secret, a name, a budget) can then ride a later transport unchanged.
+  The link secret is a saved credential of a new type, `link`.

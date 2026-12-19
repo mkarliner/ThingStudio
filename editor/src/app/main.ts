@@ -502,6 +502,7 @@ async function resolveConfigCredentials(onlyChanged = false): Promise<void> {
   const credentialTypeByConfigType: Record<string, CredentialType> = {
     "thingstudio/config/wifi": "wifi",
     "thingstudio/config/mqtt-broker": "mqtt-broker",
+    "thingstudio/config/link": "link",
   };
   for (const cfg of [...configsStore.value.values()]) {
     const credentialType = credentialTypeByConfigType[cfg.type];

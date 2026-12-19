@@ -16,6 +16,8 @@ import { descriptor as uartInCoreDescriptor, python as uartInCorePython } from "
 import { descriptor as uartOutCoreDescriptor, python as uartOutCorePython } from "./core-packages/uart-out.js";
 import { descriptor as smsInCoreDescriptor, python as smsInCorePython, compileHook as smsInCompileHook } from "./core-packages/sms-in.js";
 import { descriptor as smsOutCoreDescriptor, python as smsOutCorePython, compileHook as smsOutCompileHook } from "./core-packages/sms-out.js";
+import { descriptor as linkInCoreDescriptor, python as linkInCorePython, compileHook as linkInCompileHook } from "./core-packages/link-in.js";
+import { descriptor as linkOutCoreDescriptor, python as linkOutCorePython, compileHook as linkOutCompileHook } from "./core-packages/link-out.js";
 import { descriptor as eswitchCoreDescriptor, python as eswitchCorePython } from "./core-packages/eswitch.js";
 import { descriptor as ebuttonCoreDescriptor, python as ebuttonCorePython } from "./core-packages/ebutton.js";
 import { descriptor as adcCoreDescriptor, python as adcCorePython, compileHook as adcCompileHook } from "./core-packages/adc.js";
@@ -158,6 +160,8 @@ export function buildRegistry(): Map<string, NodeDefinition> {
     // Modem (2026-12-19, modem-shared.ts): SMS through a SIMCom AT modem that owns its UART; ts_modem on the board.
     corePackage(smsInCoreDescriptor, smsInCorePython, smsInCompileHook),
     corePackage(smsOutCoreDescriptor, smsOutCorePython, smsOutCompileHook),
+    corePackage(linkInCoreDescriptor, linkInCorePython, linkInCompileHook),
+    corePackage(linkOutCoreDescriptor, linkOutCorePython, linkOutCompileHook),
     // Home Assistant (2026-11-29, Home Assistant into core): seven packages whose board side is ts_ha, a built-in
     // library now. The hooks build the discovery components and, on ha device, size the discovery message.
     corePackage(haDeviceCoreDescriptor, haDeviceCorePython, haDeviceCompileHook),

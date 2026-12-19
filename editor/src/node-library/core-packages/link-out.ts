@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: Apache-2.0
+// editor/src/node-library/core-packages/link-out.ts
+//
+// link_out (2026-12-19; link-shared.ts, ts_link on the board). Sends each whole msg over the link to the other
+// ThingStudio boards on it, signed with the link's secret (interfaces/link-frame/SPEC.md). Best effort: a lost
+// packet isn't resent. A message over the link's budget or the band's airtime is dropped and reported, never queued.
+
+import type { NodeDescriptor } from "../../compiler/node-descriptor.js";
+import { LINK_CONFIG_FIELD, LINK_HOOK_PY, LINK_RADIO_FIELD, LINK_RESOURCES, LINK_SETUP_PY } from "../link-shared.js";
+
+export const descriptor: NodeDescriptor = {
+  type: "thingstudio/link_out",
+  kind: "sink",
+  paletteId: "link_out",
+  label: "link out",
+  group: "network",
+  priority: 72,
+  color: "#2a6a6a",
+  bgcolor: "#1a3a3a",
+  icon: "≋",
+  width: 84,
+  description:
+    "Sends each message over a LoRa link to the other ThingStudio boards on it, signed with the link's secret. A packet " +
+    "can be lost, and isn't resent.",
+  ports: {
+    inputs: [{ name: "msg", type: "any" }],
+  },
+  resources: LINK_RESOURCES,
+  properties: [LINK_RADIO_FIELD, LINK_CONFIG_FIELD, { name: "nodeId", label: "node id", kind: "nodeId", default: "" }],
+};
+
+export const compileHook = `${LINK_HOOK_PY}
+
+def compile(ctx, properties):
+    props, err = _link_props(ctx, properties)
+    if err:
+        return {'errors': [err]}
+    return {'properties': props}
+`;
+
+export const python = `${LINK_SETUP_PY}
+_node_id = properties['nodeId']
+_lora.attach(_node_id)
+
+
+async def run(msg, properties):
+    try:
+        await _link.send(msg)
+    except (ts_link.LinkError, ts_lora.LoraError) as e:
+        runtime._report_error(_node_id, ValueError('link out: %s' % e))
+`;

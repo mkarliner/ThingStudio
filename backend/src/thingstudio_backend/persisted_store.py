@@ -150,7 +150,9 @@ _NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
 # code and isn't going to start now for two literal strings.
 # "board" (2026-09-24, WiFi transport): credentials/board/<hostname>.json -- { "password": ... }, the
 # password tcp_relay.py answers a board's challenge with. Named by the board's hostname.
-_CREDENTIAL_TYPES = ("wifi", "mqtt-broker", "board")
+# "link" (2026-12-19, radio links): credentials/link/<name>.json -- { "secret": ... }, the shared secret every board on
+# a link signs its frames with (interfaces/link-frame/SPEC.md). Never in a flow file.
+_CREDENTIAL_TYPES = ("wifi", "mqtt-broker", "board", "link")
 
 
 class PersistedStoreError(Exception):

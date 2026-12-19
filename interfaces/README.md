@@ -19,6 +19,7 @@ with permission."**
 | Board / processor descriptor (`~/.thingstudio/{boards,processors}/*.json`) | shipped | [`board-descriptor/SPEC.md`](board-descriptor/SPEC.md) |
 | Home Assistant over MQTT (board ↔ HA discovery) | frozen v1.2, moving into core | [`home-assistant/SPEC.md`](home-assistant/SPEC.md) |
 | Package index (add-on index, signature and zip; ThingStudio App installs from it) | **approved 2026-12-18, not implemented** | [`package-index/SPEC.md`](package-index/SPEC.md) |
+| Link frame (board ↔ board over a datagram transport: LoRa first) | **v1, approved 2026-12-19** | [`link-frame/SPEC.md`](link-frame/SPEC.md) |
 
 [`versions.json`](versions.json) gives each spec's version as major.minor; an add-on's `requires` is checked against
 it (`package-index/SPEC.md` §4.2). Change a spec, bump its line in the same change.
@@ -35,7 +36,8 @@ it (`package-index/SPEC.md` §4.2). Change a spec, bump its line in the same cha
    `editor/test/{compile-context,compile-hook,compile-hooks,compile-hooked-package}.test.ts`. Library format
    and bundles: `backend/test/test_user_libraries.py`, `editor/test/custom-node-loader.test.ts`. Home Assistant:
    `device-runtime/test/test_ts_ha.py`, and the nodes' compile hooks in `editor/test/node-ha.test.ts`. Package
-   index: `editor/test/package-index-schema.test.ts` (schemas; the installer's behavioural test comes with it).
+   index: `editor/test/package-index-schema.test.ts` (schemas; the installer's behavioural test comes with it). Link frame:
+   `device-runtime/test/test_ts_link.py` against `link-frame/vectors.json`.
 3. **Do not change the interface** (an id, field, framing rule, descriptor shape, or API signature — adding or
    removing one) **without Mike's explicit permission in the session.** Adding conformance vectors and fixing an
    implementation that has drifted is allowed; moving the contract under boards and saved flows already in the

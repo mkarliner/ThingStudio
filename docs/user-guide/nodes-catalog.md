@@ -1022,6 +1022,39 @@ Properties explained: [http response](nodes/http-response.md)
 - Outputs: none
 - Properties: none
 
+### link in
+
+Sends on each message another ThingStudio board sent over a LoRa link, signed and not a replay, with msg.from, msg.rssi and msg.snr.
+
+Type: `link_in`. Kind: source. Palette group: network.
+
+Properties explained: [link in](nodes/link-in.md)
+
+- Inputs: none
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `loraConfigId` | LoRa radio | string | `""` | the LoRa radio: chip, SPI bus and pins, band and settings; both ends' settings must match; the id of a `thingstudio/config/lora` config |
+| `linkConfigId` | link | string | `""` | the link: this board's name, the shared secret (a saved credential) and the message budget; the id of a `thingstudio/config/link` config |
+| `onlyFrom` | only from | string | `""` | board names to accept, comma-separated; blank accepts every board on the link |
+
+### link out
+
+Sends each whole message over a LoRa link to the other ThingStudio boards on it, signed with the link's secret.
+
+Type: `link_out`. Kind: sink. Palette group: network.
+
+Properties explained: [link out](nodes/link-out.md)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `loraConfigId` | LoRa radio | string | `""` | the LoRa radio: chip, SPI bus and pins, band and settings; both ends' settings must match; the id of a `thingstudio/config/lora` config |
+| `linkConfigId` | link | string | `""` | the link: this board's name, the shared secret (a saved credential) and the message budget; the id of a `thingstudio/config/link` config |
+
 ### mqtt publish
 
 Publishes each message's payload to an MQTT topic.
@@ -1228,6 +1261,16 @@ Type: `thingstudio/config/i2c-bus`.
 - `freq`, number: 100000 suits most sensors; 400000 for displays that can take it.
 
 Defaults: `{"bus":0,"scl":null,"sda":null,"freq":100000}`
+
+### Link
+
+Type: `thingstudio/config/link`.
+
+- `name`, text: How the other boards on the link see this one, in msg.from. Up to 16 characters, no spaces.
+- `credentialName`, credential
+- `perMinute`, number: A message over this is dropped and reported. 0: no limit (the band's airtime still applies).
+
+Defaults: `{"name":"","credentialName":"","perMinute":10}`
 
 ### LoRa radio
 

@@ -95,7 +95,7 @@ export interface ConfigFieldDescriptor {
   options?: { value: string; label: string }[];
   /** Only meaningful when `kind` is "credential" -- which credential-store
    * namespace this field resolves against (credential-types.ts). */
-  credentialType?: "wifi" | "mqtt-broker";
+  credentialType?: "wifi" | "mqtt-broker" | "link";
   /** Short plain-text note rendered under the field, any kind -- added for
    * "boolean" (`allowReprovisioning` below) specifically because a checkbox's
    * label alone can't carry the security caveat Mike asked for (a loud
@@ -334,6 +334,19 @@ export const CONFIG_TYPES: Record<string, ConfigTypeDescriptor> = {
       powerDbm: 14,
     },
     summarize: (p) => `${String(p.chip ?? "sx1262").toUpperCase()}, ${Number(p.freqKhz ?? 0) / 1000} MHz, SF${String(p.sf ?? "9")}`,
+  },
+  // Link (2026-12-19, radio links; node-library/link-shared.ts, ts_link on the board): this board's name on the link,
+  // the link's secret (a saved "link" credential, so never in the flow file) and its message budget.
+  "thingstudio/config/link": {
+    type: "thingstudio/config/link",
+    label: "Link",
+    fields: [
+      { name: "name", label: "this board's name", kind: "text", help: "How the other boards on the link see this one, in msg.from. Up to 16 characters, no spaces." },
+      { name: "credentialName", label: "secret", kind: "credential", credentialType: "link" },
+      { name: "perMinute", label: "at most messages a minute", kind: "number", help: "A message over this is dropped and reported. 0: no limit (the band's airtime still applies)." },
+    ],
+    defaults: { name: "", credentialName: "", perMinute: 10 },
+    summarize: (p) => (p.name ? `${String(p.name)}${p.credentialName ? ` on ${String(p.credentialName)}` : ""}` : ""),
   },
   // BLE (2026-11-03, BLE phase 2): the board's Bluetooth name, one per flow (a board has one radio). Optional: without
   // one the board is called "thingstudio". Read by the ble_* packages' hooks (core-packages/ble-shared.ts).

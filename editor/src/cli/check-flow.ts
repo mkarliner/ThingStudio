@@ -15,7 +15,7 @@
 // Every problem found is reported, not just the first: steps 1-3 collect, step 4 stops at the compiler's first error
 // (compile.ts throws one CompileError).
 //
-// Not done here: credentials (WiFi and MQTT configs carry a credential name; the secrets live in the backend, so
+// Not done here: credentials (WiFi, MQTT and link configs carry a credential name; the secrets live in the backend, so
 // stand-in values are used and a note says so), reading custom node packages from disk, and the mpy-cross syntax
 // check (the command line does both: the files and the WASM module are outside a pure function). Packages it read
 // come in through `customNodes` and are built exactly as the editor builds them (2026-11-03: a user writing a custom
@@ -188,6 +188,11 @@ function standIn(config: GraphConfigNode, notes: Set<string>): GraphConfigNode {
       p.broker = "stand-in.invalid";
       p.port = p.port ?? 1883;
       notes.add("MQTT broker credentials were not resolved (they live in the backend): stand-in values were used, so the compile does not check them.");
+    }
+  } else if (config.type === "thingstudio/config/link") {
+    if (p.secret === undefined && p.credentialName) {
+      p.secret = "stand-in-secret";
+      notes.add("Link secrets were not resolved (they live in the backend): a stand-in was used, so the compile does not check them.");
     }
   }
   return { ...config, properties: p };

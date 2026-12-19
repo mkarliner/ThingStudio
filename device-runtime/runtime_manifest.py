@@ -82,6 +82,12 @@ DEPENDENCIES: list[dict] = [
     # Thingstudio's LoRa radio (2026-12-19, Heltec V3 first): one radio per CS pin, owning it; a datagram transport
     # with the band's airtime guard (decisions/radio-links.md). The link layer will sit on it.
     {"name": "ts_lora", "files": [("thingstudio_lora/ts_lora.py", "ts_lora.py")], "requires": ["lora"]},
+    # micropython-lib's cbor2 (2026-12-19, vendor/cbor2/README.md, MIT): the body of a link frame. Only ts_link uses it.
+    {"name": "cbor2", "files": [("cbor2/__init__.py", "cbor2/__init__.py"), ("cbor2/_decoder.py", "cbor2/_decoder.py"),
+                                ("cbor2/_encoder.py", "cbor2/_encoder.py")], "requires": []},
+    # Thingstudio's link layer (2026-12-19, interfaces/link-frame/SPEC.md): a whole msg between ThingStudio boards over
+    # a datagram transport, signed, with replay protection and a message budget. LoRa (ts_lora) first.
+    {"name": "ts_link", "files": [("thingstudio_link/ts_link.py", "ts_link.py")], "requires": ["cbor2"]},
     # Thingstudio's shared HTTP server (2026-10-20): one server per port for the http_in package, with per-node
     # queues and the compile-time route table.
     {"name": "ts_http_server", "files": [("thingstudio_http/ts_http_server.py", "ts_http_server.py")], "requires": []},

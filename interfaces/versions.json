@@ -7,6 +7,7 @@
     "library-format": "1.0",
     "board-descriptor": "1.1",
     "runtime-api": "1.0",
-    "flow-file": "1.0"
+    "flow-file": "1.0",
+    "link-frame": "1.0"
   }
 }

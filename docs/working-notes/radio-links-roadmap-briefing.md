@@ -119,7 +119,8 @@ Steps, in order:
    no package uses it until step 4): the chip, its SPI bus and pins (CS, BUSY, DIO1, reset), band (EU868
    licence-free first), frequency, spreading factor, bandwidth, power. It owns the radio (the modem pattern); the SPI
    bus stays shareable. Board side: `ts_lora`, a flow dependency over the vendored driver.
-4. **Link layer**: `link out` / `link in` on the datagram service, the frame (CBOR, sender id, counter, signature),
+4. **Link layer** (built 2026-12-19, not yet on the boards: `interfaces/link-frame/`, `ts_link`, link out, link in,
+   `test-flows/lora-link-*.flow.json`): `link out` / `link in` on the datagram service, the frame (CBOR, sender id, counter, signature),
    keys from the credential store (not the flow file), the sending budget with EU868 duty cycle; LoRa declares its
    services and properties per the model. Board side: `ts_link`. Tests on the unix port
    with a fake radio, as `test_ts_modem.py` does.

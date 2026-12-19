@@ -1,0 +1,29 @@
+# link in
+
+Sends a message for each one another ThingStudio board sends over the LoRa link.
+
+## Properties
+
+- **LoRa radio** — the board's radio. Required. See [LoRa radio](lora.md).
+- **link** — the link. Required. See [Link](link.md).
+- **only from** — names of the boards to accept, separated by commas. Blank accepts every board on the link.
+
+## Wiring
+
+**Output** — the message as the other board's [link out](link-out.md) sent it, with three keys added: `from`, the
+sending board's name; `rssi`, the signal strength in dBm; and `snr`, the signal-to-noise ratio in dB.
+
+## Behavior
+
+A message is sent on only if it's signed with the link's secret and is newer than the last one from that board.
+Packets from boards without the secret, damaged packets and replays of old ones are dropped. Several link in nodes
+on one link each get every message.
+
+RSSI and SNR show how good the link is. Around -120 dBm, or an SNR below about -10 dB at SF9, the link is near its
+limit.
+
+## Errors
+
+- **No radio or link, settings outside the band, no secret.** Deploy stops and says which.
+- **Messages arriving faster than the flow takes them.** After 16 waiting, the oldest is dropped, and the status
+  says so.

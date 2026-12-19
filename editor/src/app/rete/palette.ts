@@ -135,6 +135,8 @@ export type NodeKind =
   | "uart_out"
   | "sms_in"
   | "sms_out"
+  | "link_in"
+  | "link_out"
   | "ble_uart_out"
   | "ble_read"
   | "ble_write"

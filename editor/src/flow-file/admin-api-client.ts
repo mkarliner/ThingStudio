@@ -250,7 +250,7 @@ export async function deleteCustomNode(wsUrl: string, name: string): Promise<voi
 
 /** "board" (2026-09-24, WiFi transport): {password}, named by the board's hostname -- what the
  * backend answers a board's WiFi challenge with. */
-export type CredentialType = "wifi" | "mqtt-broker" | "board";
+export type CredentialType = "wifi" | "mqtt-broker" | "board" | "link";
 
 export async function listCredentials(wsUrl: string, type: CredentialType): Promise<string[]> {
   const res = await request(wsUrl, `/api/credentials/${type}`);

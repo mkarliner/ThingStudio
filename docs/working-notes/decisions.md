@@ -382,5 +382,7 @@ dismissable popup, a few short lines, not only a console line (2026-12-08). 2 en
 One datagram transport interface with declared properties; session stays the flow's IP network; transports whose
 peers aren't ThingStudio boards keep their own nodes; kept until it stops working (2026-12-19). Frames: version,
 flags, sender, (boot, sequence) counter, truncated HMAC; authentication always, no encryption on amateur bands or
-in phase 1; one sending budget per link, drop and count when over (2026-12-19). 7 entries:
+in phase 1; one sending budget per link, drop and count when over (2026-12-19). The frame is
+`interfaces/link-frame/` with vectors; the radio is chosen on the node, not the link config; no power pin on the
+LoRa config (2026-12-19). 11 entries:
 `docs/working-notes/decisions/radio-links.md`.
