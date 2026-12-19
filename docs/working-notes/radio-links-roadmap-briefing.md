@@ -3,6 +3,8 @@
 2026-12-19. Turns `radio-links-and-networks-scoping.md` (the background: options, what exists, open questions) into
 something doable now and a longer-term order.
 
+**Where it stands:** `radio-links-phase-1-briefing.md` (steps 1-4 built and working on the boards).
+
 **Update, same day:** the seven decisions are confirmed and recorded, amended, in `decisions/radio-links.md`
 (the service model became one datagram transport interface; its spec is `interfaces/link-transport/`). That file
 wins where it and this note differ. The T-Call work it builds on: `tcall-uart-modem-sms-briefing.md`.
@@ -119,7 +121,7 @@ Steps, in order:
    no package uses it until step 4): the chip, its SPI bus and pins (CS, BUSY, DIO1, reset), band (EU868
    licence-free first), frequency, spreading factor, bandwidth, power. It owns the radio (the modem pattern); the SPI
    bus stays shareable. Board side: `ts_lora`, a flow dependency over the vendored driver.
-4. **Link layer** (built 2026-12-19, not yet on the boards: `interfaces/link-frame/`, `ts_link`, link out, link in,
+4. **Link layer** (built 2026-12-19, and working between Mike's two Heltec V3s the same evening: `interfaces/link-frame/`, `ts_link`, link out, link in,
    `test-flows/lora-link-*.flow.json`): `link out` / `link in` on the datagram service, the frame (CBOR, sender id, counter, signature),
    keys from the credential store (not the flow file), the sending budget with EU868 duty cycle; LoRa declares its
    services and properties per the model. Board side: `ts_link`. Tests on the unix port
