@@ -11,10 +11,11 @@
     "MODEM_RST": 5,
     "MODEM_POWER_ON": 23,
     "I2C_SDA": 21,
-    "I2C_SCL": 22
+    "I2C_SCL": 22,
+    "LED": 13
   },
   "reserved": {
     "16-17": "Wired to the PSRAM on the WROVER-B module. Using them crashes a board running PSRAM firmware."
   },
-  "notes": "ESP32-WROVER-B (4 MB flash, PSRAM) with a SIM800L 2G modem, a nano SIM slot and an IP5306 battery charger. Pick it by hand: MicroPython reports a generic ESP32 with SPIRAM. USB through a CP2104. The modem is on UART 1 or 2: the board's TX 27 goes to the modem's RX, and RX 26 to its TX. RTS and CTS aren't wired, so there is no flow control: run the UART at 115200 with a large receive buffer. MODEM_POWER_ON (23) switches the modem's power, and the red LED shows it (on while 23 is high), MODEM_RST (5) is its reset (keep it high) and MODEM_PWRKEY (4) its power key. GPIO 5 is also a strapping pin. The IP5306 sits on I2C 21/22 at address 0x75; on battery it turns the board off after a while unless told to stay on, and the board needs a press of reset to start from battery. The SIM800L draws up to 2 A in bursts while it transmits: on a weak USB port or a hub that offers 500 mA, it resets the board. Pins from LILYGO's code for the IP5306 board (2019-06-10); boards with an AXP192 instead use different power pins."
+  "notes": "ESP32-WROVER-B (4 MB flash, PSRAM) with a SIM800L 2G modem, a nano SIM slot and an IP5306 battery charger. Pick it by hand: MicroPython reports a generic ESP32 with SPIRAM. USB through a CP2104. The modem is on UART 1 or 2: the board's TX 27 goes to the modem's RX, and RX 26 to its TX. RTS and CTS aren't wired, so there is no flow control: run the UART at 115200 with a large receive buffer. MODEM_POWER_ON (23) switches the modem's power, and the red LED shows it (on while 23 is high). The blue LED is on GPIO 13 (LED). MODEM_RST (5) is its reset (keep it high) and MODEM_PWRKEY (4) its power key. GPIO 5 is also a strapping pin. The IP5306 sits on I2C 21/22 at address 0x75; on battery it turns the board off after a while unless told to stay on, and the board needs a press of reset to start from battery. The SIM800L draws up to 2 A in bursts while it transmits: on a weak USB port or a hub that offers 500 mA, it resets the board. Pins from LILYGO's code for the IP5306 board (2019-06-10); boards with an AXP192 instead use different power pins."
 }

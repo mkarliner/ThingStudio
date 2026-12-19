@@ -13,9 +13,9 @@
 #
 # What it does, in order (_run):
 #   1. switches the modem on: power pin high, reset high, power key held low (the T-Call's sequence);
-#   2. waits for it to answer AT (a few seconds after power-up), and turns echo off, numbered errors on, SMS text
-#      mode on, and new-SMS notices on;
-#   3. checks the SIM, then waits to be registered on a network;
+#   2. waits for it to answer AT (a few seconds after power-up), and turns echo off and worded errors on;
+#   3. checks the SIM, then turns SMS text mode and new-SMS notices on. A SIM800L refuses both for some seconds
+#      after power-up (found on the T-Call, 2026-12-19), so each is retried; then it waits to be registered;
 #   4. reads any texts that arrived while it was off, then stays up: it watches registration, and if the modem stops
 #      answering it power-cycles it and starts again.
 #
@@ -115,6 +115,17 @@ class _Engine:
         self.prompt = asyncio.Event()
 
     async def read_loop(self):
+        """Reads the UART for as long as the flow runs. A failing read is reported and retried, never the end."""
+        while True:
+            try:
+                await self._read()
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:  # noqa: BLE001 -- the reader must outlive a bad read
+                print("ts_modem: reading the UART failed: %r. Retrying in 1 s" % (e,))
+                await asyncio.sleep_ms(1000)
+
+    async def _read(self):
         buf = b""
         while True:
             data = await self.io.read()
@@ -133,6 +144,11 @@ class _Engine:
 
     def _line(self, line):
         if not line:
+            return
+        try:
+            line.decode()
+        except UnicodeError:
+            # Not text: a modem sends noise while it powers up (and at the wrong baud rate). Drop it.
             return
         if line.startswith(b"+CMTI:") or (self.lines is None and line.startswith(_URC)):
             self.on_urc(line)
@@ -289,7 +305,9 @@ class Modem:
                 index = self.pending.pop(0)
                 try:
                     await self._read_one(index)
-                except (ModemError, asyncio.TimeoutError) as e:
+                except asyncio.CancelledError:
+                    raise
+                except Exception as e:  # noqa: BLE001 -- one unreadable text must not stop the next
                     print("ts_modem: couldn't read text %d: %r" % (index, e))
 
     async def _read_stored(self):
@@ -329,9 +347,22 @@ class Modem:
                 waited += 500
         return False
 
+    async def _retry(self, cmd, total_ms, timeout_ms=5000):
+        """Sends `cmd` until the modem accepts it or `total_ms` has passed, then raises its last error. Right after
+        power-up a SIM800L refuses SIM and SMS commands for some seconds (SIM busy, operation not allowed)."""
+        waited = 0
+        while True:
+            try:
+                return await self.at.command(cmd, timeout_ms=timeout_ms)
+            except ModemError:
+                if waited >= total_ms:
+                    raise
+            await asyncio.sleep_ms(1000)
+            waited += 1000
+
     async def _sim(self):
         try:
-            lines = await self.at.command("AT+CPIN?", timeout_ms=5000)
+            lines = await self._retry("AT+CPIN?", 10000)
         except ModemError as e:
             text = str(e).lower()
             if "not inserted" in text:
@@ -374,9 +405,17 @@ class Modem:
         if not await self._answers():
             raise ModemError("no reply from the %s after %d s. Check its power and that TX and RX aren't swapped"
                              % (self.where, self.chip["boot_ms"] // 1000))
-        for cmd in ("ATE0", "AT+CMEE=2", "AT+CMGF=1", 'AT+CSCS="GSM"', "AT+CNMI=2,1,0,0,0"):
+        for cmd in ("ATE0", "AT+CMEE=2"):
             await self.at.command(cmd)
         await self._sim()
+        # SMS commands only once the modem's SMS side has started ("SMS Ready", a few seconds after the SIM).
+        try:
+            await self._retry("AT+CMGF=1", 20000)
+        except ModemError as e:
+            raise ModemError("the %s won't accept text messages yet (%s). Is the SIM active?"
+                             % (self.where, str(e).split("ERROR: ", 1)[-1]))
+        for cmd in ('AT+CSCS="GSM"', "AT+CNMI=2,1,0,0,0"):
+            await self.at.command(cmd)
         self._set_status("connecting", "searching for a network")
         waited = 0
         while True:
@@ -418,10 +457,21 @@ class Modem:
                     else:
                         self.ready.clear()
                         self._set_status("connecting", "lost the network, searching")
+            except asyncio.CancelledError:
+                raise  # a redeploy stopping the modem is not a fault
             except (ModemError, asyncio.TimeoutError) as e:
                 self.ready.clear()
                 text = str(e) or "the %s stopped answering" % self.where
-                self._set_status("error", "%s. Trying again in %d s" % (text, backoff // 1000))
+                end = " " if text[-1:] in ".?!" else ". "
+                self._set_status("error", "%s%sTrying again in %d s" % (text, end, backoff // 1000))
+                await asyncio.sleep_ms(backoff)
+                backoff = min(backoff * 2, 300000)
+                await self._power_cycle()
+            except Exception as e:  # noqa: BLE001 -- anything else must not end the modem: report it and start again
+                self.ready.clear()
+                print("ts_modem: %s stopped: %r" % (self.where, e))
+                self._set_status("error", "the %s stopped: %s %s. Trying again in %d s"
+                                 % (self.where, type(e).__name__, e, backoff // 1000))
                 await asyncio.sleep_ms(backoff)
                 backoff = min(backoff * 2, 300000)
                 await self._power_cycle()
