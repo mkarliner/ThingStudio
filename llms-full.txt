@@ -2445,7 +2445,7 @@ In the properties panel, a pin field shows the board's name for that pin, such a
 | LuatOS ESP32C3-CORE | ESP32-C3 | Pick by hand. LEDs on GPIO 12 and 13, button on GPIO 9. |
 | Kitchen sink (LuatOS ESP32C3-CORE) | ESP32-C3 | Pick by hand. The LuatOS board with a potentiometer (`POT`, GPIO 0), a button (`BUTTON`, GPIO 3) and a NeoPixel (`PIXEL`, GPIO 6) wired on. See [Kitchen-sink board](https://docs.thingstudio.net/kitchen-sink-board/). |
 | ESP32-C5-340X (ESP32-C5-KITC-A) | ESP32-C5 | Pick by hand. RGB LED (WS2812) on GPIO 27, button on GPIO 28. Left USB-C is a CH340E on GPIO 11/12, right is native USB on 13/14. If flashing doesn't start: hold BOOT, press RESET, release BOOT. If RESET doesn't restart it, unplug and replug. |
-| LILYGO T-Call (SIM800L, IP5306) | ESP32 | Pick by hand. SIM800L 2G modem on TX 27 and RX 26 (no RTS or CTS), power on 23, reset on 5, power key on 4. IP5306 battery chip on I2C 21/22. GPIO 16 and 17 go to the PSRAM. The modem draws up to 2 A while it transmits, so use a good USB port or the battery. |
+| LILYGO T-Call (SIM800L, IP5306) | ESP32 | Pick by hand. SIM800L 2G modem on TX 27 and RX 26 (no RTS or CTS), power on 23, reset on 5, power key on 4. IP5306 battery chip on I2C 21/22. Blue LED on 13; the red LED is the modem's power. GPIO 16 and 17 go to the PSRAM. The modem draws up to 2 A while it transmits, so use a good USB port or the battery. |
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Pick by hand. Display, touch, SD, RGB LED and speaker pins are labelled. |
 | LILYGO TTGO T-Display (v1.1) | ESP32 | Pick by hand. 135x240 ST7789 on SPI bus 2: set the display's colors inverted, color order RGB, and the SPI clock to 27 MHz or less. Buttons on 35 (`BUTTON_1`) and 0 (`BUTTON_2`, also BOOT), low when pressed. Battery voltage on 34 at half scale, only while `BATTERY_EN` (14) is high. No PSRAM: use the [custom firmware for classic ESP32](https://docs.thingstudio.net/custom-firmware/) for GUI flows. |
 | Freenove ESP32-S3 Display 4.0" (FNK0104S, ST7796) | ESP32-S3 | Pick by hand. Display and touch pins are labelled. 320x480, SPI bus 1. Rotation 1 is portrait. For landscape, set the display's `orientation` to 90 (or 270 for the other way up) and keep the screen and display at 320x480. Display and touch (FT6336U) work. |
@@ -4273,8 +4273,9 @@ Once connected, it checks the network every 30 s. If the modem stops answering, 
 
 The SIM needs its PIN turned off: put it in a phone to do that.
 
-2G networks are closing. In the UK, EE starts closing its network in 2029 and Vodafone in 2030, all networks close
-2G by 2033, and Three has none. A SIM800L needs a SIM on a network that still has 2G.
+2G networks are closing. In the UK, EE starts closing its 2G network in May 2029, O2 in summer 2029 (which also
+covers giffgaff, Tesco Mobile and Sky Mobile) and Vodafone in 2030. All networks close 2G by 2033, and Three has
+none. A SIM800L needs a SIM on a network that still has 2G.
 
 ## Power
 

@@ -31,8 +31,9 @@ Once connected, it checks the network every 30 s. If the modem stops answering, 
 
 The SIM needs its PIN turned off: put it in a phone to do that.
 
-2G networks are closing. In the UK, EE starts closing its network in 2029 and Vodafone in 2030, all networks close
-2G by 2033, and Three has none. A SIM800L needs a SIM on a network that still has 2G.
+2G networks are closing. In the UK, EE starts closing its 2G network in May 2029, O2 in summer 2029 (which also
+covers giffgaff, Tesco Mobile and Sky Mobile) and Vodafone in 2030. All networks close 2G by 2033, and Three has
+none. A SIM800L needs a SIM on a network that still has 2G.
 
 ## Power
 
