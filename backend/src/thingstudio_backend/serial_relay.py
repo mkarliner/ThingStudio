@@ -30,6 +30,11 @@ from dataclasses import dataclass
 import serial
 import serial.tools.list_ports
 
+try:
+    import termios
+except ImportError:  # Windows has no termios
+    termios = None
+
 from .raw_repl import read_available
 
 # Read timeout for the blocking pyserial read wrapped in asyncio.to_thread --
@@ -48,6 +53,15 @@ _READ_CHUNK_SIZE = 4096
 # indefinitely on write(). Per CLAUDE.md's fault-handling priority -- bound
 # every I/O call -- matching the same treatment already given to reads.
 _WRITE_TIMEOUT_SECONDS = 5.0
+
+
+# What a failing serial port can raise. pyserial lets termios.error out of the port setup on macOS and Linux
+# (serialposix's tcsetattr: "(22, 'Invalid argument')" when the driver refuses a setting), and termios.error is not
+# an OSError, so without it here an open failure escaped as a raw traceback and the editor got no status at all
+# (2026-12-18, LILYGO T-Call on macOS).
+PORT_ERRORS: tuple[type[BaseException], ...] = (serial.SerialException, OSError) + (
+    (termios.error,) if termios is not None else ()
+)
 
 
 class SerialRelayError(Exception):
@@ -130,7 +144,7 @@ class SerialConnection:
 
         try:
             self._serial = await asyncio.to_thread(_open)
-        except (serial.SerialException, OSError) as exc:
+        except PORT_ERRORS as exc:
             raise SerialRelayError(self.port, "open", exc) from exc
 
     async def write(self, data: bytes) -> None:
@@ -138,7 +152,7 @@ class SerialConnection:
             raise SerialRelayError(self.port, "write", RuntimeError("port not open"))
         try:
             await asyncio.to_thread(self._serial.write, data)
-        except (serial.SerialException, OSError) as exc:
+        except PORT_ERRORS as exc:
             raise SerialRelayError(self.port, "write", exc) from exc
 
     async def read_loop(self) -> AsyncIterator[bytes]:
@@ -156,7 +170,7 @@ class SerialConnection:
                 # bytes or the poll timeout, delaying every relayed frame by up to 0.5s. See
                 # raw_repl.read_available()'s docstring (2026-09-23).
                 chunk = await asyncio.to_thread(read_available, self._serial, _READ_CHUNK_SIZE)
-            except (serial.SerialException, OSError) as exc:
+            except PORT_ERRORS as exc:
                 if self._stop_requested:
                     # close() ran while this read was in flight -- the port going away is the
                     # expected result of that, not a failure. Seen on real hardware as a spurious
@@ -178,7 +192,7 @@ class SerialConnection:
         if self._serial is not None:
             try:
                 await asyncio.to_thread(self._serial.close)
-            except (serial.SerialException, OSError) as exc:
+            except PORT_ERRORS as exc:
                 raise SerialRelayError(self.port, "close", exc) from exc
             finally:
                 self._serial = None

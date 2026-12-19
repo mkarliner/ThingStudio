@@ -107,6 +107,21 @@ async def test_open_wraps_serial_exception(monkeypatch) -> None:
 
 
 @pytest.mark.asyncio
+@pytest.mark.skipif(serial_relay.termios is None, reason="no termios on Windows")
+async def test_open_wraps_termios_error(monkeypatch) -> None:
+    # pyserial lets termios.error (not an OSError) out of the port setup; it used to escape as a raw traceback.
+    def _raise(*args, **kwargs):
+        raise serial_relay.termios.error(22, "Invalid argument")
+
+    monkeypatch.setattr(serial_relay.serial, "Serial", _raise)
+    conn = SerialConnection("/dev/cu.fake")
+    with pytest.raises(SerialRelayError) as exc_info:
+        await conn.open()
+    assert "serial open failed on /dev/cu.fake" in str(exc_info.value)
+    assert "Invalid argument" in str(exc_info.value)
+
+
+@pytest.mark.asyncio
 async def test_write_success_reaches_fake_serial(monkeypatch) -> None:
     conn, fake = await _open_fake(monkeypatch)
     await conn.write(b"hello")

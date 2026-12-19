@@ -78,7 +78,7 @@ from .line_framing import LineDecoder, encode_f64_line
 from .raw_repl import ENTER_STEP, RawReplError, classify_reply
 from .board_recovery import CATCH_STEP
 from .runtime_installer import RuntimeInstaller
-from .serial_relay import SerialConnection, SerialRelayError, list_ports
+from .serial_relay import PORT_ERRORS, SerialConnection, SerialRelayError, list_ports
 from .usb_connections import Signals, apply_signals, signals_after_open
 from .tcp_relay import DEFAULT_PORT as DEFAULT_TCP_PORT
 from .tcp_relay import DiscoveryResult, PasswordLookup, TcpConnection, TcpRelayError, scan
@@ -392,7 +392,7 @@ class ConnectionSession:
 
         try:
             await asyncio.to_thread(_run_install)
-        except serial.SerialException as exc:
+        except PORT_ERRORS as exc:
             # Only the open can land here -- every read/write during the install is wrapped into a
             # RawReplError naming its step (raw_repl._write()/_ByteReader). Before 2026-09-23 a
             # mid-install read failure also landed here and was mislabelled "open failed".
