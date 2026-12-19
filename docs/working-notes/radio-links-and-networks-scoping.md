@@ -1,6 +1,7 @@
 # Radio links and networks: how cellular, LoRa and the "comms bus" fit together
 
-Status: kickoff, 2026-12-19. Written to start a design session, not a decision. Mike asked for a session on "the
+Status: kickoff, 2026-12-19, now background: the plan is `radio-links-roadmap-briefing.md`, built on a service model
+(datagram, session, store-and-forward) rather than this doc's networks/links split. Written to start a design session, not a decision. Mike asked for a session on "the
 relationship between this work [the SIM800L modem] and support for the LoRa boards" before the cellular work goes
 further. Nothing here is built except what "Already built" says.
 
@@ -111,6 +112,15 @@ amateur options, **AX.25 and APRS** are the interesting ones.
 - **PSKReporter MQTT: a quick win with existing nodes.** mqtt subscribe on the spots feed, a function node filtering by
   callsign or band, into a display or sms out ("G8LKD heard in Brazil on 20 m"). Check whether the broker needs TLS,
   and whether ThingStudio's mqtt nodes can do it.
+
+- **Beacons (WSPR, FT8, FT4)**: a third kind, neither network nor link: a transmitter as an instrument.
+  `kholia/Easy-Digital-Beacons-v1` (ESP8266 / Pico / Arduino; an Si5351A clock chip as the RF source, NTP plus a
+  DS3231 RTC for timing, optional GPS; licence "Other", read before reusing anything; last pushed 2023-10). For
+  ThingStudio: the Si5351A is an I2C chip on the existing bus (a `si5351` node); timing from the `ntp` node plus an RTC
+  or GPS; the fixed message (callsign, locator, power) encoded to symbols **at compile time** by a hook, so the board
+  only plays tones on time. WSPR's symbols (~0.68 s) suit asyncio; FT8's (~0.16 s) may want a hardware timer, or a
+  first native piece. The loop closes nicely: a beacon heard by FT8 stations shows up in PSKReporter's MQTT feed, and
+  so in Spotty or on a ThingStudio display.
 
 Questions it adds: does APRS sit in the link layer (a message link with callsigns as addresses), and is "a radio that
 needs a licence" something the editor should know about (callsign in the config, encryption refused on those bands)?

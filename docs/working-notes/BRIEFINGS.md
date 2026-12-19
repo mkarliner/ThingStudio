@@ -8,6 +8,9 @@ To pick the next piece of work, start from `BACKLOG.md` (one row per scoped init
 
 ## Live — active handoffs and open threads
 
+- `radio-links-roadmap-briefing.md` — 2026-12-19 — the plan for radio links and networks: a service model (datagram,
+  session, store-and-forward) as the foundation, seven decisions to confirm, phases 0-6 (SMS close-out, LoRa home
+  lab, cellular, mesh bridges, amateur, beacon, TTN), phase 1 in detail. Background: `radio-links-and-networks-scoping.md`.
 - `tcall-uart-modem-sms-briefing.md` — 2026-12-19 — LILYGO T-Call bring-up: UART as a keyed singleton (board-descriptor
   1.1), the T-Call board, the SIMCom modem config with sms in/out (`ts_modem`), hardware results, what worked in the
   VM. SMS send/receive waits for a SIM; GPRS waits for `radio-links-and-networks-scoping.md`.
