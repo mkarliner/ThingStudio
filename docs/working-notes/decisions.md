@@ -376,3 +376,9 @@ Flashing, bootloader entry/exit, install and deploy decide by connection kind fr
 by board name; one automatic attempt, then one generic human step, then stop (2026-12-08). A failure there is a
 dismissable popup, a few short lines, not only a console line (2026-12-08). 2 entries:
 `docs/working-notes/decisions/first-ten-minutes-boards.md`.
+
+## Radio links and networks
+
+One datagram transport interface with declared properties; session stays the flow's IP network; transports whose
+peers aren't ThingStudio boards keep their own nodes; kept until it stops working (2026-12-19). 1 entry:
+`docs/working-notes/decisions/radio-links.md`.

@@ -145,6 +145,12 @@ folders, board files, catalogue entries), tests iterate over it rather than nami
 entry that is missing a part fails the build. Mike, 2026-11-04, after the classic-ESP32 image was built as the
 only image although its decision said the technique would apply to other boards: `decisions/custom-firmware.md`.
 
+## Architecture is discovered as much as designed
+
+Make alike things work alike, but don't force a square peg into a round hole. A general shape is a working
+hypothesis: abstract on the second real case, and change it when it stops fitting. Interfaces two parties must
+agree on still become specs once found. Mike, 2026-12-19: `decisions/radio-links.md`.
+
 ## Node format parity: built-in and custom nodes are one thing
 
 The end state is the Node-RED model — a node is one package (descriptor + device-side Python behavior), core nodes
