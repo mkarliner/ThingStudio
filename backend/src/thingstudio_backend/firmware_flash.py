@@ -193,6 +193,9 @@ class Build:
     # address is -- Thingstudio's own classic-ESP32 image is one of those.
     address: int | None
     versions: tuple[BuildVersion, ...]
+    # The embedded PSRAM, in MB, the build is made for (the octal-PSRAM ESP32-S3 build: 8); None for any. The
+    # dialogs default to a build the detected chip fits (editor/src/install/psram.ts).
+    psram_mb: int | None = None
 
 
 def _builds_from(data: object, where: str) -> list[Build]:
@@ -243,6 +246,7 @@ def _builds_from(data: object, where: str) -> list[Build]:
                 note=str(raw.get("note") or ""),
                 address=raw.get("address") if isinstance(raw.get("address"), int) else None,
                 versions=tuple(versions),
+                psram_mb=raw.get("psramMB") if isinstance(raw.get("psramMB"), int) else None,
             )
         )
     return out
@@ -310,6 +314,7 @@ def catalogue(store: PersistedStore) -> dict:
                 "runtime": build.runtime,
                 "note": build.note,
                 "address": build.address,
+                "psramMB": build.psram_mb,
                 "tool": family.tool,
                 "versions": [
                     {
@@ -347,6 +352,9 @@ _CHIP_LINE = re.compile(r"^(?:Chip type:\s+|Chip is )(ESP32[^\s(]*)(.*)$", re.MU
 # package instead ("ESP32-D0WDQ6", "ESP32-D0WD-V3", "ESP32-PICO-D4", "ESP32-S0WD"), so anything else is "ESP32"
 # (2026-12-18, TTGO T-Display v1: "ESP32-D0WDQ6" matched no family and the dialog said there was no image).
 _LATER_FAMILY = re.compile(r"ESP32-[SCHP]\d+")
+# esptool's connect banner: "Features: Wi-Fi, BLE, Embedded Flash 8MB (GD)", with "Embedded PSRAM 8MB (AP_3v3)" on a
+# chip that has PSRAM in its package. Passed to the editor as it is; editor/src/install/psram.ts reads it.
+_FEATURES_LINE = re.compile(r"^Features:\s*(.+?)\s*$", re.MULTILINE)
 _DETECT_TIMEOUT_S = 30
 _ESPRESSIF_VID = 0x303A
 _USB_JTAG_SERIAL_PID = 0x1001
@@ -418,7 +426,8 @@ def enter_download_mode(port: str) -> None:
 def detect_chip(port: str, known: dict[str, Family]) -> dict:
     """Which chip is on `port`, read by esptool from the chip's bootloader, as the install page's Connect does
     (2026-12-09: the App's dialog defaulted to the classic ESP32 and stopped at esptool's "Wrong --chip argument?").
-    Returns {"chip", "description", "family"}; family is None when no family here matches the chip. Leaves the
+    Returns {"chip", "description", "family", "features"}; family is None when no family here matches the chip,
+    features is esptool's Features line ("" when it printed none). Leaves the
     chip in its bootloader for the write. One attempt; a failure says what to do by hand."""
     vid, pid = _usb_ids(port)  # before esptool runs: its reset can take a native-USB port away for a moment
     wait_for_port(port)
@@ -460,6 +469,7 @@ def detect_chip(port: str, known: dict[str, Family]) -> dict:
         "chip": chip,
         "description": (match.group(1) + match.group(2)).strip(),
         "family": family_for_image_name(chip, known),
+        "features": features.group(1) if (features := _FEATURES_LINE.search(output)) else "",
     }
 
 

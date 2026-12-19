@@ -420,6 +420,10 @@ ThingStudioMarketing repo, not here.
   whose output has a `Features:` line naming any embedded PSRAM ("Embedded PSRAM 8MB" on an S3R8, absent on an
   S3FN8); return it and default to the PSRAM build only when it is there, the plain build otherwise. Same for the
   install page's Connect. A classic ESP32 on a WROVER module reports no embedded PSRAM, so it keeps today's choice.
+  **Built 2026-12-19**: `detect_chip` returns esptool's `features`; `editor/src/install/psram.ts` reads the PSRAM
+  size and orders builds (fits first, made-for-more last, unknown leaves the order); catalogue field `psramMB` (8 on
+  `esp32-s3-spiram-oct`; catalogue re-signed, serial 7); user guide's install page says so. Seen on Mike's Heltec V3
+  2026-12-19: the generic build is offered first.
 - **[P3]** **Firmware write: the progress bar goes back and forth, then jumps to 100% -- new item, 2026-12-19
   (Mike).** Seen flashing the plain ESP32-S3 build onto a Heltec V3 from Tools → Install firmware; Mike calls it a
   regression. Not yet looked at. First suspect: `reportProgress` in `editor/src/install/main.ts` with

@@ -85,6 +85,14 @@ describe("install page catalogue", () => {
     }
   });
 
+  it("offers an ESP32-S3 the build that fits the PSRAM in its package first", () => {
+    const first = (mb: number | null) => buildsForFamily(builds, "esp32-s3", mb)[0]!.id;
+    expect(first(0)).toBe("esp32-s3-generic");
+    expect(first(2)).toBe("esp32-s3-generic");
+    expect(first(8)).toBe("esp32-s3-spiram-oct");
+    expect(buildsForFamily(builds, "esp32-s3", null).map((b) => b.id)).toEqual(buildsForFamily(builds, "esp32-s3").map((b) => b.id));
+  });
+
   it("marks a build whose image isn't on the site as unavailable, rather than dropping it", () => {
     const none = installBuilds(CATALOGUE, families, new Set());
     expect(none.length).toBe(builds.length);

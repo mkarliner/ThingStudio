@@ -10,6 +10,7 @@
 // does not match it is refused before anything runs. A build with no board involved is a complete choice; a
 // local file is too, once its family is known.
 
+import { orderByPsram } from "../install/psram.js";
 import type { FirmwareFamily, FirmwareBuild, FirmwareCatalogueSource, FirmwareFlashRequest, FirmwareJobState } from "../flow-file/admin-api-client.js";
 
 export interface FirmwareFile {
@@ -196,9 +197,8 @@ export interface ImageChoice {
 
 /** The images the simple dialog offers for a chip family, as the install page lists them (install/catalogue.ts):
  * each build once, at its newest version, ThingStudio's own image first. The advanced dialog keeps every version. */
-export function imageChoices(builds: readonly FirmwareBuild[], familyId: string): ImageChoice[] {
-  return builds
-    .filter((build) => build.family === familyId && build.versions.length > 0)
+export function imageChoices(builds: readonly FirmwareBuild[], familyId: string, chipPsramMB: number | null = null): ImageChoice[] {
+  return orderByPsram(builds.filter((build) => build.family === familyId && build.versions.length > 0), chipPsramMB)
     .sort((a, b) => Number(b.supplier === "thingstudio") - Number(a.supplier === "thingstudio"))
     .map((build) => {
       const version = build.versions[0]!.version;

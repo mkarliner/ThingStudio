@@ -205,6 +205,7 @@ import { installRuntimeOn } from "../install/runtime.js";
 import { catchPrompt, removeFlow as removeFlowOverRepl } from "../raw-repl/raw-repl.js";
 import { openSerialLink } from "../raw-repl/web-serial-link.js";
 import { signalsAfterOpen } from "../definitions/usb-connections.js";
+import { embeddedPsramMB } from "../install/psram.js";
 
 const el = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 
@@ -2905,7 +2906,7 @@ if (__DEMO__ && CAN_REACH_BOARD) {
 // in the advanced dialog, one button away.
 
 let flKind: "esp" | "uf2" | "other" = "esp";
-let flDetected: { port: string; family: string } | null = null;
+let flDetected: { port: string; family: string; psramMB: number | null } | null = null;
 let flBusy = false;
 let flDonePort = "";
 /** Drive path -> its Board-ID and the bootloader's name for the board, from the last drive list. */
@@ -2930,7 +2931,7 @@ function flUf2File(): File | null {
 
 function flImages(kind: "esp" | "uf2"): ImageChoice[] {
   const builds = fwCatalogue?.builds ?? [];
-  if (kind === "esp") return flDetected ? imageChoices(builds, flDetected.family) : [];
+  if (kind === "esp") return flDetected ? imageChoices(builds, flDetected.family, flDetected.psramMB) : [];
   // Only the images for the chip whose definition claims this drive; none for a drive no definition claims.
   const family = uf2FamilyForBoard(fwCatalogue?.families ?? [], flDriveModels.get(el<HTMLSelectElement>("flDrive").value));
   return family ? imageChoices(builds, family) : [];
@@ -3078,7 +3079,7 @@ async function flConnect(): Promise<void> {
       flStatus(`Found ${found.description}. This install has no image for that chip: get one from micropython.org/download and write it with Advanced…`, "err");
       return;
     }
-    flDetected = { port, family: found.family };
+    flDetected = { port, family: found.family, psramMB: embeddedPsramMB(found.features) };
     const select = el<HTMLSelectElement>("flImage");
     select.innerHTML = "";
     const images = flImages("esp");

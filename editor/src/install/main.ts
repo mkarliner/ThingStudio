@@ -10,6 +10,7 @@
 // connect -> the chip says what it is -> pick an image -> confirm the erase -> download and check it -> write ->
 // reset. Each failure says which step, what came back, and what to do; nothing is retried on the user's behalf.
 
+import { embeddedPsramMB } from "./psram.js";
 import { ESPLoader, Transport, type IEspLoaderTerminal } from "esptool-js";
 import { installRuntimeOn } from "./runtime.js";
 import { catalogue, mirrored } from "virtual:firmware-catalogue";
@@ -281,7 +282,13 @@ btnConnect.addEventListener("click", async () => {
       return;
     }
     session = { transport, loader };
-    const list = buildsForFamily(builds, family.id);
+    let features: string[] | null = null;
+    try {
+      features = await loader.chip.getChipFeatures(loader);
+    } catch {
+      features = null;
+    }
+    const list = buildsForFamily(builds, family.id, embeddedPsramMB(features));
     fillSelect(espBuild, list, false);
     el("chipLine").textContent = `Found ${description}.`;
     el("espChosen").hidden = false;

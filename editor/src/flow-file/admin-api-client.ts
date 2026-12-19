@@ -400,6 +400,8 @@ export interface FirmwareBuild {
   note?: string;
   /** Where this build is written, when it differs from its family's address (a merged image goes at 0). */
   address?: number | null;
+  /** The embedded PSRAM, in MB, the build is made for; absent or null for any chip (install/psram.ts). */
+  psramMB?: number | null;
   tool: "esptool" | "uf2";
   versions: FirmwareVersion[];
 }
@@ -506,6 +508,8 @@ export interface DetectedChip {
   chip: string;
   description: string;
   family: string | null;
+  /** esptool's Features line, "" when it printed none (an older backend sends nothing). */
+  features?: string;
 }
 
 export async function detectFirmwareChip(wsUrl: string, port: string): Promise<DetectedChip> {

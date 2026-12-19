@@ -278,6 +278,18 @@ describe("the simple dialog's image list", () => {
   it("is empty for a family with no builds", () => {
     expect(imageChoices(BUILDS, "esp32-s3")).toEqual([]);
   });
+
+  it("puts a build made for more PSRAM than the chip has last, and one the chip fits first", () => {
+    const version = { version: "1.29.0", date: "", url: "https://example.org/x.bin", sha256: "0".repeat(64), cached: false };
+    const s3 = (id: string, psramMB?: number): FirmwareBuild => ({
+      id, family: "esp32-s3", supplier: "micropython", label: id, infoUrl: "", runtime: "install", tool: "esptool",
+      versions: [version], ...(psramMB === undefined ? {} : { psramMB }),
+    });
+    const builds = [s3("oct", 8), s3("generic")];
+    expect(imageChoices(builds, "esp32-s3", 0).map((c) => c.build.id)).toEqual(["generic", "oct"]);
+    expect(imageChoices(builds, "esp32-s3", 8).map((c) => c.build.id)).toEqual(["oct", "generic"]);
+    expect(imageChoices(builds, "esp32-s3", null).map((c) => c.build.id)).toEqual(["oct", "generic"]);
+  });
 });
 
 describe("a UF2 drive's chip", () => {

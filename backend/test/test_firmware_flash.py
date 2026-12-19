@@ -51,6 +51,8 @@ if "chip-id" in argv:
         sys.exit(2)
     print("Connecting....")
     print("Chip type:          " + os.environ.get("FAKE_CHIP", "ESP32 (revision v3.0)"))
+    if os.environ.get("FAKE_FEATURES"):
+        print("Features:           " + os.environ["FAKE_FEATURES"])
     print("Chip ID: 0x0000")
     sys.exit(0)
 if os.environ.get("FAKE_WRONG_CHIP"):
@@ -690,7 +692,7 @@ def test_a_second_flash_while_one_runs_is_refused(store, tmp_path, monkeypatch):
 def test_detect_names_the_chip_and_its_family(store, fake_tool, monkeypatch):
     monkeypatch.setenv("FAKE_CHIP", "ESP32 (revision v3.0)")
     found = detect_chip("/dev/fake", families(store))
-    assert found == {"chip": "ESP32", "description": "ESP32 (revision v3.0)", "family": "esp32"}
+    assert found == {"chip": "ESP32", "description": "ESP32 (revision v3.0)", "family": "esp32", "features": ""}
     assert command(fake_tool) == ["--port", "/dev/fake", "--after", "no-reset", "chip-id"]
 
 
@@ -698,7 +700,15 @@ def test_detect_names_the_chip_and_its_family(store, fake_tool, monkeypatch):
 def test_detect_a_classic_esp32_named_by_its_package_is_the_esp32_family(store, fake_tool, monkeypatch, package):
     monkeypatch.setenv("FAKE_CHIP", f"{package} (revision v1.0)")
     found = detect_chip("/dev/fake", families(store))
-    assert found == {"chip": "ESP32", "description": f"{package} (revision v1.0)", "family": "esp32"}
+    assert found == {"chip": "ESP32", "description": f"{package} (revision v1.0)", "family": "esp32", "features": ""}
+
+
+def test_detect_passes_on_esptools_features_line(store, fake_tool, monkeypatch):
+    monkeypatch.setenv("FAKE_CHIP", "ESP32-S3 (QFN56) (revision v0.2)")
+    monkeypatch.setenv("FAKE_FEATURES", "Wi-Fi, BT 5 (LE), Dual Core + LP Core, 240MHz, Embedded Flash 8MB (GD)")
+    found = detect_chip("/dev/fake", families(store))
+    assert found["chip"] == "ESP32-S3"
+    assert found["features"] == "Wi-Fi, BT 5 (LE), Dual Core + LP Core, 240MHz, Embedded Flash 8MB (GD)"
 
 
 def test_detect_a_chip_with_no_family_here_says_so_with_none(store, fake_tool, monkeypatch):

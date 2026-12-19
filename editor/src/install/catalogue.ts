@@ -10,6 +10,7 @@
 // a browser can't fetch GitHub release assets, and the page's CSP allows its own origin only. Each image is named
 // by its sha256, so the file the page asks for is the file the catalogue pinned.
 
+import { orderByPsram } from "./psram.js";
 import type { DefinitionSet, ProcessorDef } from "../definitions/definitions.js";
 
 /** One build as `firmware/builds.json` lists it. */
@@ -23,6 +24,8 @@ export interface CatalogueBuild {
   readonly note?: string;
   /** Where this build is written, when it differs from its family's address (a merged image goes at 0). */
   readonly address?: number;
+  /** The embedded PSRAM, in MB, the build is made for; absent for any chip (psram.ts). */
+  readonly psramMB?: number;
   /** Newest first. */
   readonly versions: readonly { readonly version: string; readonly date: string; readonly url: string; readonly sha256: string }[];
 }
@@ -60,6 +63,8 @@ export interface InstallBuild {
   readonly address: number;
   /** False when this build's image wasn't on the machine that built the site, so it can't be offered. */
   readonly available: boolean;
+  /** The embedded PSRAM, in MB, the build is made for; null for any chip. */
+  readonly psramMB: number | null;
 }
 
 /** The extension an image file has: .bin for esptool, .uf2 for a drive. */
@@ -110,6 +115,7 @@ export function installBuilds(catalogue: Catalogue, families: readonly InstallFa
       path: imagePath(newest.sha256, family.tool),
       address: build.address ?? family.address,
       available: mirrored.has(newest.sha256),
+      psramMB: build.psramMB ?? null,
     });
   }
   return out;
@@ -121,10 +127,11 @@ export function familyForChipName(chipName: string, families: readonly InstallFa
   return families.find((f) => f.tool === "esptool" && f.chip === chip) ?? null;
 }
 
-/** The builds for one family, ThingStudio's own first (the runtime is already in them), then the rest in
- * catalogue order. The first available one is the page's default. */
-export function buildsForFamily(builds: readonly InstallBuild[], familyId: string): InstallBuild[] {
-  const mine = builds.filter((b) => b.family.id === familyId);
+/** The builds for one family, ThingStudio's own first (the runtime is already in them), then the rest, those made
+ * for the chip's embedded PSRAM first (psram.ts), otherwise in catalogue order. The first available one is the page's
+ * default. */
+export function buildsForFamily(builds: readonly InstallBuild[], familyId: string, chipPsramMB: number | null = null): InstallBuild[] {
+  const mine = orderByPsram(builds.filter((b) => b.family.id === familyId), chipPsramMB);
   return [...mine.filter((b) => b.supplier === "thingstudio"), ...mine.filter((b) => b.supplier !== "thingstudio")];
 }
 
