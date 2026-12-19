@@ -8,6 +8,9 @@ To pick the next piece of work, start from `BACKLOG.md` (one row per scoped init
 
 ## Live — active handoffs and open threads
 
+- `tcall-uart-modem-sms-briefing.md` — 2026-12-19 — LILYGO T-Call bring-up: UART as a keyed singleton (board-descriptor
+  1.1), the T-Call board, the SIMCom modem config with sms in/out (`ts_modem`), hardware results, what worked in the
+  VM. SMS send/receive waits for a SIM; GPRS waits for `radio-links-and-networks-scoping.md`.
 - `package-index-publisher-docs-briefing.md` — 2026-12-18 — step 1b of `package-index-scoping.md`: a user-guide
   page for add-on publishers, `thingstudio-compile --spec-versions`, `catalogue_sign.py` for any file, so Extras can
   do step 2 from the guide alone. Written 2026-12-18, uncommitted; Extras' step 2 brief written.

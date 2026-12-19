@@ -301,6 +301,10 @@ ThingStudioMarketing repo, not here.
 
 ## Redeploy / runtime
 
+- **[P3]** **The runtime-build warning fires for a flow-library-only change -- new item, 2026-12-19.** The build
+  id hashes all of `device-runtime/src`, including `vendor/`, so adding or changing a flow dependency (`ts_modem`)
+  makes a connected board's build "differ" and the console says to reinstall the runtime, though libraries go to
+  the board on deploy. Leave `vendor/` out of the hash (`test-flows/deploy_runtime.py`, the editor's baked SHA).
 - **[TR]** **[P1]** **The runtime toggles GPIO 10 on every user's board -- new item, 2026-11-09.** `listener.py`'s
   `_heartbeat()` drives `_HEARTBEAT_PIN = 10` every 200 ms from boot, unconditionally, for the HIL witness rig's
   `HEARTBEAT_WATCH` (`test/hil/pin-map.md`; added in `e80f937f`, 2026-08-13). On a user's board it fights any flow
@@ -408,6 +412,11 @@ ThingStudioMarketing repo, not here.
 
 ## UI / editor
 
+- **[P3]** **The Board menu forgets a hand-picked board on page reload -- new item, 2026-12-19.** Seen on the
+  T-Call: after a reload the menu was back on Auto, so the editor targeted a generic ESP32 and warned about the
+  strapping pin the board names `MODEM_RST`. `boards.md` only promises the pick survives a reconnect. Options: keep
+  it per tab or per board id, or have the flow file record the board it was written for (an idea in
+  `chip-board-definitions-briefing.md`). (`tcall-uart-modem-sms-briefing.md`)
 - **[P1]** **Welcome dialog in ThingStudio Web, first visit -- new item, 2026-12-11 (Mike).** **Built 2026-12-11** (`editor/src/app/welcome.ts`,
   `#welcomeDialog`; checked by `tools/demo_request_check.py`), with Mike's wording (got a board first; no board yet;
   stuck), not the draft below. Still open: the quickstart video link (no video URL in the repo to link to). The landing page's
@@ -721,6 +730,7 @@ ThingStudioMarketing repo, not here.
   `link out`/`link in` nodes carrying a whole `msg` as a CBOR frame; UART first, I2C target next, ESP-NOW
   later. Open for Mike: is I2C a requirement, distances and board count, which LoRa board. The generic `i2c`
   node (controller side) is separate and built.
+  2026-12-19: the Heltec V3 is the LoRa board; this item is the link layer in `radio-links-and-networks-scoping.md`.
 - **[P5]** **CI vendor-neutrality -- should CI be independent of GitHub specifically?** Mike's raised question
   (`mikes-questions-and-points.md`, "# CI"); currently GitHub Actions. Not revisited.
   ([detail](outstanding-items/ci-vendor-neutrality.md))
