@@ -12,7 +12,7 @@ choose (see [Flow lifecycle](flow-lifecycle.md#save-and-open)).
 
 | Folder | Holds | Edit by hand? |
 |---|---|---|
-| `credentials/` | WiFi and MQTT broker logins, saved by name | No, use the editor |
+| `credentials/` | WiFi and MQTT broker logins and link secrets, saved by name | No, use the editor (but see below to delete one) |
 | `presets/` | Saved node settings, one folder per node type | Yes |
 | `custom-nodes/` | Your own node types | Yes |
 | `libraries/` | Your own Python libraries | Yes |
@@ -24,10 +24,14 @@ ThingStudio backend, so they aren't available when the editor talks to the board
 
 ## Credentials
 
-A WiFi or MQTT broker config node holds only the name of a credential. The SSID, password, broker address and login
-are stored in `credentials/wifi/<name>.json` or `credentials/mqtt-broker/<name>.json`. This keeps secrets out of flow
-files you share or commit. Create and edit credentials from the config node (see
-[Config nodes](working-in-the-editor.md#config-nodes)).
+A WiFi, MQTT broker or link config node holds only the name of a credential. The SSID, password, broker address,
+login and link secret are stored in `credentials/wifi/<name>.json`, `credentials/mqtt-broker/<name>.json` or
+`credentials/link/<name>.json`. This keeps secrets out of flow files you share or commit. Create and edit credentials
+from the config node (see [Config nodes](working-in-the-editor.md#config-nodes)).
+
+The editor can't delete a saved credential yet. To delete one, delete its file: for example
+`~/.thingstudio/credentials/link/<name>.json`. A config node that still names it then reports it missing, so pick
+another.
 
 The files are not encrypted. Anyone who can read your home folder can read them. Don't commit this folder or copy it
 to shared storage.

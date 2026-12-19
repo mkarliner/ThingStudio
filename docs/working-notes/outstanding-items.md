@@ -412,6 +412,15 @@ ThingStudioMarketing repo, not here.
 
 ## UI / editor
 
+- **[P2]** **No way to delete a config node or a saved credential from the editor -- new item, 2026-12-19 (Mike).**
+  Asked after a test flow came with a made-up link name: "how do I delete links? especially if I (or you) have made
+  a mistake". Today a config stays in the flow file once made, used or not (`buildFlowFile` keeps every config;
+  `ConfigRefField.vue` notes "no delete UI exists yet"), and a saved credential can only be deleted as a file under
+  `~/.thingstudio/credentials/` (the admin API's DELETE route and `deleteCredential()` exist, unused). Wanted: delete
+  in the ✎ panel for both, refusing a config still in use (naming the nodes) and saying which flows name a credential
+  before deleting it; and dropping unused configs on save, or offering to. `thingstudio-folder.md` says how to do it
+  by hand meanwhile.
+
 - **[P2]** **The firmware dialog offers the octal-PSRAM image first to an ESP32-S3 with no PSRAM -- new item,
   2026-12-19 (Mike).** Seen on a Heltec V3 (ESP32-S3FN8: 8 MB embedded flash, no PSRAM). Cause: the default is
   the first build in catalogue order (`imageChoices` in `editor/src/app/firmware-dialog.ts`, `buildsForFamily` in

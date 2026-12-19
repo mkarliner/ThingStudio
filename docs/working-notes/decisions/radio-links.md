@@ -52,3 +52,10 @@ Status: decision, started 2026-12-19. The plan is `radio-links-roadmap-briefing.
   transport. Built instead: link out and link in each pick a LoRa radio and a link, because the resource checks reach
   only one config level down, and a link (a secret, a name, a budget) can then ride a later transport unchanged.
   The link secret is a saved credential of a new type, `link`.
+- **2026-12-19, the link is what boards share; the sender is link out's (Mike).** "'link' is overloaded": the link
+  config held the board's name too, so it couldn't be picked unchanged on every board. Now the Link config holds
+  only the saved secret and the message budget, and link out has an optional **send as**; blank sends as the chip's
+  ID (`machine.unique_id()` in hex). Mike: send as "could be blank or duplicate" (a batch of identical boards). So
+  the sender can't be what replay protection keys on. Mike allowed the frame change the same day: the frame carries
+  the chip ID (replay keys on it) and an optional label; `msg.from` is the label or the ID, `msg.fromId` the ID. The same overloading in the LoRa config (pins are a board's, channel
+  settings must match on all) is noted for after the link has run on the boards.

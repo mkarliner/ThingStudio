@@ -47,41 +47,46 @@ def key_of(secret):
     return hashlib.sha256(secret.encode()).digest()
 
 
-def frame(secret, sender, boot, seq, body, version=1, flags=0):
-    s = sender.encode()
-    head = bytes([version, flags, len(s)]) + s + struct.pack(">LL", boot, seq)
+def frame(secret, sender_id, label, boot, seq, body, version=1, flags=0):
+    l = label.encode()
+    head = bytes([version, flags, len(sender_id)]) + sender_id + bytes([len(l)]) + l + struct.pack(">LL", boot, seq)
     signed = head + body
     return signed + hmac.new(key_of(secret), signed, hashlib.sha256).digest()[:8]
 
 
 SECRET = "correct horse battery staple, but longer and random in real use"
 MSG = {"topic": "bme280", "payload": {"t": 21.5, "h": 48, "ok": True, "note": None, "list": [1, -2, "x"]}}
+ID_A = bytes.fromhex("a0b1c2d3e4f5")  # an ESP32's six-byte ID
+ID_B = bytes.fromhex("a0b1c2d3e4f6")
 
 good = [
-    {"name": "a reading", "sender": "garden", "boot": 7, "seq": 42, "msg": MSG},
-    {"name": "large counters, one-byte name", "sender": "g", "boot": 4294967295, "seq": 65536, "msg": {"payload": 0}},
-    {"name": "sixteen-byte name, text payload", "sender": "abcdefghijklmnop", "boot": 1, "seq": 0, "msg": {"payload": "hello"}},
+    {"name": "a reading, labelled", "id": ID_A, "label": "shed", "boot": 7, "seq": 42, "msg": MSG},
+    {"name": "no label", "id": ID_B, "label": "", "boot": 1, "seq": 0, "msg": {"payload": "hello"}},
+    {"name": "another board with the same label", "id": ID_B, "label": "shed", "boot": 3, "seq": 9, "msg": {"payload": 0}},
+    {"name": "large counters, sixteen-byte ID and label", "id": bytes(range(16)), "label": "abcdefghijklmnop",
+     "boot": 4294967295, "seq": 65536, "msg": {"payload": 1.5}},
 ]
 
 out = {"secret": SECRET, "key": key_of(SECRET).hex(), "accept": [], "refuse": []}
 for g in good:
-    f = frame(SECRET, g["sender"], g["boot"], g["seq"], cbor(g["msg"]))
-    out["accept"].append(dict(g, frame=f.hex()))
+    f = frame(SECRET, g["id"], g["label"], g["boot"], g["seq"], cbor(g["msg"]))
+    out["accept"].append(dict(g, id=g["id"].hex(), frame=f.hex()))
 
-base = frame(SECRET, "garden", 7, 42, cbor(MSG))
+base = frame(SECRET, ID_A, "shed", 7, 42, cbor(MSG))
 flipped = bytearray(base)
 flipped[-1] ^= 1
 refuse = [
     ("tag", "a tag that doesn't match", bytes(flipped)),
-    ("tag", "signed with another secret", frame("another secret", "garden", 7, 42, cbor(MSG))),
-    ("version", "version 2", frame(SECRET, "garden", 7, 42, cbor(MSG), version=2)),
-    ("flags", "the encrypted flag set (reserved in version 1)", frame(SECRET, "garden", 7, 42, cbor(MSG), flags=1)),
-    ("length", "too short to be a frame", base[:20]),
-    ("sender", "a sender name longer than 16 bytes", frame(SECRET, "abcdefghijklmnopq", 7, 42, cbor(MSG))),
-    ("sender", "an empty sender name", frame(SECRET, "", 7, 42, cbor(MSG))),
-    ("body", "bytes left over after the CBOR", frame(SECRET, "garden", 7, 42, cbor(MSG) + b"\x00")),
-    ("body", "CBOR cut short", frame(SECRET, "garden", 7, 42, cbor(MSG)[:-1])),
-    ("body", "CBOR that isn't a map", frame(SECRET, "garden", 7, 42, cbor([1, 2]))),
+    ("tag", "signed with another secret", frame("another secret", ID_A, "shed", 7, 42, cbor(MSG))),
+    ("version", "version 2", frame(SECRET, ID_A, "shed", 7, 42, cbor(MSG), version=2)),
+    ("flags", "the encrypted flag set (reserved in version 1)", frame(SECRET, ID_A, "shed", 7, 42, cbor(MSG), flags=1)),
+    ("length", "too short to be a frame", base[:21]),
+    ("sender", "an empty sender ID", frame(SECRET, b"", "shed", 7, 42, cbor(MSG))),
+    ("sender", "a sender ID longer than 16 bytes", frame(SECRET, bytes(17), "shed", 7, 42, cbor(MSG))),
+    ("sender", "a label longer than 16 bytes", frame(SECRET, ID_A, "abcdefghijklmnopq", 7, 42, cbor(MSG))),
+    ("body", "bytes left over after the CBOR", frame(SECRET, ID_A, "shed", 7, 42, cbor(MSG) + b"\x00")),
+    ("body", "CBOR cut short", frame(SECRET, ID_A, "shed", 7, 42, cbor(MSG)[:-1])),
+    ("body", "CBOR that isn't a map", frame(SECRET, ID_A, "shed", 7, 42, cbor([1, 2]))),
 ]
 for reason, name, f in refuse:
     out["refuse"].append({"name": name, "reason": reason, "frame": f.hex()})

@@ -6,16 +6,19 @@ Sends a message for each one another ThingStudio board sends over the LoRa link.
 
 - **LoRa radio** — the board's radio. Required. See [LoRa radio](lora.md).
 - **link** — the link. Required. See [Link](link.md).
-- **only from** — names of the boards to accept, separated by commas. Blank accepts every board on the link.
+- **only from** — the boards to accept, by send as or ID, separated by commas. Blank accepts every board on the
+  link.
 
 ## Wiring
 
-**Output** — the message as the other board's [link out](link-out.md) sent it, with three keys added: `from`, the
-sending board's name; `rssi`, the signal strength in dBm; and `snr`, the signal-to-noise ratio in dB.
+**Output** — the message as the other board's [link out](link-out.md) sent it, with these keys added: `from`, the
+sending board's **send as**, or its chip ID in hex if it has none; `fromId`, its chip ID, always, which tells
+boards apart even when they share a send as; `rssi`, the signal strength in dBm; and `snr`, the signal-to-noise ratio in dB.
 
 ## Behavior
 
-A message is sent on only if it's signed with the link's secret and is newer than the last one from that board.
+A message is sent on only if it's signed with the link's secret and is newer than the last one from that board
+(by its chip ID).
 Packets from boards without the secret, damaged packets and replays of old ones are dropped. Several link in nodes
 on one link each get every message.
 

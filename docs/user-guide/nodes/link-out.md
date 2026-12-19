@@ -5,7 +5,10 @@ Sends each message over a LoRa link to the other ThingStudio boards on it.
 ## Properties
 
 - **LoRa radio** — the board's radio. Required. See [LoRa radio](lora.md).
-- **link** — the link: this board's name on it, its secret and its message budget. Required. See [Link](link.md).
+- **link** — the link: its secret and its message budget, the same on every board. Required. See [Link](link.md).
+- **send as** — a name for the other boards to show, in `msg.from`. Up to 16 characters, no spaces. Optional:
+  every message also carries the board's own chip ID, so several boards can share a name, or all leave it blank,
+  and the boards receiving still tell them apart.
 
 ## Wiring
 
@@ -18,7 +21,7 @@ Each message goes out as one LoRa packet, signed with the link's secret, so only
 it. Radio is best effort: a packet can be lost, and isn't sent again. A sensor that reports every minute can
 afford that; for a message that must arrive, send it more than once.
 
-A packet holds 255 bytes, and the link adds 19 plus the board's name, so keep messages short: a few readings, not a
+A packet holds 255 bytes, and the link adds 20 bytes plus the board's ID (6 on an ESP32) and the send as name, so keep messages short: a few readings, not a
 long text. The longer the message and the higher the spreading factor, the longer it takes on air (about 0.5 s for a
 sensor reading at SF9).
 

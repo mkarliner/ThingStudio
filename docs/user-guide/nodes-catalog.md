@@ -1024,7 +1024,7 @@ Properties explained: [http response](nodes/http-response.md)
 
 ### link in
 
-Sends on each message another ThingStudio board sent over a LoRa link, signed and not a replay, with msg.from, msg.rssi and msg.snr.
+Sends on each message another ThingStudio board sent over a LoRa link, signed and not a replay, with msg.from, msg.fromId, msg.rssi and msg.snr.
 
 Type: `link_in`. Kind: source. Palette group: network.
 
@@ -1036,8 +1036,8 @@ Properties explained: [link in](nodes/link-in.md)
 | Property | Editor label | Type | Default | Allowed values and notes |
 | --- | --- | --- | --- | --- |
 | `loraConfigId` | LoRa radio | string | `""` | the LoRa radio: chip, SPI bus and pins, band and settings; both ends' settings must match; the id of a `thingstudio/config/lora` config |
-| `linkConfigId` | link | string | `""` | the link: this board's name, the shared secret (a saved credential) and the message budget; the id of a `thingstudio/config/link` config |
-| `onlyFrom` | only from | string | `""` | board names to accept, comma-separated; blank accepts every board on the link |
+| `linkConfigId` | link | string | `""` | the link: the shared secret (a saved credential) and the message budget, the same on every board; the id of a `thingstudio/config/link` config |
+| `onlyFrom` | only from | string | `""` | the boards to accept, by send as or ID, comma-separated; blank accepts every board on the link |
 
 ### link out
 
@@ -1053,7 +1053,8 @@ Properties explained: [link out](nodes/link-out.md)
 | Property | Editor label | Type | Default | Allowed values and notes |
 | --- | --- | --- | --- | --- |
 | `loraConfigId` | LoRa radio | string | `""` | the LoRa radio: chip, SPI bus and pins, band and settings; both ends' settings must match; the id of a `thingstudio/config/lora` config |
-| `linkConfigId` | link | string | `""` | the link: this board's name, the shared secret (a saved credential) and the message budget; the id of a `thingstudio/config/link` config |
+| `linkConfigId` | link | string | `""` | the link: the shared secret (a saved credential) and the message budget, the same on every board; the id of a `thingstudio/config/link` config |
+| `sendAs` | send as | string | `""` | a name for the other boards to show in msg.from; optional, and may be shared: frames also carry the chip ID (msg.fromId) |
 
 ### mqtt publish
 
@@ -1266,11 +1267,10 @@ Defaults: `{"bus":0,"scl":null,"sda":null,"freq":100000}`
 
 Type: `thingstudio/config/link`.
 
-- `name`, text: How the other boards on the link see this one, in msg.from. Up to 16 characters, no spaces.
 - `credentialName`, credential
-- `perMinute`, number: A message over this is dropped and reported. 0: no limit (the band's airtime still applies).
+- `perMinute`, number: Per board. A message over this is dropped and reported. 0: no limit (the band's airtime still applies).
 
-Defaults: `{"name":"","credentialName":"","perMinute":10}`
+Defaults: `{"credentialName":"","perMinute":10}`
 
 ### LoRa radio
 

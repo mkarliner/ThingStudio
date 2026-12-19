@@ -1,7 +1,7 @@
 {
  "formatVersion": 1,
  "flowName": "lora-link-sender",
- "notes": "Pick 'Heltec WiFi LoRa 32 V3 (SX1262, SSD1306)' in the Board menu. Both boards need the same LoRa radio settings (869.525 MHz, SF9, 125 kHz) and the same link secret: open the link config on either node, and pick or make the secret with + (long and random; the same saved secret on both).\n\nThe sender: every 10 s the timer's count goes out over the link, as 'garden'. The status dot on link out shows the radio (connected with its frequency), or why a message was dropped. Run lora-link-gateway on the other Heltec to see them arrive.",
+ "notes": "Pick 'Heltec WiFi LoRa 32 V3 (SX1262, SSD1306)' in the Board menu. Both boards need the same LoRa radio settings (869.525 MHz, SF9, 125 kHz) and the same link secret: open the link config on either node, and pick or make the secret with + (long and random; the same saved secret on both).\n\nThe sender: every 10 s the timer's count goes out over the link, as this board's ID unless you set send as on link out. The status dot on link out shows the radio (connected with its frequency), or why a message was dropped. Run lora-link-gateway on the other Heltec to see them arrive.",
  "nodes": [
   {
    "id": "tick",
@@ -15,7 +15,8 @@
    "type": "thingstudio/link_out",
    "properties": {
     "loraConfigId": "cfg-radio",
-    "linkConfigId": "cfg-link"
+    "linkConfigId": "cfg-link",
+    "sendAs": ""
    }
   }
  ],
@@ -56,7 +57,6 @@
    "id": "cfg-link",
    "type": "thingstudio/config/link",
    "properties": {
-    "name": "garden",
     "credentialName": "",
     "perMinute": 10
    }

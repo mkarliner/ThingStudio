@@ -18,7 +18,7 @@ const RADIO = {
     dio2RfSwitch: true, tcxoMv: "1800", band: "eu868", freqKhz: 869525, sf: "9", bw: "125", cr: "5", powerDbm: 14,
   },
 };
-const LINK = { id: "l1", type: "thingstudio/config/link", properties: { name: "garden", credentialName: "home-sensors", perMinute: 10, secret: "a long random test secret" } };
+const LINK = { id: "l1", type: "thingstudio/config/link", properties: { credentialName: "home-sensors", perMinute: 10, secret: "a long random test secret" } };
 
 type N = { id: string; type: string; properties: Record<string, unknown> };
 const out = (p: Record<string, unknown> = {}): N => ({ id: "out", type: "thingstudio/link_out", properties: { loraConfigId: "r1", linkConfigId: "l1", ...p } });
@@ -48,20 +48,22 @@ describe("link out and link in", () => {
   });
 
   it("refuse a link with no secret", () => {
-    const noSecret = { ...LINK, properties: { name: "garden", credentialName: "", perMinute: 10 } };
+    const noSecret = { ...LINK, properties: { credentialName: "", perMinute: 10 } };
     expect(errors([out()], [RADIO, noSecret])[0]).toMatch(/the link has no secret. Pick a saved link secret, or make one with \+/);
   });
 
   it("use a stand-in secret in the command-line check, and say so", () => {
-    const named = { ...LINK, properties: { name: "garden", credentialName: "home-sensors", perMinute: 10 } };
+    const named = { ...LINK, properties: { credentialName: "home-sensors", perMinute: 10 } };
     const r = check([out()], [RADIO, named]);
     expect(r.errors).toEqual([]);
     expect(r.notes.join(" ")).toMatch(/Link secrets were not resolved/);
   });
 
-  it("refuse a board name that's too long or has spaces", () => {
-    for (const name of ["a name with spaces", "seventeen-chars-x"]) {
-      expect(errors([out()], [RADIO, { ...LINK, properties: { ...LINK.properties, name } }])[0]).toMatch(/this board's name on the link must be 1 to 16/);
+  it("send as the board's ID when send as is blank, and refuse a send as that's too long or has spaces", () => {
+    expect(check([out()]).source).toMatch(/_link\.send\(msg, _label\)/);
+    expect(check([out({ sendAs: "shed" })]).errors).toEqual([]);
+    for (const sendAs of ["a name with spaces", "seventeen-chars-x"]) {
+      expect(errors([out({ sendAs })])[0]).toMatch(/send as must be up to 16 letters, digits or symbols, no spaces/);
     }
   });
 

@@ -1,19 +1,21 @@
 # Link
 
-A link between ThingStudio boards: the shared secret every board on it signs its messages with, this board's name
-on it, and how many messages a minute it may send. The [link in](link-in.md) and [link out](link-out.md) nodes
-share it.
+A link between ThingStudio boards: the shared secret every board on it signs its messages with, and how many
+messages a minute each board may send. Every board on the link picks the same one. The [link in](link-in.md) and
+[link out](link-out.md) nodes share it.
 
-Each link node has a **link** field. Pick one, or add one with **+**.
+Each link node has a **link** field. Pick one, or add one with **+**, which asks for a **name** for the saved secret
+(such as `home-sensors`) and the secret itself. On the other boards' flows, pick the same link from the dropdown.
 
 ## Settings
 
-- **this board's name** — how the other boards see this one, in `msg.from`. Up to 16 characters, no spaces. Each
-  board on a link needs its own.
-- **secret** — a saved link secret. Pick one, or make one with **+**. Every board on the link must have the same
-  secret. It's kept with your saved credentials, never in the flow file.
-- **at most messages a minute** — a message over this is dropped and reported. 0 means no limit, though the band's
-  airtime limit still applies. 10 by default.
+- **secret** — a saved link secret. Every board on the link must have the same one. It's kept with your saved
+  credentials on this computer, never in the flow file. Flows you edit here all see it; on another computer, enter
+  it once there.
+- **at most messages a minute** — per board. A message over this is dropped and reported. 0 means no limit, though
+  the band's airtime limit still applies. 10 by default.
+
+What a board sends as is set on its [link out](link-out.md) node, not here.
 
 Make the secret long and random, such as 30 random letters and digits. Anyone who records the radio traffic can try
 guesses against it at their own pace, so a short or guessable secret can be found.

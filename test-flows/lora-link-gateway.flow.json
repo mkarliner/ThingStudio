@@ -1,7 +1,7 @@
 {
  "formatVersion": 1,
  "flowName": "lora-link-gateway",
- "notes": "Pick 'Heltec WiFi LoRa 32 V3 (SX1262, SSD1306)' in the Board menu. Both boards need the same LoRa radio settings (869.525 MHz, SF9, 125 kHz) and the same link secret: open the link config on either node, and pick or make the secret with + (long and random; the same saved secret on both).\n\nThe gateway: every message another board sends over the link is printed in the console, with msg.from (the sender's name), msg.rssi (dBm) and msg.snr (dB). Messages from boards without the secret, and replays, never appear.",
+ "notes": "Pick 'Heltec WiFi LoRa 32 V3 (SX1262, SSD1306)' in the Board menu. Both boards need the same LoRa radio settings (869.525 MHz, SF9, 125 kHz) and the same link secret: open the link config on either node, and pick or make the secret with + (long and random; the same saved secret on both).\n\nThe gateway: every message another board sends over the link is printed in the console, with msg.from (the sender's send as, or its chip ID), msg.fromId (its chip ID), msg.rssi (dBm) and msg.snr (dB). Messages from boards without the secret, and replays, never appear.",
  "nodes": [
   {
    "id": "hear",
@@ -57,7 +57,6 @@
    "id": "cfg-link",
    "type": "thingstudio/config/link",
    "properties": {
-    "name": "gateway",
     "credentialName": "",
     "perMinute": 10
    }

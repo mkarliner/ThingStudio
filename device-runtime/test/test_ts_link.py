@@ -61,10 +61,11 @@ def test_key_from_secret():
 def test_vectors_accept():
     for v in VECTORS["accept"]:
         frame = bytes.fromhex(v["frame"])
-        fields = (v["sender"], v["boot"], v["seq"], v["msg"])
+        sid = bytes.fromhex(v["id"])
+        fields = (sid, v["label"], v["boot"], v["seq"], v["msg"])
         _eq(v["name"] + ": decoded", ts_link.decode(KEY, frame), fields)
-        built = ts_link.encode(KEY, v["sender"], v["boot"], v["seq"], v["msg"])
-        start = 3 + len(v["sender"]) + 8
+        built = ts_link.encode(KEY, sid, v["label"], v["boot"], v["seq"], v["msg"])
+        start = 3 + len(sid) + 1 + len(v["label"]) + 8
         _eq(v["name"] + ": header built", built[:start], frame[:start])
         _eq(v["name"] + ": length built", len(built), len(frame))  # same bytes, perhaps in another key order
         _eq(v["name"] + ": built decodes back", ts_link.decode(KEY, built), fields)
@@ -96,13 +97,14 @@ def test_body_drops_runtime_keys_and_refuses_what_cbor_cant_carry():
             _eq("refusal", str(e), text)
 
 
-def test_sender_name_length():
-    try:
-        ts_link.encode(KEY, "a" * 17, 1, 0, {"payload": 1})
-        raise AssertionError("a 17-byte name was accepted")
-    except ts_link.LinkError as e:
-        if "1 to 16" not in str(e):
-            raise
+def test_sender_id_and_label_length():
+    for sid, label, text in ((bytes(17), "", "1 to 16 bytes"), (b"", "", "1 to 16 bytes"), (b"\x01", "a" * 17, "up to 16")):
+        try:
+            ts_link.encode(KEY, sid, label, 1, 0, {"payload": 1})
+            raise AssertionError("accepted %r %r" % (sid, label))
+        except ts_link.LinkError as e:
+            if text not in str(e):
+                raise
 
 
 # -- the link over a fake transport ---------------------------------------------------------------------------------
@@ -137,7 +139,9 @@ class FakeTicks:
         return self.ms
 
 
-CFG = {"id": "l1", "name": "garden", "secret": VECTORS["secret"], "perMinute": 3}
+CFG = {"id": "l1", "secret": VECTORS["secret"], "perMinute": 3}
+ID_A = bytes.fromhex("a0b1c2d3e4f5")
+ID_B = bytes.fromhex("a0b1c2d3e4f6")
 
 
 async def _send_and_count():
@@ -145,17 +149,16 @@ async def _send_and_count():
     t = FakeTransport()
     ln = ts_link.Link(t, CFG, ticks)
     for i in range(3):
-        await ln.send({"payload": i})
+        await ln.send({"payload": i}, "shed", ID_A)
     try:
-        await ln.send({"payload": 3})
+        await ln.send({"payload": 3}, "shed", ID_A)
         raise AssertionError("a fourth message in a minute was sent")
     except ts_link.LinkError as e:
         _eq("budget text", str(e), "not sent: this link sends at most 3 messages a minute")
     _eq("counts", (ln.counts["sent"], ln.counts["over_budget"], len(t.sent)), (3, 1, 3))
-    sender, boot, seq, msg = ts_link.decode(KEY, t.sent[2])
-    _eq("third frame", (sender, boot, seq, msg), ("garden", ln.boot, 2, {"payload": 2}))
+    _eq("third frame", ts_link.decode(KEY, t.sent[2]), (ID_A, "shed", ln.boot, 2, {"payload": 2}))
     ticks.ms = 60001
-    await ln.send({"payload": 4})
+    await ln.send({"payload": 4}, "shed", ID_A)
 
 
 def test_send_and_count():
@@ -183,18 +186,42 @@ def test_receiver_hands_on_and_checks_replay():
     box = ts_link._Inbox(mine, "n1", ())
     mine.inboxes.append(box)
     r.links = [other, mine]
-    f = lambda boot, seq, msg=None: ts_link.encode(KEY, "shed", boot, seq, msg or {"payload": seq})
+    f = lambda boot, seq, msg=None, sid=ID_A, label="shed": ts_link.encode(KEY, sid, label, boot, seq, msg or {"payload": seq})
     got = r.take(Packet(f(5, 1), rssi=-88, snr=1.5))
-    _eq("handed on", got, {"payload": 1, "from": "shed", "rssi": -88, "snr": 1.5})
-    _eq("in the inbox", box.items[0]["from"], "shed")
+    _eq("handed on", got, {"payload": 1, "from": "shed", "fromId": "a0b1c2d3e4f5", "rssi": -88, "snr": 1.5})
+    _eq("in the inbox", box.items[0]["fromId"], "a0b1c2d3e4f5")
     _eq("replay of the same frame", r.take(Packet(f(5, 1))), None)
     _eq("older seq", r.take(Packet(f(5, 0))), None)
     _eq("older boot", r.take(Packet(f(4, 9))), None)
     _eq("newer seq", r.take(Packet(f(5, 2)))["payload"], 2)
     _eq("newer boot, seq from 0", r.take(Packet(f(6, 0)))["payload"], 0)
     _eq("counts", (mine.counts["received"], mine.counts["replay"]), (3, 3))
-    _eq("sender's boot saved when it changed", runtime.settings.get(ts_link._SEEN_KEY % ("l1", "shed")), 6)
-    _eq("a frame keys in the msg are overwritten", r.take(Packet(f(6, 1, {"payload": 0, "from": "liar"})))["from"], "shed")
+    _eq("sender's boot saved when it changed", runtime.settings.get(ts_link._SEEN_KEY % ("l1", "a0b1c2d3e4f5")), 6)
+    _eq("keys of those names in the frame are overwritten", r.take(Packet(f(6, 1, {"payload": 0, "from": "liar", "fromId": "x"})))["fromId"], "a0b1c2d3e4f5")
+
+
+def test_identical_boards_share_a_label_or_have_none():
+    runtime.settings = FakeSettings()  # no senders seen before
+    t = FakeTransport()
+    r = ts_link._Receiver(t)
+    ln = ts_link.Link(t, CFG)
+    r.links = [ln]
+    a = r.take(Packet(ts_link.encode(KEY, ID_A, "temp", 1, 5, {"payload": 20})))
+    b = r.take(Packet(ts_link.encode(KEY, ID_B, "temp", 1, 2, {"payload": 21})))  # lower counter, other chip
+    _eq("both taken", (a["from"], a["fromId"], b["from"], b["fromId"]), ("temp", "a0b1c2d3e4f5", "temp", "a0b1c2d3e4f6"))
+    c = r.take(Packet(ts_link.encode(KEY, ID_A, "", 1, 6, {"payload": 22})))
+    _eq("no label: from is the ID", c["from"], "a0b1c2d3e4f5")
+
+
+def test_only_from_matches_label_or_id():
+    ln = ts_link.Link(FakeTransport(), CFG)
+    by_label = ts_link._Inbox(ln, "n1", ("temp",))
+    by_id = ts_link._Inbox(ln, "n2", ("a0b1c2d3e4f6",))
+    for box in (by_label, by_id):
+        box.put({"payload": 1, "from": "temp", "fromId": "a0b1c2d3e4f5"})
+        box.put({"payload": 2, "from": "a0b1c2d3e4f6", "fromId": "a0b1c2d3e4f6"})
+    _eq("by label", [m["payload"] for m in by_label.items], [1])
+    _eq("by ID", [m["payload"] for m in by_id.items], [2])
 
 
 def test_receiver_after_restart_uses_saved_boot():
@@ -202,8 +229,8 @@ def test_receiver_after_restart_uses_saved_boot():
     r = ts_link._Receiver(t)
     ln = ts_link.Link(t, CFG)
     r.links = [ln]
-    runtime.settings.set(ts_link._SEEN_KEY % ("l1", "barn"), 9)
-    f = lambda boot, seq: ts_link.encode(KEY, "barn", boot, seq, {"payload": seq})
+    runtime.settings.set(ts_link._SEEN_KEY % ("l1", "a0b1c2d3e4f6"), 9)
+    f = lambda boot, seq: ts_link.encode(KEY, ID_B, "", boot, seq, {"payload": seq})
     _eq("an older boot than the saved one", r.take(Packet(f(8, 100))), None)
     _eq("the saved boot (the known weakness: accepted once)", r.take(Packet(f(9, 3)))["payload"], 3)
 
@@ -212,9 +239,9 @@ def test_strangers_never_reach_the_decoder():
     t = FakeTransport()
     r = ts_link._Receiver(t)
     r.links = [ts_link.Link(t, CFG)]
-    stranger = ts_link.encode(ts_link.key_of("not ours"), "x", 1, 0, {"payload": 1})
+    stranger = ts_link.encode(ts_link.key_of("not ours"), ID_A, "x", 1, 0, {"payload": 1})
     _eq("dropped", r.take(Packet(stranger)), None)
-    _eq("garbage", r.take(Packet(b"\x01\x00\x05hello" + bytes(30))), None)
+    _eq("garbage", r.take(Packet(b"\x01\x00\x05hello\x00" + bytes(30))), None)
     _eq("not a frame", r.take(Packet(b"short")), None)
     _eq("counted", (r.not_ours, r.refused.get("length")), (2, 1))
 
@@ -225,10 +252,12 @@ minitest.run(
         test_vectors_accept,
         test_vectors_refuse,
         test_body_drops_runtime_keys_and_refuses_what_cbor_cant_carry,
-        test_sender_name_length,
+        test_sender_id_and_label_length,
         test_send_and_count,
         test_boot_number_is_raised_and_kept,
         test_receiver_hands_on_and_checks_replay,
+        test_identical_boards_share_a_label_or_have_none,
+        test_only_from_matches_label_or_id,
         test_receiver_after_restart_uses_saved_boot,
         test_strangers_never_reach_the_decoder,
     ]

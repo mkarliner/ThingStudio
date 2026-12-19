@@ -5,8 +5,9 @@
 # ThingStudio boards over a datagram transport (decisions/radio-links.md): LoRa through ts_lora first. The frame is
 # interfaces/link-frame/SPEC.md -- read it before changing anything here that builds or parses one.
 #
-# One Link per link config (runtime.shared('link', <config id>)): its key, this board's name on it and its message
-# budget. Links on one radio share one receiver (runtime.shared('link_rx', <radio>)), which checks each frame's tag
+# One Link per link config (runtime.shared('link', <config id>)): its key and its message budget. A frame carries the
+# chip's own ID, which replay protection keys on, and link out's optional "send as" as a label for people, which
+# several boards may share (Mike, 2026-12-19: identical boards sending the same readings). Links on one radio share one receiver (runtime.shared('link_rx', <radio>)), which checks each frame's tag
 # against every link's key before anything else, so no stranger's bytes reach the CBOR decoder. Then the replay
 # check, then the body. Everything dropped is counted, by reason.
 #
@@ -23,8 +24,9 @@ import runtime
 
 VERSION = 1
 TAG_BYTES = 8
-MIN_BYTES = 21
-SENDER_MAX = 16
+MIN_BYTES = 22
+ID_MAX = 16
+LABEL_MAX = 16
 _BOOT_KEY = "ts_link.boot"
 _SEEN_KEY = "ts_link.seen.%s.%s"
 _INBOX_LIMIT = 16
@@ -36,7 +38,7 @@ class LinkError(Exception):
 
 class Refused(Exception):
     """A frame this board won't take. `reason` is the step of SPEC.md §3: length, version, flags, sender, tag,
-    replay or body."""
+    replay or body."""  # "sender" covers the sender ID and the label
 
     def __init__(self, reason, text):
         super().__init__(text)
@@ -98,18 +100,22 @@ def body_of(msg):
     return out
 
 
-def encode(key, sender, boot, seq, msg):
+def encode(key, sender_id, label, boot, seq, msg):
     import cbor2
 
-    s = str(sender).encode()
-    if not 1 <= len(s) <= SENDER_MAX:
-        raise LinkError("this board's name on the link must be 1 to %d characters; %r is %d" % (SENDER_MAX, sender, len(s)))
-    signed = bytes([VERSION, 0, len(s)]) + s + struct.pack(">LL", boot, seq) + cbor2.dumps(body_of(msg))
+    sid = bytes(sender_id)
+    if not 1 <= len(sid) <= ID_MAX:
+        raise LinkError("a link sender ID must be 1 to %d bytes; this one is %d" % (ID_MAX, len(sid)))
+    lab = str(label or "").encode()
+    if len(lab) > LABEL_MAX:
+        raise LinkError("a link label must be up to %d characters; %r is %d" % (LABEL_MAX, label, len(lab)))
+    signed = (bytes([VERSION, 0, len(sid)]) + sid + bytes([len(lab)]) + lab + struct.pack(">LL", boot, seq)
+              + cbor2.dumps(body_of(msg)))
     return signed + _tag(key, signed)
 
 
 def header(frame):
-    """(sender, boot, seq, body start), or Refused: steps 1 and 2 of SPEC.md §3."""
+    """(sender ID, label, boot, seq, body start), or Refused: steps 1 and 2 of SPEC.md §3."""
     n = len(frame)
     if n < MIN_BYTES:
         raise Refused("length", "%d bytes is too short for a link frame (at least %d)" % (n, MIN_BYTES))
@@ -117,18 +123,24 @@ def header(frame):
         raise Refused("version", "link frame version %d; this board reads %d" % (frame[0], VERSION))
     if frame[1] != 0:
         raise Refused("flags", "link frame flags 0x%02x; this board knows none" % frame[1])
-    slen = frame[2]
-    if not 1 <= slen <= SENDER_MAX:
-        raise Refused("sender", "a sender name of %d bytes (1 to %d)" % (slen, SENDER_MAX))
-    start = 3 + slen + 8
+    idlen = frame[2]
+    if not 1 <= idlen <= ID_MAX:
+        raise Refused("sender", "a sender ID of %d bytes (1 to %d)" % (idlen, ID_MAX))
+    at = 3 + idlen
+    if n < at + 1:
+        raise Refused("length", "%d bytes is too short for a frame with a %d-byte sender ID" % (n, idlen))
+    lablen = frame[at]
+    if lablen > LABEL_MAX:
+        raise Refused("sender", "a label of %d bytes (up to %d)" % (lablen, LABEL_MAX))
+    start = at + 1 + lablen + 8
     if n < start + 1 + TAG_BYTES:
-        raise Refused("length", "%d bytes is too short for a frame from a %d-byte sender" % (n, slen))
+        raise Refused("length", "%d bytes is too short for this frame's sender ID and label" % n)
     try:
-        sender = bytes(frame[3:3 + slen]).decode()
+        label = bytes(frame[at + 1:at + 1 + lablen]).decode()
     except UnicodeError:
-        raise Refused("sender", "a sender name that isn't text")
-    boot, seq = struct.unpack(">LL", bytes(frame[3 + slen:start]))
-    return sender, boot, seq, start
+        raise Refused("sender", "a label that isn't text")
+    boot, seq = struct.unpack(">LL", bytes(frame[at + 1 + lablen:start]))
+    return bytes(frame[3:at]), label, boot, seq, start
 
 
 def signed_by(key, frame):
@@ -157,11 +169,31 @@ def body(frame, start):
 
 
 def decode(key, frame):
-    """(sender, boot, seq, msg) for a frame signed with `key`, or Refused. No replay check: see _Receiver."""
-    sender, boot, seq, start = header(frame)
+    """(sender ID, label, boot, seq, msg) for a frame signed with `key`, or Refused. No replay check: see
+    _Receiver."""
+    sid, label, boot, seq, start = header(frame)
     if not signed_by(key, frame):
         raise Refused("tag", "the frame isn't signed with this link's key")
-    return sender, boot, seq, body(frame, start)
+    return sid, label, boot, seq, body(frame, start)
+
+
+def hex_of(b):
+    return "".join("%02x" % x for x in b)
+
+
+# -- the board's ID ------------------------------------------------------------------------------------------------
+
+_id = None
+
+
+def board_id():
+    """The chip's own ID (machine.unique_id(): the six-byte MAC on an ESP32), the frame's sender ID."""
+    global _id
+    if _id is None:
+        import machine
+
+        _id = bytes(machine.unique_id())[:ID_MAX]
+    return _id
 
 
 # -- the board's boot number ----------------------------------------------------------------------------------------
@@ -193,7 +225,7 @@ class _Inbox:
         self.event = None
 
     def put(self, msg):
-        if self.only and msg.get("from") not in self.only:
+        if self.only and msg.get("from") not in self.only and msg.get("fromId") not in self.only:
             return
         if len(self.items) >= _INBOX_LIMIT:
             self.items.pop(0)
@@ -218,7 +250,6 @@ class Link:
     def __init__(self, transport, cfg, ticks=None):
         self.transport = transport
         self.id = str(cfg["id"])
-        self.name = str(cfg["name"])
         self.key = key_of(cfg["secret"])
         self.per_minute = int(cfg.get("perMinute") or 0)
         self._ticks = ticks or time.ticks_ms
@@ -244,21 +275,21 @@ class Link:
             self.counts["over_budget"] += 1
             raise LinkError("not sent: this link sends at most %d messages a minute" % self.per_minute)
 
-    async def send(self, msg):
-        """Frames msg and sends it. Raises LinkError if it can't be carried or is over the link's budget; the
+    async def send(self, msg, label="", sender_id=None):
+        """Frames msg from this board (its chip ID, or `sender_id`) under `label`, and sends it. Raises LinkError if it can't be carried or is over the link's budget; the
         transport's own errors (ts_lora.LoraError, its duty-cycle BudgetError) pass through."""
         self._budget()
         if self.seq > 0xFFFFFFFF:
             self.seq = 0
             self.boot = (self.boot + 1) & 0xFFFFFFFF
-        frame = encode(self.key, self.name, self.boot, self.seq, msg)
+        frame = encode(self.key, sender_id if sender_id is not None else board_id(), label, self.boot, self.seq, msg)
         self.seq += 1
         await self.transport.send(frame)
         self._sent_at.append(self._ticks())
         self.counts["sent"] += 1
         return len(frame)
 
-    def _fresh(self, sender, boot, seq):
+    def _fresh(self, sender, boot, seq):  # sender: the sender ID in hex
         last = self.seen.get(sender)
         if last is None:
             saved = None
@@ -301,13 +332,14 @@ class _Receiver:
         """Handles one packet (ts_lora.Packet: data, rssi, snr). Returns the msg handed on, or None."""
         frame = packet.data
         try:
-            sender, boot, seq, start = header(frame)
+            sid, label, boot, seq, start = header(frame)
         except Refused as e:
             self.refused[e.reason] = self.refused.get(e.reason, 0) + 1
             return None
         for link in self.links:
             if not signed_by(link.key, frame):
                 continue
+            sender = hex_of(sid)
             if not link._fresh(sender, boot, seq):
                 link.counts["replay"] += 1
                 return None
@@ -316,7 +348,8 @@ class _Receiver:
             except Refused:
                 link.counts["refused"] += 1
                 return None
-            msg["from"] = sender
+            msg["from"] = label or sender
+            msg["fromId"] = sender
             msg["rssi"] = getattr(packet, "rssi", None)
             msg["snr"] = getattr(packet, "snr", None)
             link.counts["received"] += 1
@@ -345,7 +378,6 @@ def _receiver(transport):
 
 def link(transport, cfg):
     """The flow's link for one link config, built on first use. `transport` is a datagram transport with send()
-    and listen() (a ts_lora.Radio); `cfg` the link config as the compile hook resolved it (id, name, secret,
-    perMinute)."""
-    sig = (str(cfg.get("name")), key_of(cfg.get("secret", "")), cfg.get("perMinute"))
+    and listen() (a ts_lora.Radio); `cfg` the link config as the compile hook resolved it (id, secret, perMinute)."""
+    sig = (key_of(cfg.get("secret", "")), cfg.get("perMinute"))
     return runtime.shared("link", str(cfg["id"]), sig, lambda: Link(transport, cfg))

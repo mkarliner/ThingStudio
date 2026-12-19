@@ -335,18 +335,18 @@ export const CONFIG_TYPES: Record<string, ConfigTypeDescriptor> = {
     },
     summarize: (p) => `${String(p.chip ?? "sx1262").toUpperCase()}, ${Number(p.freqKhz ?? 0) / 1000} MHz, SF${String(p.sf ?? "9")}`,
   },
-  // Link (2026-12-19, radio links; node-library/link-shared.ts, ts_link on the board): this board's name on the link,
-  // the link's secret (a saved "link" credential, so never in the flow file) and its message budget.
+  // Link (2026-12-19, radio links; node-library/link-shared.ts, ts_link on the board): what every board on the link
+  // shares, so the same link is picked on each: the saved secret and the message budget. What a board sends as is
+  // link out's own field (Mike, 2026-12-19: "'link' is overloaded").
   "thingstudio/config/link": {
     type: "thingstudio/config/link",
     label: "Link",
     fields: [
-      { name: "name", label: "this board's name", kind: "text", help: "How the other boards on the link see this one, in msg.from. Up to 16 characters, no spaces." },
       { name: "credentialName", label: "secret", kind: "credential", credentialType: "link" },
-      { name: "perMinute", label: "at most messages a minute", kind: "number", help: "A message over this is dropped and reported. 0: no limit (the band's airtime still applies)." },
+      { name: "perMinute", label: "at most messages a minute", kind: "number", help: "Per board. A message over this is dropped and reported. 0: no limit (the band's airtime still applies)." },
     ],
-    defaults: { name: "", credentialName: "", perMinute: 10 },
-    summarize: (p) => (p.name ? `${String(p.name)}${p.credentialName ? ` on ${String(p.credentialName)}` : ""}` : ""),
+    defaults: { credentialName: "", perMinute: 10 },
+    summarize: (p) => (typeof p.credentialName === "string" ? p.credentialName : ""),
   },
   // BLE (2026-11-03, BLE phase 2): the board's Bluetooth name, one per flow (a board has one radio). Optional: without
   // one the board is called "thingstudio". Read by the ble_* packages' hooks (core-packages/ble-shared.ts).

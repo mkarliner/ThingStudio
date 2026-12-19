@@ -183,7 +183,7 @@ Some settings are set once and shared by the nodes that use them:
 - **Modem**: a cellular modem's chip, UART and power pins, shared by the sms nodes. See [Modem](modem.md).
 - **LoRa radio**: a LoRa radio's chip, pins, band and settings, shared by the link nodes. See
   [LoRa radio](lora.md).
-- **Link**: a link's secret, this board's name on it and its budget, shared by the link nodes. See [Link](link.md).
+- **Link**: a link's secret and message budget, the same on every board on it. See [Link](link.md).
 - **BLE**: the board's Bluetooth name, shared by the ble nodes. See [BLE](ble.md).
 - **BLE peer**: a device the board connects to, shared by the nodes that use it. See [BLE peer](ble-peer.md).
 - **Touch panel**: the controller, bus and size of a touch screen, used by a gui screen or a touch node. See

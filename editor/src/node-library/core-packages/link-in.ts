@@ -21,8 +21,8 @@ export const descriptor: NodeDescriptor = {
   icon: "≋",
   width: 84,
   description:
-    "Sends a message for each one another ThingStudio board sends over the LoRa link, with the sender's name in msg.from " +
-    "and the signal in msg.rssi and msg.snr. Messages not signed with the link's secret, and replays, are dropped.",
+    "Sends a message for each one another ThingStudio board sends over the LoRa link, with the sender in msg.from (its " +
+    "send as, or its chip ID) and msg.fromId (its chip ID), and the signal in msg.rssi and msg.snr. Messages not signed with the link's secret, and replays, are dropped.",
   ports: {
     outputs: [{ name: "msg", type: "any" }],
   },
@@ -36,7 +36,7 @@ export const descriptor: NodeDescriptor = {
       kind: "text",
       default: "",
       placeholder: "any board on the link",
-      help: "Names of the boards to accept, separated by commas. Blank accepts every board on the link.",
+      help: "The boards to accept, by send as or chip ID, separated by commas. Blank accepts every board on the link.",
     },
     { name: "nodeId", label: "node id", kind: "nodeId", default: "" },
   ],
