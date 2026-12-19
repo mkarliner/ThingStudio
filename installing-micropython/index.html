@@ -4308,7 +4308,9 @@ downloaded</strong>, and click <strong>Write it</strong>. A board that came with
 <p><strong>Advanced…</strong> opens the full dialog: every build and version, your own image file, the address, the speed, and
 whether to erase first. It shows each line the tool prints.</p>
 <p>The <strong>Build</strong> matters for the heap as much as for compatibility: an ESP32 with extra PSRAM wants
-<strong>ESP32 with PSRAM (WROVER / SPIRAM)</strong>, and a single-core SOLO wants <strong>ESP32 single-core (SOLO / UNICORE)</strong>. Only the
+<strong>ESP32 with PSRAM (WROVER / SPIRAM)</strong>, and a single-core SOLO wants <strong>ESP32 single-core (SOLO / UNICORE)</strong>. An ESP32-S3 says how much PSRAM it has inside the chip, so the dialog
+offers the build that fits first: the octal-PSRAM build with 8 MB, the generic build with none or 2 MB. PSRAM on a
+module beside the chip, as on a classic ESP32 WROVER, isn't reported, so choose that build yourself. Only the
 chip families the editor can write are listed, and only builds whose hash is pinned, so what you flash is what was
 tested.</p>
 <p>The list covers every build ThingStudio pins, so <strong>Or use your own image file</strong> is only for the rest: a build for a

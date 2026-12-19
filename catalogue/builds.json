@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "serial": 6,
+  "serial": 7,
   "builds": [
     {
       "id": "esp32-generic",
@@ -41,6 +41,7 @@
       "label": "ESP32-S3 with octal PSRAM, usually 8 MB (SPIRAM_OCT)",
       "infoUrl": "https://micropython.org/download/ESP32_GENERIC_S3/",
       "runtime": "install",
+      "psramMB": 8,
       "versions": [
         {
           "version": "1.29.0",

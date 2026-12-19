@@ -964,7 +964,9 @@ downloaded**, and click **Write it**. A board that came with CircuitPython takes
 whether to erase first. It shows each line the tool prints.
 
 The **Build** matters for the heap as much as for compatibility: an ESP32 with extra PSRAM wants
-**ESP32 with PSRAM (WROVER / SPIRAM)**, and a single-core SOLO wants **ESP32 single-core (SOLO / UNICORE)**. Only the
+**ESP32 with PSRAM (WROVER / SPIRAM)**, and a single-core SOLO wants **ESP32 single-core (SOLO / UNICORE)**. An ESP32-S3 says how much PSRAM it has inside the chip, so the dialog
+offers the build that fits first: the octal-PSRAM build with 8 MB, the generic build with none or 2 MB. PSRAM on a
+module beside the chip, as on a classic ESP32 WROVER, isn't reported, so choose that build yourself. Only the
 chip families the editor can write are listed, and only builds whose hash is pinned, so what you flash is what was
 tested.
 
