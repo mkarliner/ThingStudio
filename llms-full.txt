@@ -2044,6 +2044,8 @@ and **+** makes a new one. The config nodes are:
 - **WiFi:** a saved credential and a security mode: password, open, or [unmanaged](https://docs.thingstudio.net/wifi-provisioning/).
 - **MQTT Broker:** a saved credential holding the host, port and optional username and password. One per flow.
 - **I2C bus:** the bus number, SCL and SDA pins, and frequency. See [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/).
+- **UART:** the UART number, TX and RX pins, and line settings. See [UART](https://docs.thingstudio.net/nodes/uart/).
+- **Modem:** the modem chip, its UART and its power pins. See [Modem](https://docs.thingstudio.net/nodes/modem/).
 - **BLE:** the board's Bluetooth name. Optional; one per flow. See [BLE](https://docs.thingstudio.net/nodes/ble/).
 - **BLE peer:** a Bluetooth LE device the board connects to, by address or name. One per device. See
   [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/).
@@ -2283,6 +2285,7 @@ See [Seeing a board's pins](https://docs.thingstudio.net/boards/#seeing-a-boards
 | LuatOS ESP32C3-CORE | ESP32-C3 | Yes, with the adc and neopixel nodes |
 | [Kitchen sink](https://docs.thingstudio.net/kitchen-sink-board/) (LuatOS ESP32C3-CORE) | ESP32-C3 | Yes, with the adc, ebutton, neopixel and [Home Assistant](https://docs.thingstudio.net/home-assistant/) nodes |
 | ESP32-C5-340X (ESP32-C5-KITC-A) | ESP32-C5 | Yes, with the ble nodes (scan, advertise, characteristics, UART) |
+| LILYGO T-Call (SIM800L, IP5306) | ESP32 | MicroPython and flows run; the modem isn't tested yet |
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Yes, display only. |
 | LILYGO TTGO T-Display (v1.1) | ESP32 | Yes, with the display, buttons and battery sense |
 | Freenove ESP32-S3 Display 4.0" (FNK0104S) | ESP32-S3 | Yes, with the display and touch |
@@ -2337,6 +2340,7 @@ For another sensor, look for a ready-made custom node in
 | --- | --- | --- |
 | Analog input (the chip's ADC) | [adc](https://docs.thingstudio.net/nodes/adc/) | Yes, on the LuatOS ESP32C3-CORE |
 | WS2812 / NeoPixel LEDs | [neopixel](https://docs.thingstudio.net/nodes/neopixel/) | Yes, on the LuatOS ESP32C3-CORE |
+| SIM800L 2G modem (SMS) | [sms in](https://docs.thingstudio.net/nodes/sms-in/), [sms out](https://docs.thingstudio.net/nodes/sms-out/) | AT commands on the LILYGO T-Call; texts not yet |
 
 ## Other boards
 
@@ -2400,7 +2404,7 @@ processor picked there. The cheat sheet lists, in order:
 - for boards whose definition has a `header`, such as the Pico family, the physical pins, laid out like the board,
   with power and ground marked
 - every pin, with whether it's free, reserved or best avoided, and why
-- which pins each SPI and I2C bus can use
+- which pins each SPI and I2C bus, and each UART, can use
 
 The page is read from the definition files each time you click. After changing a file, click **Pins…** again.
 
@@ -2441,6 +2445,7 @@ In the properties panel, a pin field shows the board's name for that pin, such a
 | LuatOS ESP32C3-CORE | ESP32-C3 | Pick by hand. LEDs on GPIO 12 and 13, button on GPIO 9. |
 | Kitchen sink (LuatOS ESP32C3-CORE) | ESP32-C3 | Pick by hand. The LuatOS board with a potentiometer (`POT`, GPIO 0), a button (`BUTTON`, GPIO 3) and a NeoPixel (`PIXEL`, GPIO 6) wired on. See [Kitchen-sink board](https://docs.thingstudio.net/kitchen-sink-board/). |
 | ESP32-C5-340X (ESP32-C5-KITC-A) | ESP32-C5 | Pick by hand. RGB LED (WS2812) on GPIO 27, button on GPIO 28. Left USB-C is a CH340E on GPIO 11/12, right is native USB on 13/14. If flashing doesn't start: hold BOOT, press RESET, release BOOT. If RESET doesn't restart it, unplug and replug. |
+| LILYGO T-Call (SIM800L, IP5306) | ESP32 | Pick by hand. SIM800L 2G modem on TX 27 and RX 26 (no RTS or CTS), power on 23, reset on 5, power key on 4. IP5306 battery chip on I2C 21/22. GPIO 16 and 17 go to the PSRAM. The modem draws up to 2 A while it transmits, so use a good USB port or the battery. |
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Pick by hand. Display, touch, SD, RGB LED and speaker pins are labelled. |
 | LILYGO TTGO T-Display (v1.1) | ESP32 | Pick by hand. 135x240 ST7789 on SPI bus 2: set the display's colors inverted, color order RGB, and the SPI clock to 27 MHz or less. Buttons on 35 (`BUTTON_1`) and 0 (`BUTTON_2`, also BOOT), low when pressed. Battery voltage on 34 at half scale, only while `BATTERY_EN` (14) is high. No PSRAM: use the [custom firmware for classic ESP32](https://docs.thingstudio.net/custom-firmware/) for GUI flows. |
 | Freenove ESP32-S3 Display 4.0" (FNK0104S, ST7796) | ESP32-S3 | Pick by hand. Display and touch pins are labelled. 320x480, SPI bus 1. Rotation 1 is portrait. For landscape, set the display's `orientation` to 90 (or 270 for the other way up) and keep the screen and display at 320x480. Display and touch (FT6336U) work. |
@@ -2469,6 +2474,10 @@ In the properties panel, a pin field shows the board's name for that pin, such a
 The ESP32 runs SPI at up to 27 MHz on most pins. Faster speeds need the bus's own fast pins (SCK 14 and MOSI 13 on bus 1, SCK 18 and MOSI 23 on bus 2).
 
 On the RP2040 and RP2350, each SPI and I2C bus can only use certain pins. The compile error lists the pins that work.
+
+On the ESP32 family, a flow can use UART 1, and UART 2 where the chip has one, on any pins. UART 0 carries the link to
+ThingStudio, so a flow can't use it. On the RP2040 and RP2350, UART 0 and UART 1 each have fixed pins. The STM32F405
+and nRF52840 have no UART a flow can use yet.
 
 On the nRF52840, any pin works for SPI and I2C. SPI uses buses 2 and 3, up to 8 MHz; I2C uses buses 0 and 1.
 
@@ -2552,6 +2561,7 @@ The fields are:
 | `adc2` | Pins on a second ADC that can't be used while WiFi is up (ESP32 family). |
 | `reserved`, `avoid` | As for boards. |
 | `spi`, `i2c` | Bus numbers, pins each bus can use, and SPI speed limits. |
+| `uart` | UART numbers a flow may use, and on some chips the pins each can use. Leave out the UART the board talks to ThingStudio over. A processor with no `uart` can't use a UART in a flow. |
 
 ## Pins that aren't numbers
 
@@ -3099,6 +3109,7 @@ See [flows, nodes and messages](https://docs.thingstudio.net/background/flows-an
 | dim an LED or set a motor's speed | [pwm out](https://docs.thingstudio.net/nodes/pwm-out/) |
 | read a temperature, humidity or pressure sensor | [bme280](https://docs.thingstudio.net/nodes/bme280/) |
 | talk to another I2C device, or find its address | [i2c device](https://docs.thingstudio.net/nodes/i2c/) |
+| talk to a serial device (GPS, modem, another board) | [uart in](https://docs.thingstudio.net/nodes/uart-in/), [uart out](https://docs.thingstudio.net/nodes/uart-out/) |
 | draw on a display | [display spi](https://docs.thingstudio.net/nodes/display-spi/), [display i2c](https://docs.thingstudio.net/nodes/display-i2c/) |
 | show readings as pages on a display | [GUI nodes](https://docs.thingstudio.net/nodes/gui/) |
 | change a message, or decide where it goes | [function](https://docs.thingstudio.net/nodes/function/) |
@@ -3155,6 +3166,16 @@ These nodes share the flow's WiFi network. A flow has one, set on any WiFi node'
 | [udp receive](https://docs.thingstudio.net/nodes/udp-receive/) | source | Sends a message for each UDP packet received on a port. |
 | [udp send](https://docs.thingstudio.net/nodes/udp-send/) | sink | Sends a message's payload as a UDP packet. |
 
+## Text messages
+
+These nodes need a cellular modem on the board, such as the LILYGO T-Call's SIM800L. They share the modem: see
+[Modem](https://docs.thingstudio.net/nodes/modem/).
+
+| Node | Kind | What it does |
+| --- | --- | --- |
+| [sms in](https://docs.thingstudio.net/nodes/sms-in/) | source | Sends a message for each text the modem receives. |
+| [sms out](https://docs.thingstudio.net/nodes/sms-out/) | sink | Sends a message's payload as a text. |
+
 ## Bluetooth
 
 These nodes need a board with Bluetooth LE: ESP32, ESP32-S3, ESP32-C3 or ESP32-C5. They share the board's one radio.
@@ -3205,12 +3226,14 @@ Pin numbers are checked against your board before a deploy. See [boards and proc
 | [pwm out](https://docs.thingstudio.net/nodes/pwm-out/) | sink | Drives a pin with a variable duty cycle. |
 | [bme280](https://docs.thingstudio.net/nodes/bme280/) | source | Reads a BME280 or BMP280 sensor at a fixed interval. |
 | [i2c device](https://docs.thingstudio.net/nodes/i2c/) | transform | Reads, writes or scans an I2C device that has no node of its own. |
+| [uart in](https://docs.thingstudio.net/nodes/uart-in/) | source | Sends what a device writes to a UART, one line or chunk at a time. |
+| [uart out](https://docs.thingstudio.net/nodes/uart-out/) | sink | Writes each message's payload to a UART. |
 | [display spi](https://docs.thingstudio.net/nodes/display-spi/) | sink | Sends a frame to an SPI color display (ST7789). |
 | [display i2c](https://docs.thingstudio.net/nodes/display-i2c/) | sink | Sends a frame to an I2C OLED display (SSD1306). |
 
 ### Hardware is shared
 
-Each pin, PWM output, I2C bus and SPI bus is set up once, and every node that uses it shares that one setup. Two nodes
+Each pin, PWM output, I2C bus, SPI bus and UART is set up once, and every node that uses it shares that one setup. Two nodes
 can use the same pin only if they set it up the same way. For example, an `interrupt` and an `eswitch` can both read
 an input pin with no pull, but a `gpio out` can't drive a pin an `eswitch` reads. When two nodes clash, the compile
 stops and names both.
@@ -3225,6 +3248,8 @@ Some settings are set once and shared by the nodes that use them:
 - **WiFi network** and **MQTT broker**: config nodes, with the real passwords kept outside the flow file. See
   [config nodes](https://docs.thingstudio.net/working-in-the-editor/#config-nodes).
 - **I2C bus**: the pins and clock for a bus, shared by every I2C node on it. See [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/).
+- **UART**: the pins and line settings of a UART, shared by the nodes that use it. See [UART](https://docs.thingstudio.net/nodes/uart/).
+- **Modem**: a cellular modem's chip, UART and power pins, shared by the sms nodes. See [Modem](https://docs.thingstudio.net/nodes/modem/).
 - **BLE**: the board's Bluetooth name, shared by the ble nodes. See [BLE](https://docs.thingstudio.net/nodes/ble/).
 - **BLE peer**: a device the board connects to, shared by the nodes that use it. See [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/).
 - **Touch panel**: the controller, bus and size of a touch screen, used by a gui screen or a touch node. See
@@ -4138,6 +4163,139 @@ the connection, even when an [mqtt subscribe](https://docs.thingstudio.net/nodes
 
 These stop the compile: no MQTT broker or no WiFi network in the flow, an empty topic, a QoS other than 0 or 1, an
 unmanaged WiFi network.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/sms-in/
+
+# sms in
+
+Sends a message for each text the modem receives.
+
+## Properties
+
+- **modem** — the modem. Required. See [Modem](https://docs.thingstudio.net/nodes/modem/).
+- **only from** — numbers to accept, with `+` and the country code, separated by commas, such as
+  `+447700900123, +447700900456`. Blank accepts every text.
+
+Anyone who knows the SIM's number can text it. If the flow acts on texts, set **only from**.
+
+## Wiring
+
+**Output** — `payload` is the text. `from` is the sender's number, and `topic` is the same. `time` is when the
+network delivered it, as the modem reports it (`24/12/19,11:05:00+00`).
+
+## Behavior
+
+Texts that arrived while the board was off are sent first, when the modem connects. Each text is deleted from the
+SIM once it has been read, so the SIM never fills up.
+
+A text from a number that isn't in **only from** is dropped, and the console says so.
+
+## Errors
+
+- **No modem, or a number in only from without `+` and a country code.** Deploy stops and says which.
+- **Texts arriving faster than the flow takes them.** After 20 waiting, the oldest is dropped, and the status says so.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/sms-out/
+
+# sms out
+
+Sends each message's payload as a text.
+
+## Properties
+
+- **modem** — the modem. Required. See [Modem](https://docs.thingstudio.net/nodes/modem/).
+- **to** — the number to text, with `+` and the country code, such as `+447700900123`. A message's `msg.to` is used
+  instead, if it has one.
+- **at most one text every (ms)** — default 60000, one a minute. Texts cost money: a message that arrives sooner is
+  dropped and reported. 0 sends every one.
+
+## Wiring
+
+**Input** — `payload` is the text. Plain ASCII letters, digits and punctuation, up to 160 characters. Other characters,
+such as `é` or emoji, aren't supported yet.
+
+## Behavior
+
+If the modem isn't on a network yet, the text waits up to a minute for it.
+
+## Errors
+
+These are reported as a `[NODE_ERROR]`, and the text isn't sent:
+
+- No number: neither **to** nor `msg.to` is set.
+- A text over 160 characters, or with characters the modem can't send.
+- A text sooner than **at most one text every** allows.
+- The modem not on a network after a minute, or refusing the text.
+
+Deploy stops if no modem is picked, or **to** isn't a number with `+` and a country code.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/modem/
+
+# Modem
+
+A cellular modem on one of the board's UARTs: which chip it is, the UART it's on, and the pins that switch it on. The
+[sms in](https://docs.thingstudio.net/nodes/sms-in/) and [sms out](https://docs.thingstudio.net/nodes/sms-out/) nodes share it.
+
+Each sms node has a **modem** field. Pick one, or add one with **+**.
+
+## Settings
+
+- **chip** — the modem chip. SIM800L (2G) for now. More SIMCom chips will follow.
+- **UART** — the UART the modem is wired to. See [UART](https://docs.thingstudio.net/nodes/uart/). The modem owns it: no
+  [uart in](https://docs.thingstudio.net/nodes/uart-in/) or [uart out](https://docs.thingstudio.net/nodes/uart-out/) node can use the same UART.
+- **power pin** — switches the modem's supply on. Blank if the supply is always on.
+- **reset pin** — held high while the modem runs. Blank if it isn't wired.
+- **power key pin** — held low to switch the modem on. Blank if it isn't wired.
+
+On the [LILYGO T-Call](https://docs.thingstudio.net/boards/#built-in-boards), use UART 1 on TX 27 and RX 26 at 115200, with a receive buffer
+of 2048, power pin 23, reset pin 5 and power key pin 4.
+
+## Behavior
+
+When the flow starts, the modem is switched on, checks its SIM and looks for a network. The status dot on each sms
+node shows where it is:
+
+- **connecting** — starting the modem, or searching for a network.
+- **connected** — on a network, with its name and the signal (out of 31).
+- **error** — what's wrong, and when it will try again. It tries again after 10 s, then waits longer each time, up to
+  5 minutes, and switches the modem off and on again before each try.
+
+Once connected, it checks the network every 30 s. If the modem stops answering, it's switched off and on again.
+
+The SIM needs its PIN turned off: put it in a phone to do that.
+
+2G networks are closing. In the UK, EE starts closing its network in 2029 and Vodafone in 2030, all networks close
+2G by 2033, and Three has none. A SIM800L needs a SIM on a network that still has 2G.
+
+## Power
+
+A 2G modem draws up to 2 A in short bursts while it transmits. On a weak supply, such as a USB hub port that offers
+500 mA, the modem or the whole board resets as it joins the network. Use a good USB port, a powered hub or the
+battery. The status shows **error** with "powered down" when the modem reports it.
+
+## Errors
+
+The status dot says what's wrong:
+
+- `no reply from the SIM800L on UART 1`: it isn't switched on, or TX and RX are the wrong way round.
+- `there's no SIM in the SIM800L on UART 1, or it isn't seated`.
+- `the SIM asks for a PIN`.
+- `the network refused the SIM`: the SIM isn't active, or its network has no 2G.
+- `no network after 120 s`: check the antenna and the coverage.
+
+These stop the deploy:
+
+- No UART picked, or a UART another node also uses.
+- A power, reset or power key pin the board doesn't have, or that another node uses.
 
 
 ---
@@ -5651,6 +5809,114 @@ These stop the deploy:
 
 ---
 
+Source: https://docs.thingstudio.net/nodes/uart-in/
+
+# uart in
+
+Sends what a device writes to one of the board's UARTs: one message per line of text, or chunks of bytes as they
+arrive.
+
+## Properties
+
+- **UART** — the UART the device is wired to. Required. See [UART](https://docs.thingstudio.net/nodes/uart/).
+- **send** — `one message per line` or `bytes as they arrive` (`lines`, `bytes` in the flow file). Default `lines`.
+- **skip blank lines** — for `lines`. Default on: many devices end each reply with an empty line.
+
+## Wiring
+
+**Output** — for `lines`, `payload` is the line as text, without the `\n` or `\r` that ended it. For `bytes`,
+`payload` is the bytes that arrived, up to 256 at a time. `topic` is `''`.
+
+## Behavior
+
+Only one node can read a UART. To send to the same device, use [uart out](https://docs.thingstudio.net/nodes/uart-out/) on the same UART.
+
+A line longer than 512 bytes is sent in pieces of 512.
+
+## Errors
+
+- **Bytes that aren't UTF-8 text**, in `lines` mode. They're dropped with a `[NODE_ERROR]` naming the UART, and
+  reading goes on. The usual cause is the wrong baud rate.
+- **No UART picked, or a second node reading the same UART.** Deploy stops and says which.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/uart-out/
+
+# uart out
+
+Writes each message's payload to one of the board's UARTs.
+
+## Properties
+
+- **UART** — the UART the device is wired to. Required. See [UART](https://docs.thingstudio.net/nodes/uart/).
+- **end with** — what goes after text: nothing, `\n`, `\r\n` or `\r` (`none`, `lf`, `crlf`, `cr` in the flow file).
+  Default `\n`. Modems and other AT-command devices need `\r\n`.
+
+## Wiring
+
+**Input** — `payload` is what to send. Bytes are sent as they are. Anything else is sent as text in UTF-8, followed
+by the ending.
+
+## Behavior
+
+Several uart out nodes can write to the same UART, and one [uart in](https://docs.thingstudio.net/nodes/uart-in/) can read it.
+
+## Errors
+
+- **No UART picked.** Deploy stops and says so.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/uart/
+
+# UART
+
+The pins and line settings of one of the board's UARTs (serial ports), set once and shared by the nodes that use it.
+A GPS, a modem or another board each sit on a UART of their own.
+
+Each UART node has a **UART** field. Pick one, or add one with **+**. A new UART takes the lowest UART number not yet
+used in the flow, starting at 1.
+
+## Settings
+
+- **UART** — the chip's UART number. Each number is used once per flow. On the ESP32 family use 1, or 2 where the chip
+  has it: UART 0 carries the link to ThingStudio. The board's [pin cheat sheet](https://docs.thingstudio.net/boards/#seeing-a-boards-pins)
+  lists the UARTs a flow can use.
+- **tx pin** / **rx pin** — the board's transmit and receive pins. Required, and different. Wire the board's TX to the
+  device's RX, and the board's RX to the device's TX.
+- **baud rate** — default 9600. It must match the device.
+- **data bits**, **parity**, **stop bits** — default 8, none, 1 (8N1), which almost every device uses.
+- **receive buffer (bytes)** — what the board holds while no node is reading. Default 512. Raise it for a device
+  that sends long bursts.
+- **rts pin** / **cts pin** — hardware flow control. Set both, or leave both blank if the device's RTS and CTS
+  aren't wired.
+
+## Behavior
+
+The UART's pins are claimed like any other pin, so no other node can use them (see
+[Hardware is shared](https://docs.thingstudio.net/nodes/#hardware-is-shared)).
+
+Only one node can read a UART. Any number can write to it.
+
+`runtime.shared('uart', 1)` in a [function](https://docs.thingstudio.net/nodes/function/) node returns the flow's UART 1, already set up. It raises
+`KeyError` if no node in the flow uses that UART. Reading from it as well as from a node loses data.
+
+## Errors
+
+These stop the deploy:
+
+- No TX or RX pin: `UART 1 has no TX pin set`.
+- A UART the board can't use: `UART 0 can't be used on ... A flow can use UART 1 or 2.`
+- Two UART settings with the same number, both in use: `Two UART settings both say UART 1: ...`.
+- Two nodes reading one UART: `UART 1 reader: only one node can have it, and ... both do.`
+- Only one of RTS and CTS set.
+
+
+---
+
 Source: https://docs.thingstudio.net/nodes/touch-panel/
 
 # Touch panels
@@ -6427,8 +6693,8 @@ _i2c = runtime.shared('i2c', 0)  # fetch a bus another node in the flow set up
 ```
 
 The built-in nodes use these settings: `('in', 'none' | 'up' | 'down')` and `('out', 'none')` for pins, and `()`
-for an ADC (`runtime.shared('adc', 26, (), lambda: machine.ADC(machine.Pin(26)))`). Pins, ADC, PWM, I2C and SPI all
-work this way: see [Hardware is shared](https://docs.thingstudio.net/nodes/#hardware-is-shared).
+for an ADC (`runtime.shared('adc', 26, (), lambda: machine.ADC(machine.Pin(26)))`). Pins, ADC, PWM, I2C, SPI and UARTs
+all work this way: see [Hardware is shared](https://docs.thingstudio.net/nodes/#hardware-is-shared).
 
 ### Sharing a config (I2C bus, touch panel)
 
@@ -8461,6 +8727,39 @@ Properties explained: [touch](https://docs.thingstudio.net/nodes/touch-i2c/)
 | `touchPanelConfigId` | Touch panel | string | `""` | the id of a `thingstudio/config/touch-panel` config |
 | `orientation` | orientation | string | `""` | one of ``, `0`, `90`, `180`, `270` |
 
+### uart in
+
+Sends what a device writes to a UART on the board: one message per line, or bytes as they arrive.
+
+Type: `uart_in`. Kind: source. Palette group: hardware.
+
+Properties explained: [uart in](https://docs.thingstudio.net/nodes/uart-in/)
+
+- Inputs: none
+- Outputs: message, payload string
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `uartConfigId` | UART | string | `""` | the flow's UART config: number, pins and line settings; only one node may read a UART; the id of a `thingstudio/config/uart` config |
+| `mode` | send | string | `"lines"` | one of `lines`, `bytes`; lines: one string per line (\n ends a line, \r is dropped); bytes: each chunk as it arrives; sets the output type |
+| `skipBlank` | skip blank lines | boolean | `true` |  |
+
+### uart out
+
+Writes each message's payload to a UART on the board.
+
+Type: `uart_out`. Kind: sink. Palette group: hardware.
+
+Properties explained: [uart out](https://docs.thingstudio.net/nodes/uart-out/)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `uartConfigId` | UART | string | `""` | the flow's UART config; the id of a `thingstudio/config/uart` config |
+| `ending` | end with | string | `"lf"` | one of `none`, `lf`, `crlf`, `cr`; added after text payloads: none, lf (\n), crlf (\r\n, AT commands) or cr; bytes are sent as they are |
+
 ## home assistant
 
 ### ha binary sensor
@@ -8871,6 +9170,39 @@ Properties explained: [ntp](https://docs.thingstudio.net/nodes/ntp/)
 | `format` | format | string | `"time"` | one of `time`, `time_seconds`, `time_12h`, `date`, `date_iso`, `iso`, `unix`; what goes in payload: unix (int), time (14:05), time_seconds, time_12h (2:05 pm), date (Wed 14 Oct), date_iso, iso. Every message also carries all seven as fields of those names |
 | `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
 
+### sms in
+
+Sends a message for each text the modem receives, with the sender in msg.from.
+
+Type: `sms_in`. Kind: source. Palette group: network.
+
+Properties explained: [sms in](https://docs.thingstudio.net/nodes/sms-in/)
+
+- Inputs: none
+- Outputs: message, payload string
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `modemConfigId` | modem | string | `""` | the flow's modem config: chip, UART and power pins; the modem owns its UART; the id of a `thingstudio/config/modem` config |
+| `allowFrom` | only from | string | `""` | numbers to accept, +country code, comma-separated; blank accepts every text |
+
+### sms out
+
+Sends each message's payload as a text through the modem, to a set number or msg.to.
+
+Type: `sms_out`. Kind: sink. Palette group: network.
+
+Properties explained: [sms out](https://docs.thingstudio.net/nodes/sms-out/)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `modemConfigId` | modem | string | `""` | the flow's modem config; the id of a `thingstudio/config/modem` config |
+| `to` | to | string | `""` | the number to text, +country code; msg.to overrides it |
+| `minIntervalMs` | at most one text every (ms) | number | `60000` | a message sooner than this after the last text is dropped and reported; 0 sends every one |
+
 ### udp receive
 
 Listens on a UDP port and sends one message per datagram received.
@@ -8988,6 +9320,18 @@ Type: `thingstudio/config/i2c-bus`.
 
 Defaults: `{"bus":0,"scl":null,"sda":null,"freq":100000}`
 
+### Modem
+
+Type: `thingstudio/config/modem`.
+
+- `chip`, select: one of `sim800l`; SIMCom modems. 2G networks are closing: in the UK, all by 2033.
+- `uartConfigId`, configRef: the id of a `thingstudio/config/uart` config
+- `powerPin`, pin: Switches the modem's supply on. Blank if it's always on.
+- `resetPin`, pin: Held high while the modem runs. Blank if not wired.
+- `pwrkeyPin`, pin: Held low to switch the modem on. Blank if not wired.
+
+Defaults: `{"chip":"sim800l","uartConfigId":"","powerPin":null,"resetPin":null,"pwrkeyPin":null}`
+
 ### MQTT Broker
 
 Type: `thingstudio/config/mqtt-broker` (one per flow).
@@ -9012,6 +9356,23 @@ Type: `thingstudio/config/touch-panel`.
 - `flipY`, boolean
 
 Defaults: `{"controller":"ft6336u","i2cConfigId":"","address":"0x38","rstPin":"","pollMs":20,"width":320,"height":480,"swapXY":false,"flipX":false,"flipY":false}`
+
+### UART
+
+Type: `thingstudio/config/uart`.
+
+- `bus`, number: The chip's UART number. On the ESP32 family, 1 or 2: UART 0 carries the link to ThingStudio.
+- `tx`, pin: The board's transmit pin: wire it to the device's RX.
+- `rx`, pin: The board's receive pin: wire it to the device's TX.
+- `baudrate`, number
+- `bits`, select: one of `8`, `7`
+- `parity`, select: one of `none`, `even`, `odd`
+- `stop`, select: one of `1`, `2`
+- `rxbuf`, number: Bytes held while no node is reading. Raise it if a device sends long bursts.
+- `rts`, pin: Hardware flow control. Blank if the device's RTS/CTS aren't wired.
+- `cts`, pin: Hardware flow control. Set both RTS and CTS, or neither.
+
+Defaults: `{"bus":1,"tx":null,"rx":null,"baudrate":9600,"bits":"8","parity":"none","stop":"1","rxbuf":512,"rts":null,"cts":null}`
 
 ### WiFi
 

@@ -2422,6 +2422,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/sms-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sms in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/sms-out/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sms out
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/modem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3496,6 +3580,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../nodes/uart-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    uart in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/uart-out/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    uart out
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/uart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UART
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../nodes/touch-panel/" class="md-nav__link">
         
   
@@ -4126,7 +4294,7 @@ processor picked there. The cheat sheet lists, in order:</p>
 <li>for boards whose definition has a <code>header</code>, such as the Pico family, the physical pins, laid out like the board,
   with power and ground marked</li>
 <li>every pin, with whether it's free, reserved or best avoided, and why</li>
-<li>which pins each SPI and I2C bus can use</li>
+<li>which pins each SPI and I2C bus, and each UART, can use</li>
 </ul>
 <p>The page is read from the definition files each time you click. After changing a file, click <strong>Pins…</strong> again.</p>
 <p>If ThingStudio knows the board's processor but not the board, the page shows the processor's pins and says the
@@ -4194,6 +4362,11 @@ see <a href="#adding-a-processor">Adding a processor</a>.</p>
 <td>ESP32-C5-340X (ESP32-C5-KITC-A)</td>
 <td>ESP32-C5</td>
 <td>Pick by hand. RGB LED (WS2812) on GPIO 27, button on GPIO 28. Left USB-C is a CH340E on GPIO 11/12, right is native USB on 13/14. If flashing doesn't start: hold BOOT, press RESET, release BOOT. If RESET doesn't restart it, unplug and replug.</td>
+</tr>
+<tr>
+<td>LILYGO T-Call (SIM800L, IP5306)</td>
+<td>ESP32</td>
+<td>Pick by hand. SIM800L 2G modem on TX 27 and RX 26 (no RTS or CTS), power on 23, reset on 5, power key on 4. IP5306 battery chip on I2C 21/22. GPIO 16 and 17 go to the PSRAM. The modem draws up to 2 A while it transmits, so use a good USB port or the battery.</td>
 </tr>
 <tr>
 <td>CYD (ESP32-2432S028, ST7789)</td>
@@ -4306,6 +4479,9 @@ see <a href="#adding-a-processor">Adding a processor</a>.</p>
 </table>
 <p>The ESP32 runs SPI at up to 27 MHz on most pins. Faster speeds need the bus's own fast pins (SCK 14 and MOSI 13 on bus 1, SCK 18 and MOSI 23 on bus 2).</p>
 <p>On the RP2040 and RP2350, each SPI and I2C bus can only use certain pins. The compile error lists the pins that work.</p>
+<p>On the ESP32 family, a flow can use UART 1, and UART 2 where the chip has one, on any pins. UART 0 carries the link to
+ThingStudio, so a flow can't use it. On the RP2040 and RP2350, UART 0 and UART 1 each have fixed pins. The STM32F405
+and nRF52840 have no UART a flow can use yet.</p>
 <p>On the nRF52840, any pin works for SPI and I2C. SPI uses buses 2 and 3, up to 8 MHz; I2C uses buses 0 and 1.</p>
 <p>The definition files list every pin to avoid, with the reason.</p>
 <h2 id="your-definition-files">Your definition files</h2>
@@ -4459,6 +4635,10 @@ is drawn in two columns, like the Pico's. For a board with several connectors, n
 <tr>
 <td><code>spi</code>, <code>i2c</code></td>
 <td>Bus numbers, pins each bus can use, and SPI speed limits.</td>
+</tr>
+<tr>
+<td><code>uart</code></td>
+<td>UART numbers a flow may use, and on some chips the pins each can use. Leave out the UART the board talks to ThingStudio over. A processor with no <code>uart</code> can't use a UART in a flow.</td>
 </tr>
 </tbody>
 </table>

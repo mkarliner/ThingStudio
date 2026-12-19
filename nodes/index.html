@@ -1693,6 +1693,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#text-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Text messages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#bluetooth" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2426,6 +2437,90 @@
     
   
     mqtt publish
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sms-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sms in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sms-out/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sms out
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="modem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modem
   
 
     
@@ -3513,6 +3608,90 @@
   
   
     <li class="md-nav__item">
+      <a href="uart-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    uart in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="uart-out/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    uart out
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="uart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UART
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="touch-panel/" class="md-nav__link">
         
   
@@ -4046,6 +4225,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#text-messages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Text messages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#bluetooth" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4205,6 +4395,10 @@ all, grouped as in the editor's palette: General, Network and Hardware.</p>
 <tr>
 <td>talk to another I2C device, or find its address</td>
 <td><a href="i2c/">i2c device</a></td>
+</tr>
+<tr>
+<td>talk to a serial device (GPS, modem, another board)</td>
+<td><a href="uart-in/">uart in</a>, <a href="uart-out/">uart out</a></td>
 </tr>
 <tr>
 <td>draw on a display</td>
@@ -4418,6 +4612,30 @@ all, grouped as in the editor's palette: General, Network and Hardware.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="text-messages">Text messages</h2>
+<p>These nodes need a cellular modem on the board, such as the LILYGO T-Call's SIM800L. They share the modem: see
+<a href="modem/">Modem</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Kind</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="sms-in/">sms in</a></td>
+<td>source</td>
+<td>Sends a message for each text the modem receives.</td>
+</tr>
+<tr>
+<td><a href="sms-out/">sms out</a></td>
+<td>sink</td>
+<td>Sends a message's payload as a text.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="bluetooth">Bluetooth</h2>
 <p>These nodes need a board with Bluetooth LE: ESP32, ESP32-S3, ESP32-C3 or ESP32-C5. They share the board's one radio.</p>
 <table>
@@ -4589,6 +4807,16 @@ all, grouped as in the editor's palette: General, Network and Hardware.</p>
 <td>Reads, writes or scans an I2C device that has no node of its own.</td>
 </tr>
 <tr>
+<td><a href="uart-in/">uart in</a></td>
+<td>source</td>
+<td>Sends what a device writes to a UART, one line or chunk at a time.</td>
+</tr>
+<tr>
+<td><a href="uart-out/">uart out</a></td>
+<td>sink</td>
+<td>Writes each message's payload to a UART.</td>
+</tr>
+<tr>
 <td><a href="display-spi/">display spi</a></td>
 <td>sink</td>
 <td>Sends a frame to an SPI color display (ST7789).</td>
@@ -4601,7 +4829,7 @@ all, grouped as in the editor's palette: General, Network and Hardware.</p>
 </tbody>
 </table>
 <h3 id="hardware-is-shared">Hardware is shared</h3>
-<p>Each pin, PWM output, I2C bus and SPI bus is set up once, and every node that uses it shares that one setup. Two nodes
+<p>Each pin, PWM output, I2C bus, SPI bus and UART is set up once, and every node that uses it shares that one setup. Two nodes
 can use the same pin only if they set it up the same way. For example, an <code>interrupt</code> and an <code>eswitch</code> can both read
 an input pin with no pull, but a <code>gpio out</code> can't drive a pin an <code>eswitch</code> reads. When two nodes clash, the compile
 stops and names both.</p>
@@ -4613,6 +4841,8 @@ stops and names both.</p>
 <li><strong>WiFi network</strong> and <strong>MQTT broker</strong>: config nodes, with the real passwords kept outside the flow file. See
   <a href="../working-in-the-editor/#config-nodes">config nodes</a>.</li>
 <li><strong>I2C bus</strong>: the pins and clock for a bus, shared by every I2C node on it. See <a href="i2c-bus/">I2C bus</a>.</li>
+<li><strong>UART</strong>: the pins and line settings of a UART, shared by the nodes that use it. See <a href="uart/">UART</a>.</li>
+<li><strong>Modem</strong>: a cellular modem's chip, UART and power pins, shared by the sms nodes. See <a href="modem/">Modem</a>.</li>
 <li><strong>BLE</strong>: the board's Bluetooth name, shared by the ble nodes. See <a href="ble/">BLE</a>.</li>
 <li><strong>BLE peer</strong>: a device the board connects to, shared by the nodes that use it. See <a href="ble-peer/">BLE peer</a>.</li>
 <li><strong>Touch panel</strong>: the controller, bus and size of a touch screen, used by a gui screen or a touch node. See

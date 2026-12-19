@@ -4,8 +4,8 @@
 
 ## Start here to write a flow
 
-- [Authoring guide and node catalog](https://docs.thingstudio.net/llms-authoring.txt): everything needed to write a flow file, in one file of about 18k tokens. Read this first.
-- [Everything](https://docs.thingstudio.net/llms-full.txt): every page in one file, about 120k tokens.
+- [Authoring guide and node catalog](https://docs.thingstudio.net/llms-authoring.txt): everything needed to write a flow file, in one file of about 19k tokens. Read this first.
+- [Everything](https://docs.thingstudio.net/llms-full.txt): every page in one file, about 125k tokens.
 
 ## Nodes
 
@@ -51,6 +51,8 @@ Every node and config a flow file can use, by palette group. The backticked type
 - `thingstudio/neopixel` [neopixel](https://docs.thingstudio.net/nodes/neopixel/index.md) (sink): Drives a WS2812 (NeoPixel) strip: sets the pixels from each message and writes.
 - `thingstudio/pwm_out` [pwm out](https://docs.thingstudio.net/nodes/pwm-out/index.md) (sink): Drives a PWM signal on a GPIO pin, for dimming or any variable duty cycle.
 - `thingstudio/touch_i2c` [touch](https://docs.thingstudio.net/nodes/touch-i2c/index.md) (source): Raw touch input from an I2C touch panel: sends a message when a finger lands and when it lifts.
+- `thingstudio/uart_in` [uart in](https://docs.thingstudio.net/nodes/uart-in/index.md) (source): Sends what a device writes to a UART on the board: one message per line, or bytes as they arrive.
+- `thingstudio/uart_out` [uart out](https://docs.thingstudio.net/nodes/uart-out/index.md) (sink): Writes each message's payload to a UART on the board.
 
 ### home assistant
 
@@ -79,6 +81,8 @@ Every node and config a flow file can use, by palette group. The backticked type
 - `thingstudio/mqtt_publish` [mqtt publish](https://docs.thingstudio.net/nodes/mqtt-publish/index.md) (sink): Publishes each message's payload to an MQTT topic.
 - `thingstudio/mqtt_subscribe` [mqtt subscribe](https://docs.thingstudio.net/nodes/mqtt-subscribe/index.md) (sink): Sends one message for each message that arrives on a subscribed MQTT topic.
 - `thingstudio/ntp` [ntp](https://docs.thingstudio.net/nodes/ntp/index.md) (sink): Sets the board's clock from the internet and sends the time.
+- `thingstudio/sms_in` [sms in](https://docs.thingstudio.net/nodes/sms-in/index.md) (source): Sends a message for each text the modem receives, with the sender in msg.from.
+- `thingstudio/sms_out` [sms out](https://docs.thingstudio.net/nodes/sms-out/index.md) (sink): Sends each message's payload as a text through the modem, to a set number or msg.to.
 - `thingstudio/udp_receive` [udp receive](https://docs.thingstudio.net/nodes/udp-receive/index.md) (source): Listens on a UDP port and sends one message per datagram received.
 - `thingstudio/udp_send` [udp send](https://docs.thingstudio.net/nodes/udp-send/index.md) (sink): Sends each message's payload as a UDP datagram to a fixed host and port.
 - `thingstudio/wifi_gate` [wifi gate](https://docs.thingstudio.net/nodes/wifi-gate/index.md) (transform): Passes a message through unchanged while the board's WiFi is connected, and drops it while it isn't.
@@ -90,8 +94,10 @@ Every node and config a flow file can use, by palette group. The backticked type
 - `thingstudio/config/ble-peer` [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/index.md) (config): Another Bluetooth LE device the board connects to, such as a sensor or another board. Fields: `addr`, `namePrefix`, `timeoutMs`.
 - `thingstudio/config/gui-theme` [GUI theme](https://docs.thingstudio.net/nodes/gui/index.md#themes) (config): Colours for the flow's GUI screens: a preset, and any colour roles changed. Fields: `preset`, `bg`, `card`, `fg`, `muted`, `track`, `accent`, `on_accent`, `ok`, `warn`, `alarm`.
 - `thingstudio/config/i2c-bus` [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/index.md) (config): The pins and clock of one I2C bus, set once and shared by every node on it. Fields: `bus`, `scl`, `sda`, `freq`.
+- `thingstudio/config/modem` [Modem](https://docs.thingstudio.net/nodes/modem/index.md) (config): A cellular modem on one of the board's UARTs: which chip it is, the UART it's on, and the pins that switch it on. Fields: `chip`, `uartConfigId`, `powerPin`, `resetPin`, `pwrkeyPin`.
 - `thingstudio/config/mqtt-broker` [MQTT Broker](https://docs.thingstudio.net/nodes/mqtt-publish/index.md) (config, one per flow): The flow's MQTT broker, by credential name; the mqtt and ha nodes use it. Fields: `credentialName`.
 - `thingstudio/config/touch-panel` [Touch panel](https://docs.thingstudio.net/nodes/touch-panel/index.md) (config): The settings of a capacitive touch panel on an I2C bus, set once in a config node. Fields: `controller`, `i2cConfigId`, `address`, `rstPin`, `pollMs`, `width`, `height`, `swapXY`, `flipX`, `flipY`.
+- `thingstudio/config/uart` [UART](https://docs.thingstudio.net/nodes/uart/index.md) (config): The pins and line settings of one of the board's UARTs (serial ports), set once and shared by the nodes that use it. Fields: `bus`, `tx`, `rx`, `baudrate`, `bits`, `parity`, `stop`, `rxbuf`, `rts`, `cts`.
 - `thingstudio/config/wifi` [WiFi](https://docs.thingstudio.net/ai-authoring/index.md#config-nodes-and-credentials) (config, one per flow): The flow's WiFi network, by credential name; every node that uses the network joins it. Fields: `credentialName`, `security`, `allowReprovisioning`.
 
 ### More nodes: ThingStudioExtras

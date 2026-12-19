@@ -38,6 +38,7 @@ See [Seeing a board's pins](https://docs.thingstudio.net/boards/#seeing-a-boards
 | LuatOS ESP32C3-CORE | ESP32-C3 | Yes, with the adc and neopixel nodes |
 | [Kitchen sink](https://docs.thingstudio.net/kitchen-sink-board/) (LuatOS ESP32C3-CORE) | ESP32-C3 | Yes, with the adc, ebutton, neopixel and [Home Assistant](https://docs.thingstudio.net/home-assistant/) nodes |
 | ESP32-C5-340X (ESP32-C5-KITC-A) | ESP32-C5 | Yes, with the ble nodes (scan, advertise, characteristics, UART) |
+| LILYGO T-Call (SIM800L, IP5306) | ESP32 | MicroPython and flows run; the modem isn't tested yet |
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Yes, display only. |
 | LILYGO TTGO T-Display (v1.1) | ESP32 | Yes, with the display, buttons and battery sense |
 | Freenove ESP32-S3 Display 4.0" (FNK0104S) | ESP32-S3 | Yes, with the display and touch |
@@ -92,6 +93,7 @@ For another sensor, look for a ready-made custom node in
 | --- | --- | --- |
 | Analog input (the chip's ADC) | [adc](https://docs.thingstudio.net/nodes/adc/) | Yes, on the LuatOS ESP32C3-CORE |
 | WS2812 / NeoPixel LEDs | [neopixel](https://docs.thingstudio.net/nodes/neopixel/) | Yes, on the LuatOS ESP32C3-CORE |
+| SIM800L 2G modem (SMS) | [sms in](https://docs.thingstudio.net/nodes/sms-in/), [sms out](https://docs.thingstudio.net/nodes/sms-out/) | AT commands on the LILYGO T-Call; texts not yet |
 
 ## Other boards
 

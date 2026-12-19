@@ -29,6 +29,7 @@ See [flows, nodes and messages](https://docs.thingstudio.net/background/flows-an
 | dim an LED or set a motor's speed | [pwm out](https://docs.thingstudio.net/nodes/pwm-out/) |
 | read a temperature, humidity or pressure sensor | [bme280](https://docs.thingstudio.net/nodes/bme280/) |
 | talk to another I2C device, or find its address | [i2c device](https://docs.thingstudio.net/nodes/i2c/) |
+| talk to a serial device (GPS, modem, another board) | [uart in](https://docs.thingstudio.net/nodes/uart-in/), [uart out](https://docs.thingstudio.net/nodes/uart-out/) |
 | draw on a display | [display spi](https://docs.thingstudio.net/nodes/display-spi/), [display i2c](https://docs.thingstudio.net/nodes/display-i2c/) |
 | show readings as pages on a display | [GUI nodes](https://docs.thingstudio.net/nodes/gui/) |
 | change a message, or decide where it goes | [function](https://docs.thingstudio.net/nodes/function/) |
@@ -85,6 +86,16 @@ These nodes share the flow's WiFi network. A flow has one, set on any WiFi node'
 | [udp receive](https://docs.thingstudio.net/nodes/udp-receive/) | source | Sends a message for each UDP packet received on a port. |
 | [udp send](https://docs.thingstudio.net/nodes/udp-send/) | sink | Sends a message's payload as a UDP packet. |
 
+## Text messages
+
+These nodes need a cellular modem on the board, such as the LILYGO T-Call's SIM800L. They share the modem: see
+[Modem](https://docs.thingstudio.net/nodes/modem/).
+
+| Node | Kind | What it does |
+| --- | --- | --- |
+| [sms in](https://docs.thingstudio.net/nodes/sms-in/) | source | Sends a message for each text the modem receives. |
+| [sms out](https://docs.thingstudio.net/nodes/sms-out/) | sink | Sends a message's payload as a text. |
+
 ## Bluetooth
 
 These nodes need a board with Bluetooth LE: ESP32, ESP32-S3, ESP32-C3 or ESP32-C5. They share the board's one radio.
@@ -135,12 +146,14 @@ Pin numbers are checked against your board before a deploy. See [boards and proc
 | [pwm out](https://docs.thingstudio.net/nodes/pwm-out/) | sink | Drives a pin with a variable duty cycle. |
 | [bme280](https://docs.thingstudio.net/nodes/bme280/) | source | Reads a BME280 or BMP280 sensor at a fixed interval. |
 | [i2c device](https://docs.thingstudio.net/nodes/i2c/) | transform | Reads, writes or scans an I2C device that has no node of its own. |
+| [uart in](https://docs.thingstudio.net/nodes/uart-in/) | source | Sends what a device writes to a UART, one line or chunk at a time. |
+| [uart out](https://docs.thingstudio.net/nodes/uart-out/) | sink | Writes each message's payload to a UART. |
 | [display spi](https://docs.thingstudio.net/nodes/display-spi/) | sink | Sends a frame to an SPI color display (ST7789). |
 | [display i2c](https://docs.thingstudio.net/nodes/display-i2c/) | sink | Sends a frame to an I2C OLED display (SSD1306). |
 
 ### Hardware is shared
 
-Each pin, PWM output, I2C bus and SPI bus is set up once, and every node that uses it shares that one setup. Two nodes
+Each pin, PWM output, I2C bus, SPI bus and UART is set up once, and every node that uses it shares that one setup. Two nodes
 can use the same pin only if they set it up the same way. For example, an `interrupt` and an `eswitch` can both read
 an input pin with no pull, but a `gpio out` can't drive a pin an `eswitch` reads. When two nodes clash, the compile
 stops and names both.
@@ -155,6 +168,8 @@ Some settings are set once and shared by the nodes that use them:
 - **WiFi network** and **MQTT broker**: config nodes, with the real passwords kept outside the flow file. See
   [config nodes](https://docs.thingstudio.net/working-in-the-editor/#config-nodes).
 - **I2C bus**: the pins and clock for a bus, shared by every I2C node on it. See [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/).
+- **UART**: the pins and line settings of a UART, shared by the nodes that use it. See [UART](https://docs.thingstudio.net/nodes/uart/).
+- **Modem**: a cellular modem's chip, UART and power pins, shared by the sms nodes. See [Modem](https://docs.thingstudio.net/nodes/modem/).
 - **BLE**: the board's Bluetooth name, shared by the ble nodes. See [BLE](https://docs.thingstudio.net/nodes/ble/).
 - **BLE peer**: a device the board connects to, shared by the nodes that use it. See [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/).
 - **Touch panel**: the controller, bus and size of a touch screen, used by a gui screen or a touch node. See

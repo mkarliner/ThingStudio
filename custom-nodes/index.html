@@ -2274,6 +2274,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/sms-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sms in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/sms-out/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    sms out
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/modem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3328,6 +3412,90 @@
     
   
     I2C bus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/uart-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    uart in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/uart-out/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    uart out
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/uart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UART
   
 
     
@@ -4731,8 +4899,8 @@ the flow stops with an error naming both, instead of one node quietly changing t
 <span class="n">_i2c</span> <span class="o">=</span> <span class="n">runtime</span><span class="o">.</span><span class="n">shared</span><span class="p">(</span><span class="s1">'i2c'</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>  <span class="c1"># fetch a bus another node in the flow set up</span>
 </code></pre></div>
 <p>The built-in nodes use these settings: <code>('in', 'none' | 'up' | 'down')</code> and <code>('out', 'none')</code> for pins, and <code>()</code>
-for an ADC (<code>runtime.shared('adc', 26, (), lambda: machine.ADC(machine.Pin(26)))</code>). Pins, ADC, PWM, I2C and SPI all
-work this way: see <a href="../nodes/#hardware-is-shared">Hardware is shared</a>.</p>
+for an ADC (<code>runtime.shared('adc', 26, (), lambda: machine.ADC(machine.Pin(26)))</code>). Pins, ADC, PWM, I2C, SPI and UARTs
+all work this way: see <a href="../nodes/#hardware-is-shared">Hardware is shared</a>.</p>
 <h3 id="sharing-a-config-i2c-bus-touch-panel">Sharing a config (I2C bus, touch panel)</h3>
 <p>A <code>configRef</code> property lets your node pick one of the flow's config nodes. Its value in
 <code>properties</code> is that config's own properties as a dict (or <code>None</code> if none is picked), so a custom
