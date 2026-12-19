@@ -113,7 +113,8 @@ Steps, in order:
    (chips, licence, asyncio API, size) on a Heltec V3;
    the Heltec V3's pins from Heltec's schematic (SX1262, OLED, the Vext power switch); a raw packet between the two
    boards, and the range across the house. Write up what was found before building.
-2. **Board file**: `heltec-wifi-lora-32-v3`, from the schematic, checked on the board.
+2. **Board file**: `heltec-wifi-lora-32-v3`, from the schematic, checked on the board. Built 2026-12-19 from the
+   spike's pins; the schematic and the USB bridge are still to check.
 3. **Radio config** `thingstudio/config/lora`: the chip, its SPI bus and pins (CS, BUSY, DIO1, reset), band (EU868
    licence-free first), frequency, spreading factor, bandwidth, power. It owns the radio (the modem pattern); the SPI
    bus stays shareable. Board side: `ts_lora`, a flow dependency over the vendored driver.

@@ -1,0 +1,28 @@
+{
+  "name": "Heltec WiFi LoRa 32 V3 (SX1262, SSD1306)",
+  "processor": "esp32-s3",
+  "variant": "esp32-s3-generic",
+  "wifi": true,
+  "match": [],
+  "pins": {
+    "LORA_SCK": 9,
+    "LORA_MOSI": 10,
+    "LORA_MISO": 11,
+    "LORA_CS": 8,
+    "LORA_RESET": 12,
+    "LORA_BUSY": 13,
+    "LORA_DIO1": 14,
+    "OLED_SDA": 17,
+    "OLED_SCL": 18,
+    "OLED_RST": 21,
+    "VEXT": 36,
+    "LED": 35,
+    "BUTTON": 0,
+    "VBAT_ADC": 1,
+    "VBAT_CTRL": 37,
+    "I2C_SDA": 41,
+    "I2C_SCL": 42
+  },
+  "free": ["26", "33-37"],
+  "notes": "ESP32-S3FN8 (8 MB flash in the chip, no PSRAM) with an SX1262 LoRa radio and a 0.96\" 128x64 SSD1306 OLED. Pick it by hand: MicroPython reports a generic ESP32-S3. The SX1262 is on SPI (SCK 9, MOSI 10, MISO 11, CS 8), with reset on 12, BUSY on 13 and its interrupt on DIO1 (14); its DIO2 switches the antenna and DIO3 powers a 1.8 V TCXO. Never transmit without an antenna. VEXT (36) is active low: drive it low to power the OLED and the external 3.3 V pin. The OLED is on I2C 17/18 with reset on 21; a second I2C for your own sensors is free on 41/42. White LED on 35, PRG button on 0. Battery voltage is on 1 through a divider (about 1/4.9) that is switched on by driving 37 low. Pins from Espressif's and Meshtastic's definitions for this board; the radio's were checked on a board."
+}

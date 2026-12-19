@@ -41,6 +41,7 @@ See [Seeing a board's pins](boards.md#seeing-a-boards-pins).
 | LILYGO T-Call (SIM800L, IP5306) | ESP32 | MicroPython and flows run; the modem isn't tested yet |
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Yes, display only. |
 | LILYGO TTGO T-Display (v1.1) | ESP32 | Yes, with the display, buttons and battery sense |
+| Heltec WiFi LoRa 32 V3 | ESP32-S3 | MicroPython runs and the radio sends and receives; no LoRa nodes yet |
 | Freenove ESP32-S3 Display 4.0" (FNK0104S) | ESP32-S3 | Yes, with the display and touch |
 | Pyboard v1.0 | STM32F405 | Yes |
 | Seeed XIAO nRF52840 (Sense) | nRF52840 | Smoke tested, including the IMU |

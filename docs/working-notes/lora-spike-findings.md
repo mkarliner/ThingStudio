@@ -13,7 +13,7 @@ WiFi LoRa 32 V3 boards with stock MicroPython v1.29.0 (`ESP32_GENERIC_S3`). Scri
   of `.mpy` and 8 KB of RAM together. A BME280-sized `msg` encodes to 56 bytes in 3.4 ms and decodes in 2.3 ms,
   round trip exact; HMAC-SHA256 takes 21 ms at the default 160 MHz.
 - **Board**: ESP32-S3FN8, 8 MB embedded flash, **no PSRAM**; 223 KB free at start, 199 KB after radio, CBOR and
-  HMAC are loaded. USB serial through a bridge chip, so `ESP32_GENERIC_S3`, not the native-USB story.
+  HMAC are loaded. USB serial is said to go through a CP2102 bridge (not checked: if so, GPIO 19-20 are free).
 - **Pins** (Espressif's arduino-esp32 variant and Meshtastic's `heltec_v3` agree; confirmed on hardware by a clean
   radio init and good packets; Heltec's schematic not yet seen, its site is blocked from the agent sandbox):
   SX1262 on SPI SCK 9, MOSI 10, MISO 11, CS 8, RESET 12, BUSY 13, DIO1 14; DIO2 is the RF switch; DIO3 drives a
