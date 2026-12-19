@@ -37,8 +37,9 @@ WiFi LoRa 32 V3 boards with stock MicroPython v1.29.0 (`ESP32_GENERIC_S3`). Scri
 - **Packets lost at any signal level**: about one in seven in the first runs, up to half in the VEXT runs (RSSI -11
   and -35 dBm), point-blank and through walls alike, so not the radio's range. The driver drops a bad-CRC packet
   silently and only counts it (`modem.crc_errors`), which the spike scripts never printed; the sync send/receive
-  turnaround is the other suspect. `ts_lora` counts both; look again on the async API. Tolerable for phase 1's
-  once-a-minute sensor (no ARQ, decision 7).
+  turnaround is the other suspect. `ts_lora` counts both; look again on the async API. **Gone on the async API**
+  (2026-12-19, link out to link in, `ts_lora`'s continuous receive): 11 of 11 in a row at -42 dBm, SNR about 11
+  dB. Loss stays tolerable for phase 1's once-a-minute sensor either way (no ARQ, decision 7).
 - The firmware dialog offered the octal-PSRAM image first; logged in `outstanding-items.md`, P2, with the fix.
 
 ## For the next steps
