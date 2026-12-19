@@ -4,7 +4,7 @@
 
 ## Start here to write a flow
 
-- [Authoring guide and node catalog](https://docs.thingstudio.net/llms-authoring.txt): everything needed to write a flow file, in one file of about 19k tokens. Read this first.
+- [Authoring guide and node catalog](https://docs.thingstudio.net/llms-authoring.txt): everything needed to write a flow file, in one file of about 20k tokens. Read this first.
 - [Everything](https://docs.thingstudio.net/llms-full.txt): every page in one file, about 125k tokens.
 
 ## Nodes
@@ -94,6 +94,7 @@ Every node and config a flow file can use, by palette group. The backticked type
 - `thingstudio/config/ble-peer` [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/index.md) (config): Another Bluetooth LE device the board connects to, such as a sensor or another board. Fields: `addr`, `namePrefix`, `timeoutMs`.
 - `thingstudio/config/gui-theme` [GUI theme](https://docs.thingstudio.net/nodes/gui/index.md#themes) (config): Colours for the flow's GUI screens: a preset, and any colour roles changed. Fields: `preset`, `bg`, `card`, `fg`, `muted`, `track`, `accent`, `on_accent`, `ok`, `warn`, `alarm`.
 - `thingstudio/config/i2c-bus` [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/index.md) (config): The pins and clock of one I2C bus, set once and shared by every node on it. Fields: `bus`, `scl`, `sda`, `freq`.
+- `thingstudio/config/lora` LoRa radio (config) Fields: `chip`, `spiBus`, `sck`, `mosi`, `miso`, `spiBaud`, `cs`, `busy`, `dio1`, `reset`, `dio2RfSwitch`, `tcxoMv`, `band`, `freqKhz`, `sf`, `bw`, `cr`, `powerDbm`.
 - `thingstudio/config/modem` [Modem](https://docs.thingstudio.net/nodes/modem/index.md) (config): A cellular modem on one of the board's UARTs: which chip it is, the UART it's on, and the pins that switch it on. Fields: `chip`, `uartConfigId`, `powerPin`, `resetPin`, `pwrkeyPin`.
 - `thingstudio/config/mqtt-broker` [MQTT Broker](https://docs.thingstudio.net/nodes/mqtt-publish/index.md) (config, one per flow): The flow's MQTT broker, by credential name; the mqtt and ha nodes use it. Fields: `credentialName`.
 - `thingstudio/config/touch-panel` [Touch panel](https://docs.thingstudio.net/nodes/touch-panel/index.md) (config): The settings of a capacitive touch panel on an I2C bus, set once in a config node. Fields: `controller`, `i2cConfigId`, `address`, `rstPin`, `pollMs`, `width`, `height`, `swapXY`, `flipX`, `flipY`.

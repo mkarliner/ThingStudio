@@ -1229,6 +1229,31 @@ Type: `thingstudio/config/i2c-bus`.
 
 Defaults: `{"bus":0,"scl":null,"sda":null,"freq":100000}`
 
+### LoRa radio
+
+Type: `thingstudio/config/lora`.
+
+- `chip`, select: one of `sx1262`
+- `spiBus`, number: On the ESP32-S3, 1 or 2.
+- `sck`, pin
+- `mosi`, pin
+- `miso`, pin
+- `spiBaud`, number
+- `cs`, pin: The radio's chip select (NSS).
+- `busy`, pin
+- `dio1`, pin: The radio's interrupt. Blank if not wired: the radio is polled instead.
+- `reset`, pin: Blank if not wired.
+- `dio2RfSwitch`, boolean: On for most SX1262 modules, the Heltec V3 included.
+- `tcxoMv`, select: one of `0`, `1600`, `1700`, `1800`, `2200`, `2400`, `2700`, `3000`, `3300`; The voltage the radio's DIO3 gives its TCXO. 1.8 V on the Heltec V3. Wrong, and the radio doesn't start.
+- `band`, select: one of `eu868`; Decides the frequencies, power and airtime you may use.
+- `freqKhz`, number: 869525 is in EU868's 869.4-869.65 MHz sub-band: 10% airtime, up to 27 dBm.
+- `sf`, select: one of `7`, `8`, `9`, `10`, `11`, `12`; Higher reaches further but takes longer on air. Both ends must match.
+- `bw`, select: one of `62.5`, `125`, `250`, `500`; Both ends must match.
+- `cr`, select: one of `5`, `6`, `7`, `8`
+- `powerDbm`, number: At the radio, before the antenna. The band's limit is checked.
+
+Defaults: `{"chip":"sx1262","spiBus":1,"sck":null,"mosi":null,"miso":null,"spiBaud":2000000,"cs":null,"busy":null,"dio1":null,"reset":null,"dio2RfSwitch":true,"tcxoMv":"0","band":"eu868","freqKhz":869525,"sf":"9","bw":"125","cr":"5","powerDbm":14}`
+
 ### Modem
 
 Type: `thingstudio/config/modem`.

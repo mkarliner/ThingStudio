@@ -4720,6 +4720,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#lora-radio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LoRa radio
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#modem" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5753,6 +5764,17 @@
     <span class="md-ellipsis">
       
         I2C bus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lora-radio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LoRa radio
       
     </span>
   </a>
@@ -9137,6 +9159,29 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <li><code>freq</code>, number: 100000 suits most sensors; 400000 for displays that can take it.</li>
 </ul>
 <p>Defaults: <code>{"bus":0,"scl":null,"sda":null,"freq":100000}</code></p>
+<h3 id="lora-radio">LoRa radio</h3>
+<p>Type: <code>thingstudio/config/lora</code>.</p>
+<ul>
+<li><code>chip</code>, select: one of <code>sx1262</code></li>
+<li><code>spiBus</code>, number: On the ESP32-S3, 1 or 2.</li>
+<li><code>sck</code>, pin</li>
+<li><code>mosi</code>, pin</li>
+<li><code>miso</code>, pin</li>
+<li><code>spiBaud</code>, number</li>
+<li><code>cs</code>, pin: The radio's chip select (NSS).</li>
+<li><code>busy</code>, pin</li>
+<li><code>dio1</code>, pin: The radio's interrupt. Blank if not wired: the radio is polled instead.</li>
+<li><code>reset</code>, pin: Blank if not wired.</li>
+<li><code>dio2RfSwitch</code>, boolean: On for most SX1262 modules, the Heltec V3 included.</li>
+<li><code>tcxoMv</code>, select: one of <code>0</code>, <code>1600</code>, <code>1700</code>, <code>1800</code>, <code>2200</code>, <code>2400</code>, <code>2700</code>, <code>3000</code>, <code>3300</code>; The voltage the radio's DIO3 gives its TCXO. 1.8 V on the Heltec V3. Wrong, and the radio doesn't start.</li>
+<li><code>band</code>, select: one of <code>eu868</code>; Decides the frequencies, power and airtime you may use.</li>
+<li><code>freqKhz</code>, number: 869525 is in EU868's 869.4-869.65 MHz sub-band: 10% airtime, up to 27 dBm.</li>
+<li><code>sf</code>, select: one of <code>7</code>, <code>8</code>, <code>9</code>, <code>10</code>, <code>11</code>, <code>12</code>; Higher reaches further but takes longer on air. Both ends must match.</li>
+<li><code>bw</code>, select: one of <code>62.5</code>, <code>125</code>, <code>250</code>, <code>500</code>; Both ends must match.</li>
+<li><code>cr</code>, select: one of <code>5</code>, <code>6</code>, <code>7</code>, <code>8</code></li>
+<li><code>powerDbm</code>, number: At the radio, before the antenna. The band's limit is checked.</li>
+</ul>
+<p>Defaults: <code>{"chip":"sx1262","spiBus":1,"sck":null,"mosi":null,"miso":null,"spiBaud":2000000,"cs":null,"busy":null,"dio1":null,"reset":null,"dio2RfSwitch":true,"tcxoMv":"0","band":"eu868","freqKhz":869525,"sf":"9","bw":"125","cr":"5","powerDbm":14}</code></p>
 <h3 id="modem">Modem</h3>
 <p>Type: <code>thingstudio/config/modem</code>.</p>
 <ul>

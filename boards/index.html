@@ -4379,6 +4379,11 @@ see <a href="#adding-a-processor">Adding a processor</a>.</p>
 <td>Pick by hand. 135x240 ST7789 on SPI bus 2: set the display's colors inverted, color order RGB, and the SPI clock to 27 MHz or less. Buttons on 35 (<code>BUTTON_1</code>) and 0 (<code>BUTTON_2</code>, also BOOT), low when pressed. Battery voltage on 34 at half scale, only while <code>BATTERY_EN</code> (14) is high. No PSRAM: use the <a href="../custom-firmware/">custom firmware for classic ESP32</a> for GUI flows.</td>
 </tr>
 <tr>
+<td>Heltec WiFi LoRa 32 V3 (SX1262, SSD1306)</td>
+<td>ESP32-S3</td>
+<td>Pick by hand. No PSRAM: use the plain ESP32-S3 build. SX1262 LoRa radio on SPI 9/10/11, CS 8, reset 12, BUSY 13, DIO1 14. OLED on I2C 17/18, reset 21. VEXT (36) powers the OLED and the external 3.3 V pin: it is on at reset (active low), and the radio works with it off. Free I2C on 41/42. White LED on 35, PRG button on 0. Never transmit without the antenna fitted.</td>
+</tr>
+<tr>
 <td>Freenove ESP32-S3 Display 4.0" (FNK0104S, ST7796)</td>
 <td>ESP32-S3</td>
 <td>Pick by hand. Display and touch pins are labelled. 320x480, SPI bus 1. Rotation 1 is portrait. For landscape, set the display's <code>orientation</code> to 90 (or 270 for the other way up) and keep the screen and display at 320x480. Display and touch (FT6336U) work.</td>
