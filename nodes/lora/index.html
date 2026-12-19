@@ -16,7 +16,7 @@
         <link rel="prev" href="../link/">
       
       
-        <link rel="next" href="../ble-scan/">
+        <link rel="next" href="../lora-channel/">
       
       
         
@@ -2524,17 +2524,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-band" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        The band
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#behavior" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2545,10 +2534,49 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Errors
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../lora-channel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LoRa channel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -4212,10 +4240,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-band" class="md-nav__link">
+  <a href="#behavior" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The band
+        Behavior
       
     </span>
   </a>
@@ -4223,10 +4251,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#behavior" class="md-nav__link">
+  <a href="#errors" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Behavior
+        Errors
       
     </span>
   </a>
@@ -4255,75 +4283,33 @@
 
 
 <h1 id="lora-radio">LoRa radio</h1>
-<p>A LoRa radio on the board's SPI bus: the chip, its pins, the band and the radio settings. The <a href="../link-in/">link in</a>
-and <a href="../link-out/">link out</a> nodes share it. The radio owns its chip and its pins; the SPI bus can't be shared with a
-display, because the radio reads back from it.</p>
+<p>This board's LoRa radio: which <a href="../lora-channel/">channel</a> it uses, its power, and its hardware. The
+<a href="../link-in/">link in</a> and <a href="../link-out/">link out</a> nodes share it. The radio owns its chip and its pins; its SPI bus
+can't be shared with a display, because the radio reads back from it.</p>
 <p>Each LoRa node has a <strong>LoRa radio</strong> field. Pick one, or add one with <strong>+</strong>.</p>
 <h2 id="settings">Settings</h2>
 <ul>
-<li><strong>chip</strong> — SX1262 for now.</li>
-<li><strong>SPI bus</strong>, <strong>sck</strong>, <strong>mosi</strong>, <strong>miso</strong> and <strong>SPI speed</strong> — the bus the radio is on. 2 MHz is plenty.</li>
-<li><strong>cs</strong>, <strong>busy</strong>, <strong>dio1</strong> and <strong>reset</strong> pins — the radio's other pins. <strong>dio1</strong> and <strong>reset</strong> can be blank if
-  they aren't wired.</li>
-<li><strong>DIO2 switches the antenna</strong> — on for most SX1262 modules.</li>
-<li><strong>TCXO voltage</strong> — the voltage the radio gives its clock. If this is wrong, the radio doesn't start.</li>
-<li><strong>band</strong> — EU868, licence-free in Europe and the UK.</li>
-<li><strong>frequency</strong>, <strong>spreading factor</strong>, <strong>bandwidth</strong> and <strong>coding rate</strong> — must be the same on every board that
-  talks to this one. A higher spreading factor reaches further and takes longer on air.</li>
-<li><strong>power</strong> — at the radio, in dBm.</li>
+<li><strong>channel</strong> — the shared settings: band, frequency, spreading factor. See <a href="../lora-channel/">LoRa channel</a>.</li>
+<li><strong>power</strong> — at the radio, in dBm. Deploy stops if it's over the channel's limit, or the chip's (up to 22 dBm on
+  the SX1262).</li>
+<li><strong>hardware</strong> — <strong>the board's own radio</strong>, for a board with a radio built in, such as the
+  <a href="../../boards/#built-in-boards">Heltec WiFi LoRa 32 V3</a>: its chip and pins come from the board picked in the Board
+  menu, and the pin settings below are ignored. <strong>Wired by hand</strong> is for a radio module wired up separately: set
+  the pins below.</li>
+<li><strong>chip</strong>, <strong>SPI bus</strong>, <strong>sck</strong>, <strong>mosi</strong>, <strong>miso</strong>, <strong>SPI speed</strong>, <strong>cs</strong>, <strong>busy</strong>, <strong>dio1</strong>, <strong>reset</strong>,
+  <strong>DIO2 switches the antenna</strong> and <strong>TCXO voltage</strong> — only when wired by hand. <strong>dio1</strong> and <strong>reset</strong> can be blank
+  if they aren't wired. A wrong TCXO voltage stops the radio starting.</li>
 </ul>
-<p>On the <a href="../../boards/#built-in-boards">Heltec WiFi LoRa 32 V3</a>: SPI bus 1 on sck 9, mosi 10, miso 11; cs 8, busy 13,
-dio1 14, reset 12; DIO2 on; TCXO 1.8 V.</p>
-<h2 id="the-band">The band</h2>
-<p>Deploy stops if the settings break the band's rules, and says what's allowed. In EU868 the frequency and bandwidth
-must fit inside one sub-band, and each sub-band limits power and the share of each hour a radio may transmit:</p>
-<table>
-<thead>
-<tr>
-<th>Sub-band</th>
-<th>Airtime</th>
-<th>Power</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>863-865 MHz</td>
-<td>0.1%</td>
-<td>14 dBm</td>
-</tr>
-<tr>
-<td>865-868 MHz</td>
-<td>1%</td>
-<td>14 dBm</td>
-</tr>
-<tr>
-<td>868-868.6 MHz</td>
-<td>1%</td>
-<td>14 dBm</td>
-</tr>
-<tr>
-<td>868.7-869.2 MHz</td>
-<td>0.1%</td>
-<td>14 dBm</td>
-</tr>
-<tr>
-<td>869.4-869.65 MHz</td>
-<td>10%</td>
-<td>27 dBm (the SX1262 gives up to 22)</td>
-</tr>
-<tr>
-<td>869.7-870 MHz</td>
-<td>1%</td>
-<td>14 dBm</td>
-</tr>
-</tbody>
-</table>
-<p>869.525 MHz, the default, sits in the 10% sub-band. The board keeps count of its airtime over the last hour: a
-message that would go over is dropped and reported, never queued. The power limits assume an antenna with no gain.</p>
 <p>Never transmit without an antenna fitted: it can damage the radio.</p>
 <h2 id="behavior">Behavior</h2>
 <p>The status dot on each LoRa node shows the radio: <strong>connecting</strong> while it starts, <strong>connected</strong> with its frequency
-and spreading factor once it's listening, and <strong>error</strong> if it didn't start (check the pins and TCXO voltage).</p>
+and spreading factor once it's listening, and <strong>error</strong> if it didn't start (with the board's own radio, check the
+board picked in the Board menu; wired by hand, check the pins and TCXO voltage).</p>
+<h2 id="errors">Errors</h2>
+<ul>
+<li><strong>The board's own radio, on a board with none described, or with no board picked.</strong> Deploy stops and says so: pick
+  the board, or set the hardware to wired by hand.</li>
+</ul>
 
 
 

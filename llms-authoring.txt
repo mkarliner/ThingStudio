@@ -1351,7 +1351,7 @@ Properties explained: [http response](https://docs.thingstudio.net/nodes/http-re
 
 ### link in
 
-Sends on each message another ThingStudio board sent over a LoRa link, signed and not a replay, with msg.from, msg.fromId, msg.rssi and msg.snr.
+Outputs a message for each LoRa packet received over the link, signed and not a replay, with msg.from, msg.fromId, msg.rssi and msg.snr.
 
 Type: `link_in`. Kind: source. Palette group: network.
 
@@ -1603,8 +1603,11 @@ Defaults: `{"credentialName":"","perMinute":10}`
 
 Type: `thingstudio/config/lora`.
 
+- `channelConfigId`, configRef: the id of a `thingstudio/config/lora-channel` config
+- `powerDbm`, number: At the radio, before the antenna. The channel's band limit is checked.
+- `hardware`, select: one of `board`, `wired`; The board's own radio takes its pins from the board picked in the Board menu, such as the Heltec V3.
 - `chip`, select: one of `sx1262`
-- `spiBus`, number: On the ESP32-S3, 1 or 2.
+- `spiBus`, number
 - `sck`, pin
 - `mosi`, pin
 - `miso`, pin
@@ -1613,16 +1616,22 @@ Type: `thingstudio/config/lora`.
 - `busy`, pin
 - `dio1`, pin: The radio's interrupt. Blank if not wired: the radio is polled instead.
 - `reset`, pin: Blank if not wired.
-- `dio2RfSwitch`, boolean: On for most SX1262 modules, the Heltec V3 included.
-- `tcxoMv`, select: one of `0`, `1600`, `1700`, `1800`, `2200`, `2400`, `2700`, `3000`, `3300`; The voltage the radio's DIO3 gives its TCXO. 1.8 V on the Heltec V3. Wrong, and the radio doesn't start.
+- `dio2RfSwitch`, boolean: On for most SX1262 modules.
+- `tcxoMv`, select: one of `0`, `1600`, `1700`, `1800`, `2200`, `2400`, `2700`, `3000`, `3300`; The voltage the radio's DIO3 gives its TCXO. Wrong, and the radio doesn't start.
+
+Defaults: `{"channelConfigId":"","powerDbm":14,"hardware":"board","chip":"sx1262","spiBus":1,"sck":null,"mosi":null,"miso":null,"spiBaud":2000000,"cs":null,"busy":null,"dio1":null,"reset":null,"dio2RfSwitch":true,"tcxoMv":"0"}`
+
+### LoRa channel
+
+Type: `thingstudio/config/lora-channel`.
+
 - `band`, select: one of `eu868`; Decides the frequencies, power and airtime you may use.
 - `freqKhz`, number: 869525 is in EU868's 869.4-869.65 MHz sub-band: 10% airtime, up to 27 dBm.
-- `sf`, select: one of `7`, `8`, `9`, `10`, `11`, `12`; Higher reaches further but takes longer on air. Both ends must match.
-- `bw`, select: one of `62.5`, `125`, `250`, `500`; Both ends must match.
+- `sf`, select: one of `7`, `8`, `9`, `10`, `11`, `12`; Higher reaches further but takes longer on air.
+- `bw`, select: one of `62.5`, `125`, `250`, `500`
 - `cr`, select: one of `5`, `6`, `7`, `8`
-- `powerDbm`, number: At the radio, before the antenna. The band's limit is checked.
 
-Defaults: `{"chip":"sx1262","spiBus":1,"sck":null,"mosi":null,"miso":null,"spiBaud":2000000,"cs":null,"busy":null,"dio1":null,"reset":null,"dio2RfSwitch":true,"tcxoMv":"0","band":"eu868","freqKhz":869525,"sf":"9","bw":"125","cr":"5","powerDbm":14}`
+Defaults: `{"band":"eu868","freqKhz":869525,"sf":"9","bw":"125","cr":"5"}`
 
 ### Modem
 

@@ -1,6 +1,6 @@
 # link in
 
-Sends a message for each one another ThingStudio board sends over the LoRa link.
+Outputs a message for each LoRa packet received over the link from another ThingStudio board.
 
 ## Properties
 

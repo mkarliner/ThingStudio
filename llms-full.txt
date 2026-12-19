@@ -2048,7 +2048,10 @@ and **+** makes a new one. The config nodes are:
 - **I2C bus:** the bus number, SCL and SDA pins, and frequency. See [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/).
 - **UART:** the UART number, TX and RX pins, and line settings. See [UART](https://docs.thingstudio.net/nodes/uart/).
 - **Modem:** the modem chip, its UART and its power pins. See [Modem](https://docs.thingstudio.net/nodes/modem/).
-- **LoRa radio:** a LoRa radio's chip, pins, band and settings. See [LoRa radio](https://docs.thingstudio.net/nodes/lora/).
+- **LoRa channel:** the band, frequency and settings every board talking together shares. See
+  [LoRa channel](https://docs.thingstudio.net/nodes/lora-channel/).
+- **LoRa radio:** this board's radio: its channel, power, and the board's own radio or pins set by hand. See
+  [LoRa radio](https://docs.thingstudio.net/nodes/lora/).
 - **Link:** a radio link's saved secret and message budget, the same on every board on it. See [Link](https://docs.thingstudio.net/nodes/link/).
 - **BLE:** the board's Bluetooth name. Optional; one per flow. See [BLE](https://docs.thingstudio.net/nodes/ble/).
 - **BLE peer:** a Bluetooth LE device the board connects to, by address or name. One per device. See
@@ -2296,7 +2299,7 @@ See [Seeing a board's pins](https://docs.thingstudio.net/boards/#seeing-a-boards
 | LILYGO T-Call (SIM800L, IP5306) | ESP32 | MicroPython and flows run; the modem isn't tested yet |
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Yes, display only. |
 | LILYGO TTGO T-Display (v1.1) | ESP32 | Yes, with the display, buttons and battery sense |
-| Heltec WiFi LoRa 32 V3 | ESP32-S3 | MicroPython runs and the radio sends and receives; the link nodes are new, not yet tried on the board |
+| Heltec WiFi LoRa 32 V3 | ESP32-S3 | Yes, with link in and link out between two boards over LoRa |
 | Freenove ESP32-S3 Display 4.0" (FNK0104S) | ESP32-S3 | Yes, with the display and touch |
 | Pyboard v1.0 | STM32F405 | Yes |
 | Seeed XIAO nRF52840 (Sense) | nRF52840 | Smoke tested, including the IMU |
@@ -2457,7 +2460,7 @@ In the properties panel, a pin field shows the board's name for that pin, such a
 | LILYGO T-Call (SIM800L, IP5306) | ESP32 | Pick by hand. SIM800L 2G modem on TX 27 and RX 26 (no RTS or CTS), power on 23, reset on 5, power key on 4. IP5306 battery chip on I2C 21/22. Blue LED on 13; the red LED is the modem's power. GPIO 16 and 17 go to the PSRAM. The modem draws up to 2 A while it transmits, so use a good USB port or the battery. |
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Pick by hand. Display, touch, SD, RGB LED and speaker pins are labelled. |
 | LILYGO TTGO T-Display (v1.1) | ESP32 | Pick by hand. 135x240 ST7789 on SPI bus 2: set the display's colors inverted, color order RGB, and the SPI clock to 27 MHz or less. Buttons on 35 (`BUTTON_1`) and 0 (`BUTTON_2`, also BOOT), low when pressed. Battery voltage on 34 at half scale, only while `BATTERY_EN` (14) is high. No PSRAM: use the [custom firmware for classic ESP32](https://docs.thingstudio.net/custom-firmware/) for GUI flows. |
-| Heltec WiFi LoRa 32 V3 (SX1262, SSD1306) | ESP32-S3 | Pick by hand. No PSRAM: use the plain ESP32-S3 build. SX1262 LoRa radio on SPI 9/10/11, CS 8, reset 12, BUSY 13, DIO1 14. OLED on I2C 17/18, reset 21. VEXT (36) powers the OLED and the external 3.3 V pin: it is on at reset (active low), and the radio works with it off. Free I2C on 41/42. White LED on 35, PRG button on 0. Never transmit without the antenna fitted. |
+| Heltec WiFi LoRa 32 V3 (SX1262, SSD1306) | ESP32-S3 | Pick by hand. No PSRAM: use the plain ESP32-S3 build. Its SX1262 LoRa radio is described in the board file, so a LoRa radio set to the board's own radio needs no pins (SPI 9/10/11, CS 8, reset 12, BUSY 13, DIO1 14). OLED on I2C 17/18, reset 21. VEXT (36) powers the OLED and the external 3.3 V pin: it is on at reset (active low), and the radio works with it off. Free I2C on 41/42. White LED on 35, PRG button on 0. Never transmit without the antenna fitted. |
 | Freenove ESP32-S3 Display 4.0" (FNK0104S, ST7796) | ESP32-S3 | Pick by hand. Display and touch pins are labelled. 320x480, SPI bus 1. Rotation 1 is portrait. For landscape, set the display's `orientation` to 90 (or 270 for the other way up) and keep the screen and display at 320x480. Display and touch (FT6336U) work. |
 | uCompute Junior (Pico / Pico W) | RP2040 | Pick by hand. JP Michon's Pico carrier. 240x240 ST7789 on SPI bus 0, no CS; set the display node's SPI mode to 3. Three buttons on one ADC pin (`BUTTONS`, GPIO 26), buzzer on 11, NeoPixel on 6, SD and add-on socket on SPI bus 1. |
 | uCompute Junior (Pico 2 / Pico 2 W) | RP2350 | As above, with a Pico 2 or Pico 2 W in the socket. |
@@ -3189,12 +3192,12 @@ These nodes need a cellular modem on the board, such as the LILYGO T-Call's SIM8
 ## Radio links
 
 These nodes carry messages between ThingStudio boards over LoRa radio, with no WiFi or network between them. They
-need a LoRa radio on the board, such as the Heltec WiFi LoRa 32 V3's. See [LoRa radio](https://docs.thingstudio.net/nodes/lora/) and
-[Link](https://docs.thingstudio.net/nodes/link/).
+need a LoRa radio on the board, such as the Heltec WiFi LoRa 32 V3's. See [LoRa radio](https://docs.thingstudio.net/nodes/lora/),
+[LoRa channel](https://docs.thingstudio.net/nodes/lora-channel/) and [Link](https://docs.thingstudio.net/nodes/link/).
 
 | Node | Kind | What it does |
 | --- | --- | --- |
-| [link in](https://docs.thingstudio.net/nodes/link-in/) | source | Sends a message for each one another board sends over the link. |
+| [link in](https://docs.thingstudio.net/nodes/link-in/) | source | Outputs a message for each LoRa packet received over the link. |
 | [link out](https://docs.thingstudio.net/nodes/link-out/) | sink | Sends each message over the link to the other boards on it. |
 
 ## Bluetooth
@@ -3271,7 +3274,9 @@ Some settings are set once and shared by the nodes that use them:
 - **I2C bus**: the pins and clock for a bus, shared by every I2C node on it. See [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/).
 - **UART**: the pins and line settings of a UART, shared by the nodes that use it. See [UART](https://docs.thingstudio.net/nodes/uart/).
 - **Modem**: a cellular modem's chip, UART and power pins, shared by the sms nodes. See [Modem](https://docs.thingstudio.net/nodes/modem/).
-- **LoRa radio**: a LoRa radio's chip, pins, band and settings, shared by the link nodes. See
+- **LoRa channel**: the band, frequency and settings every board talking together shares. See
+  [LoRa channel](https://docs.thingstudio.net/nodes/lora-channel/).
+- **LoRa radio**: this board's radio: its channel, power, and the board's own radio or pins set by hand. See
   [LoRa radio](https://docs.thingstudio.net/nodes/lora/).
 - **Link**: a link's secret and message budget, the same on every board on it. See [Link](https://docs.thingstudio.net/nodes/link/).
 - **BLE**: the board's Bluetooth name, shared by the ble nodes. See [BLE](https://docs.thingstudio.net/nodes/ble/).
@@ -4329,7 +4334,7 @@ Source: https://docs.thingstudio.net/nodes/link-in/
 
 # link in
 
-Sends a message for each one another ThingStudio board sends over the LoRa link.
+Outputs a message for each LoRa packet received over the link from another ThingStudio board.
 
 ## Properties
 
@@ -4443,27 +4448,57 @@ Source: https://docs.thingstudio.net/nodes/lora/
 
 # LoRa radio
 
-A LoRa radio on the board's SPI bus: the chip, its pins, the band and the radio settings. The [link in](https://docs.thingstudio.net/nodes/link-in/)
-and [link out](https://docs.thingstudio.net/nodes/link-out/) nodes share it. The radio owns its chip and its pins; the SPI bus can't be shared with a
-display, because the radio reads back from it.
+This board's LoRa radio: which [channel](https://docs.thingstudio.net/nodes/lora-channel/) it uses, its power, and its hardware. The
+[link in](https://docs.thingstudio.net/nodes/link-in/) and [link out](https://docs.thingstudio.net/nodes/link-out/) nodes share it. The radio owns its chip and its pins; its SPI bus
+can't be shared with a display, because the radio reads back from it.
 
 Each LoRa node has a **LoRa radio** field. Pick one, or add one with **+**.
 
 ## Settings
 
-- **chip** — SX1262 for now.
-- **SPI bus**, **sck**, **mosi**, **miso** and **SPI speed** — the bus the radio is on. 2 MHz is plenty.
-- **cs**, **busy**, **dio1** and **reset** pins — the radio's other pins. **dio1** and **reset** can be blank if
-  they aren't wired.
-- **DIO2 switches the antenna** — on for most SX1262 modules.
-- **TCXO voltage** — the voltage the radio gives its clock. If this is wrong, the radio doesn't start.
-- **band** — EU868, licence-free in Europe and the UK.
-- **frequency**, **spreading factor**, **bandwidth** and **coding rate** — must be the same on every board that
-  talks to this one. A higher spreading factor reaches further and takes longer on air.
-- **power** — at the radio, in dBm.
+- **channel** — the shared settings: band, frequency, spreading factor. See [LoRa channel](https://docs.thingstudio.net/nodes/lora-channel/).
+- **power** — at the radio, in dBm. Deploy stops if it's over the channel's limit, or the chip's (up to 22 dBm on
+  the SX1262).
+- **hardware** — **the board's own radio**, for a board with a radio built in, such as the
+  [Heltec WiFi LoRa 32 V3](https://docs.thingstudio.net/boards/#built-in-boards): its chip and pins come from the board picked in the Board
+  menu, and the pin settings below are ignored. **Wired by hand** is for a radio module wired up separately: set
+  the pins below.
+- **chip**, **SPI bus**, **sck**, **mosi**, **miso**, **SPI speed**, **cs**, **busy**, **dio1**, **reset**,
+  **DIO2 switches the antenna** and **TCXO voltage** — only when wired by hand. **dio1** and **reset** can be blank
+  if they aren't wired. A wrong TCXO voltage stops the radio starting.
 
-On the [Heltec WiFi LoRa 32 V3](https://docs.thingstudio.net/boards/#built-in-boards): SPI bus 1 on sck 9, mosi 10, miso 11; cs 8, busy 13,
-dio1 14, reset 12; DIO2 on; TCXO 1.8 V.
+Never transmit without an antenna fitted: it can damage the radio.
+
+## Behavior
+
+The status dot on each LoRa node shows the radio: **connecting** while it starts, **connected** with its frequency
+and spreading factor once it's listening, and **error** if it didn't start (with the board's own radio, check the
+board picked in the Board menu; wired by hand, check the pins and TCXO voltage).
+
+## Errors
+
+- **The board's own radio, on a board with none described, or with no board picked.** Deploy stops and says so: pick
+  the board, or set the hardware to wired by hand.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/lora-channel/
+
+# LoRa channel
+
+What every board that talks together over LoRa must share: the band, frequency, spreading factor, bandwidth and
+coding rate. Pick the same channel on each board's [LoRa radio](https://docs.thingstudio.net/nodes/lora/). Boards on different channels don't hear
+each other.
+
+Each LoRa radio has a **channel** field. Pick one, or add one with **+**.
+
+## Settings
+
+- **band** — EU868, licence-free in Europe and the UK.
+- **frequency** — in kHz. 869525 (869.525 MHz) by default.
+- **spreading factor** — higher reaches further and takes longer on air. SF9 by default.
+- **bandwidth** and **coding rate** — 125 kHz and 4/5 by default.
 
 ## The band
 
@@ -4483,11 +4518,6 @@ must fit inside one sub-band, and each sub-band limits power and the share of ea
 message that would go over is dropped and reported, never queued. The power limits assume an antenna with no gain.
 
 Never transmit without an antenna fitted: it can damage the radio.
-
-## Behavior
-
-The status dot on each LoRa node shows the radio: **connecting** while it starts, **connected** with its frequency
-and spreading factor once it's listening, and **error** if it didn't start (check the pins and TCXO voltage).
 
 
 ---
@@ -9307,7 +9337,7 @@ Properties explained: [http response](https://docs.thingstudio.net/nodes/http-re
 
 ### link in
 
-Sends on each message another ThingStudio board sent over a LoRa link, signed and not a replay, with msg.from, msg.fromId, msg.rssi and msg.snr.
+Outputs a message for each LoRa packet received over the link, signed and not a replay, with msg.from, msg.fromId, msg.rssi and msg.snr.
 
 Type: `link_in`. Kind: source. Palette group: network.
 
@@ -9559,8 +9589,11 @@ Defaults: `{"credentialName":"","perMinute":10}`
 
 Type: `thingstudio/config/lora`.
 
+- `channelConfigId`, configRef: the id of a `thingstudio/config/lora-channel` config
+- `powerDbm`, number: At the radio, before the antenna. The channel's band limit is checked.
+- `hardware`, select: one of `board`, `wired`; The board's own radio takes its pins from the board picked in the Board menu, such as the Heltec V3.
 - `chip`, select: one of `sx1262`
-- `spiBus`, number: On the ESP32-S3, 1 or 2.
+- `spiBus`, number
 - `sck`, pin
 - `mosi`, pin
 - `miso`, pin
@@ -9569,16 +9602,22 @@ Type: `thingstudio/config/lora`.
 - `busy`, pin
 - `dio1`, pin: The radio's interrupt. Blank if not wired: the radio is polled instead.
 - `reset`, pin: Blank if not wired.
-- `dio2RfSwitch`, boolean: On for most SX1262 modules, the Heltec V3 included.
-- `tcxoMv`, select: one of `0`, `1600`, `1700`, `1800`, `2200`, `2400`, `2700`, `3000`, `3300`; The voltage the radio's DIO3 gives its TCXO. 1.8 V on the Heltec V3. Wrong, and the radio doesn't start.
+- `dio2RfSwitch`, boolean: On for most SX1262 modules.
+- `tcxoMv`, select: one of `0`, `1600`, `1700`, `1800`, `2200`, `2400`, `2700`, `3000`, `3300`; The voltage the radio's DIO3 gives its TCXO. Wrong, and the radio doesn't start.
+
+Defaults: `{"channelConfigId":"","powerDbm":14,"hardware":"board","chip":"sx1262","spiBus":1,"sck":null,"mosi":null,"miso":null,"spiBaud":2000000,"cs":null,"busy":null,"dio1":null,"reset":null,"dio2RfSwitch":true,"tcxoMv":"0"}`
+
+### LoRa channel
+
+Type: `thingstudio/config/lora-channel`.
+
 - `band`, select: one of `eu868`; Decides the frequencies, power and airtime you may use.
 - `freqKhz`, number: 869525 is in EU868's 869.4-869.65 MHz sub-band: 10% airtime, up to 27 dBm.
-- `sf`, select: one of `7`, `8`, `9`, `10`, `11`, `12`; Higher reaches further but takes longer on air. Both ends must match.
-- `bw`, select: one of `62.5`, `125`, `250`, `500`; Both ends must match.
+- `sf`, select: one of `7`, `8`, `9`, `10`, `11`, `12`; Higher reaches further but takes longer on air.
+- `bw`, select: one of `62.5`, `125`, `250`, `500`
 - `cr`, select: one of `5`, `6`, `7`, `8`
-- `powerDbm`, number: At the radio, before the antenna. The band's limit is checked.
 
-Defaults: `{"chip":"sx1262","spiBus":1,"sck":null,"mosi":null,"miso":null,"spiBaud":2000000,"cs":null,"busy":null,"dio1":null,"reset":null,"dio2RfSwitch":true,"tcxoMv":"0","band":"eu868","freqKhz":869525,"sf":"9","bw":"125","cr":"5","powerDbm":14}`
+Defaults: `{"band":"eu868","freqKhz":869525,"sf":"9","bw":"125","cr":"5"}`
 
 ### Modem
 

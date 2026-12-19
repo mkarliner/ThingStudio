@@ -99,12 +99,12 @@ These nodes need a cellular modem on the board, such as the LILYGO T-Call's SIM8
 ## Radio links
 
 These nodes carry messages between ThingStudio boards over LoRa radio, with no WiFi or network between them. They
-need a LoRa radio on the board, such as the Heltec WiFi LoRa 32 V3's. See [LoRa radio](https://docs.thingstudio.net/nodes/lora/) and
-[Link](https://docs.thingstudio.net/nodes/link/).
+need a LoRa radio on the board, such as the Heltec WiFi LoRa 32 V3's. See [LoRa radio](https://docs.thingstudio.net/nodes/lora/),
+[LoRa channel](https://docs.thingstudio.net/nodes/lora-channel/) and [Link](https://docs.thingstudio.net/nodes/link/).
 
 | Node | Kind | What it does |
 | --- | --- | --- |
-| [link in](https://docs.thingstudio.net/nodes/link-in/) | source | Sends a message for each one another board sends over the link. |
+| [link in](https://docs.thingstudio.net/nodes/link-in/) | source | Outputs a message for each LoRa packet received over the link. |
 | [link out](https://docs.thingstudio.net/nodes/link-out/) | sink | Sends each message over the link to the other boards on it. |
 
 ## Bluetooth
@@ -181,7 +181,9 @@ Some settings are set once and shared by the nodes that use them:
 - **I2C bus**: the pins and clock for a bus, shared by every I2C node on it. See [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/).
 - **UART**: the pins and line settings of a UART, shared by the nodes that use it. See [UART](https://docs.thingstudio.net/nodes/uart/).
 - **Modem**: a cellular modem's chip, UART and power pins, shared by the sms nodes. See [Modem](https://docs.thingstudio.net/nodes/modem/).
-- **LoRa radio**: a LoRa radio's chip, pins, band and settings, shared by the link nodes. See
+- **LoRa channel**: the band, frequency and settings every board talking together shares. See
+  [LoRa channel](https://docs.thingstudio.net/nodes/lora-channel/).
+- **LoRa radio**: this board's radio: its channel, power, and the board's own radio or pins set by hand. See
   [LoRa radio](https://docs.thingstudio.net/nodes/lora/).
 - **Link**: a link's secret and message budget, the same on every board on it. See [Link](https://docs.thingstudio.net/nodes/link/).
 - **BLE**: the board's Bluetooth name, shared by the ble nodes. See [BLE](https://docs.thingstudio.net/nodes/ble/).

@@ -2657,6 +2657,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="lora-channel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LoRa channel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4772,8 +4800,8 @@ all, grouped as in the editor's palette: General, Network and Hardware.</p>
 </table>
 <h2 id="radio-links">Radio links</h2>
 <p>These nodes carry messages between ThingStudio boards over LoRa radio, with no WiFi or network between them. They
-need a LoRa radio on the board, such as the Heltec WiFi LoRa 32 V3's. See <a href="lora/">LoRa radio</a> and
-<a href="link/">Link</a>.</p>
+need a LoRa radio on the board, such as the Heltec WiFi LoRa 32 V3's. See <a href="lora/">LoRa radio</a>,
+<a href="lora-channel/">LoRa channel</a> and <a href="link/">Link</a>.</p>
 <table>
 <thead>
 <tr>
@@ -4786,7 +4814,7 @@ need a LoRa radio on the board, such as the Heltec WiFi LoRa 32 V3's. See <a hre
 <tr>
 <td><a href="link-in/">link in</a></td>
 <td>source</td>
-<td>Sends a message for each one another board sends over the link.</td>
+<td>Outputs a message for each LoRa packet received over the link.</td>
 </tr>
 <tr>
 <td><a href="link-out/">link out</a></td>
@@ -5002,7 +5030,9 @@ stops and names both.</p>
 <li><strong>I2C bus</strong>: the pins and clock for a bus, shared by every I2C node on it. See <a href="i2c-bus/">I2C bus</a>.</li>
 <li><strong>UART</strong>: the pins and line settings of a UART, shared by the nodes that use it. See <a href="uart/">UART</a>.</li>
 <li><strong>Modem</strong>: a cellular modem's chip, UART and power pins, shared by the sms nodes. See <a href="modem/">Modem</a>.</li>
-<li><strong>LoRa radio</strong>: a LoRa radio's chip, pins, band and settings, shared by the link nodes. See
+<li><strong>LoRa channel</strong>: the band, frequency and settings every board talking together shares. See
+  <a href="lora-channel/">LoRa channel</a>.</li>
+<li><strong>LoRa radio</strong>: this board's radio: its channel, power, and the board's own radio or pins set by hand. See
   <a href="lora/">LoRa radio</a>.</li>
 <li><strong>Link</strong>: a link's secret and message budget, the same on every board on it. See <a href="link/">Link</a>.</li>
 <li><strong>BLE</strong>: the board's Bluetooth name, shared by the ble nodes. See <a href="ble/">BLE</a>.</li>

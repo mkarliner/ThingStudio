@@ -2618,6 +2618,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/lora-channel/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LoRa channel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4493,7 +4521,7 @@ see <a href="#adding-a-processor">Adding a processor</a>.</p>
 <tr>
 <td>Heltec WiFi LoRa 32 V3 (SX1262, SSD1306)</td>
 <td>ESP32-S3</td>
-<td>Pick by hand. No PSRAM: use the plain ESP32-S3 build. SX1262 LoRa radio on SPI 9/10/11, CS 8, reset 12, BUSY 13, DIO1 14. OLED on I2C 17/18, reset 21. VEXT (36) powers the OLED and the external 3.3 V pin: it is on at reset (active low), and the radio works with it off. Free I2C on 41/42. White LED on 35, PRG button on 0. Never transmit without the antenna fitted.</td>
+<td>Pick by hand. No PSRAM: use the plain ESP32-S3 build. Its SX1262 LoRa radio is described in the board file, so a LoRa radio set to the board's own radio needs no pins (SPI 9/10/11, CS 8, reset 12, BUSY 13, DIO1 14). OLED on I2C 17/18, reset 21. VEXT (36) powers the OLED and the external 3.3 V pin: it is on at reset (active low), and the radio works with it off. Free I2C on 41/42. White LED on 35, PRG button on 0. Never transmit without the antenna fitted.</td>
 </tr>
 <tr>
 <td>Freenove ESP32-S3 Display 4.0" (FNK0104S, ST7796)</td>
