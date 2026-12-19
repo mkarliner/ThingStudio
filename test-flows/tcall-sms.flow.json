@@ -1,0 +1,160 @@
+{
+ "formatVersion": 1,
+ "flowName": "tcall-sms",
+ "notes": "SMS on the LILYGO T-Call (pick 'LILYGO T-Call (SIM800L, IP5306)' in the Board menu). Needs an active SIM on a network with 2G (EE, O2 or Vodafone in the UK, not Three), with its PIN turned off.\n\nThe modem config switches the SIM800L on (power 23, reset 5, power key 4) and owns UART 1 (TX 27, RX 26, 115200). The sms nodes' status dots show where it is: starting, searching for a network, then connected with the operator and signal, or an error that says what's wrong (no SIM, a PIN, the network refusing the SIM).\n\n- Every text the SIM receives is printed in the console, with the sender. Texts that arrived while the board was off come first.\n- Press the inject node to send a text: set 'to' on the sms out node to your own mobile number first (with + and the country code). It sends at most one a minute.\n- The LED chain blinks GPIO 13 once a second, to see whether the board has a LED there. The solid red LED is the modem's power light (GPIO 23), not this one.\n\nPower it from a good USB port or the battery: the modem draws up to 2 A while it transmits.",
+ "nodes": [
+  {
+   "id": "texts",
+   "type": "thingstudio/sms_in",
+   "properties": {
+    "modemConfigId": "cfg-modem",
+    "allowFrom": ""
+   }
+  },
+  {
+   "id": "show",
+   "type": "thingstudio/debug",
+   "properties": {
+    "fullMessage": true
+   }
+  },
+  {
+   "id": "press",
+   "type": "thingstudio/inject",
+   "properties": {
+    "payloadType": "string",
+    "payloadValue": "Hello from the T-Call"
+   }
+  },
+  {
+   "id": "send",
+   "type": "thingstudio/sms_out",
+   "properties": {
+    "modemConfigId": "cfg-modem",
+    "to": "",
+    "minIntervalMs": 60000
+   }
+  },
+  {
+   "id": "tick",
+   "type": "thingstudio/timer",
+   "properties": {
+    "intervalMs": 1000
+   }
+  },
+  {
+   "id": "flip",
+   "type": "thingstudio/function",
+   "properties": {
+    "code": "msg['payload'] = msg['payload'] % 2\nreturn msg\n",
+    "outputCount": 1
+   }
+  },
+  {
+   "id": "led",
+   "type": "thingstudio/gpio_out",
+   "properties": {
+    "pin": 13
+   }
+  }
+ ],
+ "edges": [
+  [
+   "texts",
+   0,
+   "show",
+   0
+  ],
+  [
+   "press",
+   0,
+   "send",
+   0
+  ],
+  [
+   "tick",
+   0,
+   "flip",
+   0
+  ],
+  [
+   "flip",
+   0,
+   "led",
+   0
+  ]
+ ],
+ "configs": [
+  {
+   "id": "cfg-uart",
+   "type": "thingstudio/config/uart",
+   "properties": {
+    "bus": 1,
+    "tx": 27,
+    "rx": 26,
+    "baudrate": 115200,
+    "bits": "8",
+    "parity": "none",
+    "stop": "1",
+    "rxbuf": 2048,
+    "rts": null,
+    "cts": null
+   }
+  },
+  {
+   "id": "cfg-modem",
+   "type": "thingstudio/config/modem",
+   "properties": {
+    "chip": "sim800l",
+    "uartConfigId": "cfg-uart",
+    "powerPin": 23,
+    "resetPin": 5,
+    "pwrkeyPin": 4
+   }
+  }
+ ],
+ "layout": {
+  "texts": {
+   "pos": [
+    80,
+    80
+   ]
+  },
+  "show": {
+   "pos": [
+    300,
+    80
+   ]
+  },
+  "press": {
+   "pos": [
+    80,
+    180
+   ]
+  },
+  "send": {
+   "pos": [
+    300,
+    180
+   ]
+  },
+  "tick": {
+   "pos": [
+    80,
+    280
+   ]
+  },
+  "flip": {
+   "pos": [
+    300,
+    280
+   ]
+  },
+  "led": {
+   "pos": [
+    520,
+    280
+   ]
+  }
+ }
+}

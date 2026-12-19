@@ -120,6 +120,9 @@ nav:
           - http response: nodes/http-response.md
           - udp send: nodes/udp-send.md
           - mqtt publish: nodes/mqtt-publish.md
+          - sms in: nodes/sms-in.md
+          - sms out: nodes/sms-out.md
+          - Modem: nodes/modem.md
       - Bluetooth:
           - ble scan: nodes/ble-scan.md
           - ble advertise: nodes/ble-advertise.md
@@ -155,6 +158,9 @@ nav:
           - touch: nodes/touch-i2c.md
           - i2c device: nodes/i2c.md
           - I2C bus: nodes/i2c-bus.md
+          - uart in: nodes/uart-in.md
+          - uart out: nodes/uart-out.md
+          - UART: nodes/uart.md
           - Touch panels: nodes/touch-panel.md
       - GUI: nodes/gui.md
   - Extending and automating:

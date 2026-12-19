@@ -29,6 +29,7 @@ See [flows, nodes and messages](../background/flows-and-nodes.md) for how they f
 | dim an LED or set a motor's speed | [pwm out](pwm-out.md) |
 | read a temperature, humidity or pressure sensor | [bme280](bme280.md) |
 | talk to another I2C device, or find its address | [i2c device](i2c.md) |
+| talk to a serial device (GPS, modem, another board) | [uart in](uart-in.md), [uart out](uart-out.md) |
 | draw on a display | [display spi](display-spi.md), [display i2c](display-i2c.md) |
 | show readings as pages on a display | [GUI nodes](gui.md) |
 | change a message, or decide where it goes | [function](function.md) |
@@ -85,6 +86,16 @@ These nodes share the flow's WiFi network. A flow has one, set on any WiFi node'
 | [udp receive](udp-receive.md) | source | Sends a message for each UDP packet received on a port. |
 | [udp send](udp-send.md) | sink | Sends a message's payload as a UDP packet. |
 
+## Text messages
+
+These nodes need a cellular modem on the board, such as the LILYGO T-Call's SIM800L. They share the modem: see
+[Modem](modem.md).
+
+| Node | Kind | What it does |
+| --- | --- | --- |
+| [sms in](sms-in.md) | source | Sends a message for each text the modem receives. |
+| [sms out](sms-out.md) | sink | Sends a message's payload as a text. |
+
 ## Bluetooth
 
 These nodes need a board with Bluetooth LE: ESP32, ESP32-S3, ESP32-C3 or ESP32-C5. They share the board's one radio.
@@ -135,12 +146,14 @@ Pin numbers are checked against your board before a deploy. See [boards and proc
 | [pwm out](pwm-out.md) | sink | Drives a pin with a variable duty cycle. |
 | [bme280](bme280.md) | source | Reads a BME280 or BMP280 sensor at a fixed interval. |
 | [i2c device](i2c.md) | transform | Reads, writes or scans an I2C device that has no node of its own. |
+| [uart in](uart-in.md) | source | Sends what a device writes to a UART, one line or chunk at a time. |
+| [uart out](uart-out.md) | sink | Writes each message's payload to a UART. |
 | [display spi](display-spi.md) | sink | Sends a frame to an SPI color display (ST7789). |
 | [display i2c](display-i2c.md) | sink | Sends a frame to an I2C OLED display (SSD1306). |
 
 ### Hardware is shared
 
-Each pin, PWM output, I2C bus and SPI bus is set up once, and every node that uses it shares that one setup. Two nodes
+Each pin, PWM output, I2C bus, SPI bus and UART is set up once, and every node that uses it shares that one setup. Two nodes
 can use the same pin only if they set it up the same way. For example, an `interrupt` and an `eswitch` can both read
 an input pin with no pull, but a `gpio out` can't drive a pin an `eswitch` reads. When two nodes clash, the compile
 stops and names both.
@@ -155,6 +168,8 @@ Some settings are set once and shared by the nodes that use them:
 - **WiFi network** and **MQTT broker**: config nodes, with the real passwords kept outside the flow file. See
   [config nodes](../working-in-the-editor.md#config-nodes).
 - **I2C bus**: the pins and clock for a bus, shared by every I2C node on it. See [I2C bus](i2c-bus.md).
+- **UART**: the pins and line settings of a UART, shared by the nodes that use it. See [UART](uart.md).
+- **Modem**: a cellular modem's chip, UART and power pins, shared by the sms nodes. See [Modem](modem.md).
 - **BLE**: the board's Bluetooth name, shared by the ble nodes. See [BLE](ble.md).
 - **BLE peer**: a device the board connects to, shared by the nodes that use it. See [BLE peer](ble-peer.md).
 - **Touch panel**: the controller, bus and size of a touch screen, used by a gui screen or a touch node. See

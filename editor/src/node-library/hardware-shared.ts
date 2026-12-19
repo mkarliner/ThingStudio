@@ -41,6 +41,12 @@ export function claimResource(ctx: CodegenContext, resource: string, use: string
   ctx.claimResource?.(resource, use, typeof who === "string" ? who : nodeLabel(who));
 }
 
+/** Claims `resource` (e.g. "UART 1 reader") for `who` alone: a second node claiming it is a CompileError naming
+ * both, with `reason` saying why only one can. A no-op with a mock ctx that has no claimExclusive. */
+export function claimExclusive(ctx: CodegenContext, resource: string, who: GraphNode, reason: string): void {
+  ctx.claimExclusive?.(resource, nodeLabel(who), reason);
+}
+
 export type Pull = "none" | "up" | "down";
 
 export function pullText(pull: Pull): string {

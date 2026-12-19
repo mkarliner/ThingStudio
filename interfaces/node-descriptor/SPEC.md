@@ -109,7 +109,12 @@ same compile-time checks a built-in's own codegen did (`editor/src/node-library/
 bus number refused — with an optional `fallback` naming node properties to build the bus from when the config is
 empty (display_i2c's pre-config flows); an `spi` bus (from `bus`/`sck`/`mosi`/`baudrate` properties) is `checkSpi`'d and its bus/pins
 claimed; a `pin` is direction/pull-checked and claimed with a role/use text, plus an optional derived device claim
-for two devices on one pin. A pin resource's pull is either a fixed `pull` (`"none"`/`"up"`/`"down"`) or a
+for two devices on one pin. A `uart` (from a `configRef` field, or a field of the config it names with `nestedField`) is
+checked against the board's UARTs, the UART and its TX/RX pins claimed, and with `reader: true` its one reader claimed
+for the node, so a second reader is refused naming both (added 2026-12-18, Mike). With `owner: true` the config the node names
+owns the UART outright (a modem reads and writes it): any other node on that UART is refused, and nodes sharing that
+config share it (added 2026-12-19, Mike). A `pin` with `config` takes the pin from that property of the config the node
+names rather than the node's own (a modem's power pin), checked and claimed the same way (added 2026-12-19, Mike). A pin resource's pull is either a fixed `pull` (`"none"`/`"up"`/`"down"`) or a
 `pullProperty` naming a property that holds it (eswitch/ebutton's configurable pull). The package's own `.node.py`
 still builds and fetches the object through `runtime.shared(...)` — `resources` restores the checks, not the object
 plumbing. **Core-only:** it is a `NodeDescriptor` field but is deliberately **not** in `custom-node.schema.json`

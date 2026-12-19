@@ -27,5 +27,6 @@
     }
   },
   "i2c": { "buses": { "0": {}, "1": {} } },
+  "uart": { "buses": { "1": {}, "2": {} } },
   "notes": "ESP32-S3 (dual-core Xtensa LX7)."
 }

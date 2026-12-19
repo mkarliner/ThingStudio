@@ -1,0 +1,60 @@
+{
+ "formatVersion": 1,
+ "flowName": "tcall-ppp-probe",
+ "notes": "Probe for the LILYGO T-Call (SIM800L). Pick 'ESP32 (any board)' in the Board menu. At start it prints, in the console: the MicroPython version and build, whether network.PPP exists (needed for GPRS as a network), whether machine.UART has hardware flow control, and free RAM (a few MB means the WROVER's PSRAM is in use). It doesn't touch the modem.",
+ "nodes": [
+  {
+   "id": "start",
+   "type": "thingstudio/startup",
+   "properties": {}
+  },
+  {
+   "id": "probe",
+   "type": "thingstudio/function",
+   "properties": {
+    "code": "import sys, gc, machine\nimport network\nmsg['payload'] = {\n    'micropython': sys.version,\n    'machine': sys.implementation._machine,\n    'ppp': hasattr(network, 'PPP'),\n    'uart_flow_control': hasattr(machine.UART, 'RTS'),\n    'free_ram': gc.mem_free(),\n}\nreturn msg\n",
+    "outputCount": 1
+   }
+  },
+  {
+   "id": "show",
+   "type": "thingstudio/debug",
+   "properties": {}
+  }
+ ],
+ "edges": [
+  [
+   "start",
+   0,
+   "probe",
+   0
+  ],
+  [
+   "probe",
+   0,
+   "show",
+   0
+  ]
+ ],
+ "layout": {
+  "start": {
+   "pos": [
+    80,
+    80
+   ]
+  },
+  "probe": {
+   "pos": [
+    300,
+    80
+   ]
+  },
+  "show": {
+   "pos": [
+    520,
+    80
+   ]
+  }
+ },
+ "configs": []
+}

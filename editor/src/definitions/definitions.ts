@@ -47,6 +47,11 @@ export interface I2cBusDef {
   readonly pins?: { readonly sda?: readonly PinId[]; readonly scl?: readonly PinId[] };
 }
 
+export interface UartBusDef {
+  /** When present, the ONLY pins this UART can use per role (RP2 family). */
+  readonly pins?: { readonly tx?: readonly PinId[]; readonly rx?: readonly PinId[] };
+}
+
 export interface ProcessorDef {
   readonly id: string;
   readonly name: string;
@@ -67,6 +72,8 @@ export interface ProcessorDef {
   readonly avoid: ReadonlyMap<PinId, string>;
   readonly spi: { readonly maxHz?: number; readonly otherPinsMaxHz?: number; readonly buses: ReadonlyMap<number, SpiBusDef> } | null;
   readonly i2c: { readonly buses: ReadonlyMap<number, I2cBusDef> } | null;
+  /** UARTs a flow may use (board-descriptor 1.1). A UART that carries the link to ThingStudio is left out. */
+  readonly uart: { readonly buses: ReadonlyMap<number, UartBusDef> } | null;
   readonly notes: string;
   /** How a board on this chip is flashed, or null when the editor cannot flash it (no `dfu` yet). */
   readonly flash: ProcessorFlashDef | null;
@@ -286,7 +293,7 @@ function parsePinValue(v: unknown, where: string): PinId {
 // Schemas in interfaces/board-descriptor/ list the same keys -- the schema is
 // a contract for people writing ~/.thingstudio/{processors,boards}/*.json, so
 // it must not drift from this parser.
-export const PROCESSOR_KEYS = ["name", "match", "nativeArch", "nativeArchConfirmed", "capabilities", "gpio", "inputOnly", "noPull", "adc2", "reserved", "avoid", "spi", "i2c", "notes", "flash"];
+export const PROCESSOR_KEYS = ["name", "match", "nativeArch", "nativeArchConfirmed", "capabilities", "gpio", "inputOnly", "noPull", "adc2", "reserved", "avoid", "spi", "i2c", "uart", "notes", "flash"];
 export const BOARD_KEYS = ["name", "processor", "match", "pins", "gpio", "reserved", "avoid", "notes", "wifi", "capabilities", "header", "free", "headerOrder", "usb", "variant", "addressable"];
 
 function parseSpi(v: unknown, gpio: ReadonlySet<PinId>): ProcessorDef["spi"] {
@@ -357,6 +364,34 @@ function parseI2c(v: unknown, gpio: ReadonlySet<PinId>): ProcessorDef["i2c"] {
   return { buses };
 }
 
+function parseUart(v: unknown, gpio: ReadonlySet<PinId>): ProcessorDef["uart"] {
+  if (!isObject(v)) throw new DefinitionError(`"uart": must be an object`);
+  checkKeys(v, ["buses"], `"uart"`);
+  if (!isObject(v.buses)) throw new DefinitionError(`"uart.buses": must be an object like {"1": {}}`);
+  const buses = new Map<number, UartBusDef>();
+  for (const [key, raw] of Object.entries(v.buses)) {
+    const where = `"uart.buses.${key}"`;
+    const id = busId(key, where);
+    if (!isObject(raw)) throw new DefinitionError(`${where}: must be an object (use {} for "any pins")`);
+    checkKeys(raw, ["pins"], where);
+    const bus: { pins?: UartBusDef["pins"] } = {};
+    if (raw.pins !== undefined) {
+      if (!isObject(raw.pins)) throw new DefinitionError(`${where}.pins: must be an object`);
+      checkKeys(raw.pins, ["tx", "rx"], `${where}.pins`);
+      const pins: { tx?: PinId[]; rx?: PinId[] } = {};
+      for (const role of ["tx", "rx"] as const) {
+        if (raw.pins[role] !== undefined) {
+          pins[role] = pinList(raw.pins[role], `${where}.pins.${role}`);
+          subset(pins[role]!, gpio, `${where}.pins.${role}`);
+        }
+      }
+      bus.pins = pins;
+    }
+    buses.set(id, bus);
+  }
+  return { buses };
+}
+
 export function parseProcessor(id: string, data: unknown): ProcessorDef {
   if (!ID_RE.test(id)) throw new DefinitionError(`file name "${id}" must be lowercase letters, digits, "-" or "_"`);
   if (!isObject(data)) throw new DefinitionError(`must be a JSON object`);
@@ -394,6 +429,7 @@ export function parseProcessor(id: string, data: unknown): ProcessorDef {
     avoid,
     spi: data.spi === undefined ? null : parseSpi(data.spi, gpio),
     i2c: data.i2c === undefined ? null : parseI2c(data.i2c, gpio),
+    uart: data.uart === undefined ? null : parseUart(data.uart, gpio),
     notes: data.notes === undefined ? "" : str(data.notes, `"notes"`),
     flash: data.flash === undefined ? null : parseFlash(data.flash),
   };

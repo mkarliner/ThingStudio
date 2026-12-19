@@ -233,7 +233,24 @@ export function resolveOutputCount(spec: DynamicOutputs, properties: Record<stri
  * resource-check.ts). Core-only for now: not part of the custom `.node.json` schema. A package's `.node.py`
  * still builds and fetches the resource object itself through `runtime.shared(...)` -- this restores the
  * compile-time checks, not the object plumbing (the on-device singleton already shares it). */
-export type ResourceSpec = I2cResourceSpec | SpiResourceSpec | PinResourceSpec;
+export type ResourceSpec = I2cResourceSpec | SpiResourceSpec | PinResourceSpec | UartResourceSpec;
+
+/** A UART resolved from a flow config (node-library/uart-shared.ts): its number and pins checked against the
+ * board, the UART and its pins claimed, and with `reader`, the UART's one reader claimed for this node. Core-only,
+ * added 2026-12-18 (Mike) for the UART nodes and the SIM800L modem. */
+export interface UartResourceSpec {
+  kind: "uart";
+  /** The `configRef` property naming the flow's UART config. */
+  config: string;
+  /** This node reads the UART. Only one node may: a second is a compile error naming both. */
+  reader?: boolean;
+  /** This node's config owns the UART outright, reading and writing it (a modem): any other node on that UART is
+   * a compile error. Nodes sharing the one owning config share it. Added 2026-12-19 (Mike). */
+  owner?: boolean;
+  /** When set, the UART config id comes from this property of the config named by `config` (a modem config's
+   * `uartConfigId`), as for I2cResourceSpec. */
+  nestedField?: string;
+}
 
 /** An I2C bus resolved from a flow config, validated (`checkI2c`, SCL/SDA) and claimed; two in-use configs on
  * one bus number are a `CompileError`, as `i2c-shared.ts`'s `resolveI2cBus` already refuses. */
@@ -264,8 +281,11 @@ export interface SpiResourceSpec {
  * conflict checks a built-in got from `claimResource`. */
 export interface PinResourceSpec {
   kind: "pin";
-  /** Property holding the pin's value. */
+  /** Property holding the pin's value: the node's own, or with `config`, the named config's. */
   property: string;
+  /** A `configRef` property of the node: the pin is `property` of the config it names (a modem config's power pin).
+   * Added 2026-12-19 (Mike). */
+  config?: string;
   /** Direction checked against the board. */
   direction: "input" | "output" | "bidirectional";
   /** Input pull, for the check and the default claim text. Default `"none"`. */

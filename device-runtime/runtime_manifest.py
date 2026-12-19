@@ -71,6 +71,9 @@ DEPENDENCIES: list[dict] = [
     # Thingstudio's Home Assistant MQTT discovery library (2026-11-29, Home Assistant into core): one module shared by
     # the ha_* packages. It never imports ts_mqtt -- ha_device hands it the flow's client -- so no `requires`.
     {"name": "ts_ha", "files": [("thingstudio_ha/ts_ha.py", "ts_ha.py")], "requires": []},
+    # Thingstudio's SIMCom AT modem (2026-12-18, SIM800L on the LILYGO T-Call): one modem per UART, owning it, for the
+    # sms packages and later a cellular network. The chip is a setting (its _CHIPS table).
+    {"name": "ts_modem", "files": [("thingstudio_modem/ts_modem.py", "ts_modem.py")], "requires": []},
     # Thingstudio's shared HTTP server (2026-10-20): one server per port for the http_in package, with per-node
     # queues and the compile-time route table.
     {"name": "ts_http_server", "files": [("thingstudio_http/ts_http_server.py", "ts_http_server.py")], "requires": []},

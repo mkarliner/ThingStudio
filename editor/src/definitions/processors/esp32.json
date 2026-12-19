@@ -30,5 +30,6 @@
     }
   },
   "i2c": { "buses": { "0": {}, "1": {} } },
+  "uart": { "buses": { "1": {}, "2": {} } },
   "notes": "Classic ESP32 (Xtensa LX6). On pins other than the bus's fast pins, SPI tops out near 27 MHz (ESP-IDF rounds 27 MHz down to 26.7 MHz). Asking for more makes ESP-IDF refuse the setting, and the board crashes."
 }

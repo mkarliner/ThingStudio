@@ -636,6 +636,39 @@ Properties explained: [touch](nodes/touch-i2c.md)
 | `touchPanelConfigId` | Touch panel | string | `""` | the id of a `thingstudio/config/touch-panel` config |
 | `orientation` | orientation | string | `""` | one of ``, `0`, `90`, `180`, `270` |
 
+### uart in
+
+Sends what a device writes to a UART on the board: one message per line, or bytes as they arrive.
+
+Type: `uart_in`. Kind: source. Palette group: hardware.
+
+Properties explained: [uart in](nodes/uart-in.md)
+
+- Inputs: none
+- Outputs: message, payload string
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `uartConfigId` | UART | string | `""` | the flow's UART config: number, pins and line settings; only one node may read a UART; the id of a `thingstudio/config/uart` config |
+| `mode` | send | string | `"lines"` | one of `lines`, `bytes`; lines: one string per line (\n ends a line, \r is dropped); bytes: each chunk as it arrives; sets the output type |
+| `skipBlank` | skip blank lines | boolean | `true` |  |
+
+### uart out
+
+Writes each message's payload to a UART on the board.
+
+Type: `uart_out`. Kind: sink. Palette group: hardware.
+
+Properties explained: [uart out](nodes/uart-out.md)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `uartConfigId` | UART | string | `""` | the flow's UART config; the id of a `thingstudio/config/uart` config |
+| `ending` | end with | string | `"lf"` | one of `none`, `lf`, `crlf`, `cr`; added after text payloads: none, lf (\n), crlf (\r\n, AT commands) or cr; bytes are sent as they are |
+
 ## home assistant
 
 ### ha binary sensor
@@ -1046,6 +1079,39 @@ Properties explained: [ntp](nodes/ntp.md)
 | `format` | format | string | `"time"` | one of `time`, `time_seconds`, `time_12h`, `date`, `date_iso`, `iso`, `unix`; what goes in payload: unix (int), time (14:05), time_seconds, time_12h (2:05 pm), date (Wed 14 Oct), date_iso, iso. Every message also carries all seven as fields of those names |
 | `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
 
+### sms in
+
+Sends a message for each text the modem receives, with the sender in msg.from.
+
+Type: `sms_in`. Kind: source. Palette group: network.
+
+Properties explained: [sms in](nodes/sms-in.md)
+
+- Inputs: none
+- Outputs: message, payload string
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `modemConfigId` | modem | string | `""` | the flow's modem config: chip, UART and power pins; the modem owns its UART; the id of a `thingstudio/config/modem` config |
+| `allowFrom` | only from | string | `""` | numbers to accept, +country code, comma-separated; blank accepts every text |
+
+### sms out
+
+Sends each message's payload as a text through the modem, to a set number or msg.to.
+
+Type: `sms_out`. Kind: sink. Palette group: network.
+
+Properties explained: [sms out](nodes/sms-out.md)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `modemConfigId` | modem | string | `""` | the flow's modem config; the id of a `thingstudio/config/modem` config |
+| `to` | to | string | `""` | the number to text, +country code; msg.to overrides it |
+| `minIntervalMs` | at most one text every (ms) | number | `60000` | a message sooner than this after the last text is dropped and reported; 0 sends every one |
+
 ### udp receive
 
 Listens on a UDP port and sends one message per datagram received.
@@ -1163,6 +1229,18 @@ Type: `thingstudio/config/i2c-bus`.
 
 Defaults: `{"bus":0,"scl":null,"sda":null,"freq":100000}`
 
+### Modem
+
+Type: `thingstudio/config/modem`.
+
+- `chip`, select: one of `sim800l`; SIMCom modems. 2G networks are closing: in the UK, all by 2033.
+- `uartConfigId`, configRef: the id of a `thingstudio/config/uart` config
+- `powerPin`, pin: Switches the modem's supply on. Blank if it's always on.
+- `resetPin`, pin: Held high while the modem runs. Blank if not wired.
+- `pwrkeyPin`, pin: Held low to switch the modem on. Blank if not wired.
+
+Defaults: `{"chip":"sim800l","uartConfigId":"","powerPin":null,"resetPin":null,"pwrkeyPin":null}`
+
 ### MQTT Broker
 
 Type: `thingstudio/config/mqtt-broker` (one per flow).
@@ -1187,6 +1265,23 @@ Type: `thingstudio/config/touch-panel`.
 - `flipY`, boolean
 
 Defaults: `{"controller":"ft6336u","i2cConfigId":"","address":"0x38","rstPin":"","pollMs":20,"width":320,"height":480,"swapXY":false,"flipX":false,"flipY":false}`
+
+### UART
+
+Type: `thingstudio/config/uart`.
+
+- `bus`, number: The chip's UART number. On the ESP32 family, 1 or 2: UART 0 carries the link to ThingStudio.
+- `tx`, pin: The board's transmit pin: wire it to the device's RX.
+- `rx`, pin: The board's receive pin: wire it to the device's TX.
+- `baudrate`, number
+- `bits`, select: one of `8`, `7`
+- `parity`, select: one of `none`, `even`, `odd`
+- `stop`, select: one of `1`, `2`
+- `rxbuf`, number: Bytes held while no node is reading. Raise it if a device sends long bursts.
+- `rts`, pin: Hardware flow control. Blank if the device's RTS/CTS aren't wired.
+- `cts`, pin: Hardware flow control. Set both RTS and CTS, or neither.
+
+Defaults: `{"bus":1,"tx":null,"rx":null,"baudrate":9600,"bits":"8","parity":"none","stop":"1","rxbuf":512,"rts":null,"cts":null}`
 
 ### WiFi
 

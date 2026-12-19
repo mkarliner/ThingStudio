@@ -166,6 +166,21 @@ function i2cSection(proc: ProcessorDef): string {
   return `<h2>I2C</h2><table><thead><tr><th>Bus</th><th>Pins</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
 }
 
+function uartSection(proc: ProcessorDef): string {
+  if (!proc.uart) return "";
+  const rows: string[] = [];
+  for (const [bus, def] of [...proc.uart.buses].sort((a, b) => a[0] - b[0])) {
+    const pins = def.pins
+      ? (["tx", "rx"] as const)
+          .filter((r) => def.pins?.[r])
+          .map((r) => `${r.toUpperCase()}: ${formatPinSet(def.pins![r]!)}`)
+          .join("<br>")
+      : "Any pins";
+    rows.push(`<tr><td>${bus}</td><td>${pins}</td></tr>`);
+  }
+  return `<h2>UART</h2><table><thead><tr><th>UART</th><th>Pins</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
+}
+
 function formatHz(hz: number): string {
   return hz >= 1_000_000 ? `${+(hz / 1_000_000).toFixed(1)} MHz` : `${+(hz / 1000).toFixed(1)} kHz`;
 }
@@ -335,6 +350,7 @@ export function renderDefinitionPage(target: Target, opts: PageOptions): string 
       pins +
       spiSection(processor) +
       i2cSection(processor) +
+      uartSection(processor) +
       `<footer><p>From ${files}. Edit ${board ? "them" : "it"} to correct this page. ` +
       `See <a href="${esc(opts.docsUrl)}">Boards and processors</a>.</p>` +
       `<p>${esc(opts.generated)}</p></footer>`,

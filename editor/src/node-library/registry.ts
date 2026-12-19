@@ -12,6 +12,10 @@ import { descriptor as bme280CoreDescriptor, python as bme280CorePython } from "
 import { descriptor as touchI2cCoreDescriptor, python as touchI2cCorePython, compileHook as touchI2cCompileHook } from "./core-packages/touch-i2c.js";
 import { buildCoreNodeDefinition } from "./custom-node.js";
 import { descriptor as i2cCoreDescriptor, python as i2cCorePython } from "./core-packages/i2c.js";
+import { descriptor as uartInCoreDescriptor, python as uartInCorePython } from "./core-packages/uart-in.js";
+import { descriptor as uartOutCoreDescriptor, python as uartOutCorePython } from "./core-packages/uart-out.js";
+import { descriptor as smsInCoreDescriptor, python as smsInCorePython, compileHook as smsInCompileHook } from "./core-packages/sms-in.js";
+import { descriptor as smsOutCoreDescriptor, python as smsOutCorePython, compileHook as smsOutCompileHook } from "./core-packages/sms-out.js";
 import { descriptor as eswitchCoreDescriptor, python as eswitchCorePython } from "./core-packages/eswitch.js";
 import { descriptor as ebuttonCoreDescriptor, python as ebuttonCorePython } from "./core-packages/ebutton.js";
 import { descriptor as adcCoreDescriptor, python as adcCorePython, compileHook as adcCompileHook } from "./core-packages/adc.js";
@@ -148,6 +152,12 @@ export function buildRegistry(): Map<string, NodeDefinition> {
     // i2c is a core package now (node-format-parity phase 4, option A) -- built from its descriptor + .node.py,
     // not a TypeScript codegen hook. See node-library/core-packages/i2c.ts.
     buildCoreNodeDefinition(i2cCoreDescriptor, i2cCorePython),
+    // UART (2026-12-18, uart-shared.ts): a keyed singleton with one reader.
+    buildCoreNodeDefinition(uartInCoreDescriptor, uartInCorePython),
+    buildCoreNodeDefinition(uartOutCoreDescriptor, uartOutCorePython),
+    // Modem (2026-12-19, modem-shared.ts): SMS through a SIMCom AT modem that owns its UART; ts_modem on the board.
+    corePackage(smsInCoreDescriptor, smsInCorePython, smsInCompileHook),
+    corePackage(smsOutCoreDescriptor, smsOutCorePython, smsOutCompileHook),
     // Home Assistant (2026-11-29, Home Assistant into core): seven packages whose board side is ts_ha, a built-in
     // library now. The hooks build the discovery components and, on ha device, size the discovery message.
     corePackage(haDeviceCoreDescriptor, haDeviceCorePython, haDeviceCompileHook),

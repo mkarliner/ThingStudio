@@ -1,0 +1,199 @@
+{
+ "formatVersion": 1,
+ "flowName": "tcall-sim800l-at",
+ "notes": "UART and modem bring-up for the LILYGO T-Call (pick 'LILYGO T-Call (SIM800L, IP5306)' in the Board menu). Uses generic nodes only.\n\nAt start it powers the modem (MODEM_POWER_ON 23 high, MODEM_RST 5 high, MODEM_PWRKEY 4 low), then sends AT every 3 s on UART 1 (TX 27, RX 26, 115200) and prints every line the modem sends back.\n\nWhat you should see: the AT echoed back, then OK, every 3 s, after the modem has woken (up to about 10 s). The modem may also send unprompted lines such as RDY, +CFUN: 1, +CPIN: READY and Call Ready, or +CPIN: NOT INSERTED with no SIM. Nothing at all means the modem isn't powered or the TX/RX pins are swapped. Garbage means the baud rate is wrong.\n\nThe modem draws up to 2 A in bursts: power the board from a good USB port or the battery, not a 500 mA hub.",
+ "nodes": [
+  {
+   "id": "on",
+   "type": "thingstudio/startup",
+   "properties": {
+    "payloadType": "bool",
+    "payloadValue": "true"
+   }
+  },
+  {
+   "id": "off",
+   "type": "thingstudio/startup",
+   "properties": {
+    "payloadType": "bool",
+    "payloadValue": "false"
+   }
+  },
+  {
+   "id": "power",
+   "type": "thingstudio/gpio_out",
+   "properties": {
+    "pin": 23
+   }
+  },
+  {
+   "id": "reset",
+   "type": "thingstudio/gpio_out",
+   "properties": {
+    "pin": 5
+   }
+  },
+  {
+   "id": "pwrkey",
+   "type": "thingstudio/gpio_out",
+   "properties": {
+    "pin": 4
+   }
+  },
+  {
+   "id": "tick",
+   "type": "thingstudio/timer",
+   "properties": {
+    "intervalMs": 3000
+   }
+  },
+  {
+   "id": "at",
+   "type": "thingstudio/function",
+   "properties": {
+    "code": "msg['payload'] = 'AT'\nreturn msg\n",
+    "outputCount": 1
+   }
+  },
+  {
+   "id": "send",
+   "type": "thingstudio/uart_out",
+   "properties": {
+    "uartConfigId": "cfg-modem",
+    "ending": "crlf"
+   }
+  },
+  {
+   "id": "recv",
+   "type": "thingstudio/uart_in",
+   "properties": {
+    "uartConfigId": "cfg-modem",
+    "mode": "lines",
+    "skipBlank": true
+   }
+  },
+  {
+   "id": "show",
+   "type": "thingstudio/debug",
+   "properties": {}
+  }
+ ],
+ "edges": [
+  [
+   "on",
+   0,
+   "power",
+   0
+  ],
+  [
+   "on",
+   0,
+   "reset",
+   0
+  ],
+  [
+   "off",
+   0,
+   "pwrkey",
+   0
+  ],
+  [
+   "tick",
+   0,
+   "at",
+   0
+  ],
+  [
+   "at",
+   0,
+   "send",
+   0
+  ],
+  [
+   "recv",
+   0,
+   "show",
+   0
+  ]
+ ],
+ "configs": [
+  {
+   "id": "cfg-modem",
+   "type": "thingstudio/config/uart",
+   "properties": {
+    "bus": 1,
+    "tx": 27,
+    "rx": 26,
+    "baudrate": 115200,
+    "bits": "8",
+    "parity": "none",
+    "stop": "1",
+    "rxbuf": 2048,
+    "rts": null,
+    "cts": null
+   }
+  }
+ ],
+ "layout": {
+  "on": {
+   "pos": [
+    80,
+    80
+   ]
+  },
+  "power": {
+   "pos": [
+    300,
+    80
+   ]
+  },
+  "reset": {
+   "pos": [
+    300,
+    150
+   ]
+  },
+  "off": {
+   "pos": [
+    80,
+    250
+   ]
+  },
+  "pwrkey": {
+   "pos": [
+    300,
+    250
+   ]
+  },
+  "tick": {
+   "pos": [
+    80,
+    350
+   ]
+  },
+  "at": {
+   "pos": [
+    300,
+    350
+   ]
+  },
+  "send": {
+   "pos": [
+    520,
+    350
+   ]
+  },
+  "recv": {
+   "pos": [
+    80,
+    450
+   ]
+  },
+  "show": {
+   "pos": [
+    300,
+    450
+   ]
+  }
+ }
+}

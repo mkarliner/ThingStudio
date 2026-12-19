@@ -206,6 +206,9 @@ export interface CodegenContext {
    * earlier claim throws a CompileError naming both. Call it through node-library/hardware-shared.ts's
    * claimResource() (decisions/hardware-singletons.md). Optional: absent in hand-rolled mocks. */
   claimResource?(resource: string, use: string, who: string): void;
+  /** Records that `who` is the one node using `resource` ("UART 1 reader"); a second node is a CompileError naming
+   * both and giving `reason`. Call it through hardware-shared.ts's claimExclusive(). Optional, as above. */
+  claimExclusive?(resource: string, who: string, reason: string): void;
 }
 
 /**

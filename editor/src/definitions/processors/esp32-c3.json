@@ -23,5 +23,6 @@
     }
   },
   "i2c": { "buses": { "0": {} } },
+  "uart": { "buses": { "1": {} } },
   "notes": "ESP32-C3 (single-core RISC-V). Has one SPI bus (1) and one I2C bus (0) for user code."
 }

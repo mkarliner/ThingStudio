@@ -179,6 +179,10 @@ import { descriptor as bleAdvertiseCoreDescriptor } from "../../node-library/cor
 import { descriptor as bleCharInCoreDescriptor } from "../../node-library/core-packages/ble-characteristic-in.js";
 import { descriptor as bleCharOutCoreDescriptor } from "../../node-library/core-packages/ble-characteristic-out.js";
 import { descriptor as bleUartInCoreDescriptor } from "../../node-library/core-packages/ble-uart-in.js";
+import { descriptor as uartInCoreDescriptor } from "../../node-library/core-packages/uart-in.js";
+import { descriptor as uartOutCoreDescriptor } from "../../node-library/core-packages/uart-out.js";
+import { descriptor as smsInCoreDescriptor } from "../../node-library/core-packages/sms-in.js";
+import { descriptor as smsOutCoreDescriptor } from "../../node-library/core-packages/sms-out.js";
 import { descriptor as bleUartOutCoreDescriptor } from "../../node-library/core-packages/ble-uart-out.js";
 import { descriptor as bleReadCoreDescriptor } from "../../node-library/core-packages/ble-read.js";
 import { descriptor as bleWriteCoreDescriptor } from "../../node-library/core-packages/ble-write.js";
@@ -488,6 +492,10 @@ export class BleAdvertiseNode extends buildDescriptorNodeClass(bleAdvertiseCoreD
 export class BleCharacteristicInNode extends buildDescriptorNodeClass(bleCharInCoreDescriptor) {}
 export class BleCharacteristicOutNode extends buildDescriptorNodeClass(bleCharOutCoreDescriptor) {}
 export class BleUartInNode extends buildDescriptorNodeClass(bleUartInCoreDescriptor) {}
+export class UartInNode extends buildDescriptorNodeClass(uartInCoreDescriptor) {}
+export class UartOutNode extends buildDescriptorNodeClass(uartOutCoreDescriptor) {}
+export class SmsInNode extends buildDescriptorNodeClass(smsInCoreDescriptor) {}
+export class SmsOutNode extends buildDescriptorNodeClass(smsOutCoreDescriptor) {}
 export class BleUartOutNode extends buildDescriptorNodeClass(bleUartOutCoreDescriptor) {}
 export class BleReadNode extends buildDescriptorNodeClass(bleReadCoreDescriptor) {}
 export class BleWriteNode extends buildDescriptorNodeClass(bleWriteCoreDescriptor) {}
@@ -647,6 +655,10 @@ export const NODE_FACTORIES: Record<NodeKind, () => AnyThingstudioNode> = {
   ble_characteristic_in: () => new BleCharacteristicInNode(),
   ble_characteristic_out: () => new BleCharacteristicOutNode(),
   ble_uart_in: () => new BleUartInNode(),
+  uart_in: () => new UartInNode(),
+  uart_out: () => new UartOutNode(),
+  sms_in: () => new SmsInNode(),
+  sms_out: () => new SmsOutNode(),
   ble_uart_out: () => new BleUartOutNode(),
   ble_read: () => new BleReadNode(),
   ble_write: () => new BleWriteNode(),

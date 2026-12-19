@@ -194,3 +194,21 @@ export function checkI2c(ctx: CodegenContext, what: string, bus: number, pins: {
   onlyPins(what, "scl", pins.scl, def.pins?.scl, `I2C bus ${bus}`, target);
   onlyPins(what, "sda", pins.sda, def.pins?.sda, `I2C bus ${bus}`, target);
 }
+
+/** UART number and pin-function checks. Pins are already checkPin'd. Unlike I2C and SPI, a processor with no
+ * `uart` refuses every UART: the one a board talks to ThingStudio over must never be reconfigured by a flow, and
+ * a file that lists no UARTs doesn't say which one that is. */
+export function checkUart(ctx: CodegenContext, what: string, bus: number, pins: { tx: PinId; rx: PinId }): void {
+  const target = ctx.target ?? null;
+  if (!target) return;
+  const uart = target.processor.uart;
+  if (!uart || uart.buses.size === 0) {
+    throw new CompileError(`${what}: ${target.label} has no UART a flow can use. Its processor file lists none.`);
+  }
+  const def = uart.buses.get(bus);
+  if (!def) {
+    throw new CompileError(`UART ${bus} can't be used on ${target.label}. A flow can use UART ${[...uart.buses.keys()].join(" or ")}.`);
+  }
+  onlyPins(what, "tx", pins.tx, def.pins?.tx, `UART ${bus}`, target);
+  onlyPins(what, "rx", pins.rx, def.pins?.rx, `UART ${bus}`, target);
+}

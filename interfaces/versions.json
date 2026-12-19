@@ -5,7 +5,7 @@
     "node-descriptor": "2.0",
     "node-compile-context": "1.0",
     "library-format": "1.0",
-    "board-descriptor": "1.0",
+    "board-descriptor": "1.1",
     "runtime-api": "1.0",
     "flow-file": "1.0"
   }

@@ -209,6 +209,50 @@ export const CONFIG_TYPES: Record<string, ConfigTypeDescriptor> = {
       return `bus ${String(p.bus ?? 0)}: ${pins}`;
     },
   },
+  // UART (2026-12-18, for the SIM800L): pins and line settings, set once per UART and shared by the nodes on it
+  // (node-library/uart-shared.ts). Keyed by UART number, like the I2C bus. A UART has one reader: see uart-shared.ts.
+  "thingstudio/config/uart": {
+    type: "thingstudio/config/uart",
+    label: "UART",
+    keyField: "bus",
+    fields: [
+      { name: "bus", label: "UART", kind: "number", help: "The chip's UART number. On the ESP32 family, 1 or 2: UART 0 carries the link to ThingStudio." },
+      { name: "tx", label: "tx pin", kind: "pin", help: "The board's transmit pin: wire it to the device's RX." },
+      { name: "rx", label: "rx pin", kind: "pin", help: "The board's receive pin: wire it to the device's TX." },
+      { name: "baudrate", label: "baud rate", kind: "number" },
+      { name: "bits", label: "data bits", kind: "select", options: [{ value: "8", label: "8" }, { value: "7", label: "7" }] },
+      {
+        name: "parity",
+        label: "parity",
+        kind: "select",
+        options: [{ value: "none", label: "none" }, { value: "even", label: "even" }, { value: "odd", label: "odd" }],
+      },
+      { name: "stop", label: "stop bits", kind: "select", options: [{ value: "1", label: "1" }, { value: "2", label: "2" }] },
+      { name: "rxbuf", label: "receive buffer (bytes)", kind: "number", help: "Bytes held while no node is reading. Raise it if a device sends long bursts." },
+      { name: "rts", label: "rts pin", kind: "pin", help: "Hardware flow control. Blank if the device's RTS/CTS aren't wired." },
+      { name: "cts", label: "cts pin", kind: "pin", help: "Hardware flow control. Set both RTS and CTS, or neither." },
+    ],
+    defaults: { bus: 1, tx: null, rx: null, baudrate: 9600, bits: "8", parity: "none", stop: "1", rxbuf: 512, rts: null, cts: null },
+    summarize: (p) => {
+      const pins = p.tx !== null && p.tx !== undefined && p.rx !== null && p.rx !== undefined ? `TX ${String(p.tx)}, RX ${String(p.rx)}` : "pins not set";
+      return `UART ${String(p.bus ?? 1)}: ${pins}, ${String(p.baudrate ?? 9600)}`;
+    },
+  },
+  // Modem (2026-12-19, SIMCom AT modem, SIM800L first; node-library/modem-shared.ts, ts_modem on the board): the chip,
+  // its UART and its power pins. The modem owns its UART: no uart in or uart out node can share it.
+  "thingstudio/config/modem": {
+    type: "thingstudio/config/modem",
+    label: "Modem",
+    fields: [
+      { name: "chip", label: "chip", kind: "select", options: [{ value: "sim800l", label: "SIM800L (2G)" }], help: "SIMCom modems. 2G networks are closing: in the UK, all by 2033." },
+      { name: "uartConfigId", label: "UART", kind: "configRef", configType: "thingstudio/config/uart" },
+      { name: "powerPin", label: "power pin", kind: "pin", help: "Switches the modem's supply on. Blank if it's always on." },
+      { name: "resetPin", label: "reset pin", kind: "pin", help: "Held high while the modem runs. Blank if not wired." },
+      { name: "pwrkeyPin", label: "power key pin", kind: "pin", help: "Held low to switch the modem on. Blank if not wired." },
+    ],
+    defaults: { chip: "sim800l", uartConfigId: "", powerPin: null, resetPin: null, pwrkeyPin: null },
+    summarize: (p) => String(p.chip ?? "sim800l").toUpperCase(),
+  },
   // BLE (2026-11-03, BLE phase 2): the board's Bluetooth name, one per flow (a board has one radio). Optional: without
   // one the board is called "thingstudio". Read by the ble_* packages' hooks (core-packages/ble-shared.ts).
   "thingstudio/config/ble": {

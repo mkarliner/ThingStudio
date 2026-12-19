@@ -19,7 +19,7 @@ Two halves, both required for any node that touches hardware:
    nodes. This is what stops two nodes quietly fighting over a pin.
 2. **On the board: share it.** Get the object through `runtime.shared(kind, key, signature, factory)`
    (`device-runtime/src/runtime.py`), e.g. `runtime.shared('pin', 5, ('in', 'up'), lambda: machine.Pin(5, ...))`.
-   Kinds in use: `pin`, `pwm`, `i2c`, `spi`. A function or custom node fetches the same object with
+   Kinds in use: `pin`, `adc`, `pwm`, `i2c`, `spi`, `uart`. A function or custom node fetches the same object with
    `runtime.shared('pin', 5)`.
 
 ## How ours differs from Hinch's, on purpose
@@ -60,3 +60,14 @@ pin up differently.
   infrastructure landed -- moved onto it too when that branch merged. `sharedAdc()` added (`runtime.shared('adc',
   <pin>, ...)`) for the ADC channel; both encoder pins and the neopixel data pin via `sharedPin()`; each driver
   claimed as its own resource (`GPIO <pin> aadc`, `GPIO <x>,<y> encoder`, `GPIO <pin> neopixel`).
+- 2026-12-18: UART added (Mike: "it's a resource that can only be configured once, so it's a singleton"), for the
+  SIM800L on the LILYGO T-Call. Keyed by UART number, from a `thingstudio/config/uart` config, its TX/RX pins claimed
+  as GPIO. A UART also has one reader: two nodes reading one UART would each lose bytes to the other, so a reading
+  node claims `UART <n> reader` with its own id as the use, and a second reader is a compile error naming both. The
+  processor file's `uart` (board-descriptor 1.1) lists the UARTs a flow may use; UART0 on the ESP32 family carries
+  the link to ThingStudio and is left out.
+- 2026-12-19: a UART can have an **owner** (Mike approved `owner` on the `uart` resource and `config` on the `pin`
+  resource). A modem reads and writes its UART mid-conversation, so the modem config owns it outright: the nodes
+  sharing that config (sms in, sms out) share the UART, and any uart in or uart out on it is refused. The modem's power,
+  reset and power-key pins come from its config and are claimed as outputs. On the board, one `ts_modem.Modem` per UART
+  (`runtime.shared('modem', <n>)`), a flow dependency, so no runtime bump.

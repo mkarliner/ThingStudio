@@ -42,6 +42,7 @@ const target: Target = {
     avoid: new Map(),
     spi: null,
     i2c: null,
+    uart: null,
     notes: "",
   flash: null,
   },

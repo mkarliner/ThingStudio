@@ -92,6 +92,32 @@
         }
       }
     },
+    "uart": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "UARTs a flow may use (added in 1.1). Leave out a UART that carries the link to ThingStudio, such as UART0 on the ESP32 family.",
+      "properties": {
+        "buses": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[0-9]+$" },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pins": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "When present, the ONLY pins this UART can use per role (RP2 family).",
+                "properties": {
+                  "tx": { "$ref": "#/$defs/pinList" },
+                  "rx": { "$ref": "#/$defs/pinList" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "notes": { "type": "string", "description": "Anything worth knowing, shown on the Pins page." },
     "flash": {
       "$ref": "#/$defs/flash",

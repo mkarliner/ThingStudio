@@ -23,5 +23,6 @@
     }
   },
   "i2c": { "buses": { "0": {} } },
+  "uart": { "buses": { "1": {} } },
   "notes": "ESP32-C5 (single-core RISC-V, dual-band WiFi 6, Bluetooth LE 5). One SPI bus (1) and one I2C bus (0) for user code. ADC inputs: 1-6, all on ADC1, so WiFi doesn't block them. Images start at 0x2000, not 0."
 }

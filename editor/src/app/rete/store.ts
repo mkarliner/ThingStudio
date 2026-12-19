@@ -191,11 +191,13 @@ export function keepOnlyConfig(id: string): void {
  * loudly on (CLAUDE.md's fault-handling priority), same reasoning
  * nodes.ts's portSocket() and graph-adapter.ts's socketIndex() already
  * apply to their own analogous "key not found" cases. */
-/** Lowest whole number not yet used as `keyField` by a config of this type -- the key a new keyed-singleton
- * config starts on (ConfigRefField's "+"). */
+/** Lowest whole number, from the type's default key up, not yet used as `keyField` by a config of this type --
+ * the key a new keyed-singleton config starts on (ConfigRefField's "+"). The default key is where usable keys
+ * start: 0 for an I2C bus, 1 for a UART (UART 0 carries the link to ThingStudio on the ESP32 family). */
 export function nextFreeKey(type: string, keyField: string): number {
   const used = new Set(listConfigsOfType(type).map((c) => Number(c.properties[keyField])));
-  let k = 0;
+  const start = Number(CONFIG_TYPES[type]?.defaults?.[keyField] ?? 0);
+  let k = Number.isInteger(start) && start >= 0 ? start : 0;
   while (used.has(k)) k++;
   return k;
 }

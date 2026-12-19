@@ -1,8 +1,8 @@
 # Board and processor descriptor — v1 specification
 
-Spec version **1.0** in `../versions.json` (numbered 2026-12-18). An add-on that carries files in this format
-requires it (`../package-index/SPEC.md` §4.2): bump the minor for an addition older readers can ignore, the major
-for anything else, in the same change as the spec.
+Spec version **1.1** in `../versions.json` (1.0 numbered 2026-12-18; 1.1, the same day, adds the processor's
+`uart`). An add-on that carries files in this format requires it (`../package-index/SPEC.md` §4.2): bump the minor
+for an addition older readers can ignore, the major for anything else, in the same change as the spec.
 
 Status: v1, shipped. This is the format of the JSON files a user writes in `~/.thingstudio/boards/` and
 `~/.thingstudio/processors/`, and the built-ins the editor ships in `editor/src/definitions/{boards,processors}/`.
@@ -51,6 +51,7 @@ numbers and names.
 | `avoid` | {pin/range: reason} | no | Pins that warn. Keys must be in `gpio`. |
 | `spi` | object | no | SPI buses and speed limits (below). |
 | `i2c` | object | no | I2C buses (below). |
+| `uart` | object | no | UARTs a flow may use (below). Added in 1.1. |
 | `notes` | string | no | Shown on the Pins page. |
 | `flash` | object | no | How a board on this chip is written from blank (below). Omit when the editor cannot flash it — no `dfu` for STM32 yet. |
 
@@ -64,6 +65,11 @@ string, e.g. `"1"`). Each bus is `{}` (usable with any pins) or carries:
 
 `i2c`: `buses`, same shape; each bus is `{}` or `pins` — `{sda, scl}` pin lists that are the only pins the bus can
 use.
+
+`uart`: `buses`, same shape, keyed by UART number; each is `{}` or `pins` — `{tx, rx}` pin lists that are the only
+pins that UART can use. A UART missing from `buses` can't be used by a flow: leave out one that carries the link to
+ThingStudio (UART0 on the ESP32 family). A processor with no `uart` has no UART a flow can use. A UART is a keyed
+singleton like a bus (`../../docs/working-notes/decisions/hardware-singletons.md`), and also has one reader.
 
 ## 3. Board
 

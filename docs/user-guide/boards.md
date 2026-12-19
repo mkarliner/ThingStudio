@@ -32,7 +32,7 @@ processor picked there. The cheat sheet lists, in order:
 - for boards whose definition has a `header`, such as the Pico family, the physical pins, laid out like the board,
   with power and ground marked
 - every pin, with whether it's free, reserved or best avoided, and why
-- which pins each SPI and I2C bus can use
+- which pins each SPI and I2C bus, and each UART, can use
 
 The page is read from the definition files each time you click. After changing a file, click **Pins…** again.
 
@@ -73,6 +73,7 @@ In the properties panel, a pin field shows the board's name for that pin, such a
 | LuatOS ESP32C3-CORE | ESP32-C3 | Pick by hand. LEDs on GPIO 12 and 13, button on GPIO 9. |
 | Kitchen sink (LuatOS ESP32C3-CORE) | ESP32-C3 | Pick by hand. The LuatOS board with a potentiometer (`POT`, GPIO 0), a button (`BUTTON`, GPIO 3) and a NeoPixel (`PIXEL`, GPIO 6) wired on. See [Kitchen-sink board](kitchen-sink-board.md). |
 | ESP32-C5-340X (ESP32-C5-KITC-A) | ESP32-C5 | Pick by hand. RGB LED (WS2812) on GPIO 27, button on GPIO 28. Left USB-C is a CH340E on GPIO 11/12, right is native USB on 13/14. If flashing doesn't start: hold BOOT, press RESET, release BOOT. If RESET doesn't restart it, unplug and replug. |
+| LILYGO T-Call (SIM800L, IP5306) | ESP32 | Pick by hand. SIM800L 2G modem on TX 27 and RX 26 (no RTS or CTS), power on 23, reset on 5, power key on 4. IP5306 battery chip on I2C 21/22. GPIO 16 and 17 go to the PSRAM. The modem draws up to 2 A while it transmits, so use a good USB port or the battery. |
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Pick by hand. Display, touch, SD, RGB LED and speaker pins are labelled. |
 | LILYGO TTGO T-Display (v1.1) | ESP32 | Pick by hand. 135x240 ST7789 on SPI bus 2: set the display's colors inverted, color order RGB, and the SPI clock to 27 MHz or less. Buttons on 35 (`BUTTON_1`) and 0 (`BUTTON_2`, also BOOT), low when pressed. Battery voltage on 34 at half scale, only while `BATTERY_EN` (14) is high. No PSRAM: use the [custom firmware for classic ESP32](custom-firmware.md) for GUI flows. |
 | Freenove ESP32-S3 Display 4.0" (FNK0104S, ST7796) | ESP32-S3 | Pick by hand. Display and touch pins are labelled. 320x480, SPI bus 1. Rotation 1 is portrait. For landscape, set the display's `orientation` to 90 (or 270 for the other way up) and keep the screen and display at 320x480. Display and touch (FT6336U) work. |
@@ -101,6 +102,10 @@ In the properties panel, a pin field shows the board's name for that pin, such a
 The ESP32 runs SPI at up to 27 MHz on most pins. Faster speeds need the bus's own fast pins (SCK 14 and MOSI 13 on bus 1, SCK 18 and MOSI 23 on bus 2).
 
 On the RP2040 and RP2350, each SPI and I2C bus can only use certain pins. The compile error lists the pins that work.
+
+On the ESP32 family, a flow can use UART 1, and UART 2 where the chip has one, on any pins. UART 0 carries the link to
+ThingStudio, so a flow can't use it. On the RP2040 and RP2350, UART 0 and UART 1 each have fixed pins. The STM32F405
+and nRF52840 have no UART a flow can use yet.
 
 On the nRF52840, any pin works for SPI and I2C. SPI uses buses 2 and 3, up to 8 MHz; I2C uses buses 0 and 1.
 
@@ -184,6 +189,7 @@ The fields are:
 | `adc2` | Pins on a second ADC that can't be used while WiFi is up (ESP32 family). |
 | `reserved`, `avoid` | As for boards. |
 | `spi`, `i2c` | Bus numbers, pins each bus can use, and SPI speed limits. |
+| `uart` | UART numbers a flow may use, and on some chips the pins each can use. Leave out the UART the board talks to ThingStudio over. A processor with no `uart` can't use a UART in a flow. |
 
 ## Pins that aren't numbers
 

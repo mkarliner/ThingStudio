@@ -10,6 +10,7 @@
 //   - i2c -- resolveI2cBus(): bus number, SCL/SDA present and valid for the bus, both pins claimed, and two
 //     in-use configs on one bus refused.
 //   - spi -- checkPin() SCK/MOSI, checkSpi() the bus and baudrate, then sharedSpi() claims the bus and pins.
+//   - uart -- resolveUart() (uart-shared.ts): the UART and its pins checked and claimed, and its one reader.
 //   - pin -- checkPin() with a direction/pull, a claim with a role/use text, and an optional derived device
 //     claim (e.g. two NeoPixels on one pin with different settings).
 //
@@ -25,6 +26,7 @@ import { checkPin, checkSpi } from "../definitions/pin-check.js";
 import { claimResource, pullText, sharedSpi, type Pull } from "./hardware-shared.js";
 import { flowUsesMqtt } from "./mqtt-usage.js";
 import { resolveI2cBus, i2cBusFromPins } from "./i2c-shared.js";
+import { resolveUart } from "./uart-shared.js";
 
 /** The descriptor fields `checkResources` reads -- `NodeDescriptor` and the package-codegen wrapper's narrower
  * `PackageDescriptor` both satisfy it. */
@@ -83,6 +85,13 @@ function flowUsesWifi(ctx: CodegenContext): boolean {
 }
 
 function checkPinResource(ctx: CodegenContext, node: GraphNode, what: string, spec: PinResourceSpec, addressable: boolean): void {
+  if (spec.config !== undefined) {
+    // The pin is a field of a config the node names (a modem's power pin): check it as if it were the node's own.
+    const id = node.properties[spec.config];
+    const props = typeof id === "string" && id !== "" ? ctx.resolveConfig(id) : {};
+    node = { ...node, properties: { ...node.properties, [spec.property]: props[spec.property] } };
+    what = `${what} ${spec.use ?? spec.property}`; // "sms_in modem power pin 24 doesn't exist ..."
+  }
   if (spec.optional) {
     const raw = node.properties[spec.property];
     if (raw === undefined || raw === null || raw === "" || Number(raw) < 0) return;
@@ -139,6 +148,18 @@ export function checkResources(ctx: CodegenContext, node: GraphNode, descriptor:
       } else {
         resolveI2cBus(ctx, what, id);
       }
+    } else if (spec.kind === "uart") {
+      // resolveUart() checks the UART against the board, claims it and its pins (two configs on one UART with
+      // different settings clash on that claim), and with `reader` claims the UART's one reader for this node.
+      let id = node.properties[spec.config];
+      if (spec.nestedField !== undefined) {
+        const parent = typeof id === "string" && id !== "" ? ctx.resolveConfig(id) : undefined;
+        const nested = parent?.[spec.nestedField];
+        id = typeof nested === "string" ? nested : "";
+      }
+      // An owner is named by its config, so the nodes sharing one modem config share the UART too.
+      const ownerConfig = spec.owner === true ? String(node.properties[spec.config] ?? "") : null;
+      resolveUart(ctx, node, what, id, spec.reader === true, ownerConfig);
     } else if (spec.kind === "spi") {
       checkSpiResource(ctx, node, what, spec);
     } else {

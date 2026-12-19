@@ -18,5 +18,11 @@
       "1": { "pins": { "sda": [2, 6, 10, 14, 18, 22, 26], "scl": [3, 7, 11, 15, 19, 23, 27] } }
     }
   },
-  "notes": "RP2040 (dual Cortex-M0+). Each SPI and I2C bus can only use certain pins."
+  "uart": {
+    "buses": {
+      "0": { "pins": { "tx": [0, 12, 16, 28], "rx": [1, 13, 17, 29] } },
+      "1": { "pins": { "tx": [4, 8, 20, 24], "rx": [5, 9, 21, 25] } }
+    }
+  },
+  "notes": "RP2040 (dual Cortex-M0+). Each SPI bus, I2C bus and UART can only use certain pins."
 }

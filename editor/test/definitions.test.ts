@@ -11,7 +11,7 @@ import type { GraphLink, GraphNode } from "../src/compiler/graph.js";
 import type { CodegenContext } from "../src/compiler/node-definition.js";
 import { BUILTIN_DEFINITION_FILES } from "../src/definitions/builtin.js";
 import { buildDefinitionSet, formatPinSet, parsePinSpec, type RawDefinitionFile } from "../src/definitions/definitions.js";
-import { FALLBACK_MAX_PIN, NO_TARGET_WARNING } from "../src/definitions/pin-check.js";
+import { checkUart, FALLBACK_MAX_PIN, NO_TARGET_WARNING } from "../src/definitions/pin-check.js";
 import { buildTarget, choiceForConnectedBoard, resolveTarget, widestGpio, type Target } from "../src/definitions/target.js";
 import { inferNativeArch } from "../src/app/native-arch.js";
 import { descriptor as gpioOutDescriptor, python as gpioOutPython } from "../src/node-library/core-packages/gpio-out.js";
@@ -65,7 +65,7 @@ describe("built-in definitions", () => {
   it("all load with no problems", () => {
     expect(defs.problems).toEqual([]);
     expect([...defs.processors.keys()].sort()).toEqual(["esp32", "esp32-c3", "esp32-c5", "esp32-s2", "esp32-s3", "nrf52840", "rp2040", "rp2350", "stm32f405"]);
-    expect([...defs.boards.keys()].sort()).toEqual(["ai-thinker-esp32-cam", "cyd", "esp32-c5-340x", "freenove-s3-4in", "kitchen-sink-c3", "lolin-s2-mini", "luatos-esp32c3-core", "pico", "pico-2", "pico-w", "pyboard-v10", "ttgo-t-display", "ucompute", "ucompute-junior", "ucompute-junior-2", "wemos-d1-r32", "xiao-nrf52840"]);
+    expect([...defs.boards.keys()].sort()).toEqual(["ai-thinker-esp32-cam", "cyd", "esp32-c5-340x", "freenove-s3-4in", "kitchen-sink-c3", "lilygo-t-call", "lolin-s2-mini", "luatos-esp32c3-core", "pico", "pico-2", "pico-w", "pyboard-v10", "ttgo-t-display", "ucompute", "ucompute-junior", "ucompute-junior-2", "wemos-d1-r32", "xiao-nrf52840"]);
   });
 
   it("FALLBACK_MAX_PIN is the widest range any built-in processor has", () => {
@@ -410,6 +410,41 @@ describe("SPI and I2C checks", () => {
 
   it("skips bus checks with no target", () => {
     expect(spi({ ...cydDisplay, baudrate: 40000000 }, null)).toEqual([NO_TARGET_WARNING]);
+  });
+});
+
+describe("UARTs (board-descriptor 1.1)", () => {
+  it("parses a processor's uart and rejects a bad one", () => {
+    const ok = buildDefinitionSet([], [user("processor", "u", { ...minimalProcessor, uart: { buses: { "1": {}, "0": { pins: { tx: [0], rx: [1] } } } } })]);
+    expect(ok.problems).toEqual([]);
+    expect(ok.processors.get("u")!.uart!.buses.get(0)!.pins!.tx).toEqual([0]);
+    const cases: [unknown, RegExp][] = [
+      [{ buses: { one: {} } }, /bus id "one" must be a number/],
+      [{ buses: { "1": { pins: { tx: [12] } } } }, /GPIO 12 isn't in "gpio"/],
+      [{ buses: { "1": { pins: { cts: [1] } } } }, /unknown key "cts"/],
+    ];
+    for (const [uart, re] of cases) {
+      const set = buildDefinitionSet([], [user("processor", "bad", { ...minimalProcessor, uart })]);
+      expect(set.problems[0]?.message).toMatch(re);
+    }
+  });
+
+  it("leaves UART0 out on the ESP32 family: it carries the link to ThingStudio", () => {
+    for (const id of ["esp32", "esp32-s2", "esp32-s3", "esp32-c3", "esp32-c5"]) {
+      const buses = targetFor(`processor:${id}`).processor.uart!.buses;
+      expect(buses.size).toBeGreaterThan(0);
+      expect(buses.has(0)).toBe(false);
+    }
+  });
+
+  it("checks the UART number and, on the RP2 family, its pins", () => {
+    const pins = { tx: 27, rx: 26 };
+    expect(() => checkUart(ctxFor(targetFor("processor:esp32")), "uart", 2, pins)).not.toThrow();
+    expect(() => checkUart(ctxFor(targetFor("processor:esp32")), "uart", 0, pins)).toThrow(/UART 0 can't be used on ESP32. A flow can use UART 1 or 2./);
+    expect(() => checkUart(ctxFor(targetFor("board:pico")), "uart", 0, { tx: 0, rx: 1 })).not.toThrow();
+    expect(() => checkUart(ctxFor(targetFor("board:pico")), "uart", 0, { tx: 4, rx: 1 })).toThrow(/tx pin 4 can't be UART 0 TX/);
+    expect(() => checkUart(ctxFor(targetFor("processor:stm32f405")), "uart", 1, { tx: "X9", rx: "X10" })).toThrow(/has no UART a flow can use/);
+    expect(() => checkUart(ctxFor(null), "uart", 0, pins)).not.toThrow();
   });
 });
 

@@ -242,6 +242,7 @@ export function compile(graphData: GraphData, registry: Map<string, NodeDefiniti
   const usedNames = new Set<string>();
   const warnings = new Set<string>(options.hookWarnings ?? []);
   const claims = new Map<string, { use: string; who: string }>(); // hardware resource -> first claim (hardware-shared.ts)
+  const exclusiveClaims = new Map<string, string>();
   const ctx: CodegenContext = {
     target: options.target ?? null,
     hookResult(nodeId: string): CompileHookResult | undefined {
@@ -289,6 +290,13 @@ export function compile(graphData: GraphData, registry: Map<string, NodeDefiniti
           `${resource}: ${who} sets it up as ${use}, but ${prev.who} already has it as ${prev.use}. ` +
             "Set both up the same way, or use another pin.",
         );
+      }
+    },
+    claimExclusive(resource: string, who: string, reason: string): void {
+      const prev = exclusiveClaims.get(resource);
+      if (!prev) exclusiveClaims.set(resource, who);
+      else if (prev !== who) {
+        throw new CompileError(`${resource}: only one node can have it, and ${prev} and ${who} both do. ${reason}`);
       }
     },
   };
