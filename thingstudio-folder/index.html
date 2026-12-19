@@ -2484,6 +2484,118 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/link-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    link in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/link-out/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    link out
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/link/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Link
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/lora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LoRa radio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4248,8 +4360,8 @@ choose (see <a href="../flow-lifecycle/#save-and-open">Flow lifecycle</a>).</p>
 <tbody>
 <tr>
 <td><code>credentials/</code></td>
-<td>WiFi and MQTT broker logins, saved by name</td>
-<td>No, use the editor</td>
+<td>WiFi and MQTT broker logins and link secrets, saved by name</td>
+<td>No, use the editor (but see below to delete one)</td>
 </tr>
 <tr>
 <td><code>presets/</code></td>
@@ -4281,10 +4393,13 @@ choose (see <a href="../flow-lifecycle/#save-and-open">Flow lifecycle</a>).</p>
 <p>Every file is plain JSON, except the Python files of custom nodes and libraries. The editor reads these folders through the
 ThingStudio backend, so they aren't available when the editor talks to the board directly over USB.</p>
 <h2 id="credentials">Credentials</h2>
-<p>A WiFi or MQTT broker config node holds only the name of a credential. The SSID, password, broker address and login
-are stored in <code>credentials/wifi/&lt;name&gt;.json</code> or <code>credentials/mqtt-broker/&lt;name&gt;.json</code>. This keeps secrets out of flow
-files you share or commit. Create and edit credentials from the config node (see
-<a href="../working-in-the-editor/#config-nodes">Config nodes</a>).</p>
+<p>A WiFi, MQTT broker or link config node holds only the name of a credential. The SSID, password, broker address,
+login and link secret are stored in <code>credentials/wifi/&lt;name&gt;.json</code>, <code>credentials/mqtt-broker/&lt;name&gt;.json</code> or
+<code>credentials/link/&lt;name&gt;.json</code>. This keeps secrets out of flow files you share or commit. Create and edit credentials
+from the config node (see <a href="../working-in-the-editor/#config-nodes">Config nodes</a>).</p>
+<p>The editor can't delete a saved credential yet. To delete one, delete its file: for example
+<code>~/.thingstudio/credentials/link/&lt;name&gt;.json</code>. A config node that still names it then reports it missing, so pick
+another.</p>
 <p>The files are not encrypted. Anyone who can read your home folder can read them. Don't commit this folder or copy it
 to shared storage.</p>
 <h2 id="presets">Presets</h2>

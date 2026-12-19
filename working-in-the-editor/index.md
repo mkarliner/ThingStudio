@@ -74,6 +74,8 @@ and **+** makes a new one. The config nodes are:
 - **I2C bus:** the bus number, SCL and SDA pins, and frequency. See [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/).
 - **UART:** the UART number, TX and RX pins, and line settings. See [UART](https://docs.thingstudio.net/nodes/uart/).
 - **Modem:** the modem chip, its UART and its power pins. See [Modem](https://docs.thingstudio.net/nodes/modem/).
+- **LoRa radio:** a LoRa radio's chip, pins, band and settings. See [LoRa radio](https://docs.thingstudio.net/nodes/lora/).
+- **Link:** a radio link's saved secret and message budget, the same on every board on it. See [Link](https://docs.thingstudio.net/nodes/link/).
 - **BLE:** the board's Bluetooth name. Optional; one per flow. See [BLE](https://docs.thingstudio.net/nodes/ble/).
 - **BLE peer:** a Bluetooth LE device the board connects to, by address or name. One per device. See
   [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/).

@@ -2358,6 +2358,118 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/link-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    link in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/link-out/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    link out
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/link/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Link
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodes/lora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LoRa radio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4560,6 +4672,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#link-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        link in
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#link-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        link out
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mqtt-publish" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4713,6 +4847,17 @@
     <span class="md-ellipsis">
       
         I2C bus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#link" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Link
       
     </span>
   </a>
@@ -5611,6 +5756,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#link-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        link in
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#link-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        link out
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#mqtt-publish" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5764,6 +5931,17 @@
     <span class="md-ellipsis">
       
         I2C bus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#link" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Link
       
     </span>
   </a>
@@ -8719,6 +8897,90 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <li>Outputs: none</li>
 <li>Properties: none</li>
 </ul>
+<h3 id="link-in">link in</h3>
+<p>Sends on each message another ThingStudio board sent over a LoRa link, signed and not a replay, with msg.from, msg.fromId, msg.rssi and msg.snr.</p>
+<p>Type: <code>link_in</code>. Kind: source. Palette group: network.</p>
+<p>Properties explained: <a href="../nodes/link-in/">link in</a></p>
+<ul>
+<li>Inputs: none</li>
+<li>Outputs: message, any payload</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Editor label</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed values and notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>loraConfigId</code></td>
+<td>LoRa radio</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>the LoRa radio: chip, SPI bus and pins, band and settings; both ends' settings must match; the id of a <code>thingstudio/config/lora</code> config</td>
+</tr>
+<tr>
+<td><code>linkConfigId</code></td>
+<td>link</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>the link: the shared secret (a saved credential) and the message budget, the same on every board; the id of a <code>thingstudio/config/link</code> config</td>
+</tr>
+<tr>
+<td><code>onlyFrom</code></td>
+<td>only from</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>the boards to accept, by send as or ID, comma-separated; blank accepts every board on the link</td>
+</tr>
+</tbody>
+</table>
+<h3 id="link-out">link out</h3>
+<p>Sends each whole message over a LoRa link to the other ThingStudio boards on it, signed with the link's secret.</p>
+<p>Type: <code>link_out</code>. Kind: sink. Palette group: network.</p>
+<p>Properties explained: <a href="../nodes/link-out/">link out</a></p>
+<ul>
+<li>Inputs: message, any payload</li>
+<li>Outputs: none</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Editor label</th>
+<th>Type</th>
+<th>Default</th>
+<th>Allowed values and notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>loraConfigId</code></td>
+<td>LoRa radio</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>the LoRa radio: chip, SPI bus and pins, band and settings; both ends' settings must match; the id of a <code>thingstudio/config/lora</code> config</td>
+</tr>
+<tr>
+<td><code>linkConfigId</code></td>
+<td>link</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>the link: the shared secret (a saved credential) and the message budget, the same on every board; the id of a <code>thingstudio/config/link</code> config</td>
+</tr>
+<tr>
+<td><code>sendAs</code></td>
+<td>send as</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>a name for the other boards to show in msg.from; optional, and may be shared: frames also carry the chip ID (msg.fromId)</td>
+</tr>
+</tbody>
+</table>
 <h3 id="mqtt-publish">mqtt publish</h3>
 <p>Publishes each message's payload to an MQTT topic.</p>
 <p>Type: <code>mqtt_publish</code>. Kind: sink. Palette group: network.</p>
@@ -9159,6 +9421,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <li><code>freq</code>, number: 100000 suits most sensors; 400000 for displays that can take it.</li>
 </ul>
 <p>Defaults: <code>{"bus":0,"scl":null,"sda":null,"freq":100000}</code></p>
+<h3 id="link">Link</h3>
+<p>Type: <code>thingstudio/config/link</code>.</p>
+<ul>
+<li><code>credentialName</code>, credential</li>
+<li><code>perMinute</code>, number: Per board. A message over this is dropped and reported. 0: no limit (the band's airtime still applies).</li>
+</ul>
+<p>Defaults: <code>{"credentialName":"","perMinute":10}</code></p>
 <h3 id="lora-radio">LoRa radio</h3>
 <p>Type: <code>thingstudio/config/lora</code>.</p>
 <ul>

@@ -2048,6 +2048,8 @@ and **+** makes a new one. The config nodes are:
 - **I2C bus:** the bus number, SCL and SDA pins, and frequency. See [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/).
 - **UART:** the UART number, TX and RX pins, and line settings. See [UART](https://docs.thingstudio.net/nodes/uart/).
 - **Modem:** the modem chip, its UART and its power pins. See [Modem](https://docs.thingstudio.net/nodes/modem/).
+- **LoRa radio:** a LoRa radio's chip, pins, band and settings. See [LoRa radio](https://docs.thingstudio.net/nodes/lora/).
+- **Link:** a radio link's saved secret and message budget, the same on every board on it. See [Link](https://docs.thingstudio.net/nodes/link/).
 - **BLE:** the board's Bluetooth name. Optional; one per flow. See [BLE](https://docs.thingstudio.net/nodes/ble/).
 - **BLE peer:** a Bluetooth LE device the board connects to, by address or name. One per device. See
   [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/).
@@ -2181,7 +2183,7 @@ choose (see [Flow lifecycle](https://docs.thingstudio.net/flow-lifecycle/#save-a
 
 | Folder | Holds | Edit by hand? |
 |---|---|---|
-| `credentials/` | WiFi and MQTT broker logins, saved by name | No, use the editor |
+| `credentials/` | WiFi and MQTT broker logins and link secrets, saved by name | No, use the editor (but see below to delete one) |
 | `presets/` | Saved node settings, one folder per node type | Yes |
 | `custom-nodes/` | Your own node types | Yes |
 | `libraries/` | Your own Python libraries | Yes |
@@ -2193,10 +2195,14 @@ ThingStudio backend, so they aren't available when the editor talks to the board
 
 ## Credentials
 
-A WiFi or MQTT broker config node holds only the name of a credential. The SSID, password, broker address and login
-are stored in `credentials/wifi/<name>.json` or `credentials/mqtt-broker/<name>.json`. This keeps secrets out of flow
-files you share or commit. Create and edit credentials from the config node (see
-[Config nodes](https://docs.thingstudio.net/working-in-the-editor/#config-nodes)).
+A WiFi, MQTT broker or link config node holds only the name of a credential. The SSID, password, broker address,
+login and link secret are stored in `credentials/wifi/<name>.json`, `credentials/mqtt-broker/<name>.json` or
+`credentials/link/<name>.json`. This keeps secrets out of flow files you share or commit. Create and edit credentials
+from the config node (see [Config nodes](https://docs.thingstudio.net/working-in-the-editor/#config-nodes)).
+
+The editor can't delete a saved credential yet. To delete one, delete its file: for example
+`~/.thingstudio/credentials/link/<name>.json`. A config node that still names it then reports it missing, so pick
+another.
 
 The files are not encrypted. Anyone who can read your home folder can read them. Don't commit this folder or copy it
 to shared storage.
@@ -2290,7 +2296,7 @@ See [Seeing a board's pins](https://docs.thingstudio.net/boards/#seeing-a-boards
 | LILYGO T-Call (SIM800L, IP5306) | ESP32 | MicroPython and flows run; the modem isn't tested yet |
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Yes, display only. |
 | LILYGO TTGO T-Display (v1.1) | ESP32 | Yes, with the display, buttons and battery sense |
-| Heltec WiFi LoRa 32 V3 | ESP32-S3 | MicroPython runs and the radio sends and receives; no LoRa nodes yet |
+| Heltec WiFi LoRa 32 V3 | ESP32-S3 | MicroPython runs and the radio sends and receives; the link nodes are new, not yet tried on the board |
 | Freenove ESP32-S3 Display 4.0" (FNK0104S) | ESP32-S3 | Yes, with the display and touch |
 | Pyboard v1.0 | STM32F405 | Yes |
 | Seeed XIAO nRF52840 (Sense) | nRF52840 | Smoke tested, including the IMU |
@@ -3180,6 +3186,17 @@ These nodes need a cellular modem on the board, such as the LILYGO T-Call's SIM8
 | [sms in](https://docs.thingstudio.net/nodes/sms-in/) | source | Sends a message for each text the modem receives. |
 | [sms out](https://docs.thingstudio.net/nodes/sms-out/) | sink | Sends a message's payload as a text. |
 
+## Radio links
+
+These nodes carry messages between ThingStudio boards over LoRa radio, with no WiFi or network between them. They
+need a LoRa radio on the board, such as the Heltec WiFi LoRa 32 V3's. See [LoRa radio](https://docs.thingstudio.net/nodes/lora/) and
+[Link](https://docs.thingstudio.net/nodes/link/).
+
+| Node | Kind | What it does |
+| --- | --- | --- |
+| [link in](https://docs.thingstudio.net/nodes/link-in/) | source | Sends a message for each one another board sends over the link. |
+| [link out](https://docs.thingstudio.net/nodes/link-out/) | sink | Sends each message over the link to the other boards on it. |
+
 ## Bluetooth
 
 These nodes need a board with Bluetooth LE: ESP32, ESP32-S3, ESP32-C3 or ESP32-C5. They share the board's one radio.
@@ -3254,6 +3271,9 @@ Some settings are set once and shared by the nodes that use them:
 - **I2C bus**: the pins and clock for a bus, shared by every I2C node on it. See [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/).
 - **UART**: the pins and line settings of a UART, shared by the nodes that use it. See [UART](https://docs.thingstudio.net/nodes/uart/).
 - **Modem**: a cellular modem's chip, UART and power pins, shared by the sms nodes. See [Modem](https://docs.thingstudio.net/nodes/modem/).
+- **LoRa radio**: a LoRa radio's chip, pins, band and settings, shared by the link nodes. See
+  [LoRa radio](https://docs.thingstudio.net/nodes/lora/).
+- **Link**: a link's secret and message budget, the same on every board on it. See [Link](https://docs.thingstudio.net/nodes/link/).
 - **BLE**: the board's Bluetooth name, shared by the ble nodes. See [BLE](https://docs.thingstudio.net/nodes/ble/).
 - **BLE peer**: a device the board connects to, shared by the nodes that use it. See [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/).
 - **Touch panel**: the controller, bus and size of a touch screen, used by a gui screen or a touch node. See
@@ -4301,6 +4321,173 @@ These stop the deploy:
 
 - No UART picked, or a UART another node also uses.
 - A power, reset or power key pin the board doesn't have, or that another node uses.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/link-in/
+
+# link in
+
+Sends a message for each one another ThingStudio board sends over the LoRa link.
+
+## Properties
+
+- **LoRa radio** — the board's radio. Required. See [LoRa radio](https://docs.thingstudio.net/nodes/lora/).
+- **link** — the link. Required. See [Link](https://docs.thingstudio.net/nodes/link/).
+- **only from** — the boards to accept, by send as or ID, separated by commas. Blank accepts every board on the
+  link.
+
+## Wiring
+
+**Output** — the message as the other board's [link out](https://docs.thingstudio.net/nodes/link-out/) sent it, with these keys added: `from`, the
+sending board's **send as**, or its chip ID in hex if it has none; `fromId`, its chip ID, always, which tells
+boards apart even when they share a send as; `rssi`, the signal strength in dBm; and `snr`, the signal-to-noise ratio in dB.
+
+## Behavior
+
+A message is sent on only if it's signed with the link's secret and is newer than the last one from that board
+(by its chip ID).
+Packets from boards without the secret, damaged packets and replays of old ones are dropped. Several link in nodes
+on one link each get every message.
+
+RSSI and SNR show how good the link is. Around -120 dBm, or an SNR below about -10 dB at SF9, the link is near its
+limit.
+
+## Errors
+
+- **No radio or link, settings outside the band, no secret.** Deploy stops and says which.
+- **Messages arriving faster than the flow takes them.** After 16 waiting, the oldest is dropped, and the status
+  says so.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/link-out/
+
+# link out
+
+Sends each message over a LoRa link to the other ThingStudio boards on it.
+
+## Properties
+
+- **LoRa radio** — the board's radio. Required. See [LoRa radio](https://docs.thingstudio.net/nodes/lora/).
+- **link** — the link: its secret and its message budget, the same on every board. Required. See [Link](https://docs.thingstudio.net/nodes/link/).
+- **send as** — a name for the other boards to show, in `msg.from`. Up to 16 characters, no spaces. Optional:
+  every message also carries the board's own chip ID, so several boards can share a name, or all leave it blank,
+  and the boards receiving still tell them apart.
+
+## Wiring
+
+**Input** — the whole message is sent: `payload`, `topic` and any other keys, except the runtime's own (those
+starting with `_`). A [link in](https://docs.thingstudio.net/nodes/link-in/) on another board sends it on as it arrived.
+
+## Behavior
+
+Each message goes out as one LoRa packet, signed with the link's secret, so only boards that have the secret accept
+it. Radio is best effort: a packet can be lost, and isn't sent again. A sensor that reports every minute can
+afford that; for a message that must arrive, send it more than once.
+
+A packet holds 255 bytes, and the link adds 20 bytes plus the board's ID (6 on an ESP32) and the send as name, so keep messages short: a few readings, not a
+long text. The longer the message and the higher the spreading factor, the longer it takes on air (about 0.5 s for a
+sensor reading at SF9).
+
+## Errors
+
+- **No radio or link, settings outside the band, no secret.** Deploy stops and says which.
+- **Over the link's messages a minute, or the band's airtime for the last hour.** The message is dropped, and the
+  status says why and when there's room again.
+- **Too big for a packet, or a value a link can't carry** (NaN, infinity). The message is dropped, and the status
+  says which key.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/link/
+
+# Link
+
+A link between ThingStudio boards: the shared secret every board on it signs its messages with, and how many
+messages a minute each board may send. Every board on the link picks the same one. The [link in](https://docs.thingstudio.net/nodes/link-in/) and
+[link out](https://docs.thingstudio.net/nodes/link-out/) nodes share it.
+
+Each link node has a **link** field. Pick one, or add one with **+**, which asks for a **name** for the saved secret
+(such as `home-sensors`) and the secret itself. On the other boards' flows, pick the same link from the dropdown.
+
+## Settings
+
+- **secret** — a saved link secret. Every board on the link must have the same one. It's kept with your saved
+  credentials on this computer, never in the flow file. Flows you edit here all see it; on another computer, enter
+  it once there.
+- **at most messages a minute** — per board. A message over this is dropped and reported. 0 means no limit, though
+  the band's airtime limit still applies. 10 by default.
+
+What a board sends as is set on its [link out](https://docs.thingstudio.net/nodes/link-out/) node, not here.
+
+Make the secret long and random, such as 30 random letters and digits. Anyone who records the radio traffic can try
+guesses against it at their own pace, so a short or guessable secret can be found.
+
+## Behavior
+
+Messages are signed, not encrypted: anyone listening can read them, but only a board with the secret can send one
+the others accept. Each board numbers its messages, and a receiver drops any that are older than the last it took,
+so recorded messages can't be played back later. One gap: just after a receiver restarts, it can be fooled once
+by a message replayed from the sender's current session.
+
+On the amateur bands, encryption isn't allowed, which fits: links never encrypt.
+
+
+---
+
+Source: https://docs.thingstudio.net/nodes/lora/
+
+# LoRa radio
+
+A LoRa radio on the board's SPI bus: the chip, its pins, the band and the radio settings. The [link in](https://docs.thingstudio.net/nodes/link-in/)
+and [link out](https://docs.thingstudio.net/nodes/link-out/) nodes share it. The radio owns its chip and its pins; the SPI bus can't be shared with a
+display, because the radio reads back from it.
+
+Each LoRa node has a **LoRa radio** field. Pick one, or add one with **+**.
+
+## Settings
+
+- **chip** — SX1262 for now.
+- **SPI bus**, **sck**, **mosi**, **miso** and **SPI speed** — the bus the radio is on. 2 MHz is plenty.
+- **cs**, **busy**, **dio1** and **reset** pins — the radio's other pins. **dio1** and **reset** can be blank if
+  they aren't wired.
+- **DIO2 switches the antenna** — on for most SX1262 modules.
+- **TCXO voltage** — the voltage the radio gives its clock. If this is wrong, the radio doesn't start.
+- **band** — EU868, licence-free in Europe and the UK.
+- **frequency**, **spreading factor**, **bandwidth** and **coding rate** — must be the same on every board that
+  talks to this one. A higher spreading factor reaches further and takes longer on air.
+- **power** — at the radio, in dBm.
+
+On the [Heltec WiFi LoRa 32 V3](https://docs.thingstudio.net/boards/#built-in-boards): SPI bus 1 on sck 9, mosi 10, miso 11; cs 8, busy 13,
+dio1 14, reset 12; DIO2 on; TCXO 1.8 V.
+
+## The band
+
+Deploy stops if the settings break the band's rules, and says what's allowed. In EU868 the frequency and bandwidth
+must fit inside one sub-band, and each sub-band limits power and the share of each hour a radio may transmit:
+
+| Sub-band | Airtime | Power |
+| --- | --- | --- |
+| 863-865 MHz | 0.1% | 14 dBm |
+| 865-868 MHz | 1% | 14 dBm |
+| 868-868.6 MHz | 1% | 14 dBm |
+| 868.7-869.2 MHz | 0.1% | 14 dBm |
+| 869.4-869.65 MHz | 10% | 27 dBm (the SX1262 gives up to 22) |
+| 869.7-870 MHz | 1% | 14 dBm |
+
+869.525 MHz, the default, sits in the 10% sub-band. The board keeps count of its airtime over the last hour: a
+message that would go over is dropped and reported, never queued. The power limits assume an antenna with no gain.
+
+Never transmit without an antenna fitted: it can damage the radio.
+
+## Behavior
+
+The status dot on each LoRa node shows the radio: **connecting** while it starts, **connected** with its frequency
+and spreading factor once it's listening, and **error** if it didn't start (check the pins and TCXO voltage).
 
 
 ---
@@ -9118,6 +9305,40 @@ Properties explained: [http response](https://docs.thingstudio.net/nodes/http-re
 - Outputs: none
 - Properties: none
 
+### link in
+
+Sends on each message another ThingStudio board sent over a LoRa link, signed and not a replay, with msg.from, msg.fromId, msg.rssi and msg.snr.
+
+Type: `link_in`. Kind: source. Palette group: network.
+
+Properties explained: [link in](https://docs.thingstudio.net/nodes/link-in/)
+
+- Inputs: none
+- Outputs: message, any payload
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `loraConfigId` | LoRa radio | string | `""` | the LoRa radio: chip, SPI bus and pins, band and settings; both ends' settings must match; the id of a `thingstudio/config/lora` config |
+| `linkConfigId` | link | string | `""` | the link: the shared secret (a saved credential) and the message budget, the same on every board; the id of a `thingstudio/config/link` config |
+| `onlyFrom` | only from | string | `""` | the boards to accept, by send as or ID, comma-separated; blank accepts every board on the link |
+
+### link out
+
+Sends each whole message over a LoRa link to the other ThingStudio boards on it, signed with the link's secret.
+
+Type: `link_out`. Kind: sink. Palette group: network.
+
+Properties explained: [link out](https://docs.thingstudio.net/nodes/link-out/)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `loraConfigId` | LoRa radio | string | `""` | the LoRa radio: chip, SPI bus and pins, band and settings; both ends' settings must match; the id of a `thingstudio/config/lora` config |
+| `linkConfigId` | link | string | `""` | the link: the shared secret (a saved credential) and the message budget, the same on every board; the id of a `thingstudio/config/link` config |
+| `sendAs` | send as | string | `""` | a name for the other boards to show in msg.from; optional, and may be shared: frames also carry the chip ID (msg.fromId) |
+
 ### mqtt publish
 
 Publishes each message's payload to an MQTT topic.
@@ -9324,6 +9545,15 @@ Type: `thingstudio/config/i2c-bus`.
 - `freq`, number: 100000 suits most sensors; 400000 for displays that can take it.
 
 Defaults: `{"bus":0,"scl":null,"sda":null,"freq":100000}`
+
+### Link
+
+Type: `thingstudio/config/link`.
+
+- `credentialName`, credential
+- `perMinute`, number: Per board. A message over this is dropped and reported. 0: no limit (the band's airtime still applies).
+
+Defaults: `{"credentialName":"","perMinute":10}`
 
 ### LoRa radio
 

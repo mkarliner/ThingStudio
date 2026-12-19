@@ -1704,6 +1704,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#radio-links" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Radio links
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#bluetooth" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2521,6 +2532,118 @@
     
   
     Modem
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="link-in/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    link in
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="link-out/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    link out
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="link/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Link
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="lora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LoRa radio
   
 
     
@@ -4236,6 +4359,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#radio-links" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Radio links
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#bluetooth" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4636,6 +4770,31 @@ all, grouped as in the editor's palette: General, Network and Hardware.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="radio-links">Radio links</h2>
+<p>These nodes carry messages between ThingStudio boards over LoRa radio, with no WiFi or network between them. They
+need a LoRa radio on the board, such as the Heltec WiFi LoRa 32 V3's. See <a href="lora/">LoRa radio</a> and
+<a href="link/">Link</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Kind</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="link-in/">link in</a></td>
+<td>source</td>
+<td>Sends a message for each one another board sends over the link.</td>
+</tr>
+<tr>
+<td><a href="link-out/">link out</a></td>
+<td>sink</td>
+<td>Sends each message over the link to the other boards on it.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="bluetooth">Bluetooth</h2>
 <p>These nodes need a board with Bluetooth LE: ESP32, ESP32-S3, ESP32-C3 or ESP32-C5. They share the board's one radio.</p>
 <table>
@@ -4843,6 +5002,9 @@ stops and names both.</p>
 <li><strong>I2C bus</strong>: the pins and clock for a bus, shared by every I2C node on it. See <a href="i2c-bus/">I2C bus</a>.</li>
 <li><strong>UART</strong>: the pins and line settings of a UART, shared by the nodes that use it. See <a href="uart/">UART</a>.</li>
 <li><strong>Modem</strong>: a cellular modem's chip, UART and power pins, shared by the sms nodes. See <a href="modem/">Modem</a>.</li>
+<li><strong>LoRa radio</strong>: a LoRa radio's chip, pins, band and settings, shared by the link nodes. See
+  <a href="lora/">LoRa radio</a>.</li>
+<li><strong>Link</strong>: a link's secret and message budget, the same on every board on it. See <a href="link/">Link</a>.</li>
 <li><strong>BLE</strong>: the board's Bluetooth name, shared by the ble nodes. See <a href="ble/">BLE</a>.</li>
 <li><strong>BLE peer</strong>: a device the board connects to, shared by the nodes that use it. See <a href="ble-peer/">BLE peer</a>.</li>
 <li><strong>Touch panel</strong>: the controller, bus and size of a touch screen, used by a gui screen or a touch node. See
