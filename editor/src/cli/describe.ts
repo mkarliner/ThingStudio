@@ -253,7 +253,7 @@ export const NODE_PURPOSES: Record<string, string> = {
   uart_in: "Sends what a device writes to a UART on the board: one message per line, or bytes as they arrive.",
   sms_in: "Sends a message for each text the modem receives, with the sender in msg.from.",
   sms_out: "Sends each message's payload as a text through the modem, to a set number or msg.to.",
-  link_in: "Sends on each message another ThingStudio board sent over a LoRa link, signed and not a replay, with msg.from, msg.fromId, msg.rssi and msg.snr.",
+  link_in: "Outputs a message for each LoRa packet received over the link, signed and not a replay, with msg.from, msg.fromId, msg.rssi and msg.snr.",
   link_out: "Sends each whole message over a LoRa link to the other ThingStudio boards on it, signed with the link's secret.",
   uart_out: "Writes each message's payload to a UART on the board.",
   http_in: "Starts (or joins) an HTTP server on the board and sends a message for each matching request.",

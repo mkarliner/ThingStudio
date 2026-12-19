@@ -104,7 +104,7 @@ need a LoRa radio on the board, such as the Heltec WiFi LoRa 32 V3's. See [LoRa 
 
 | Node | Kind | What it does |
 | --- | --- | --- |
-| [link in](link-in.md) | source | Sends a message for each one another board sends over the link. |
+| [link in](link-in.md) | source | Outputs a message for each LoRa packet received over the link. |
 | [link out](link-out.md) | sink | Sends each message over the link to the other boards on it. |
 
 ## Bluetooth

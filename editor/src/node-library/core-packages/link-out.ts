@@ -20,8 +20,7 @@ export const descriptor: NodeDescriptor = {
   icon: "≋",
   width: 84,
   description:
-    "Sends each message over a LoRa link to the other ThingStudio boards on it, signed with the link's secret. A packet " +
-    "can be lost, and isn't resent.",
+    "Sends each message over the link to the other boards on it. A message can be lost, and isn't sent again.",
   ports: {
     inputs: [{ name: "msg", type: "any" }],
   },

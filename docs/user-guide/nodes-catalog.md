@@ -1024,7 +1024,7 @@ Properties explained: [http response](nodes/http-response.md)
 
 ### link in
 
-Sends on each message another ThingStudio board sent over a LoRa link, signed and not a replay, with msg.from, msg.fromId, msg.rssi and msg.snr.
+Outputs a message for each LoRa packet received over the link, signed and not a replay, with msg.from, msg.fromId, msg.rssi and msg.snr.
 
 Type: `link_in`. Kind: source. Palette group: network.
 

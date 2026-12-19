@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // editor/src/node-library/core-packages/link-in.ts
 //
-// link_in (2026-12-19; link-shared.ts, ts_link on the board). Sends on each msg another ThingStudio board sent over
+// link_in (2026-12-19; link-shared.ts, ts_link on the board). Outputs each msg another ThingStudio board sent over
 // the link, once its tag has checked out against the link's secret and it isn't a replay
 // (interfaces/link-frame/SPEC.md §3), with msg.from, msg.rssi and msg.snr added.
 
@@ -21,8 +21,8 @@ export const descriptor: NodeDescriptor = {
   icon: "≋",
   width: 84,
   description:
-    "Sends a message for each one another ThingStudio board sends over the LoRa link, with the sender in msg.from (its " +
-    "send as, or its chip ID) and msg.fromId (its chip ID), and the signal in msg.rssi and msg.snr. Messages not signed with the link's secret, and replays, are dropped.",
+    "Outputs a message for each LoRa packet received over the link. msg.from says which board sent it; msg.rssi and " +
+    "msg.snr say how well it was heard.",
   ports: {
     outputs: [{ name: "msg", type: "any" }],
   },
