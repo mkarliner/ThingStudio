@@ -55,9 +55,32 @@
       "items": { "type": "string", "minLength": 1 },
       "uniqueItems": true,
       "description": "Labels in pins that drive addressable LEDs (WS2812/NeoPixel). The editor points these at the neopixel node, not gpio out. Each must be a label in pins."
+    },
+    "lora": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chip", "spiBus", "sck", "mosi", "miso", "cs", "busy"],
+      "description": "The board's built-in LoRa radio (1.2). A LoRa radio config set to the board's own radio takes these, so no pins are set by hand. Every pin must exist on the board.",
+      "properties": {
+        "chip": { "type": "string", "minLength": 1, "description": "The radio chip, e.g. sx1262." },
+        "spiBus": { "type": "integer", "minimum": 0, "description": "The SPI bus the radio is on." },
+        "sck": { "$ref": "#/$defs/pin" },
+        "mosi": { "$ref": "#/$defs/pin" },
+        "miso": { "$ref": "#/$defs/pin" },
+        "cs": { "$ref": "#/$defs/pin" },
+        "busy": { "$ref": "#/$defs/pin" },
+        "dio1": { "anyOf": [{ "$ref": "#/$defs/pin" }, { "type": "null" }], "description": "The radio's interrupt; null if not wired." },
+        "reset": { "anyOf": [{ "$ref": "#/$defs/pin" }, { "type": "null" }], "description": "null if not wired." },
+        "dio2RfSwitch": { "type": "boolean", "description": "DIO2 switches the antenna. Default true." },
+        "tcxoMv": { "type": "integer", "minimum": 0, "description": "The TCXO voltage DIO3 gives, in mV; 0 for a crystal. Default 0." }
+      }
     }
   },
   "$defs": {
+    "pin": {
+      "anyOf": [{ "type": "integer", "minimum": 0, "maximum": 255 }, { "$ref": "#/$defs/pinId" }],
+      "description": "A GPIO number 0-255, or a named pin."
+    },
     "pinId": {
       "type": "string",
       "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",

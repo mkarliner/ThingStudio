@@ -10,12 +10,14 @@
 import { describe, expect, it } from "vitest";
 import { checkFlowText } from "../src/cli/check-flow.js";
 
-const RADIO = {
+const CHANNEL = { id: "ch1", type: "thingstudio/config/lora-channel", properties: { band: "eu868", freqKhz: 869525, sf: "9", bw: "125", cr: "5" } };
+const RADIO = { id: "r1", type: "thingstudio/config/lora", properties: { channelConfigId: "ch1", powerDbm: 14, hardware: "board", spiBaud: 2000000 } };
+const WIRED = {
   id: "r1",
   type: "thingstudio/config/lora",
   properties: {
-    chip: "sx1262", spiBus: 1, sck: 9, mosi: 10, miso: 11, spiBaud: 2000000, cs: 8, busy: 13, dio1: 14, reset: 12,
-    dio2RfSwitch: true, tcxoMv: "1800", band: "eu868", freqKhz: 869525, sf: "9", bw: "125", cr: "5", powerDbm: 14,
+    channelConfigId: "ch1", powerDbm: 14, hardware: "wired", chip: "sx1262", spiBus: 1, sck: 9, mosi: 10, miso: 11,
+    spiBaud: 2000000, cs: 8, busy: 13, dio1: 14, reset: 12, dio2RfSwitch: true, tcxoMv: "1800",
   },
 };
 const LINK = { id: "l1", type: "thingstudio/config/link", properties: { credentialName: "home-sensors", perMinute: 10, secret: "a long random test secret" } };
@@ -26,13 +28,14 @@ const inn = (p: Record<string, unknown> = {}): N => ({ id: "in", type: "thingstu
 const inject: N = { id: "i", type: "thingstudio/inject", properties: {} };
 const debug: N = { id: "d", type: "thingstudio/debug", properties: {} };
 
-function check(nodes: N[], configs: N[] = [RADIO, LINK]) {
+function check(nodes: N[], configs: N[] = [CHANNEL, RADIO, LINK], board = "board:heltec-wifi-lora-32-v3") {
   const edges = [];
   if (nodes.some((n) => n.id === "out")) edges.push(["i", 0, "out", 0]);
   if (nodes.some((n) => n.id === "in")) edges.push(["in", 0, "d", 0]);
+  for (const n of nodes) if (n.type === "thingstudio/gpio_out") edges.push(["i", 0, n.id, 0]);
   const extra = nodes.some((n) => n.id === "in") ? [inject, debug] : [inject];
   const text = JSON.stringify({ formatVersion: 1, flowName: "t", nodes: [...extra, ...nodes], edges, layout: {}, configs });
-  return checkFlowText(text, { board: "board:heltec-wifi-lora-32-v3" });
+  return checkFlowText(text, { board });
 }
 
 const errors = (...a: Parameters<typeof check>) => check(...a).errors.map((e) => e.message);
@@ -49,12 +52,12 @@ describe("link out and link in", () => {
 
   it("refuse a link with no secret", () => {
     const noSecret = { ...LINK, properties: { credentialName: "", perMinute: 10 } };
-    expect(errors([out()], [RADIO, noSecret])[0]).toMatch(/the link has no secret. Pick a saved link secret, or make one with \+/);
+    expect(errors([out()], [CHANNEL, RADIO, noSecret])[0]).toMatch(/the link has no secret. Pick a saved link secret, or make one with \+/);
   });
 
   it("use a stand-in secret in the command-line check, and say so", () => {
     const named = { ...LINK, properties: { credentialName: "home-sensors", perMinute: 10 } };
-    const r = check([out()], [RADIO, named]);
+    const r = check([out()], [CHANNEL, RADIO, named]);
     expect(r.errors).toEqual([]);
     expect(r.notes.join(" ")).toMatch(/Link secrets were not resolved/);
   });
@@ -72,8 +75,31 @@ describe("link out and link in", () => {
   });
 
   it("pass the radio's band rules through", () => {
-    const loud = { ...RADIO, properties: { ...RADIO.properties, freqKhz: 868100, powerDbm: 20 } };
-    expect(errors([out()], [loud, LINK])[0]).toMatch(/20 dBm is over the 14 dBm limit for 868-868.6 MHz/);
+    const ch = { ...CHANNEL, properties: { ...CHANNEL.properties, freqKhz: 868100 } };
+    const loud = { ...RADIO, properties: { ...RADIO.properties, powerDbm: 20 } };
+    expect(errors([out()], [ch, loud, LINK])[0]).toMatch(/20 dBm is over the 14 dBm limit for 868-868.6 MHz/);
+  });
+
+  it("take the board's own radio from the Heltec's board file: its pins are claimed as if set by hand", () => {
+    const r = check([out()]);
+    expect(r.source).toMatch(/["']cs["']: ?8/);
+    expect(r.source).toMatch(/["']tcxoMv["']: ?1800/);
+    const gpio: N = { id: "g", type: "thingstudio/gpio_out", properties: { pin: 8 } };
+    expect(errors([out(), gpio])[0]).toMatch(/GPIO 8: .*LoRa CS/);
+  });
+
+  it("refuse the board's own radio on a board with none, and on no board", () => {
+    expect(errors([out()], [CHANNEL, RADIO, LINK], "board:lilygo-t-call")[0]).toMatch(/LILYGO T-Call .* has none described: set the radio's hardware to wired by hand/);
+    expect(errors([out()], [CHANNEL, RADIO, LINK], "processor:esp32-s3")[0]).toMatch(/no board is picked: pick the board in the Board menu/);
+  });
+
+  it("take pins set by hand when the radio is wired", () => {
+    expect(check([out()], [CHANNEL, WIRED, LINK]).errors).toEqual([]);
+  });
+
+  it("need a channel", () => {
+    const noChannel = { ...RADIO, properties: { ...RADIO.properties, channelConfigId: "" } };
+    expect(errors([out()], [CHANNEL, noChannel, LINK])[0]).toMatch(/the LoRa radio has no channel/);
   });
 
   it("need a radio and a link", () => {

@@ -27,7 +27,9 @@ import { buildRegistry } from "../src/node-library/registry.js";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const wasmBytes = new Uint8Array(readFileSync(join(__dirname, "../../micropython-wasi/micropython-wasi.wasm")));
 
+// A radio config as resolveLoraConfigs() leaves it: the board's hardware and the channel's settings merged in.
 const HELTEC = {
+  channelConfigId: "ch1",
   chip: "sx1262", spiBus: 1, sck: 9, mosi: 10, miso: 11, spiBaud: 2000000, cs: 8, busy: 13, dio1: 14, reset: 12,
   dio2RfSwitch: true, tcxoMv: "1800", band: "eu868", freqKhz: 869525, sf: "9", bw: "125", cr: "5", powerDbm: 14,
 };
@@ -149,6 +151,10 @@ describe("LoRa band rules (the compile hook)", () => {
 
   it("refuses power the chip can't give", async () => {
     expect((await hook({ ...HELTEC, powerDbm: 27 })).errors![0]).toBe("the SX1262 sends at -9 to 22 dBm; the LoRa config says 27");
+  });
+
+  it("needs a channel", async () => {
+    expect((await hook({ ...HELTEC, channelConfigId: "" })).errors![0]).toBe("the LoRa radio has no channel. Pick one, or add one with +.");
   });
 
   it("needs a radio picked", async () => {

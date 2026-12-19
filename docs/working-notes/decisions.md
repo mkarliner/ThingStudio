@@ -384,5 +384,7 @@ peers aren't ThingStudio boards keep their own nodes; kept until it stops workin
 flags, sender, (boot, sequence) counter, truncated HMAC; authentication always, no encryption on amateur bands or
 in phase 1; one sending budget per link, drop and count when over (2026-12-19). The frame is
 `interfaces/link-frame/` with vectors; the radio is chosen on the node, not the link config; no power pin on the
-LoRa config (2026-12-19). 11 entries:
+LoRa config; the link holds only the shared secret and budget, frames carry the chip ID plus an optional label; the
+LoRa config splits into a shared channel and a per-board radio, whose pins can come from the board file (2026-12-19).
+14 entries:
 `docs/working-notes/decisions/radio-links.md`.

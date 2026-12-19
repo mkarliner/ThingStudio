@@ -1,47 +1,33 @@
 # LoRa radio
 
-A LoRa radio on the board's SPI bus: the chip, its pins, the band and the radio settings. The [link in](link-in.md)
-and [link out](link-out.md) nodes share it. The radio owns its chip and its pins; the SPI bus can't be shared with a
-display, because the radio reads back from it.
+This board's LoRa radio: which [channel](lora-channel.md) it uses, its power, and its hardware. The
+[link in](link-in.md) and [link out](link-out.md) nodes share it. The radio owns its chip and its pins; its SPI bus
+can't be shared with a display, because the radio reads back from it.
 
 Each LoRa node has a **LoRa radio** field. Pick one, or add one with **+**.
 
 ## Settings
 
-- **chip** — SX1262 for now.
-- **SPI bus**, **sck**, **mosi**, **miso** and **SPI speed** — the bus the radio is on. 2 MHz is plenty.
-- **cs**, **busy**, **dio1** and **reset** pins — the radio's other pins. **dio1** and **reset** can be blank if
-  they aren't wired.
-- **DIO2 switches the antenna** — on for most SX1262 modules.
-- **TCXO voltage** — the voltage the radio gives its clock. If this is wrong, the radio doesn't start.
-- **band** — EU868, licence-free in Europe and the UK.
-- **frequency**, **spreading factor**, **bandwidth** and **coding rate** — must be the same on every board that
-  talks to this one. A higher spreading factor reaches further and takes longer on air.
-- **power** — at the radio, in dBm.
-
-On the [Heltec WiFi LoRa 32 V3](../boards.md#built-in-boards): SPI bus 1 on sck 9, mosi 10, miso 11; cs 8, busy 13,
-dio1 14, reset 12; DIO2 on; TCXO 1.8 V.
-
-## The band
-
-Deploy stops if the settings break the band's rules, and says what's allowed. In EU868 the frequency and bandwidth
-must fit inside one sub-band, and each sub-band limits power and the share of each hour a radio may transmit:
-
-| Sub-band | Airtime | Power |
-| --- | --- | --- |
-| 863-865 MHz | 0.1% | 14 dBm |
-| 865-868 MHz | 1% | 14 dBm |
-| 868-868.6 MHz | 1% | 14 dBm |
-| 868.7-869.2 MHz | 0.1% | 14 dBm |
-| 869.4-869.65 MHz | 10% | 27 dBm (the SX1262 gives up to 22) |
-| 869.7-870 MHz | 1% | 14 dBm |
-
-869.525 MHz, the default, sits in the 10% sub-band. The board keeps count of its airtime over the last hour: a
-message that would go over is dropped and reported, never queued. The power limits assume an antenna with no gain.
+- **channel** — the shared settings: band, frequency, spreading factor. See [LoRa channel](lora-channel.md).
+- **power** — at the radio, in dBm. Deploy stops if it's over the channel's limit, or the chip's (up to 22 dBm on
+  the SX1262).
+- **hardware** — **the board's own radio**, for a board with a radio built in, such as the
+  [Heltec WiFi LoRa 32 V3](../boards.md#built-in-boards): its chip and pins come from the board picked in the Board
+  menu, and the pin settings below are ignored. **Wired by hand** is for a radio module wired up separately: set
+  the pins below.
+- **chip**, **SPI bus**, **sck**, **mosi**, **miso**, **SPI speed**, **cs**, **busy**, **dio1**, **reset**,
+  **DIO2 switches the antenna** and **TCXO voltage** — only when wired by hand. **dio1** and **reset** can be blank
+  if they aren't wired. A wrong TCXO voltage stops the radio starting.
 
 Never transmit without an antenna fitted: it can damage the radio.
 
 ## Behavior
 
 The status dot on each LoRa node shows the radio: **connecting** while it starts, **connected** with its frequency
-and spreading factor once it's listening, and **error** if it didn't start (check the pins and TCXO voltage).
+and spreading factor once it's listening, and **error** if it didn't start (with the board's own radio, check the
+board picked in the Board menu; wired by hand, check the pins and TCXO voltage).
+
+## Errors
+
+- **The board's own radio, on a board with none described, or with no board picked.** Deploy stops and says so: pick
+  the board, or set the hardware to wired by hand.

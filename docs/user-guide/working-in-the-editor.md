@@ -74,7 +74,10 @@ and **+** makes a new one. The config nodes are:
 - **I2C bus:** the bus number, SCL and SDA pins, and frequency. See [I2C bus](nodes/i2c-bus.md).
 - **UART:** the UART number, TX and RX pins, and line settings. See [UART](nodes/uart.md).
 - **Modem:** the modem chip, its UART and its power pins. See [Modem](nodes/modem.md).
-- **LoRa radio:** a LoRa radio's chip, pins, band and settings. See [LoRa radio](nodes/lora.md).
+- **LoRa channel:** the band, frequency and settings every board talking together shares. See
+  [LoRa channel](nodes/lora-channel.md).
+- **LoRa radio:** this board's radio: its channel, power, and the board's own radio or pins set by hand. See
+  [LoRa radio](nodes/lora.md).
 - **Link:** a radio link's saved secret and message budget, the same on every board on it. See [Link](nodes/link.md).
 - **BLE:** the board's Bluetooth name. Optional; one per flow. See [BLE](nodes/ble.md).
 - **BLE peer:** a Bluetooth LE device the board connects to, by address or name. One per device. See

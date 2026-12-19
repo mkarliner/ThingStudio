@@ -93,6 +93,22 @@ export interface ProcessorFlashDef {
   readonly uf2BoardIds: readonly string[];
 }
 
+/** A LoRa radio built into a board (board-descriptor 1.2, 2026-12-19): what a LoRa radio config set to "the board's
+ * own radio" takes, so the user sets no pins (node-library/lora-shared.ts's resolveBoardRadios). */
+export interface BoardLora {
+  readonly chip: string;
+  readonly spiBus: number;
+  readonly sck: PinId;
+  readonly mosi: PinId;
+  readonly miso: PinId;
+  readonly cs: PinId;
+  readonly busy: PinId;
+  readonly dio1: PinId | null;
+  readonly reset: PinId | null;
+  readonly dio2RfSwitch: boolean;
+  readonly tcxoMv: number;
+}
+
 export interface BoardDef {
   readonly id: string;
   readonly name: string;
@@ -133,6 +149,8 @@ export interface BoardDef {
   /** Labels in `pins` that drive addressable LEDs (WS2812/NeoPixel): a plain on/off output can't light them,
    * the neopixel node can (2026-12-09, the ESP32-C5-340X's RGB_LED: a blink on it deployed and did nothing). */
   readonly addressable: ReadonlySet<string>;
+  /** The board's built-in LoRa radio, or null (board-descriptor 1.2). */
+  readonly lora: BoardLora | null;
 }
 
 export type DefinitionKind = "processor" | "board";
@@ -294,7 +312,7 @@ function parsePinValue(v: unknown, where: string): PinId {
 // a contract for people writing ~/.thingstudio/{processors,boards}/*.json, so
 // it must not drift from this parser.
 export const PROCESSOR_KEYS = ["name", "match", "nativeArch", "nativeArchConfirmed", "capabilities", "gpio", "inputOnly", "noPull", "adc2", "reserved", "avoid", "spi", "i2c", "uart", "notes", "flash"];
-export const BOARD_KEYS = ["name", "processor", "match", "pins", "gpio", "reserved", "avoid", "notes", "wifi", "capabilities", "header", "free", "headerOrder", "usb", "variant", "addressable"];
+export const BOARD_KEYS = ["name", "processor", "match", "pins", "gpio", "reserved", "avoid", "notes", "wifi", "capabilities", "header", "free", "headerOrder", "usb", "variant", "addressable", "lora"];
 
 function parseSpi(v: unknown, gpio: ReadonlySet<PinId>): ProcessorDef["spi"] {
   if (!isObject(v)) throw new DefinitionError(`"spi": must be an object`);
@@ -521,6 +539,42 @@ export function parseBoard(id: string, data: unknown, processors: ReadonlyMap<st
     usb,
     variant: data.variant === undefined ? null : str(data.variant, `"variant"`),
     addressable,
+    lora: data.lora === undefined ? null : parseBoardLora(data.lora, available),
+  };
+}
+
+const LORA_KEYS = ["chip", "spiBus", "sck", "mosi", "miso", "cs", "busy", "dio1", "reset", "dio2RfSwitch", "tcxoMv"];
+
+/** `"lora": {"chip": "sx1262", "spiBus": 1, "sck": 9, ...}`: the board's built-in LoRa radio. Every pin must exist on
+ * the board; dio1 and reset may be null (not wired). */
+function parseBoardLora(v: unknown, available: ReadonlySet<PinId>): BoardLora {
+  if (!isObject(v)) throw new DefinitionError(`"lora": must be an object like {"chip": "sx1262", "spiBus": 1, ...}`);
+  checkKeys(v, LORA_KEYS, `"lora"`);
+  for (const required of ["chip", "spiBus", "sck", "mosi", "miso", "cs", "busy"]) {
+    if (v[required] === undefined) throw new DefinitionError(`"lora": missing required key "${required}"`);
+  }
+  const pin = (key: string, nullable: boolean): PinId | null => {
+    if (nullable && (v[key] === undefined || v[key] === null)) return null;
+    const p = parsePinValue(v[key], `"lora.${key}"`);
+    if (!available.has(p)) throw new DefinitionError(`"lora.${key}": ${pinLabel(p)} doesn't exist on this board`);
+    return p;
+  };
+  const spiBus = v.spiBus;
+  if (typeof spiBus !== "number" || !Number.isInteger(spiBus) || spiBus < 0) throw new DefinitionError(`"lora.spiBus": must be a whole number`);
+  const tcxoMv = v.tcxoMv === undefined ? 0 : v.tcxoMv;
+  if (typeof tcxoMv !== "number" || !Number.isInteger(tcxoMv) || tcxoMv < 0) throw new DefinitionError(`"lora.tcxoMv": must be a whole number of millivolts, 0 for none`);
+  return {
+    chip: str(v.chip, `"lora.chip"`),
+    spiBus,
+    sck: pin("sck", false)!,
+    mosi: pin("mosi", false)!,
+    miso: pin("miso", false)!,
+    cs: pin("cs", false)!,
+    busy: pin("busy", false)!,
+    dio1: pin("dio1", true),
+    reset: pin("reset", true),
+    dio2RfSwitch: v.dio2RfSwitch === undefined ? true : bool(v.dio2RfSwitch, `"lora.dio2RfSwitch"`),
+    tcxoMv,
   };
 }
 

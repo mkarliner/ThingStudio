@@ -1,7 +1,7 @@
 # Board and processor descriptor — v1 specification
 
-Spec version **1.1** in `../versions.json` (1.0 numbered 2026-12-18; 1.1, the same day, adds the processor's
-`uart`). An add-on that carries files in this format requires it (`../package-index/SPEC.md` §4.2): bump the minor
+Spec version **1.2** in `../versions.json` (1.0 numbered 2026-12-18; 1.1, the same day, adds the processor's
+`uart`; 1.2, 2026-12-19, adds the board's `lora`, Mike). An add-on that carries files in this format requires it (`../package-index/SPEC.md` §4.2): bump the minor
 for an addition older readers can ignore, the major for anything else, in the same change as the spec.
 
 Status: v1, shipped. This is the format of the JSON files a user writes in `~/.thingstudio/boards/` and
@@ -93,6 +93,7 @@ A board names a `processor` and may narrow its pin set.
 | `usb` | `"top"` \| `"bottom"` | no | Which end the USB connector is at (pin 1 top left). Needs `header`. |
 | `addressable` | string[] | no | Labels in `pins` that drive addressable LEDs (WS2812/NeoPixel). The editor sends these to the `neopixel` node, not `gpio out`, which can't light them. Each must be a label in `pins`. |
 | `variant` | string | no | The catalogue build this board normally takes (`firmware/builds.json`, e.g. `esp32-generic`). A shortcut for the firmware dialog. A board never names an image. |
+| `lora` | object | no | The board's built-in LoRa radio (added in 1.2): `chip` (e.g. `"sx1262"`), `spiBus`, and the pins `sck`, `mosi`, `miso`, `cs`, `busy` (required), `dio1` and `reset` (a pin or `null`), plus `dio2RfSwitch` (default `true`) and `tcxoMv` (the TCXO voltage DIO3 gives, in mV; default `0`, a crystal). Every pin must exist on the board. A LoRa radio config set to "the board's own radio" takes these, so its pins are not set by hand; the flow's claims and checks then apply as usual. |
 
 ### `flash` (on a processor)
 

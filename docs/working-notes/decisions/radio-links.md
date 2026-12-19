@@ -57,5 +57,15 @@ Status: decision, started 2026-12-19. The plan is `radio-links-roadmap-briefing.
   only the saved secret and the message budget, and link out has an optional **send as**; blank sends as the chip's
   ID (`machine.unique_id()` in hex). Mike: send as "could be blank or duplicate" (a batch of identical boards). So
   the sender can't be what replay protection keys on. Mike allowed the frame change the same day: the frame carries
-  the chip ID (replay keys on it) and an optional label; `msg.from` is the label or the ID, `msg.fromId` the ID. The same overloading in the LoRa config (pins are a board's, channel
-  settings must match on all) is noted for after the link has run on the boards.
+  the chip ID (replay keys on it) and an optional label; `msg.from` is the label or the ID, `msg.fromId` the ID.
+  The same overloading in the LoRa config (pins are a board's, channel settings must match on all) is noted for
+  after the link has run on the boards.
+- **2026-12-19, step 4 works on the boards.** `lora-link-sender` to `lora-link-gateway` on two Heltec V3s, with the
+  shared link (`link1`) picked on both and send as left blank (Mike: "works").
+- **2026-12-19, the LoRa config splits into channel and radio (Mike).** LoRa channel (new config): band, frequency,
+  SF, bandwidth, coding rate, the same on every board. LoRa radio: its channel, its power (per board: antennas
+  differ), and its hardware, either the board's own radio or pins wired by hand. Board descriptor 1.2 adds an
+  optional `lora` block (chip, SPI bus, pins, DIO2 switch, TCXO voltage), with Mike's permission; the Heltec V3's
+  board file has one. `resolveLoraConfigs()` (lora-shared.ts) merges both into each radio config before the hooks
+  and the compile, in the editor and the command-line check alike, so the band rules and the pin claims are
+  unchanged and switching boards switches the pins.

@@ -14,9 +14,52 @@
 // (decisions/radio-links.md, decisions 5 and 6). EU868 is ERC Recommendation 70-03, Annex 1 (bands h1.3-h1.8), with
 // power as conducted at the radio (a 0 dBi antenna). The amateur 70 cm band comes with phase 4.
 
+import { CompileError } from "../compiler/errors.js";
+import type { GraphData } from "../compiler/graph.js";
 import type { ResourceSpec } from "../compiler/node-descriptor.js";
+import type { Target } from "../definitions/target.js";
 
 export const LORA_CONFIG_TYPE = "thingstudio/config/lora";
+export const LORA_CHANNEL_CONFIG_TYPE = "thingstudio/config/lora-channel";
+const CHANNEL_FIELDS = ["band", "freqKhz", "sf", "bw", "cr"] as const;
+const BOARD_FIELDS = ["chip", "spiBus", "sck", "mosi", "miso", "cs", "busy", "dio1", "reset", "dio2RfSwitch", "tcxoMv"] as const;
+
+/** The flow with each LoRa radio config made whole, before the compile hooks and the compile see it (Mike, 2026-12-19:
+ * the channel is what boards share, the radio what one board has). Each radio takes its channel's settings, and a
+ * radio set to "the board's own radio" takes the chip, bus and pins from the target board's `lora` block
+ * (board-descriptor 1.2), so the usual resource checks and claims then apply. Called by the editor and the
+ * command-line check alike. */
+export function resolveLoraConfigs(graph: GraphData, target: Target | null | undefined): GraphData {
+  const configs = graph.configs;
+  if (!configs || !configs.some((c) => c.type === LORA_CONFIG_TYPE)) return graph;
+  const byId = new Map(configs.map((c) => [c.id, c]));
+  const resolved = configs.map((c) => {
+    if (c.type !== LORA_CONFIG_TYPE) return c;
+    const p: Record<string, unknown> = { ...c.properties };
+    const channel = typeof p.channelConfigId === "string" && p.channelConfigId ? byId.get(p.channelConfigId) : undefined;
+    if (channel && channel.type === LORA_CHANNEL_CONFIG_TYPE) {
+      for (const f of CHANNEL_FIELDS) p[f] = channel.properties[f];
+    }
+    if (p.hardware === "board") {
+      const board = target?.board ?? null;
+      if (!board) {
+        throw new CompileError(
+          "a LoRa radio is set to the board's own radio, but no board is picked: pick the board in the Board menu, or set the radio's hardware to wired by hand",
+        );
+      }
+      if (!board.lora) {
+        throw new CompileError(
+          `a LoRa radio is set to the board's own radio, but ${board.name} has none described: set the radio's hardware to wired by hand, and its pins`,
+        );
+      }
+      for (const f of BOARD_FIELDS) p[f] = board.lora[f];
+      p.tcxoMv = String(board.lora.tcxoMv);
+      if (p.spiBaud === undefined || p.spiBaud === null || p.spiBaud === "") p.spiBaud = 2000000;
+    }
+    return { ...c, properties: p };
+  });
+  return { ...graph, configs: resolved };
+}
 
 /** The property field a LoRa package picks its radio with. */
 export const LORA_CONFIG_FIELD = {
@@ -79,6 +122,8 @@ def _lora_props(ctx, properties):
     chip = str(cfg.get('chip') or 'sx1262')
     if chip not in _LORA_CHIPS:
         return None, "the LoRa chip %s isn't known. Known: %s" % (chip, ', '.join(sorted(_LORA_CHIPS)))
+    if not str(cfg.get('channelConfigId') or '') or cfg.get('freqKhz') in (None, ''):
+        return None, 'the LoRa radio has no channel. Pick one, or add one with +.'
     band = str(cfg.get('band') or 'eu868')
     if band not in _LORA_BANDS:
         return None, "the LoRa band %s isn't known. Known: %s" % (band, ', '.join(sorted(_LORA_BANDS)))

@@ -23,6 +23,23 @@
     "I2C_SDA": 41,
     "I2C_SCL": 42
   },
-  "free": ["19-20", "26", "33-37"],
-  "notes": "ESP32-S3FN8 (8 MB flash in the chip, no PSRAM) with an SX1262 LoRa radio and a 0.96\" 128x64 SSD1306 OLED. Pick it by hand: MicroPython reports a generic ESP32-S3. USB goes through a CP2102 bridge on UART0 (43/44), so the native USB pins 19 and 20 are free. The SX1262 is on SPI (SCK 9, MOSI 10, MISO 11, CS 8), with reset on 12, BUSY on 13 and its interrupt on DIO1 (14); its DIO2 switches the antenna and DIO3 powers a 1.8 V TCXO. Never transmit without an antenna. VEXT (36) is active low and on at reset: it powers the OLED and the external 3.3 V pin, not the radio, so driving it high saves power without stopping LoRa. The OLED is on I2C 17/18 with reset on 21; a second I2C for your own sensors is free on 41/42. White LED on 35, PRG button on 0. Battery voltage is on 1 through a divider (about 1/4.9) that is switched on by driving 37 low. Pins from Espressif's and Meshtastic's definitions for this board; the radio's were checked on a board."
+  "free": [
+    "19-20",
+    "26",
+    "33-37"
+  ],
+  "notes": "ESP32-S3FN8 (8 MB flash in the chip, no PSRAM) with an SX1262 LoRa radio and a 0.96\" 128x64 SSD1306 OLED. Pick it by hand: MicroPython reports a generic ESP32-S3. USB goes through a CP2102 bridge on UART0 (43/44), so the native USB pins 19 and 20 are free. The SX1262 is on SPI (SCK 9, MOSI 10, MISO 11, CS 8), with reset on 12, BUSY on 13 and its interrupt on DIO1 (14); its DIO2 switches the antenna and DIO3 powers a 1.8 V TCXO. Never transmit without an antenna. VEXT (36) is active low and on at reset: it powers the OLED and the external 3.3 V pin, not the radio, so driving it high saves power without stopping LoRa. The OLED is on I2C 17/18 with reset on 21; a second I2C for your own sensors is free on 41/42. White LED on 35, PRG button on 0. Battery voltage is on 1 through a divider (about 1/4.9) that is switched on by driving 37 low. Pins from Espressif's and Meshtastic's definitions for this board; the radio's were checked on a board.",
+  "lora": {
+    "chip": "sx1262",
+    "spiBus": 1,
+    "sck": 9,
+    "mosi": 10,
+    "miso": 11,
+    "cs": 8,
+    "busy": 13,
+    "dio1": 14,
+    "reset": 12,
+    "dio2RfSwitch": true,
+    "tcxoMv": 1800
+  }
 }

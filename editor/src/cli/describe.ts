@@ -65,6 +65,7 @@ const CONFIG_BY_PROPERTY: Record<string, string> = {
   uartConfigId: "thingstudio/config/uart",
   modemConfigId: "thingstudio/config/modem",
   loraConfigId: "thingstudio/config/lora",
+  channelConfigId: "thingstudio/config/lora-channel",
   linkConfigId: "thingstudio/config/link",
   wifiConfigId: "thingstudio/config/wifi",
   brokerConfigId: "thingstudio/config/mqtt-broker",

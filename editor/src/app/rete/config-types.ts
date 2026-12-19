@@ -253,41 +253,12 @@ export const CONFIG_TYPES: Record<string, ConfigTypeDescriptor> = {
     defaults: { chip: "sim800l", uartConfigId: "", powerPin: null, resetPin: null, pwrkeyPin: null },
     summarize: (p) => String(p.chip ?? "sim800l").toUpperCase(),
   },
-  // LoRa radio (2026-12-19, SX1262 on the Heltec V3 first; node-library/lora-shared.ts, ts_lora on the board): the chip,
-  // its SPI bus and pins, and the radio settings. The radio owns its chip; the compile hook checks the settings
-  // against the band and passes the band's duty cycle to the board.
-  "thingstudio/config/lora": {
-    type: "thingstudio/config/lora",
-    label: "LoRa radio",
+  // LoRa channel (2026-12-19, Mike: split from the radio): what every board talking together must share, so the same
+  // channel is picked on each. The band rules are checked against it (node-library/lora-shared.ts).
+  "thingstudio/config/lora-channel": {
+    type: "thingstudio/config/lora-channel",
+    label: "LoRa channel",
     fields: [
-      { name: "chip", label: "chip", kind: "select", options: [{ value: "sx1262", label: "SX1262" }] },
-      { name: "spiBus", label: "SPI bus", kind: "number", help: "On the ESP32-S3, 1 or 2." },
-      { name: "sck", label: "sck pin", kind: "pin" },
-      { name: "mosi", label: "mosi pin", kind: "pin" },
-      { name: "miso", label: "miso pin", kind: "pin" },
-      { name: "spiBaud", label: "SPI speed (Hz)", kind: "number" },
-      { name: "cs", label: "cs pin", kind: "pin", help: "The radio's chip select (NSS)." },
-      { name: "busy", label: "busy pin", kind: "pin" },
-      { name: "dio1", label: "dio1 pin", kind: "pin", help: "The radio's interrupt. Blank if not wired: the radio is polled instead." },
-      { name: "reset", label: "reset pin", kind: "pin", help: "Blank if not wired." },
-      { name: "dio2RfSwitch", label: "DIO2 switches the antenna", kind: "boolean", help: "On for most SX1262 modules, the Heltec V3 included." },
-      {
-        name: "tcxoMv",
-        label: "TCXO voltage",
-        kind: "select",
-        options: [
-          { value: "0", label: "none (crystal)" },
-          { value: "1600", label: "1.6 V" },
-          { value: "1700", label: "1.7 V" },
-          { value: "1800", label: "1.8 V" },
-          { value: "2200", label: "2.2 V" },
-          { value: "2400", label: "2.4 V" },
-          { value: "2700", label: "2.7 V" },
-          { value: "3000", label: "3.0 V" },
-          { value: "3300", label: "3.3 V" },
-        ],
-        help: "The voltage the radio's DIO3 gives its TCXO. 1.8 V on the Heltec V3. Wrong, and the radio doesn't start.",
-      },
       {
         name: "band",
         label: "band",
@@ -301,19 +272,59 @@ export const CONFIG_TYPES: Record<string, ConfigTypeDescriptor> = {
         label: "spreading factor",
         kind: "select",
         options: ["7", "8", "9", "10", "11", "12"].map((v) => ({ value: v, label: `SF${v}` })),
-        help: "Higher reaches further but takes longer on air. Both ends must match.",
+        help: "Higher reaches further but takes longer on air.",
       },
-      {
-        name: "bw",
-        label: "bandwidth",
-        kind: "select",
-        options: ["62.5", "125", "250", "500"].map((v) => ({ value: v, label: `${v} kHz` })),
-        help: "Both ends must match.",
-      },
+      { name: "bw", label: "bandwidth", kind: "select", options: ["62.5", "125", "250", "500"].map((v) => ({ value: v, label: `${v} kHz` })) },
       { name: "cr", label: "coding rate", kind: "select", options: ["5", "6", "7", "8"].map((v) => ({ value: v, label: `4/${v}` })) },
-      { name: "powerDbm", label: "power (dBm)", kind: "number", help: "At the radio, before the antenna. The band's limit is checked." },
+    ],
+    defaults: { band: "eu868", freqKhz: 869525, sf: "9", bw: "125", cr: "5" },
+    summarize: (p) => `${Number(p.freqKhz ?? 0) / 1000} MHz, SF${String(p.sf ?? "9")}, ${String(p.bw ?? "125")} kHz`,
+  },
+  // LoRa radio (2026-12-19, SX1262 on the Heltec V3 first; node-library/lora-shared.ts, ts_lora on the board): this
+  // board's radio: its channel, its power, and its hardware, which is the board file's own radio (its "lora" block)
+  // or pins set by hand for a module wired up separately.
+  "thingstudio/config/lora": {
+    type: "thingstudio/config/lora",
+    label: "LoRa radio",
+    fields: [
+      { name: "channelConfigId", label: "channel", kind: "configRef", configType: "thingstudio/config/lora-channel" },
+      { name: "powerDbm", label: "power (dBm)", kind: "number", help: "At the radio, before the antenna. The channel's band limit is checked." },
+      {
+        name: "hardware",
+        label: "hardware",
+        kind: "select",
+        options: [
+          { value: "board", label: "the board's own radio" },
+          { value: "wired", label: "wired by hand (the pins below)" },
+        ],
+        help: "The board's own radio takes its pins from the board picked in the Board menu, such as the Heltec V3.",
+      },
+      { name: "chip", label: "chip", kind: "select", options: [{ value: "sx1262", label: "SX1262" }] },
+      { name: "spiBus", label: "SPI bus", kind: "number" },
+      { name: "sck", label: "sck pin", kind: "pin" },
+      { name: "mosi", label: "mosi pin", kind: "pin" },
+      { name: "miso", label: "miso pin", kind: "pin" },
+      { name: "spiBaud", label: "SPI speed (Hz)", kind: "number" },
+      { name: "cs", label: "cs pin", kind: "pin", help: "The radio's chip select (NSS)." },
+      { name: "busy", label: "busy pin", kind: "pin" },
+      { name: "dio1", label: "dio1 pin", kind: "pin", help: "The radio's interrupt. Blank if not wired: the radio is polled instead." },
+      { name: "reset", label: "reset pin", kind: "pin", help: "Blank if not wired." },
+      { name: "dio2RfSwitch", label: "DIO2 switches the antenna", kind: "boolean", help: "On for most SX1262 modules." },
+      {
+        name: "tcxoMv",
+        label: "TCXO voltage",
+        kind: "select",
+        options: [
+          { value: "0", label: "none (crystal)" },
+          ...["1600", "1700", "1800", "2200", "2400", "2700", "3000", "3300"].map((v) => ({ value: v, label: `${Number(v) / 1000} V` })),
+        ],
+        help: "The voltage the radio's DIO3 gives its TCXO. Wrong, and the radio doesn't start.",
+      },
     ],
     defaults: {
+      channelConfigId: "",
+      powerDbm: 14,
+      hardware: "board",
       chip: "sx1262",
       spiBus: 1,
       sck: null,
@@ -326,14 +337,8 @@ export const CONFIG_TYPES: Record<string, ConfigTypeDescriptor> = {
       reset: null,
       dio2RfSwitch: true,
       tcxoMv: "0",
-      band: "eu868",
-      freqKhz: 869525,
-      sf: "9",
-      bw: "125",
-      cr: "5",
-      powerDbm: 14,
     },
-    summarize: (p) => `${String(p.chip ?? "sx1262").toUpperCase()}, ${Number(p.freqKhz ?? 0) / 1000} MHz, SF${String(p.sf ?? "9")}`,
+    summarize: (p) => `${p.hardware === "wired" ? `${String(p.chip ?? "sx1262").toUpperCase()} on CS ${String(p.cs ?? "?")}` : "the board's radio"}, ${String(p.powerDbm ?? 14)} dBm`,
   },
   // Link (2026-12-19, radio links; node-library/link-shared.ts, ts_link on the board): what every board on the link
   // shares, so the same link is picked on each: the saved secret and the message budget. What a board sends as is

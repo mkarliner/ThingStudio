@@ -33,6 +33,7 @@ import { buildCustomNodeDefinition, mergeCustomNodeRegistry, type CustomNodeDesc
 import type { NodeDefinition } from "../compiler/node-definition.js";
 import type { CustomNodeProblem, LoadedCustomNode } from "../app/custom-node-loader.js";
 import { runCompileHooksSync } from "../node-library/compile-hooks.js";
+import { resolveLoraConfigs } from "../node-library/lora-shared.js";
 import { visibleConfigProperties } from "../app/rete/config-types.js";
 import { runHookOnceSync } from "../compile-hook/run-hook.js";
 import { readFileSync } from "node:fs";
@@ -288,10 +289,11 @@ function checkFlow(text: string, options: CheckOptions, lib: Library): CheckResu
   if (errors.length > 0) return { ok: false, errors, warnings: [], notes: [...notes] };
 
   const configs = file.configs.map((c) => standIn({ id: c.id, type: c.type, properties: c.properties }, notes));
-  const graph: GraphData = { nodes, links, screens: file.screens };
+  let graph: GraphData = { nodes, links, screens: file.screens };
   if (configs.length > 0) graph.configs = configs;
 
   try {
+    graph = resolveLoraConfigs(graph, target);
     const hooks = runCompileHooksSync(graph, registry, syncHookRunner, {
       target,
       redactConfig: (c) => visibleConfigProperties(c.type, c.properties),

@@ -114,6 +114,7 @@ import type { NodeLineRange } from "../compiler/compile.js";
 import { WIFI_CONFIG_TYPE, computeWifiProvisionMarker, normalizeWifiConfigs } from "../node-library/wifi-status.js";
 import { buildRegistry } from "../node-library/registry.js";
 import { runCompileHooks } from "../node-library/compile-hooks.js";
+import { resolveLoraConfigs } from "../node-library/lora-shared.js";
 import { createPreviewQueue } from "./preview-queue.js";
 import { browserHookWorkerFactory, createWorkerHookRunner } from "../compile-hook/runner.js";
 import { mergeCustomNodeRegistry } from "../node-library/custom-node.js";
@@ -1154,7 +1155,8 @@ setGuiNodeLister(() =>
 );
 
 async function currentSource(): Promise<string> {
-  const graphData = { ...toGraphData(reteEditor, [...configsStore.value.values()]), screens: screensStore.value };
+  // LoRa radios take their channel and, set to the board's own radio, the board's pins (lora-shared.ts).
+  const graphData = resolveLoraConfigs({ ...toGraphData(reteEditor, [...configsStore.value.values()]), screens: screensStore.value }, activeTarget.value);
   // mergeCustomNodeRegistry throws (CustomNodeDescriptorError) if two
   // loaded custom packages collide on the same type id -- allowed to
   // propagate out to refreshPreview()'s existing catch below, which
