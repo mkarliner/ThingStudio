@@ -412,6 +412,19 @@ ThingStudioMarketing repo, not here.
 
 ## UI / editor
 
+- **[P2]** **The firmware dialog offers the octal-PSRAM image first to an ESP32-S3 with no PSRAM -- new item,
+  2026-12-19 (Mike).** Seen on a Heltec V3 (ESP32-S3FN8: 8 MB embedded flash, no PSRAM). Cause: the default is
+  the first build in catalogue order (`imageChoices` in `editor/src/app/firmware-dialog.ts`, `buildsForFamily` in
+  `install/catalogue.ts`), and `esp32-s3-spiram-oct` comes before `esp32-s3-generic` in `firmware/builds.json`;
+  nothing looks at the chip. Fix: `detect_chip` (`backend/.../firmware_flash.py`) already runs esptool `chip-id`,
+  whose output has a `Features:` line naming any embedded PSRAM ("Embedded PSRAM 8MB" on an S3R8, absent on an
+  S3FN8); return it and default to the PSRAM build only when it is there, the plain build otherwise. Same for the
+  install page's Connect. A classic ESP32 on a WROVER module reports no embedded PSRAM, so it keeps today's choice.
+- **[P3]** **Firmware write: the progress bar goes back and forth, then jumps to 100% -- new item, 2026-12-19
+  (Mike).** Seen flashing the plain ESP32-S3 build onto a Heltec V3 from Tools → Install firmware; Mike calls it a
+  regression. Not yet looked at. First suspect: `reportProgress` in `editor/src/install/main.ts` with
+  `compress: true` and esptool-js 0.7.1, if `written` is not monotonic or is counted against a different total
+  (compressed vs. image size); the 100% then comes from the `setProgress(..., 100)` after the write.
 - **[P3]** **The Board menu forgets a hand-picked board on page reload -- new item, 2026-12-19.** Seen on the
   T-Call: after a reload the menu was back on Auto, so the editor targeted a generic ESP32 and warned about the
   strapping pin the board names `MODEM_RST`. `boards.md` only promises the pick survives a reconnect. Options: keep

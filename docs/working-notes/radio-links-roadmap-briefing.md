@@ -1,7 +1,11 @@
 # Briefing: radio links and networks, the plan
 
 2026-12-19. Turns `radio-links-and-networks-scoping.md` (the background: options, what exists, open questions) into
-something doable now and a longer-term order. The T-Call work it builds on: `tcall-uart-modem-sms-briefing.md`.
+something doable now and a longer-term order.
+
+**Update, same day:** the seven decisions are confirmed and recorded, amended, in `decisions/radio-links.md`
+(the service model became one datagram transport interface; its spec is `interfaces/link-transport/`). That file
+wins where it and this note differ. The T-Call work it builds on: `tcall-uart-modem-sms-briefing.md`.
 
 ## The goal
 
@@ -105,7 +109,8 @@ Pull the power on the sensor and HA shows it unavailable after a set time.
 
 Steps, in order:
 
-1. **Spike (a session)**: check micropython-lib's LoRa drivers (chips, licence, asyncio API, size) on a Heltec V3;
+1. **Spike (a session)**, done 2026-12-19, `lora-spike-findings.md`: check micropython-lib's LoRa drivers
+   (chips, licence, asyncio API, size) on a Heltec V3;
    the Heltec V3's pins from Heltec's schematic (SX1262, OLED, the Vext power switch); a raw packet between the two
    boards, and the range across the house. Write up what was found before building.
 2. **Board file**: `heltec-wifi-lora-32-v3`, from the schematic, checked on the board.

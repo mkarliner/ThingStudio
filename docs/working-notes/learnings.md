@@ -171,3 +171,8 @@ Building the images in a cloud session (ESP-IDF from GitHub, registry components
 target at runtime 15.0.0, NimBLE's 4-connection limit, esptool 3.x lacking the C5 (2026-11-04); catalogue links
 on the wrong release for five days, unreported, and the site copy silently gone (2026-11-17).
 `docs/working-notes/learnings/firmware-builds.md`.
+
+## LoRa radios
+
+micropython-lib's `lora` driver reports SNR in quarter-dB (2026-12-19). 1 entry:
+`docs/working-notes/learnings/lora-radio.md`.
