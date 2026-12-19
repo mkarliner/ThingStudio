@@ -1,7 +1,8 @@
 # Radio links and networks
 
 Status: decision, started 2026-12-19. The plan is `radio-links-roadmap-briefing.md`; background in
-`radio-links-and-networks-scoping.md`. Decisions 2-7 of the briefing are still to confirm.
+`radio-links-and-networks-scoping.md`. Decisions 1-7 of the briefing confirmed
+2026-12-19; phase order 0-6 kept, the beacon free to move earlier.
 
 ## Entries
 
@@ -12,3 +13,31 @@ Status: decision, started 2026-12-19. The plan is `radio-links-roadmap-briefing.
   ThingStudio boards (SMS to phones, APRS) keep their own nodes and share only budget and status. The spec becomes
   `interfaces/link-transport/`. Mike: we keep this until it stops working; the general rule is in `AGENTS.md`,
   "Architecture is discovered as much as designed".
+- **2026-12-19, transport properties (2).** Declare only what something checks. Phase 1: services offered and
+  encryption allowed (compile time, against node needs and the band); MTU and sending budget (runtime). Latency
+  class waits for a node that uses it.
+- **2026-12-19, one link layer (3).** As decision 1. A link is a named channel: frames are broadcast, and a
+  receiver accepts only senders whose keys it holds. Unicast to a node id when a case needs it.
+- **2026-12-19, frames (4).** CBOR `msg`, preceded by a version byte and a flags byte (a bit reserved for
+  "encrypted"), sender id, a counter of (boot number, sequence), and an HMAC-SHA256 truncated to 8 bytes with one
+  shared key per link, from the credential store. The boot number is persisted and bumped once per boot; receivers
+  keep the last (boot, sequence) per sender and drop anything not newer. Own spec with vectors
+  (`interfaces/link-frame/`).
+- **2026-12-19, security by band (5).** Authentication always. Amateur bands: callsign in every frame, encryption
+  refused (cleartext HMAC doesn't obscure meaning). Licence-free bands: no encryption in phase 1; added later via
+  the reserved flag.
+- **2026-12-19, sending budget (6).** One per link: messages per period and airtime per hour (computed from SF,
+  bandwidth and payload against EU868's 1% duty cycle). Over budget, a message is dropped, counted and shown on the
+  node's status; never queued without limit. sms out's one-a-minute guard becomes this.
+- **2026-12-19, phase 1 layers (7).** Framing and authentication only. A `msg` over the MTU is a runtime error on
+  the node's status. No fragmentation or ARQ yet.
+- **2026-12-19, step 3 interface permission (Mike).** Node-descriptor `resources`: an `spi` resource may take its
+  bus and pins from the config the node names (`config`), as `pin` can, so a LoRa config's SPI bus is checked and
+  claimed. A `lora` kind for `runtime.shared` turned out not to be an interface change: the runtime-api spec lists
+  the kinds *generated code* uses, and `ts_lora` (a library, like `ts_modem` with `modem`) is the only caller.
+  Also allowed, the same day: an optional `miso` on the `spi` resource. A bus with MISO claims it and signs
+  `runtime.shared('spi', bus, (sck, mosi, miso, baud))`; a bus without keeps today's claim and signature, so display
+  flows are unchanged and a display and a radio on one bus are a compile error naming both.
+- **2026-12-19, no power pin on the LoRa config.** VEXT on the Heltec V3 is on at reset (GPIO 36 reads low; it is
+  active low), and with it driven off the SX1262 still starts and works (`pocs/lora-spike/vextoff.py`). VEXT powers
+  the OLED and the 3.3 V header pin only. A board whose radio is switched gets the field when it turns up.

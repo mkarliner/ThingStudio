@@ -108,7 +108,9 @@ same compile-time checks a built-in's own codegen did (`editor/src/node-library/
 (from a `configRef` field) is validated against the board, its SCL/SDA pins claimed, and two in-use configs on one
 bus number refused — with an optional `fallback` naming node properties to build the bus from when the config is
 empty (display_i2c's pre-config flows); an `spi` bus (from `bus`/`sck`/`mosi`/`baudrate` properties) is `checkSpi`'d and its bus/pins
-claimed; a `pin` is direction/pull-checked and claimed with a role/use text, plus an optional derived device claim
+claimed (with `miso`, a MISO pin too, for a device that reads back: MISO is then part of the bus's settings, so a
+write-only user of the same bus is refused; with `config`, the bus and pins come from that property's config, as for a
+`pin`: a LoRa radio's bus; both added 2026-12-19, Mike); a `pin` is direction/pull-checked and claimed with a role/use text, plus an optional derived device claim
 for two devices on one pin. A `uart` (from a `configRef` field, or a field of the config it names with `nestedField`) is
 checked against the board's UARTs, the UART and its TX/RX pins claimed, and with `reader: true` its one reader claimed
 for the node, so a second reader is refused naming both (added 2026-12-18, Mike). With `owner: true` the config the node names

@@ -275,6 +275,13 @@ export interface SpiResourceSpec {
   sck: string;
   mosi: string;
   baudrate: string;
+  /** Property holding the MISO pin, for a device that reads back (a radio). Without it the bus is write-only, as
+   * for a display; with it, MISO is part of the bus's settings, so a write-only user of the same bus is refused.
+   * Added 2026-12-19 (Mike). */
+  miso?: string;
+  /** A `configRef` property of the node: the bus and pins are the named config's properties, not the node's own (a
+   * LoRa config's SPI bus), as for PinResourceSpec. Added 2026-12-19 (Mike). */
+  config?: string;
 }
 
 /** One pin (or pin pair's first pin) claimed with a role/use text and an optional derived device claim, for the

@@ -9,7 +9,8 @@
 //
 //   - i2c -- resolveI2cBus(): bus number, SCL/SDA present and valid for the bus, both pins claimed, and two
 //     in-use configs on one bus refused.
-//   - spi -- checkPin() SCK/MOSI, checkSpi() the bus and baudrate, then sharedSpi() claims the bus and pins.
+//   - spi -- checkPin() SCK/MOSI (and MISO, for a device that reads back), checkSpi() the bus and baudrate, then
+//     sharedSpi() claims the bus and pins. With `config`, the bus and pins are that config's (a LoRa radio's).
 //   - uart -- resolveUart() (uart-shared.ts): the UART and its pins checked and claimed, and its one reader.
 //   - pin -- checkPin() with a direction/pull, a claim with a role/use text, and an optional derived device
 //     claim (e.g. two NeoPixels on one pin with different settings).
@@ -53,14 +54,22 @@ function wholeNumber(value: unknown, what: string): number {
 }
 
 function checkSpiResource(ctx: CodegenContext, node: GraphNode, what: string, spec: SpiResourceSpec): void {
-  const bus = wholeNumber(node.properties[spec.bus], `${what} spiBus`);
+  let props = node.properties;
+  if (spec.config !== undefined) {
+    // The bus is a config's (a LoRa radio's): check it as if its properties were the node's own.
+    const id = node.properties[spec.config];
+    if (typeof id !== "string" || id === "") throw new CompileError(`${what} has no config picked for its SPI bus. Pick one, or add one with +.`);
+    props = ctx.resolveConfig(id);
+  }
+  const bus = wholeNumber(props[spec.bus], `${what} spiBus`);
   if (bus < 0) throw new CompileError(`${what} spiBus ${bus} must be 0 or more`);
-  const sck = checkPin(ctx, `${what} sck pin`, node.properties[spec.sck], "output");
-  const mosi = checkPin(ctx, `${what} mosi pin`, node.properties[spec.mosi], "output");
-  const baudrate = wholeNumber(node.properties[spec.baudrate], `${what} baudrate`);
+  const sck = checkPin(ctx, `${what} sck pin`, props[spec.sck], "output");
+  const mosi = checkPin(ctx, `${what} mosi pin`, props[spec.mosi], "output");
+  const miso = spec.miso !== undefined ? checkPin(ctx, `${what} miso pin`, props[spec.miso], "input") : null;
+  const baudrate = wholeNumber(props[spec.baudrate], `${what} baudrate`);
   if (baudrate <= 0) throw new CompileError(`${what} baudrate ${baudrate} must be above 0`);
-  checkSpi(ctx, what, bus, { sck, mosi }, baudrate);
-  sharedSpi(ctx, node, bus, sck, mosi, baudrate);
+  checkSpi(ctx, what, bus, { sck, mosi, miso }, baudrate);
+  sharedSpi(ctx, node, bus, sck, mosi, baudrate, miso);
 }
 
 function defaultPinUse(direction: "input" | "output" | "bidirectional", pull: Pull): string {

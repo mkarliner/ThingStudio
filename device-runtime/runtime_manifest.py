@@ -74,6 +74,14 @@ DEPENDENCIES: list[dict] = [
     # Thingstudio's SIMCom AT modem (2026-12-18, SIM800L on the LILYGO T-Call): one modem per UART, owning it, for the
     # sms packages and later a cellular network. The chip is a setting (its _CHIPS table).
     {"name": "ts_modem", "files": [("thingstudio_modem/ts_modem.py", "ts_modem.py")], "requires": []},
+    # micropython-lib's LoRa driver (2026-12-19, vendor/lora/README.md, MIT): the asyncio API and the SX126x driver,
+    # as the package `lora/`. Only ts_lora imports it.
+    {"name": "lora", "files": [("lora/__init__.py", "lora/__init__.py"), ("lora/modem.py", "lora/modem.py"),
+                               ("lora/async_modem.py", "lora/async_modem.py"), ("lora/sx126x.py", "lora/sx126x.py")],
+     "requires": []},
+    # Thingstudio's LoRa radio (2026-12-19, Heltec V3 first): one radio per CS pin, owning it; a datagram transport
+    # with the band's airtime guard (decisions/radio-links.md). The link layer will sit on it.
+    {"name": "ts_lora", "files": [("thingstudio_lora/ts_lora.py", "ts_lora.py")], "requires": ["lora"]},
     # Thingstudio's shared HTTP server (2026-10-20): one server per port for the http_in package, with per-node
     # queues and the compile-time route table.
     {"name": "ts_http_server", "files": [("thingstudio_http/ts_http_server.py", "ts_http_server.py")], "requires": []},

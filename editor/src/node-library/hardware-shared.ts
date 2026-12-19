@@ -122,12 +122,29 @@ export function sharedSpi(
   sck: PinId,
   mosi: PinId,
   baudrate: number,
+  miso: PinId | null = null,
 ): { varName: string; statement: { key: string; code: string } } {
   const sckArg = pyPinLiteral(sck);
   const mosiArg = pyPinLiteral(mosi);
-  claimResource(ctx, `SPI bus ${bus}`, `SCK ${sck}, MOSI ${mosi} at ${baudrate} Hz`, node);
+  // MISO is part of the bus's settings: a write-only display (MISO off) and a radio that reads back can't share it.
+  const misoText = miso === null ? "" : `, MISO ${miso}`;
+  claimResource(ctx, `SPI bus ${bus}`, `SCK ${sck}, MOSI ${mosi}${misoText} at ${baudrate} Hz`, node);
   claimResource(ctx, pinLabel(sck), `SPI bus ${bus} SCK`, node);
   claimResource(ctx, pinLabel(mosi), `SPI bus ${bus} MOSI`, node);
+  if (miso !== null) {
+    claimResource(ctx, pinLabel(miso), `SPI bus ${bus} MISO`, node);
+    const misoArg = pyPinLiteral(miso);
+    const varName = `_spi_bus_${bus}`;
+    return {
+      varName,
+      statement: {
+        key: varName,
+        code:
+          `${varName} = runtime.shared('spi', ${bus}, (${sckArg}, ${mosiArg}, ${misoArg}, ${baudrate}), lambda: machine.SPI(${bus}, ` +
+          `baudrate=${baudrate}, polarity=0, phase=0, sck=machine.Pin(${sckArg}), mosi=machine.Pin(${mosiArg}), miso=machine.Pin(${misoArg})))`,
+      },
+    };
+  }
   const varName = `_spi_bus_${bus}`;
   return {
     varName,

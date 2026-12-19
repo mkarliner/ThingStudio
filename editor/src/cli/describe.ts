@@ -64,6 +64,7 @@ const CONFIG_BY_PROPERTY: Record<string, string> = {
   i2cConfigId: "thingstudio/config/i2c-bus",
   uartConfigId: "thingstudio/config/uart",
   modemConfigId: "thingstudio/config/modem",
+  loraConfigId: "thingstudio/config/lora",
   wifiConfigId: "thingstudio/config/wifi",
   brokerConfigId: "thingstudio/config/mqtt-broker",
   touchPanelConfigId: "thingstudio/config/touch-panel",

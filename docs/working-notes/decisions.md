@@ -380,5 +380,7 @@ dismissable popup, a few short lines, not only a console line (2026-12-08). 2 en
 ## Radio links and networks
 
 One datagram transport interface with declared properties; session stays the flow's IP network; transports whose
-peers aren't ThingStudio boards keep their own nodes; kept until it stops working (2026-12-19). 1 entry:
+peers aren't ThingStudio boards keep their own nodes; kept until it stops working (2026-12-19). Frames: version,
+flags, sender, (boot, sequence) counter, truncated HMAC; authentication always, no encryption on amateur bands or
+in phase 1; one sending budget per link, drop and count when over (2026-12-19). 7 entries:
 `docs/working-notes/decisions/radio-links.md`.

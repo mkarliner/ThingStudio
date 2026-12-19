@@ -13,7 +13,7 @@ WiFi LoRa 32 V3 boards with stock MicroPython v1.29.0 (`ESP32_GENERIC_S3`). Scri
   of `.mpy` and 8 KB of RAM together. A BME280-sized `msg` encodes to 56 bytes in 3.4 ms and decodes in 2.3 ms,
   round trip exact; HMAC-SHA256 takes 21 ms at the default 160 MHz.
 - **Board**: ESP32-S3FN8, 8 MB embedded flash, **no PSRAM**; 223 KB free at start, 199 KB after radio, CBOR and
-  HMAC are loaded. USB serial is said to go through a CP2102 bridge (not checked: if so, GPIO 19-20 are free).
+  HMAC are loaded. USB serial goes through a CP2102 bridge (`10c4:ea60`, checked), so GPIO 19-20 are free.
 - **Pins** (Espressif's arduino-esp32 variant and Meshtastic's `heltec_v3` agree; confirmed on hardware by a clean
   radio init and good packets; Heltec's schematic not yet seen, its site is blocked from the agent sandbox):
   SX1262 on SPI SCK 9, MOSI 10, MISO 11, CS 8, RESET 12, BUSY 13, DIO1 14; DIO2 is the RF switch; DIO3 drives a
@@ -29,10 +29,16 @@ WiFi LoRa 32 V3 boards with stock MicroPython v1.29.0 (`ESP32_GENERIC_S3`). Scri
 
 ## Surprises
 
+- **VEXT is on at reset and the radio doesn't need it** (2026-12-19, `pocs/lora-spike/novext.py`, `vextoff.py`):
+  GPIO 36 reads low after a hard reset (VEXT is active low), and with it driven high the SX1262 still starts and
+  pongs come back. So the LoRa config needs no power pin; VEXT is the OLED's and the 3.3 V header pin's.
+
 - **SNR comes in quarter-dB** from the driver (`RxPacket.snr` 47 means about 11.75 dB). The link layer converts.
-- **About one ping in seven was lost at any signal level** (point-blank and through walls alike), so not the radio:
-  most likely the scripts' send/receive turnaround or a driver quirk. Look for it when `ts_link` is tested with a
-  fake radio and when moving to the async API. Tolerable for phase 1's once-a-minute sensor (no ARQ, decision 7).
+- **Packets lost at any signal level**: about one in seven in the first runs, up to half in the VEXT runs (RSSI -11
+  and -35 dBm), point-blank and through walls alike, so not the radio's range. The driver drops a bad-CRC packet
+  silently and only counts it (`modem.crc_errors`), which the spike scripts never printed; the sync send/receive
+  turnaround is the other suspect. `ts_lora` counts both; look again on the async API. Tolerable for phase 1's
+  once-a-minute sensor (no ARQ, decision 7).
 - The firmware dialog offered the octal-PSRAM image first; logged in `outstanding-items.md`, P2, with the fix.
 
 ## For the next steps
