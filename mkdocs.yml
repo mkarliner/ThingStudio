@@ -87,6 +87,7 @@ nav:
   - Building flows:
       - Editor in depth: working-in-the-editor.md
       - Flow lifecycle: flow-lifecycle.md
+      - Add-ons: add-ons.md
       - The ThingStudio folder: thingstudio-folder.md
   - Boards and networks:
       - Supported hardware: supported-hardware.md

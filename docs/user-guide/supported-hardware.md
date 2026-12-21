@@ -49,8 +49,8 @@ See [Seeing a board's pins](boards.md#seeing-a-boards-pins).
 | AI Thinker ESP32-CAM | ESP32 | Yes, with third-party camera firmware and the camera snapshot custom node (below) |
 
 No built-in node uses the ESP32-CAM's camera. The **camera snapshot** node in
-[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras/tree/main/esp32-cam) takes JPEG pictures with it. It's a
-custom node, so it needs ThingStudio App, and the board needs third-party firmware with a camera driver. The node's
+[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras/tree/main/esp32-cam) takes JPEG pictures with it. It's an
+[add-on](add-ons.md), so it needs ThingStudio App, and the board needs third-party firmware with a camera driver. The node's
 README says which, and how to install it.
 
 MicroPython can be written onto any board in this list from the editor, with **Tools → Install firmware…**: a

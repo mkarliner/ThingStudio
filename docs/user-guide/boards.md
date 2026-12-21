@@ -128,7 +128,7 @@ There are two ways to change a built-in board:
 - **Replace it.** Save your copy under the same file name, such as `cyd.json`. Your file is used instead, whole, and the
   console says so. It stays in use after an upgrade, so delete it when you want ThingStudio's version back.
 
-An [add-on](publishing-add-ons.md) can also carry boards and processors. When the same file name is in more than one
+An [add-on](add-ons.md) can also carry boards and processors. When the same file name is in more than one
 place, the first of these is used:
 
 1. your own file

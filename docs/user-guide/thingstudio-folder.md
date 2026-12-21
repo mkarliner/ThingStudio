@@ -68,7 +68,8 @@ every file with a built-in's name. The file `.builtin-definitions-moved` records
 
 ## Add-ons
 
-`packages/` holds each installed add-on in a folder of its own. Its nodes, libraries, boards and presets load after your
+`packages/` holds each installed [add-on](add-ons.md) in a folder of its own. Install and remove them with
+**Tools → Add-ons…**. Its nodes, libraries, boards and presets load after your
 own files, so yours are used when both have the same one, and the console says so. Libraries are the exception: two with
 the same name are both refused (see [Your own libraries](custom-nodes.md#your-own-libraries)). An add-on's example flows
 are under **File → Examples**.

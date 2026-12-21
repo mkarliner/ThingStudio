@@ -75,7 +75,7 @@ export function loadOrReplaceCustomNodePackage(descriptor: CustomNodeDescriptor,
  * kept by claimed type so opening a flow that uses one can say which file failed (main.ts). */
 export function replaceAllCustomNodePackages(
   packages: { descriptor: CustomNodeDescriptor; pythonSource: string; compileHook?: string; file: string; addOn?: string }[],
-  problems: { file: string; type?: string; message: string }[],
+  problems: { file: string; type?: string; message: string; addOn?: string }[],
 ): void {
   customNodePackages.value = new Map(
     packages.map((p) => [p.descriptor.type, { descriptor: p.descriptor, pythonSource: p.pythonSource, ...(p.compileHook ? { compileHook: p.compileHook } : {}), ...(p.addOn ? { addOn: p.addOn } : {}) }]),
@@ -84,6 +84,8 @@ export function replaceAllCustomNodePackages(
   for (const p of packages) customNodeFiles.set(p.descriptor.type, p.file);
   rememberAddOns(packages);
   failedCustomNodeTypes.clear();
+  problemsOfAddOn.clear();
+  for (const p of problems) if (p.addOn) problemsOfAddOn.set(p.addOn, [...(problemsOfAddOn.get(p.addOn) ?? []), p.message]);
   for (const p of problems) if (p.type) failedCustomNodeTypes.set(p.type, { file: p.file, message: p.message });
   bumpCustomNodesVersion();
 }
@@ -91,6 +93,14 @@ export function replaceAllCustomNodePackages(
 /** Which file each loaded type came from, and which claimed types failed to load and why. */
 export const customNodeFiles = new Map<string, string>();
 export const failedCustomNodeTypes = new Map<string, { file: string; message: string }>();
+
+const problemsOfAddOn = new Map<string, string[]>();
+/** Why an installed add-on's nodes aren't loaded, by its label ("Extras vl53l0x 1.0.0"); empty when they are. Reads
+ * customNodesVersion, so a component using it follows a reload. */
+export function addOnProblems(label: string | null): readonly string[] {
+  void customNodesVersion.value;
+  return (label !== null && problemsOfAddOn.get(label)) || [];
+}
 
 /** The add-on each node type last came with, kept in this browser: once an add-on is removed nothing else says which
  * one a flow's node needs. A type this browser never had loaded isn't here, and the message then says less. */
@@ -149,15 +159,16 @@ export function listCustomNodeDefinitions(): NodeDefinition[] {
   });
 }
 
-/** Why a node type isn't available, for a flow that uses it: a custom type whose package failed to
- * load names the file and the problem; any other unknown custom type says where packages go. */
-export function missingNodeTypeMessage(type: string): string {
+/** Why a node type isn't available, for a flow that uses it: a custom type whose package failed to load names the
+ * file and the problem; any other unknown custom type says where to get it. `opening`: the node was left out of the
+ * flow being opened, so installing alone doesn't bring it back. */
+export function missingNodeTypeMessage(type: string, opening = false): string {
   const failed = failedCustomNodeTypes.get(type);
   if (failed) return `custom node type "${type}" didn't load -- ${failed.file}: ${failed.message}`;
-  if (!type.startsWith("thingstudio/")) {
-    const addOn = addOnTypes()[type];
-    if (addOn) return `node type "${type}" came with the add-on ${addOn}, which isn't loaded -- install it, then click Reload custom nodes`;
-    return `no custom node package defines type "${type}" -- install the add-on it comes with, or add its files to ~/.thingstudio/custom-nodes/, then click Reload custom nodes`;
-  }
-  return `unknown node type "${type}"`;
+  if (type.startsWith("thingstudio/")) return `unknown node type "${type}"`;
+  if (__DEMO__) return `node type "${type}" is a custom node -- open this flow in ThingStudio App`;
+  const again = opening ? ", then open this flow again" : "";
+  const addOn = addOnTypes()[type];
+  if (addOn) return `node type "${type}" came with the add-on ${addOn}, which isn't loaded -- install it from Tools → Add-ons…${again}`;
+  return `no custom node defines type "${type}" -- look for it in Tools → Add-ons…, or add its files to ~/.thingstudio/custom-nodes/${again}`;
 }

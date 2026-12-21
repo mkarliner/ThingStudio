@@ -21,6 +21,7 @@ const BACKEND_MARKERS: Record<string, string> = {
   "admin-API client": "could not reach backend",
   "WebSocket (backend transport)": "WebSocket",
   "firmware dialog": "put it in download mode",
+  "Add-ons window": "Getting the list",
 };
 
 /** Text that only the demo contains: the first example flow's node id. */

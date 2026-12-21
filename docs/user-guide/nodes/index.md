@@ -203,10 +203,9 @@ Some settings are set once and shared by the nodes that use them:
 
 ## Something missing?
 
-[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras) has sets of ready-made nodes that don't ship with
-ThingStudio, such as Wake on LAN and a camera node for the ESP32-CAM. Its README lists the sets, the state each is in
-and the ThingStudio version each needs. They are custom nodes, so they need ThingStudio App: ThingStudio Web can't use
-them. To install a set, copy its [bundle](../custom-nodes.md#bundles) folder into `~/.thingstudio/custom-nodes/`.
+[Add-ons](../add-ons.md) are sets of ready-made nodes that don't ship with ThingStudio, such as Wake on LAN and a camera
+node for the ESP32-CAM. Install them with **Tools → Add-ons…**. They need ThingStudio App: ThingStudio Web can't use
+them.
 
 A [function](function.md) node covers most gaps: a comparison, a sum, a calculation on a reading. For
 something you'll use again, [write a custom node](../custom-nodes.md).
