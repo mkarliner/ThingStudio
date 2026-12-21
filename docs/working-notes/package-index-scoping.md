@@ -3,8 +3,8 @@
 **Status: scoped, 2026-12-18; spec written and approved by Mike the same day** (`../../interfaces/package-index/SPEC.md`). Mike's
 decisions are below. Step 1b (publisher docs) written 2026-12-18. Step 2 (Extras) done 2026-12-21: serial 0 built, signed
 and verified, not published. Step 3 (the installer in the backend) done 2026-12-21. Step 4 (the
-loaders) and step 5 (the Add-ons window) done 2026-12-21. **The package index is done** in the App; the window shows
-"couldn't fetch the index" until Extras publishes.
+loaders) and step 5 (the Add-ons window) done 2026-12-21. **The package index is done** in the App; Extras
+published its index the same day, on GitHub Pages, and Mike installed from it.
 
 Goal: ThingStudio App lists the ThingStudioExtras sets and installs, updates and removes them on request: board
 definitions, custom-node bundles (with their libraries), presets and example flows. Today a user copies a set's
@@ -36,7 +36,7 @@ not this one.
 - The App fetches the Extras index from `https://mkarliner.github.io/ThingStudioExtras/index.json`.
 - LoRa can't move yet: an add-on can't carry its config nodes, its credential type or its board settings
   (`node-parity-remaining.md`, items 1 and 14 to 16).
-- **Open, for Mike, before the next release from `main`:** LoRa is on `main` but in no release (latest v0.17.3), and the
+- **Settled 2026-12-21: v0.18.0 hides LoRa** (`decisions/radio-links.md`). It was open because LoRa is on `main` but in no release (latest v0.17.3), and the
   installer needs a release to reach users. Once LoRa ships in core, moving it breaks the flows that use it. Either
   leave it out of that release or hide it (the session's recommendation), or move it first.
 

@@ -96,5 +96,5 @@ release waits until Extras has published its index.
 
 Checked in Chromium against the real backend, with the three real add-ons read from the release folder: install, update
 (to a repacked 0.1.1), go back, remove, offline with and without a saved copy, a bad signature, a bad download,
-unlisted, unusable, and a hand-copied bundle. Not tested: the live index, Windows, Safari, and an add-on that carries a
+unlisted, unusable, and a hand-copied bundle. Mike installed from the live index the same day. Not tested: Windows, Safari, and an add-on that carries a
 board (none does yet).

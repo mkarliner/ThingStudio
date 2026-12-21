@@ -96,27 +96,6 @@ These nodes share the flow's WiFi network. A flow has one, set on any WiFi node'
 | [udp receive](udp-receive.md) | source | Sends a message for each UDP packet received on a port. |
 | [udp send](udp-send.md) | sink | Sends a message's payload as a UDP packet. |
 
-## Text messages
-
-These nodes need a cellular modem on the board, such as the LILYGO T-Call's SIM800L. They share the modem: see
-[Modem](modem.md).
-
-| Node | Kind | What it does |
-| --- | --- | --- |
-| [sms in](sms-in.md) | source | Sends a message for each text the modem receives. |
-| [sms out](sms-out.md) | sink | Sends a message's payload as a text. |
-
-## Radio links
-
-These nodes carry messages between ThingStudio boards over LoRa radio, with no WiFi or network between them. They
-need a LoRa radio on the board, such as the Heltec WiFi LoRa 32 V3's. See [LoRa radio](lora.md),
-[LoRa channel](lora-channel.md) and [Link](link.md).
-
-| Node | Kind | What it does |
-| --- | --- | --- |
-| [link in](link-in.md) | source | Outputs a message for each LoRa packet received over the link. |
-| [link out](link-out.md) | sink | Sends each message over the link to the other boards on it. |
-
 ## Bluetooth
 
 These nodes need a board with Bluetooth LE: ESP32, ESP32-S3, ESP32-C3 or ESP32-C5. They share the board's one radio.
@@ -190,12 +169,6 @@ Some settings are set once and shared by the nodes that use them:
   [config nodes](../working-in-the-editor.md#config-nodes).
 - **I2C bus**: the pins and clock for a bus, shared by every I2C node on it. See [I2C bus](i2c-bus.md).
 - **UART**: the pins and line settings of a UART, shared by the nodes that use it. See [UART](uart.md).
-- **Modem**: a cellular modem's chip, UART and power pins, shared by the sms nodes. See [Modem](modem.md).
-- **LoRa channel**: the band, frequency and settings every board talking together shares. See
-  [LoRa channel](lora-channel.md).
-- **LoRa radio**: this board's radio: its channel, power, and the board's own radio or pins set by hand. See
-  [LoRa radio](lora.md).
-- **Link**: a link's secret and message budget, the same on every board on it. See [Link](link.md).
 - **BLE**: the board's Bluetooth name, shared by the ble nodes. See [BLE](ble.md).
 - **BLE peer**: a device the board connects to, shared by the nodes that use it. See [BLE peer](ble-peer.md).
 - **Touch panel**: the controller, bus and size of a touch screen, used by a gui screen or a touch node. See

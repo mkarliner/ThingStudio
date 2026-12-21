@@ -35,6 +35,8 @@ export interface PropertyInfo {
 }
 export interface NodeInfo {
   type: string;
+  /** Not offered in the palette. */
+  hidden?: true;
   kind: string;
   label: string;
   /** One line saying what the node does. Hand-written in NODE_PURPOSES. */
@@ -316,6 +318,7 @@ export function buildCatalog(): Catalog {
       });
     nodes.push({
       type: node.nodeType,
+      ...(style?.hidden ? { hidden: true as const } : {}),
       kind: def?.canvasOnly ? "canvas only" : def?.kind ?? "?",
       label: style?.label ?? kind,
       purpose: NODE_PURPOSES[kind] ?? "",
@@ -387,7 +390,26 @@ export function renderNode(n: NodeInfo, heading = "###"): string {
   return lines.join("\n");
 }
 
+/** What the published page lists: the nodes the palette offers, and the configs those reach. A `hidden` node is built but
+ * not offered (decisions/radio-links.md, 2026-12-21), so it and a config only it uses are left out. mkdocs.yml's
+ * `exclude_docs` leaves out their pages; a test keeps the two in step. */
+export function publishedTypes(c: Catalog): ReadonlySet<string> {
+  const types = new Set<string>();
+  const reach = (type: string | undefined): void => {
+    if (type === undefined || types.has(type)) return;
+    types.add(type);
+    for (const f of c.configs.find((cfg) => cfg.type === type)?.fields ?? []) reach(f.configType);
+  };
+  for (const n of c.nodes) {
+    if (n.hidden) continue;
+    types.add(n.type);
+    for (const p of n.properties) reach(p.configType);
+  }
+  return types;
+}
+
 export function renderMarkdown(c: Catalog): string {
+  const published = publishedTypes(c);
   const out: string[] = [
     "# Node catalog",
     "",
@@ -410,6 +432,7 @@ export function renderMarkdown(c: Catalog): string {
   ];
   let group: string | null = null;
   for (const n of c.nodes) {
+    if (!published.has(n.type)) continue;
     if (n.group !== group) {
       group = n.group;
       out.push(`## ${group || "Other"}`, "");
@@ -421,6 +444,7 @@ export function renderMarkdown(c: Catalog): string {
   }
   out.push("## Config nodes", "", "A config node is listed under `configs` in a flow file as `{id, type, properties}`, with the full type shown here. A node names it by id in a property such as `i2cConfigId`. Credentials are saved by name (`credentialName`), never as secrets in the file.", "");
   for (const cfg of c.configs) {
+    if (!published.has(cfg.type)) continue;
     out.push(`### ${cfg.label}`, "", `Type: \`${cfg.type}\`${cfg.singleton ? " (one per flow)" : ""}.`, "");
     for (const f of cfg.fields) {
       const extra = [f.options ? `one of ${f.options.map((o) => `\`${o}\``).join(", ")}` : "", f.configType ? `the id of a \`${f.configType}\` config` : "", f.help ?? ""].filter(Boolean).join("; ");

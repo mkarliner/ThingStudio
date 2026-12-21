@@ -71,3 +71,8 @@ Status: decision, started 2026-12-19. The plan is `radio-links-roadmap-briefing.
   unchanged and switching boards switches the pins.
 - **2026-12-19, the split works on the boards.** Both test flows, reopened with a LoRa channel and the board's own
   radio (no pins set), between the two Heltec V3s (Mike: "all works").
+- **2026-12-21, LoRa and SMS stay out of v0.18.0 (Mike).** LoRa belongs in Extras but can't move yet, and shipping it in
+  core first would break the flows that use it when it does. SMS waits for a SIM to test with. So link in, link out, sms
+  in and sms out are `hidden`, and their pages, their configs' pages and their catalog entries aren't published
+  (`mkdocs.yml` `exclude_docs`; the catalog follows `hidden`, which also drops the navigator, hidden since 2026-10-09;
+  `cli-describe.test.ts` keeps them in step). Flows that have the nodes still open, compile and deploy. UART and the two boards do ship.

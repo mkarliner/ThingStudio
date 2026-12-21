@@ -19,6 +19,7 @@ export const descriptor: NodeDescriptor = {
   bgcolor: "#3a2a4a",
   icon: "✉",
   width: 84,
+  hidden: true, // not in a release yet (decisions/radio-links.md, 2026-12-21)
   description:
     "Sends msg.payload as a text message through the modem, to the number set here or to msg.to. Sends at most one " +
     "text a minute unless you change that.",

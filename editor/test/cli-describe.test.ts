@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { NODE_PURPOSES, PROPERTY_NOTES, buildCatalog, findNode, renderMarkdown, renderNode } from "../src/cli/describe.js";
+import { NODE_PURPOSES, PROPERTY_NOTES, buildCatalog, findNode, publishedTypes, renderMarkdown, renderNode } from "../src/cli/describe.js";
 import { NODE_FACTORIES } from "../src/app/rete/nodes.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -88,6 +88,20 @@ describe("node catalog", () => {
     expect(findNode(catalog, "bme280")!.properties.find((p) => p.name === "address")!.note).toMatch(/118 is 0x76/);
     expect(findNode(catalog, "gui_button")!.properties.find((p) => p.name === "target")!.note).toMatch(/page name/);
     expect(findNode(catalog, "journal")!.properties.find((p) => p.name === "stepSeconds")!.note).toMatch(/seconds per row/);
+  });
+
+  it("a node hidden from the palette, and a config only it uses, are out of the page and the site", () => {
+    const md = renderMarkdown(catalog);
+    const mkdocs = readFileSync(join(__dirname, "..", "..", "mkdocs.yml"), "utf8");
+    const published = publishedTypes(catalog);
+    const left = [...catalog.nodes, ...catalog.configs].filter((x) => !published.has(x.type));
+    expect(left.map((x) => x.type.replace("thingstudio/", "")).sort()).toEqual([
+      "config/link", "config/lora", "config/lora-channel", "config/modem", "gui_navigator", "link_in", "link_out", "sms_in", "sms_out",
+    ]);
+    const pages = left.map((x) => ("page" in x ? x.page : `nodes/${x.type.split("/").at(-1)!}.md`)).filter((p) => p !== "nodes/gui.md");
+    for (const page of pages) expect(mkdocs, page).toContain(`\n  ${page}\n`);
+    for (const x of left) expect(md).not.toContain(`Type: \`${"page" in x ? x.type.replace("thingstudio/", "") : x.type}\``);
+    for (const n of catalog.nodes.filter((x) => published.has(x.type))) expect(mkdocs, n.type).not.toContain(`\n  ${n.page}\n`);
   });
 
   it("the docs page is the current generated output", () => {
