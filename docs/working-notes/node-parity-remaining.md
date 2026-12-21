@@ -2,7 +2,8 @@
 
 Status: list, 2026-12-21, measured on `main` at `6f159a37`. Mike asked for the definitive list of what stops "custom
 nodes have parity with built-in nodes" being true. **Until this list is empty, don't say there is parity**: say which
-items are left. The plan is `node-parity-close-out-scoping.md`; its G3 table missed items 2, 4, 6 (part), 10 to 16,
+items are left. `editor/test/node-parity.test.ts` holds the code to this list: it fails on a new gap, and on a closed one still
+listed. The plan is `node-parity-close-out-scoping.md`; its G3 table missed items 2, 4, 6 (part), 10 to 16,
 20 and 21, so this list replaces it.
 
 ## How it was measured
@@ -18,9 +19,9 @@ The project's own test, "could a built-in be rewritten as a package with no loss
 4. The code was read for places that name a `thingstudio/` type, or that only core can add to.
 
 **Result: 0 of 53 convert with no loss.** One reason is trivial (`width`); nine are refused outright. The good news
-is that the engine is shared: with refused fields put back, the generated code was identical for 45 of the 49
-packages the flows use. The other four (`display_spi`, `ha_device`, the two `ble_characteristic_*`) depend on their own
-type name. Not covered by any flow: `change`, `link_in`, `link_out`, `touch_i2c`.
+is that the engine is shared: with refused fields put back, the generated code is identical for 49 of the 53. The other
+four (`display_spi`, `ha_device`, the two `ble_characteristic_*`) depend on their own type name. (The first run missed
+`change`, `link_in`, `link_out` and `touch_i2c`; the test covers them.)
 
 Not measured: anything on a board, and the panel and canvas in a browser (items 5, 8, 9 and the panel half of 14
 come from reading the code).
@@ -79,9 +80,9 @@ drivers, `ts_lora` and `ts_link` can already be a bundle's `lib/`.
 
 ## Suggested order
 
-1. **A parity test in CI**, from steps 1 and 2 above, holding this list as its allowed losses. It fails when a new
-   core-only feature appears, and when an item is fixed but still listed. This is what stops the claim drifting from
-   the truth again: core-only fields were added on 2026-12-18 and 2026-12-19 (`resources`), as "core-only" each time.
+1. **A parity test in CI. Done 2026-12-21** (Mike: before the installer). It covers items 1 to 7, 9 to 14 and 17. Not 8, 15,
+   16 or 18 to 21. It stops the claim drifting from the truth again: `resources` grew on 2026-12-18 and 2026-12-19,
+   "core-only" each time.
 2. **Items 1, 10 and 11**: today they let a wrong flow through without a word.
 3. **Items 2 to 6 and 9**: small, one descriptor version.
 4. **Items 14 to 16**: one design, "a package brings its own config nodes". LoRa is the test case.

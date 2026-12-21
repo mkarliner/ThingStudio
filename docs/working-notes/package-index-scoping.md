@@ -31,6 +31,7 @@ not this one.
 
 - **LoRa belongs in Extras, not in core.** Where the other pieces go is on hold until add-ons can be installed from
   the App, which comes first.
+- The App fetches the Extras index from `https://mkarliner.github.io/ThingStudioExtras/index.json`.
 - LoRa can't move yet: an add-on can't carry its config nodes, its credential type or its board settings
   (`node-parity-remaining.md`, items 1 and 14 to 16).
 - **Open, for Mike, before the next release from `main`:** LoRa is on `main` but in no release (latest v0.17.3), and the

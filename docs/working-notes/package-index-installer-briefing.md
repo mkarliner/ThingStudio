@@ -36,8 +36,8 @@ there's no window (step 5). Mike's end goal is that window: a list of installabl
 - **Redirects.** A GitHub release URL answers with a 302 to another host. Follow redirects, to HTTPS only. The spec
   doesn't mention them and Extras has asked for the guide to (`2026-12-21-extras-index-location-and-keys.md`): propose
   the sentence to Mike.
-- **The index URL** is proposed as `https://mkarliner.github.io/ThingStudioExtras/index.json` in the same request.
-  **Confirm it with Mike**, since it ships in the App.
+- **The index URL** is `https://mkarliner.github.io/ThingStudioExtras/index.json`, with `index.json.sig` beside it (Mike,
+  2026-12-21). It ships in the App.
 - **No unsigned mode**, even for development. Tests pass in a fetcher, as `choose()` does today.
 - Nothing is published yet, so the default URL will fail: that is the `fetch-failed` case, not a bug.
 
