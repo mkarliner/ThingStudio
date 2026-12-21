@@ -114,14 +114,32 @@ def check_running(launcher: Path, data_dir: Path, log_path: Path) -> list[str]:
                 raise SmokeError(f"/api/runtime-sources returned {status} with {sorted(names)}")
             passed.append(f"runtime sources served ({len(files)} files)")
 
+            # The built-in boards and processors load from the install, not the data folder (package-index SPEC §12,
+            # 2026-12-21): Install firmware's chip families are read from the shipped files.
+            status, body = get(port, "/api/firmware/catalogue", timeout=60)
+            families = json.loads(body).get("families", []) if status == 200 else []
+            if not families:
+                raise SmokeError(f"/api/firmware/catalogue returned {status} with no chip families: {body[:200]!r}")
+            passed.append(f"built-in processors load from the install ({len(families)} chip families)")
+            (data_dir / "boards").mkdir(parents=True, exist_ok=True)
+            copied = [p.name for p in (data_dir / "boards").glob("*.json")]
+            if copied:
+                raise SmokeError(f"built-in boards were written into the user's folder: {copied[:3]}")
+            (data_dir / "boards" / "smoke.json").write_text('{"name": "Smoke test"}', encoding="utf-8")
             status, body = get(port, "/api/definitions")
-            defs = json.loads(body) if status == 200 else {}
-            if status != 200 or not defs.get("boards") or not defs.get("processors"):
-                raise SmokeError(f"/api/definitions returned {status}: {body[:200]!r}")
-            passed.append("definitions served")
-            if not any((data_dir / "boards").glob("*.json")):
-                raise SmokeError(f"built-in board definitions weren't copied into {data_dir / 'boards'}")
-            passed.append("built-in definitions copied into the data folder")
+            names = [b.get("name") for b in json.loads(body).get("boards", [])] if status == 200 else []
+            if names != ["smoke"]:
+                raise SmokeError(f"/api/definitions returned {status}: {body[:200]!r}, not the user's own board")
+            passed.append("the user's own boards are read")
+
+            # Add-ons need the index keys, schemas and spec versions shipped. The index itself may be unreachable.
+            status, body = get(port, "/api/packages", timeout=60)
+            indexes = json.loads(body).get("indexes", []) if status == 200 else []
+            refusals = [i["refusal"]["code"] for i in indexes if i.get("refusal")]
+            if not indexes or any(code != "fetch-failed" for code in refusals):
+                raise SmokeError(f"/api/packages returned {status}: {body[:300]!r}")
+            listed = sum(len(i["packages"]) for i in indexes)
+            passed.append("add-ons: index not reachable from here" if refusals else f"add-ons: {listed} listed, signature checked")
         finally:
             stop(proc)
 
