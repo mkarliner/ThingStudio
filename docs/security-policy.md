@@ -17,6 +17,7 @@ and update it in the same change. If none apply, you do not need to read further
 | changes which code runs where: `function` node, custom nodes, compile hooks, package loading, the CLI | §3.4 |
 | touches the board link: serial, WiFi TCP transport, its auth, discovery, board settings | §3.2, §3.3 |
 | touches WiFi provisioning or the board's setup access point | §3.5 |
+| changes how add-ons are fetched, checked or installed, or adds an index or a key | §3.7 -- **Defend tier** |
 | makes a node talk to an outside service, or parse network input on the board | §3.6 |
 | makes a node send or receive over Bluetooth | §3.6 |
 | lets the backend and the editor run on different machines, or exposes the backend beyond loopback | §5 |
@@ -51,7 +52,7 @@ the above.
 | Board's network | the WiFi transport listener; the flow's own traffic |
 | Board's setup AP | the captive portal used for WiFi self-provisioning |
 | Outside services | MQTT brokers, HTTP endpoints, NTP servers a flow uses |
-| Code sources | custom-node packages, shared flow files, bundled examples, AI agents using the CLI and skills |
+| Code sources | custom-node packages, add-ons from the signed Extras index, shared flow files, bundled examples, AI agents using the CLI and skills |
 | Supply chain | npm and PyPI dependencies, GitHub Actions, vendored binaries, CI, releases, installers, the MicroPython firmware users flash |
 | Not yet built | a backend on another machine (§5), node registries/marketplace, a team or fleet server, remote displays (board-served page and package widget faces on the phone; `working-notes/remote-display-scoping.md` P1) |
 
@@ -105,6 +106,8 @@ Each entry: what crosses, the rule, status, stance. "Gap" marks something known 
 
 - Crosses: flows, custom nodes, presets, definitions, **credentials in plain text**, board traffic over the
   WebSocket relay (deploy, runtime install, tool commands).
+- Installing or removing an add-on is a request too (`/api/packages`, 2026-12-21). It can only install what a signed
+  index lists, but nothing at this boundary proves the user asked: the same exposure as writing a custom node.
 - Rule: the backend binds to loopback only and refuses any other address (`backend/.../__main__.py`) until posture-2
   auth exists. Every HTTP request and WebSocket upgrade is checked against a Host allowlist (`middleware.py`), the
   defence against DNS rebinding (`docs/working-notes/backend-editor-auth-and-protocol.md` §1).
@@ -206,6 +209,14 @@ Gaps:
   Otherwise the saved or bundled copy is used and the dialog says why (`catalogue_source.py`). The private keys
   stay on the maintainer's machine, passphrase-encrypted, with a spare kept offline; nothing in CI can sign, so a
   compromised workflow or Pages branch can withhold the catalogue but not change it.
+- **Add-ons come from a signed index** (`interfaces/package-index/SPEC.md`, installer built 2026-12-21; nothing loads
+  an installed add-on yet). `package_index.py` uses the index only when its Ed25519 signature verifies against that
+  index's own keys, shipped in `package-index/keys/`: never the firmware keys, and the other way round. An older serial
+  than one accepted is refused. Each zip is pinned by size and SHA-256 in the index, and what is in it is checked
+  anyway (`package_zip.py`: paths, symlinks, duplicate names, sizes counted as written). There is no unsigned mode.
+  An add-on's Python then runs as any custom node's does (§3.4).
+- **Fetches follow redirects to HTTPS only**, bounded in size and time (`signed_fetch.py`, shared by the firmware
+  catalogue and the add-on indexes). Firmware image downloads don't use it yet; their SHA-256 is what protects them.
 - **Release artifacts are not signed** beyond the checksums (macOS signing is conditional on CI secrets). The
   custom firmware images (`firmware/`, one per target chip) follow the same rule: SHA-256 plus a build script and
   per-target pinned MicroPython/ESP-IDF tags that the build refuses to deviate from, so each image is rebuildable

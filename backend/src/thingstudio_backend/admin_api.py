@@ -49,6 +49,8 @@ from .firmware_flash import (
     save_upload,
 )
 from .library_catalog import library_catalog, library_problems
+from .package_index import PackageRefused
+from .package_manager import PackageManager, PackageNotFound
 from .persisted_store import (
     DefinitionFile,
     PersistedStore,
@@ -75,7 +77,9 @@ def _definition_json(info: DefinitionFile) -> dict:
     return {"name": info.name, "valid": info.valid, "error": info.error, "data": info.data}
 
 
-def make_admin_routes(store: PersistedStore) -> list[web.RouteDef]:
+def make_admin_routes(store: PersistedStore, packages: PackageManager | None = None) -> list[web.RouteDef]:
+    packages = packages if packages is not None else PackageManager(store.base_dir)
+
     # -- flows ----------------------------------------------------------
 
     async def list_flows(request: web.Request) -> web.Response:
@@ -367,7 +371,49 @@ def make_admin_routes(store: PersistedStore) -> list[web.RouteDef]:
         except FirmwareError as exc:
             return web.json_response({"error": exc.message}, status=404)
 
+    # -- add-ons (interfaces/package-index/SPEC.md) --------------------------
+    # A refusal is {"error": <the line to show>, "code": <SPEC §8's code, or null>}: 409, or 500 when it has no code
+    # (the disk). 404 is for what doesn't exist. Every handler works in a thread: they wait on the network and disk.
+
+    async def packages_call(call) -> web.Response:  # noqa: ANN001 -- a no-argument function returning JSON
+        try:
+            return web.json_response(await asyncio.to_thread(call))
+        except PackageNotFound as exc:
+            return web.json_response({"error": f"{exc}", "code": None}, status=404)
+        except PackageRefused as exc:
+            return web.json_response({"error": exc.message, "code": exc.code}, status=409 if exc.code else 500)
+        except (OSError, ValueError, KeyError) as exc:
+            # The rules shipped with the install (package_index.load_rules) or the packages folder can't be read.
+            return web.json_response({"error": f"NODE_ERROR: add-ons aren't usable: {exc!r}", "code": None}, status=500)
+
+    async def list_packages(request: web.Request) -> web.Response:
+        return await packages_call(packages.list)
+
+    async def install_package(request: web.Request) -> web.Response:
+        try:
+            body = await request.json()
+        except ValueError:
+            body = None
+        version = body.get("version") if isinstance(body, dict) else None
+        if not isinstance(version, str):
+            # Asked for by name, never "the newest": what is installed is what the user was shown.
+            return web.json_response(
+                {"error": 'NODE_ERROR: request body must be {"version": "X.Y.Z"}', "code": None}, status=400
+            )
+        index_id, package_id = request.match_info["index"], request.match_info["package"]
+        return await packages_call(lambda: {"installed": packages.install(index_id, package_id, version)})
+
+    async def remove_package(request: web.Request) -> web.Response:
+        def call() -> dict:
+            packages.remove(request.match_info["index"], request.match_info["package"])
+            return {"ok": True}
+
+        return await packages_call(call)
+
     return [
+        web.get("/api/packages", list_packages),
+        web.put("/api/packages/{index}/{package}", install_package),
+        web.delete("/api/packages/{index}/{package}", remove_package),
         web.get("/api/firmware/catalogue", firmware_catalogue),
         web.post("/api/firmware/image", upload_firmware_image),
         web.get("/api/firmware/targets", firmware_targets),

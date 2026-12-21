@@ -2,7 +2,8 @@
 
 **Status: scoped, 2026-12-18; spec written and approved by Mike the same day** (`../../interfaces/package-index/SPEC.md`). Mike's
 decisions are below. Step 1b (publisher docs) written 2026-12-18. Step 2 (Extras) done 2026-12-21: serial 0 built, signed
-and verified, not published. Next: step 3, `package-index-installer-briefing.md`.
+and verified, not published. Step 3 (the installer in the backend) done 2026-12-21. Next: step 4,
+`package-index-loaders-briefing.md`.
 
 Goal: ThingStudio App lists the ThingStudioExtras sets and installs, updates and removes them on request: board
 definitions, custom-node bundles (with their libraries), presets and example flows. Today a user copies a set's
@@ -177,6 +178,8 @@ loaders, the dialog, and the Extras release workflow. Most of the trust code is 
 2. The Extras side: `package.json` per set and the release script, producing a real signed index. **Done 2026-12-21**
    (Extras `docs/working-notes/briefing-2026-12-21.md`): serial 0, three add-ons, signed with `main`; not published.
 3. Backend: fetch and verify (shared with `catalogue_source.py`), install, update, remove; the conformance test.
-   **Next:** `package-index-installer-briefing.md`.
+   **Done 2026-12-21** (`package-index-installer-briefing.md`, "What was built"): every vector passes, and the real
+   serial 0 index verifies with the shipped key and its three add-ons install and remove.
 4. Loaders: folder lists for boards, processors, presets, examples; custom nodes get the package folders added.
+   **Next:** `package-index-loaders-briefing.md`.
 5. The dialog, docs (`thingstudio-folder.md`, `custom-nodes.md`, `boards.md`, a new `add-ons.md`), FAQ.

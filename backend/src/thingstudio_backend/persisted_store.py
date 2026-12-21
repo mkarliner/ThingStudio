@@ -27,6 +27,10 @@
 #     presets/<type>/<name>.json      -- named per-node-kind property
 #                                         bundles (added 2026-09-22, see the
 #                                         "Presets" section further down)
+#     packages/<index id>/<package>/  -- installed add-ons (2026-12-21,
+#                                         interfaces/package-index/SPEC.md
+#                                         §7.5). package_manager.py's, not
+#                                         this module's; not loaded yet.
 #     processors/<id>.json            -- hand-written processor and board
 #     boards/<id>.json                   definitions (added 2026-09-23, MVP
 #                                         item 4, see "Definitions" below).

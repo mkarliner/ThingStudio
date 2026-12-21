@@ -8,8 +8,11 @@ To pick the next piece of work, start from `BACKLOG.md` (one row per scoped init
 
 ## Live — active handoffs and open threads
 
-- `package-index-installer-briefing.md` — 2026-12-21 — step 3 of `package-index-scoping.md`: the backend fetches and
-  verifies the Extras index and installs, updates and removes an add-on. Not started; the current priority.
+- `package-index-loaders-briefing.md` — 2026-12-21 — step 4 of `package-index-scoping.md`: installed add-ons' boards,
+  custom nodes, libraries, presets and examples load, and built-in boards load from the install. Not started; the
+  current priority. Carries five spec points for Mike.
+- `package-index-installer-briefing.md` — 2026-12-21 — step 3: the backend fetches and verifies the Extras index and
+  installs, updates and removes an add-on. Done 2026-12-21.
 - `radio-links-roadmap-briefing.md` — 2026-12-19 — the plan for radio links and networks: a service model (datagram,
   session, store-and-forward) as the foundation, seven decisions to confirm, phases 0-6 (SMS close-out, LoRa home
   lab, cellular, mesh bridges, amateur, beacon, TTN), phase 1 in detail. Background: `radio-links-and-networks-scoping.md`.

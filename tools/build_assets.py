@@ -14,6 +14,9 @@
 #   _assets/definitions/usb-connections.json      <- editor/src/definitions (DTR/RTS by connection kind)
 #   _assets/firmware/builds.json         <- firmware/builds.json (the flash catalogue)
 #   _assets/firmware/catalogue-keys.json <- firmware/catalogue-keys.json (keys that sign the site's catalogue)
+#   _assets/package-index/keys/*.json    <- package-index/keys (keys that sign each add-on index)
+#   _assets/interfaces/versions.json     <- interfaces/versions.json (the spec versions an add-on is checked against)
+#   _assets/interfaces/package-index/*.schema.json <- interfaces/package-index
 #
 # tutorials/ is not copied here: tools/make_bundle.py puts it at the bundle root, beside the launcher,
 # where a user can see it in the installed folder.
@@ -38,6 +41,7 @@ REPO = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = REPO / "backend" / "src" / "thingstudio_backend" / "_assets"
 DEFINITION_KINDS = ("boards", "processors")
 USB_CONNECTIONS = "usb-connections.json"
+INTERFACE_FILES = ("versions.json", "package-index/index.schema.json", "package-index/package.schema.json")
 RUNTIME_BUILD_STAMP = "runtime_build_sha.txt"  # must match assets.py
 _IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store")
 
@@ -164,6 +168,19 @@ def build(repo: Path, out: Path, allow_stale: bool = False, allow_no_sha: bool =
     if not keys.is_file():
         raise BuildError(f"no catalogue keys at {keys}")
     shutil.copy2(keys, tmp / "firmware" / "catalogue-keys.json")
+    # What an add-on index is checked against (backend package_index.py). Without keys the App shows no add-ons, and
+    # without the rest it can't judge one, so a missing file is a build error here too.
+    index_keys = sorted((repo / "package-index" / "keys").glob("*.json"))
+    if not index_keys:
+        raise BuildError(f"no add-on index keys in {repo / 'package-index' / 'keys'}")
+    (tmp / "package-index" / "keys").mkdir(parents=True)
+    for f in index_keys:
+        shutil.copy2(f, tmp / "package-index" / "keys" / f.name)
+    (tmp / "interfaces" / "package-index").mkdir(parents=True)
+    for rel in INTERFACE_FILES:
+        if not (repo / "interfaces" / rel).is_file():
+            raise BuildError(f"no {repo / 'interfaces' / rel}")
+        shutil.copy2(repo / "interfaces" / rel, tmp / "interfaces" / rel)
     if out.exists():
         shutil.rmtree(out)
     tmp.rename(out)

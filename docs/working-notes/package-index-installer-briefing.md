@@ -1,6 +1,6 @@
 # Package index: the installer in the backend (briefing)
 
-Status: written 2026-12-21, not started. Step 3 of `package-index-scoping.md`. One or two sessions in
+Status: **done 2026-12-21**; what was built is at the end. Step 3 of `package-index-scoping.md`. One or two sessions in
 `~/Src/ThingStudio`, backend only. Steps 1, 1b and 2 are done: Extras has a real signed release, serial 0, with
 esp32-cam 1.0.0, vl53l0x 0.1.0 and wake-on-lan 0.1.0.
 
@@ -53,3 +53,18 @@ starting with `rm -f .git/index.lock`.
   and all three add-ons install into a temporary data folder, then remove cleanly.
 - `package-index-scoping.md` and `BACKLOG.md` say step 3 is done, and the step 4 briefing is written (loaders, and
   built-in boards loading from the install, §12).
+
+## What was built (2026-12-21)
+
+- `signed_fetch.py`: keys, signature check and bounded fetch, shared with `catalogue_source.py`. Redirects are
+  followed to HTTPS only, for the firmware catalogue too. The firmware tests pass unchanged.
+- `package_index.py` (which index to believe, and what it offers), `package_zip.py` (checks and unpacks),
+  `package_manager.py` (install, update, remove, clean up on start), `json_schema.py` (runs the published schemas; no
+  new dependency).
+- Admin API: `GET /api/packages`; `PUT /api/packages/{index}/{package}` with `{"version": "X.Y.Z"}` for install,
+  update and downgrade alike; `DELETE` on the same path. A refusal is `{"error": message, "code": §8's code}`.
+- `package-index/keys/thingstudio-extras.json`, and `tools/build_assets.py` ships it with `versions.json` and the
+  schemas.
+- Tests: `test_package_conformance.py` (every vector), `test_package_manager.py`, `test_signed_fetch.py` (a real
+  HTTPS server on loopback). A second index would need: an entry in `CONFIGURED_INDEXES` and its keys file.
+- Not tested: the live URL, which isn't published yet, and Windows.

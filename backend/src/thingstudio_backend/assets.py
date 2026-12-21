@@ -2,13 +2,15 @@
 # backend/src/thingstudio_backend/assets.py
 #
 # Where the backend finds the files it serves or pushes: the built editor, the built docs, the device
-# runtime (device-runtime/src + runtime_manifest.py) and the built-in processor/board definitions.
+# runtime (device-runtime/src + runtime_manifest.py), the built-in processor/board definitions, and what an add-on
+# index is checked against (its public keys, interfaces/versions.json, the package-index schemas).
 #
-# Two layouts, decided once for all four, never mixed:
+# Two layouts, decided once for all of them, never mixed:
 #
 # - Dev checkout: this file sits at <repo>/backend/src/thingstudio_backend/, so the repo paths are used
-#   (editor/dist, site/, device-runtime/src, editor/src/definitions, firmware/builds.json). Detected by the repo's own
-#   backend/pyproject.toml and device-runtime/ being where they should be.
+#   (editor/dist, site/, device-runtime/src, editor/src/definitions, firmware/builds.json, interfaces/,
+#   package-index/keys/). Detected by the repo's own backend/pyproject.toml and device-runtime/ being
+#   where they should be.
 # - Packaged install (MVP item 7): tools/build_assets.py copied everything into _assets/ next to this
 #   file, and the package ships it as package data.
 #
@@ -51,6 +53,8 @@ class AssetDirs:
     runtime_src: Path  # runtime_manifest.py is expected in its parent
     definitions: Path
     builds: Path  # the firmware catalogue (firmware/builds.json)
+    interfaces: Path  # versions.json and package-index/*.schema.json
+    index_keys: Path  # <index id>.json, the public keys of each add-on index
 
 
 def dev_asset_dirs(repo_root: Path) -> AssetDirs:
@@ -61,6 +65,8 @@ def dev_asset_dirs(repo_root: Path) -> AssetDirs:
         runtime_src=repo_root / "device-runtime" / "src",
         definitions=repo_root / "editor" / "src" / "definitions",
         builds=repo_root / "firmware" / "builds.json",
+        interfaces=repo_root / "interfaces",
+        index_keys=repo_root / "package-index" / "keys",
     )
 
 
@@ -72,6 +78,8 @@ def packaged_asset_dirs(assets_dir: Path = PACKAGED_ASSETS_DIR) -> AssetDirs:
         runtime_src=assets_dir / "device-runtime" / "src",
         definitions=assets_dir / "definitions",
         builds=assets_dir / "firmware" / "builds.json",
+        interfaces=assets_dir / "interfaces",
+        index_keys=assets_dir / "package-index" / "keys",
     )
 
 
@@ -93,5 +101,10 @@ def missing_assets(dirs: AssetDirs) -> list[str]:
         (dirs.definitions / "processors", "processor definitions"),
         (dirs.definitions / "usb-connections.json", "USB connection table"),
         (dirs.builds, "firmware catalogue"),
+        (dirs.interfaces / "versions.json", "spec versions"),
+        (dirs.interfaces / "package-index" / "index.schema.json", "add-on index schema"),
+        (dirs.interfaces / "package-index" / "package.schema.json", "add-on manifest schema"),
+        # The folder, not each index's file: an index with no keys is a state of its own ("not available yet").
+        (dirs.index_keys, "add-on index keys"),
     ]
     return [f"{what} ({path})" for path, what in checks if not path.exists()]

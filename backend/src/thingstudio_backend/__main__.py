@@ -26,6 +26,7 @@ from .app import EDITOR_SEEN_KEY, create_app
 from .assets import asset_dirs, missing_assets
 from .builtin_reference import seed_builtin_definitions, seed_example_custom_nodes
 from .middleware import DEFAULT_ALLOWED_HOSTS
+from .package_manager import PackageManager
 from .persisted_store import PersistedStore
 
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
@@ -136,6 +137,8 @@ def main(argv: list[str] | None = None) -> int:
     seed_builtin_definitions(PersistedStore(args.data_dir).base_dir)
     # Example custom nodes, the first time only (builtin_reference.py). Same reason for being here.
     seed_example_custom_nodes(PersistedStore(args.data_dir).base_dir)
+    # An add-on install, update or removal the last run didn't finish. Same reason for being here.
+    PackageManager(PersistedStore(args.data_dir).base_dir).clean_up()
     app = create_app(allowed_hosts=allowed_hosts, static_dir=args.static_dir, data_dir=args.data_dir, docs_dir=args.docs_dir)
     url = f"http://{'[::1]' if args.host == '::1' else args.host}:{args.port}/"
     if not args.no_browser:

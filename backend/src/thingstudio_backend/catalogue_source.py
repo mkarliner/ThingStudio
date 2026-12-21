@@ -15,28 +15,29 @@
 # per-version sha256 only pins what the catalogue says -- so whoever can change the catalogue picks the image. The
 # signature is what makes the site's copy as trustworthy as the bundled one.
 #
+# The key loading, signature check and bounded fetch are signed_fetch.py's, shared with the add-on indexes
+# (package_index.py), which have keys of their own.
+#
 # With no keys shipped (signing not set up yet), the site is not asked at all: the bundled copy is the catalogue.
 
 from __future__ import annotations
 
-import base64
 import json
 import logging
 import threading
 import time
-import urllib.error
-import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from . import assets
+from . import assets, signed_fetch
 from .persisted_store import PersistedStore
 
 logger = logging.getLogger(__name__)
 
 SITE_URL = "https://docs.thingstudio.net/catalogue/builds.json"
-FETCH_TIMEOUT_S = 4.0
+FETCH_TIMEOUT_S = 4.0  # each wait on the network
+FETCH_TOTAL_S = 15.0  # the whole file
 # The dialog asks on every open; the site changes a few times a release. Five minutes keeps a reopened dialog
 # instant without hiding a new catalogue for long.
 CACHE_S = 300.0
@@ -66,47 +67,16 @@ def keys_path() -> Path:
 
 
 def load_keys(path: Path | None = None) -> dict[str, bytes]:
-    """Key id -> raw 32-byte Ed25519 public key. A missing file means signing is not set up: no keys."""
-    path = path if path is not None else keys_path()
-    try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return {}
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        logger.warning("catalogue keys %s unreadable (%s); the site's catalogue will not be used", path, exc)
-        return {}
-    keys: dict[str, bytes] = {}
-    for key_id, b64 in (raw.get("keys") or {}).items() if isinstance(raw, dict) else []:
-        try:
-            key = base64.b64decode(str(b64), validate=True)
-        except ValueError:
-            logger.warning("catalogue key %r is not base64; ignored", key_id)
-            continue
-        if len(key) == 32:
-            keys[str(key_id)] = key
-        else:
-            logger.warning("catalogue key %r is not a 32-byte Ed25519 key; ignored", key_id)
-    return keys
+    """The firmware catalogue's own public keys (signed_fetch.load_keys). None means signing is not set up."""
+    return signed_fetch.load_keys(path if path is not None else keys_path(), "catalogue")
 
 
 def verify(body: bytes, sig: bytes, keys: dict[str, bytes]) -> dict:
     """The parsed catalogue, if `sig` is a valid signature of exactly `body` by one of `keys`; else refused."""
-    from cryptography.exceptions import InvalidSignature
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-
     try:
-        envelope = json.loads(sig.decode("utf-8"))
-        key_id = str(envelope["keyId"])
-        signature = base64.b64decode(str(envelope["signature"]), validate=True)
-    except (UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
-        raise CatalogueRefused(f"signature file unreadable ({exc.__class__.__name__})") from exc
-    key = keys.get(key_id)
-    if key is None:
-        raise CatalogueRefused(f"signed by key {key_id!r}, which this install does not know")
-    try:
-        Ed25519PublicKey.from_public_bytes(key).verify(signature, body)
-    except InvalidSignature as exc:
-        raise CatalogueRefused(f"signature does not match (key {key_id})") from exc
+        signed_fetch.check_signature(body, sig, keys)
+    except signed_fetch.SignatureRefused as exc:
+        raise CatalogueRefused(str(exc)) from exc
     try:
         data = json.loads(body.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -126,9 +96,7 @@ def serial_of(data: dict) -> int:
 
 def fetch(url: str, timeout: float = FETCH_TIMEOUT_S) -> bytes:
     """The bytes at `url`, bounded in time and size. Raises OSError (incl. URLError) on any failure."""
-    request = urllib.request.Request(url, headers={"User-Agent": "Thingstudio catalogue"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 -- fixed https URL
-        body = response.read(MAX_BYTES + 1)
+    body = signed_fetch.fetch(url, MAX_BYTES, timeout=timeout, total=FETCH_TOTAL_S)
     if len(body) > MAX_BYTES:
         raise OSError(f"{url} is larger than {MAX_BYTES} bytes")
     return body

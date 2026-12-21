@@ -65,7 +65,7 @@ def test_missing_assets_names_every_missing_part(tmp_path) -> None:
     missing = missing_assets(packaged_asset_dirs(tmp_path))
     assert [m.split(" (")[0] for m in missing] == [
         "editor", "docs", "device runtime", "board definitions", "processor definitions", "USB connection table",
-        "firmware catalogue",
+        "firmware catalogue", "spec versions", "add-on index schema", "add-on manifest schema", "add-on index keys",
     ]
 
 
@@ -105,6 +105,10 @@ def _fake_repo(root: Path) -> Path:
         write("editor/src/definitions/usb-connections.json", "{}"),
         write("firmware/builds.json", '{"schema": 1, "builds": []}'),
         write("firmware/catalogue-keys.json", '{"keys": {}}'),
+        write("package-index/keys/some-index.json", '{"keys": {}}'),
+        write("interfaces/versions.json", '{"specs": {}}'),
+        write("interfaces/package-index/index.schema.json", "{}"),
+        write("interfaces/package-index/package.schema.json", "{}"),
         write(
             "device-runtime/runtime_manifest.py",
             'CORE_FILES = ["runtime.py"]\nLISTENER_FILE = "listener.py"\nMAIN_FILE = "main.py"\nBOOT_SCRIPT = b"import listener\\nlistener.main()\\n"\nDEPENDENCIES = [{"name": "thing", "files": [("lib/thing.py", "thing.py")], "requires": []}]\n',
@@ -190,3 +194,30 @@ def test_build_refuses_no_sha_unless_allowed(tmp_path) -> None:
         build_assets.build(repo, tmp_path / "_assets")
     build_assets.build(repo, tmp_path / "_assets", allow_no_sha=True)
     assert not (tmp_path / "_assets" / "device-runtime" / RUNTIME_BUILD_STAMP).exists()
+
+
+@pytest.mark.parametrize("missing", [
+    "package-index/keys/some-index.json", "interfaces/versions.json", "interfaces/package-index/index.schema.json",
+    "interfaces/package-index/package.schema.json",
+])
+def test_build_refuses_without_what_add_ons_are_checked_against(tmp_path, missing) -> None:
+    repo = _fake_repo(tmp_path / "repo")
+    (repo / missing).unlink()
+    with pytest.raises(build_assets.BuildError):
+        build_assets.build(repo, tmp_path / "_assets", allow_no_sha=True)
+
+
+def test_the_packaged_layout_can_check_every_configured_add_on_index(tmp_path) -> None:
+    # The real keys and rules, through the real build: what an installed App would load.
+    import shutil
+
+    from thingstudio_backend.package_index import CONFIGURED_INDEXES, load_index_keys, load_rules
+
+    repo = _fake_repo(tmp_path / "repo")
+    shutil.copytree(REPO / "package-index", repo / "package-index", dirs_exist_ok=True)
+    shutil.copytree(REPO / "interfaces", repo / "interfaces", dirs_exist_ok=True)
+    build_assets.build(repo, tmp_path / "_assets", allow_no_sha=True, allow_stale=True)
+    dirs = packaged_asset_dirs(tmp_path / "_assets")
+    assert load_rules(dirs).specs["package-index"]
+    for configured in CONFIGURED_INDEXES:
+        assert set(load_index_keys(configured.id, dirs)) == {"main", "spare"}, configured.id

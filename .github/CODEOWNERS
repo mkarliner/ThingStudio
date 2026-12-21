@@ -20,8 +20,12 @@
 /editor/test/compile-hooked-package.test.ts       @mkarliner
 /editor/test/module-boundaries.test.ts           @mkarliner
 /backend/test/test_conformance.py                @mkarliner
+/backend/test/test_package_conformance.py        @mkarliner
 /device-runtime/test/test_conformance.py         @mkarliner
 /device-runtime/test/test_runtime_api.py         @mkarliner
+
+# The public keys that decide which add-on indexes an App believes.
+/package-index/       @mkarliner
 
 # The project rules and the interface boundary itself.
 /AGENTS.md    @mkarliner

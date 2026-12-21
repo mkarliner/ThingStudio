@@ -1,0 +1,7 @@
+{
+  "$comment": "Public keys made by tools/catalogue_sign.py keygen. Ship this file with whatever checks the signatures; the private keys stay with whoever signs.",
+  "keys": {
+    "main": "ajVzXRsR5pu4ktgzTR6X3PgDqbQo09WMUtuem0dAMHE=",
+    "spare": "voWF6NS3PIbF4kh43PNlQxBQv37DJ/eZQJOPbjabScI="
+  }
+}
