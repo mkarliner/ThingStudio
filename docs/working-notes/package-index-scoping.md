@@ -1,7 +1,8 @@
 # Package index: install Extras from inside the App (scoping)
 
 **Status: scoped, 2026-12-18; spec written and approved by Mike the same day** (`../../interfaces/package-index/SPEC.md`). Mike's
-decisions are below. Step 1b (publisher docs) written 2026-12-18. Next: step 2, in Extras.
+decisions are below. Step 1b (publisher docs) written 2026-12-18. Step 2 (Extras) done 2026-12-21: serial 0 built, signed
+and verified, not published. Next: step 3, `package-index-installer-briefing.md`.
 
 Goal: ThingStudio App lists the ThingStudioExtras sets and installs, updates and removes them on request: board
 definitions, custom-node bundles (with their libraries), presets and example flows. Today a user copies a set's
@@ -25,6 +26,16 @@ not this one.
    expected to grow quickly.
 6. **The UI name is "Add-ons"** for the moment (the menu item, the docs page). "Package" stays the word in the spec
    and the code.
+
+## Decided (Mike, 2026-12-21)
+
+- **LoRa belongs in Extras, not in core.** Where the other pieces go is on hold until add-ons can be installed from
+  the App, which comes first.
+- LoRa can't move yet: an add-on can't carry its config nodes, its credential type or its board settings
+  (`node-parity-remaining.md`, items 1 and 14 to 16).
+- **Open, for Mike, before the next release from `main`:** LoRa is on `main` but in no release (latest v0.17.3), and the
+  installer needs a release to reach users. Once LoRa ships in core, moving it breaks the flows that use it. Either
+  leave it out of that release or hide it (the session's recommendation), or move it first.
 
 ## Spec review (Mike, 2026-12-18)
 
@@ -162,8 +173,9 @@ loaders, the dialog, and the Extras release workflow. Most of the trust code is 
    goes in the guide, the spec-version table comes from `thingstudio-compile --spec-versions`, and
    `catalogue_sign.py` signs any file. `package-index-publisher-docs-briefing.md`. Then re-pin the Extras sets. **Written 2026-12-18**
    (`docs/user-guide/publishing-add-ons.md`); Extras' brief: its `docs/working-notes/package-index-release-brief.md`.
-2. The Extras side: `package.json` per set and the release script, producing a real signed index.
-3. Backend: fetch and verify (shared with `catalogue_source.py`), install, update, remove, `installed.json`; the
-   conformance test.
+2. The Extras side: `package.json` per set and the release script, producing a real signed index. **Done 2026-12-21**
+   (Extras `docs/working-notes/briefing-2026-12-21.md`): serial 0, three add-ons, signed with `main`; not published.
+3. Backend: fetch and verify (shared with `catalogue_source.py`), install, update, remove; the conformance test.
+   **Next:** `package-index-installer-briefing.md`.
 4. Loaders: folder lists for boards, processors, presets, examples; custom nodes get the package folders added.
 5. The dialog, docs (`thingstudio-folder.md`, `custom-nodes.md`, `boards.md`, a new `add-ons.md`), FAQ.

@@ -1,5 +1,7 @@
 # Node parity close-out (scoping)
 
+**What is left is listed in `node-parity-remaining.md` (measured 2026-12-21), which replaces the G3 table below.**
+
 **Status: provisional, 2026-11-29.** Mike: "I'm still puzzled why we don't have full parity between builtin and
 'custom' nodes. This was supposed to have happened a long time ago." This note says what was done, what wasn't
 and why, and proposes how to finish. Interface changes in it need Mike's explicit permission (§6).
