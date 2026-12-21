@@ -469,6 +469,10 @@ export function compile(graphData: GraphData, registry: Map<string, NodeDefiniti
   roots.forEach((source, chainIndex) => {
     const sourceDef = registry.get(source.type)!;
     const chainBody = emitChildren(childrenOf.get(source.id) ?? [], "msg");
+    // The generic source topic (node-descriptor.ts's SOURCE_TOPIC_FIELD): set, it overrides whatever topic the
+    // package put on the message, right after the message is built and before anything downstream sees it.
+    const topic = sourceDef.stampsTopic ? String(source.properties?.topic ?? "").trim() : "";
+    const stampTopic = topic ? `if msg is not None:\n    msg['topic'] = ${JSON.stringify(topic)}` : "";
 
     let loopBody: string;
     if (sourceDef.codegenEventSource) {
@@ -483,6 +487,7 @@ export function compile(graphData: GraphData, registry: Map<string, NodeDefiniti
       const src = sourceDef.codegenEventSource(source, ctx);
       mergeSetup(src, imports, setupStatements);
       const bodyLines = [src.waitStatement, src.buildMsg];
+      if (stampTopic) bodyLines.push(stampTopic);
       // An event source's emit may return None to skip downstream for this wake (adc does after a read error),
       // matching the polled source's own guard below.
       if (chainBody) bodyLines.push(`if msg is not None:\n${indent(chainBody, 4)}`);
@@ -491,6 +496,7 @@ export function compile(graphData: GraphData, registry: Map<string, NodeDefiniti
       const src = sourceDef.codegenSource(source, ctx);
       mergeSetup(src, imports, setupStatements);
       const bodyLines = [src.buildMsg];
+      if (stampTopic) bodyLines.push(stampTopic);
       // Guarded the same way a transform's None return already stops
       // further downstream propagation (this function's own "if msgVar is
       // not None" above) -- a poll-based source's own buildMsg can set

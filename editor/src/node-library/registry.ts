@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { NodeDefinition } from "../compiler/node-definition.js";
+import { addSourceTopic, type NodeDefinition } from "../compiler/node-definition.js";
 import type { NodeDescriptor } from "../compiler/node-descriptor.js";
 import { descriptor as debugCoreDescriptor, python as debugCorePython } from "./core-packages/debug.js";
 import { descriptor as displayI2cCoreDescriptor, python as displayI2cCorePython } from "./core-packages/display-i2c.js";
@@ -173,7 +173,7 @@ export function buildRegistry(): Map<string, NodeDefinition> {
     corePackage(haButtonCoreDescriptor, haButtonCorePython, haButtonCompileHook),
     ...GUI_NODES,
   ]) {
-    registry.set(def.type, def);
+    registry.set(def.type, addSourceTopic(def));
   }
   return registry;
 }

@@ -107,11 +107,15 @@ export const compileHook = `def compile(ctx, properties):
         if value_type == 'bool':
             value = raw == 'true' or raw is True
         elif value_type == 'number':
+            text = str(raw if raw not in (None, '') else 0).strip()
             try:
-                n = float(raw if raw not in (None, '') else 0)
-            except (TypeError, ValueError):
-                return {'errors': ['change value "%s" is not a valid number' % raw]}
-            value = int(n) if n == int(n) else n
+                value = int(text, 0)
+            except ValueError:
+                try:
+                    n = float(text)
+                except ValueError:
+                    return {'errors': ['change value "%s" is not a valid number' % raw]}
+                value = int(n) if n == int(n) else n
         else:
             value = str(raw if raw is not None else '')
     else:

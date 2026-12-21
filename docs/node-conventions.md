@@ -59,7 +59,9 @@ Every message is `msg = {'payload': ..., 'topic': ..., <extra named fields>}`:
   generic downstream node reads. `debug` prints only `msg['payload']`.
 - **`topic`** — a routing/identification string. Set it to the real protocol topic when the node has one
   (`mqtt subscribe` does); otherwise `''`. Never carry the node's own event or state here — putting the interesting
-  value in `topic` hides it from `debug` and from every generic node.
+  value in `topic` hides it from `debug` and from every generic node. Every source also gets a generic **topic**
+  property it doesn't declare (`withSourceTopic`, node-descriptor SPEC §1): when the user sets it, the compiler
+  replaces the source's topic with it, so a package never reads or writes that property itself.
 - **extra fields** — anything else rides along under its own name, read only by a node written to look for it
   specifically (`wifi status`'s `ip`/`subnet`/…). Prefer a named field over overloading `payload` or `topic`.
   `payload` stays the node's main value even when that value is *which of several things happened*: `ebutton` puts

@@ -192,6 +192,7 @@ import { descriptor as bleNotifyCoreDescriptor } from "../../node-library/core-p
 import { descriptor as bme280CoreDescriptor } from "../../node-library/core-packages/bme280.js";
 import { descriptor as touchI2cCoreDescriptor } from "../../node-library/core-packages/touch-i2c.js";
 import type { NodeDescriptor } from "../../compiler/node-definition.js";
+import { withSourceTopic } from "../../compiler/node-descriptor.js";
 import { guiBarNode, guiTrendNode, guiButtonNode, guiLabelNode, guiLedNode, guiModalNode, guiNavigatorNode, guiReadoutNode, guiScreenNode } from "../../node-library/gui.js";
 import { descriptor as i2cCoreDescriptor } from "../../node-library/core-packages/i2c.js";
 import { descriptor as mqttPublishCoreDescriptor } from "../../node-library/core-packages/mqtt-publish.js";
@@ -379,8 +380,10 @@ export class DescriptorNode extends ClassicPreset.Node {
   statusText: string | null = null;
   properties: Record<string, unknown>;
 
-  constructor(descriptor: NodeDescriptor) {
-    super(descriptor.title ?? descriptor.label ?? descriptor.paletteId ?? descriptor.type);
+  constructor(rawDescriptor: NodeDescriptor) {
+    super(rawDescriptor.title ?? rawDescriptor.label ?? rawDescriptor.paletteId ?? rawDescriptor.type);
+    // Every source shows the generic topic field (node-descriptor.ts's withSourceTopic), built-in or custom.
+    const descriptor = withSourceTopic(rawDescriptor);
     this.descriptor = descriptor;
     this.width = descriptor.width ?? 100;
     this.height = (descriptor.ports?.outputs?.length ?? 0) > 1 ? NODE_HEIGHT + 20 : NODE_HEIGHT;

@@ -65,6 +65,11 @@ describe("thingstudio/inject package", () => {
     expect(output).toContain("DEBUG node=d1 payload=42.5");
   });
 
+  it("reads a number written in hex", () => {
+    const output = run(compile(graphOf([{ payloadType: "number", payloadValue: "0x00FF00" }]), registry).source);
+    expect(output).toContain("DEBUG node=d1 payload=65280");
+  });
+
   it("emits a string payload once per fired trigger", () => {
     const output = run(compile(graphOf([{ payloadType: "string", payloadValue: "hello mike!" }]), registry).source);
     const hits = output.split("\n").filter((l) => l.includes("DEBUG node=d1"));

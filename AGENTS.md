@@ -15,7 +15,9 @@ security implications and which section to read.
 Every message through a compiled flow is a dict: `msg = {'payload': ..., 'topic': ..., <anything else>}`. `payload`
 is the one key every generic downstream node reads and the one a port's declared type checks against (`debug`
 prints only `msg['payload']`). `topic` is a routing/identification string, required on every message even when a
-node has no natural topic — set it to `''` rather than omitting it. Anything else rides along unchecked. Full
+node has no natural topic — set it to `''` rather than omitting it. Every source node also has an optional
+**topic** property the compiler applies over whatever the source set (node-descriptor SPEC §1), so sources can
+fan in to one node that tells them apart by topic. Anything else rides along unchecked. Full
 explanation and examples: `docs/user-guide/custom-nodes.md`.
 
 ## The name is ThingStudio

@@ -59,11 +59,15 @@ async def emit(properties):
     elif _payload_type == 'bool':
         _payload = _raw_value == 'true'
     elif _payload_type == 'number':
+        _text = str(_raw_value if _raw_value not in (None, '') else 0).strip()
         try:
-            _number = float(_raw_value if _raw_value not in (None, '') else 0)
-        except (TypeError, ValueError):
-            raise ValueError("startup value %r is not a valid number" % (_raw_value,))
-        _payload = int(_number) if _number == int(_number) else _number
+            _payload = int(_text, 0)
+        except ValueError:
+            try:
+                _number = float(_text)
+            except ValueError:
+                raise ValueError("startup value %r is not a valid number" % (_raw_value,))
+            _payload = int(_number) if _number == int(_number) else _number
     else:
         _payload = str(_raw_value if _raw_value is not None else '')
     return {'payload': _payload, 'topic': '', 'reason': _REASON}

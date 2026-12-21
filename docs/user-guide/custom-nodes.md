@@ -232,8 +232,12 @@ extra keys you add. `topic` is a routing/identification string — the
 `mqtt subscribe` built-in node, for instance, fills it with the real
 MQTT topic a message arrived on. Most nodes have no natural topic of
 their own; set it to `''` rather than a real value. The key is
-required either way — don't leave it out. `properties` is a dict of
-the node instance's configured values.
+required either way — don't leave it out. A source node also gets a
+**topic** property you don't declare: when the user sets it, it replaces
+the `topic` your `emit` returns (see
+[Topic on source nodes](nodes/index.md#topic-on-source-nodes)). Declare
+your own `topic` property and the node keeps yours instead.
+`properties` is a dict of the node instance's configured values.
 
 Transform — return the (possibly modified) `msg`, or `None` to stop it
 propagating:

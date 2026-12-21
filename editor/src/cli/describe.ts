@@ -12,6 +12,7 @@
 
 import type { PortDefinition } from "../compiler/node-definition.js";
 import { resolvePortType } from "../compiler/node-definition.js";
+import { SOURCE_TOPIC_FIELD } from "../compiler/node-descriptor.js";
 import { CONFIG_TYPES } from "../app/rete/config-types.js";
 import { NODE_FACTORIES } from "../app/rete/nodes.js";
 import { paletteStyleFor } from "../app/rete/node-descriptors.js";
@@ -308,7 +309,8 @@ export function buildCatalog(): Catalog {
         if (field?.label) p.label = field.label;
         if (field?.options?.length) p.options = field.options.map((o) => String(o.value));
         // Only the hand-written notes: what a property means is the node page's job (one home for each fact).
-        const note = PROPERTY_NOTES[`${kind}.${name}`];
+        // The generic source topic is on every source and has no node page of its own, so it carries its note here.
+        const note = PROPERTY_NOTES[`${kind}.${name}`] ?? (field === SOURCE_TOPIC_FIELD ? "sets msg.topic on every message; blank keeps the node's own" : undefined);
         if (note) p.note = note;
         return p;
       });

@@ -1,6 +1,6 @@
 # Node descriptor — v2 specification
 
-Spec version **2.0** in `../versions.json` (numbered 2026-12-18). An add-on that carries files in this format
+Spec version **2.1** in `../versions.json` (numbered 2026-12-18; 2.1, 2026-12-20, added the source topic, §1). An add-on that carries files in this format
 requires it (`../package-index/SPEC.md` §4.2): bump the minor for an addition older readers can ignore, the major
 for anything else, in the same change as the spec.
 
@@ -34,6 +34,12 @@ Both producers agree on:
   `bytes`, `any`). A declared output type must match what the codegen puts in `payload`.
 - **The message envelope** — every message is `{payload, topic, ...}`, per `../../AGENTS.md` and
   design doc §6.
+- **Source topic** — every `source`, built-in or custom, gets an optional text property `topic` that its
+  descriptor doesn't declare: the tree adds it (`withSourceTopic` in `node-descriptor.ts`), the property panel
+  shows it, and when it isn't blank the compiler sets `msg['topic']` to it right after the source builds its
+  message, replacing whatever topic the source set. Several sources can then fan in to one node that tells them
+  apart by topic, as in Node-RED. A source that declares its own `topic` property keeps it and gets no generic one
+  (mqtt subscribe, whose `topic` is its subscription filter). Added 2026-12-20 (Mike).
 - **Palette styling** — `label`, `group`, `color`/`bgcolor`, `icon`, and a `priority` for order
   within a group.
 - **Hardware requirements** — optional `requires.capabilities` (see §2). A node that needs a radio

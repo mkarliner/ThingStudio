@@ -403,3 +403,34 @@ export interface NodeDescriptor {
    * control at the top (`PresetRefField`). The preset snapshots the node's whole `properties` object. */
   presetType?: string;
 }
+
+/**
+ * The optional **topic** every source node gets (Mike, 2026-12-20): set, it becomes `msg['topic']` on every
+ * message the node sends, as in Node-RED, so several sources can fan in to one node that tells them apart by
+ * topic (one mqtt publish for three buttons). compile.ts applies it where the source's message is built, so no
+ * package writes it. A source that already declares its own `topic` property (mqtt subscribe's filter) keeps
+ * it and doesn't get this one.
+ */
+export const SOURCE_TOPIC_FIELD: PropertyFieldDescriptor = {
+  name: "topic",
+  label: "topic",
+  kind: "text",
+  default: "",
+  help: "Sets msg.topic on every message. Blank leaves it as the node sets it.",
+};
+
+/** True when `descriptor` should get SOURCE_TOPIC_FIELD: a source without its own `topic` property. */
+export function wantsSourceTopic(descriptor: Pick<NodeDescriptor, "kind" | "properties">): boolean {
+  return descriptor.kind === "source" && !(descriptor.properties ?? []).some((f) => f.name === "topic");
+}
+
+/** `descriptor` with SOURCE_TOPIC_FIELD added (before a `nodeId` field, else last) when wantsSourceTopic says
+ * so; otherwise `descriptor` itself. The one place the field is added, for the canvas, the panel, the catalog
+ * and the compiler alike. */
+export function withSourceTopic<T extends NodeDescriptor>(descriptor: T): T {
+  if (!wantsSourceTopic(descriptor)) return descriptor;
+  const fields = [...(descriptor.properties ?? [])];
+  const at = fields.findIndex((f) => f.kind === "nodeId");
+  fields.splice(at < 0 ? fields.length : at, 0, SOURCE_TOPIC_FIELD);
+  return { ...descriptor, properties: fields };
+}

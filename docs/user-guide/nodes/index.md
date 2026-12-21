@@ -13,6 +13,16 @@ Each node is one of three kinds. The kind decides where it can sit in a flow.
 
 See [flows, nodes and messages](../background/flows-and-nodes.md) for how they fit together.
 
+### Topic on source nodes
+
+Every source node has a **topic** property. Set it, and each message the node sends carries that `topic`; blank
+leaves the node's own (`''` for most). Use it to send several sources into one node and tell them apart there: three
+buttons with topics `footy/1`, `footy/2` and `footy/3` can share one [mqtt publish](mqtt-publish.md) whose own topic
+is blank. Its pages don't list it again.
+
+[mqtt subscribe](mqtt-subscribe.md) is the exception: its **topic** is what it subscribes to, and each message
+carries the topic it arrived on.
+
 ## Which node do I need?
 
 | To… | Use |

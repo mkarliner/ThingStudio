@@ -59,6 +59,7 @@
 // contract). validateCustomNodeDescriptor() below enforces it.
 
 import { CompileError } from "../compiler/errors.js";
+import { addSourceTopic } from "../compiler/node-definition.js";
 import type { GraphNode } from "../compiler/graph.js";
 import type {
   CodegenContext,
@@ -899,7 +900,7 @@ export function buildCustomNodeDefinition(descriptor: CustomNodeDescriptor, pyth
   // definition to fill ctx['referencedConfigs'] (compile-context.ts). Without them a custom node's hook always got
   // {} there, against interfaces/node-compile-context/SPEC.md, and could not resolve a WiFi or broker config.
   if (descriptor.properties !== undefined) def.properties = descriptor.properties;
-  return { ...def, ...packageCodegen(descriptor, pythonSource) };
+  return addSourceTopic({ ...def, ...packageCodegen(descriptor, pythonSource) });
 }
 
 /**

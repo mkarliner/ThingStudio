@@ -1,0 +1,223 @@
+{
+  "formatVersion": 1,
+  "flowName": "untitled flow",
+  "nodes": [
+    {
+      "id": "038e0f38d34afdd8",
+      "type": "thingstudio/ebutton",
+      "properties": {
+        "pin": 7,
+        "pull": "up",
+        "senseMode": "auto",
+        "suppress": false,
+        "debounceMs": 50,
+        "longPressMs": 1000,
+        "doubleClickMs": 400,
+        "topic": "footy/3"
+      }
+    },
+    {
+      "id": "17d5a2bc61fe1d3a",
+      "type": "thingstudio/ebutton",
+      "properties": {
+        "pin": 5,
+        "pull": "up",
+        "senseMode": "auto",
+        "suppress": false,
+        "debounceMs": 50,
+        "longPressMs": 1000,
+        "doubleClickMs": 400,
+        "topic": "footy/1"
+      }
+    },
+    {
+      "id": "272387136d690db7",
+      "type": "thingstudio/ebutton",
+      "properties": {
+        "pin": 6,
+        "pull": "up",
+        "senseMode": "auto",
+        "suppress": false,
+        "debounceMs": 50,
+        "longPressMs": 1000,
+        "doubleClickMs": 400,
+        "topic": "footy/2"
+      }
+    },
+    {
+      "id": "373a0db9be21e6e7",
+      "type": "thingstudio/mqtt_publish",
+      "properties": {
+        "topic": "",
+        "retain": false,
+        "qos": 0,
+        "brokerConfigId": "bbbe83f6-d869-43a4-bfd8-5afdf64ad863",
+        "wifiConfigId": "43f2eb63-6f52-4a7f-8f09-4a2a4d533797",
+        "nodeId": ""
+      }
+    },
+    {
+      "id": "61ad53ea35b970ff",
+      "type": "thingstudio/neopixel",
+      "properties": {
+        "pin": 4,
+        "count": 1,
+        "order": "GRB",
+        "nodeId": ""
+      }
+    },
+    {
+      "id": "6a2ed9bcd595c459",
+      "type": "thingstudio/startup",
+      "properties": {
+        "payloadType": "string",
+        "payloadValue": "0X00FF00"
+      }
+    },
+    {
+      "id": "79a6bd3c97d48d9a",
+      "type": "thingstudio/debug",
+      "properties": {
+        "fullMessage": false,
+        "nodeId": ""
+      }
+    }
+  ],
+  "edges": [
+    [
+      "038e0f38d34afdd8",
+      0,
+      "373a0db9be21e6e7",
+      0
+    ],
+    [
+      "038e0f38d34afdd8",
+      0,
+      "79a6bd3c97d48d9a",
+      0
+    ],
+    [
+      "17d5a2bc61fe1d3a",
+      0,
+      "373a0db9be21e6e7",
+      0
+    ],
+    [
+      "272387136d690db7",
+      0,
+      "373a0db9be21e6e7",
+      0
+    ],
+    [
+      "6a2ed9bcd595c459",
+      0,
+      "61ad53ea35b970ff",
+      0
+    ]
+  ],
+  "layout": {
+    "038e0f38d34afdd8": {
+      "pos": [
+        74.22123709021992,
+        203.38341444610418
+      ],
+      "size": [
+        104,
+        34
+      ]
+    },
+    "17d5a2bc61fe1d3a": {
+      "pos": [
+        80,
+        80
+      ],
+      "size": [
+        104,
+        34
+      ]
+    },
+    "272387136d690db7": {
+      "pos": [
+        76.24073627909218,
+        142.68491302462294
+      ],
+      "size": [
+        104,
+        34
+      ]
+    },
+    "373a0db9be21e6e7": {
+      "pos": [
+        511.31523153279045,
+        161.73054498144847
+      ],
+      "size": [
+        128,
+        34
+      ]
+    },
+    "61ad53ea35b970ff": {
+      "pos": [
+        540.0700251900718,
+        461.5042317198024
+      ],
+      "size": [
+        110,
+        34
+      ]
+    },
+    "6a2ed9bcd595c459": {
+      "pos": [
+        125.30732339479404,
+        483.35846286029897
+      ],
+      "size": [
+        104,
+        34
+      ]
+    },
+    "79a6bd3c97d48d9a": {
+      "pos": [
+        363.9463370757641,
+        326.2093191345829
+      ],
+      "size": [
+        84,
+        34
+      ]
+    }
+  },
+  "configs": [
+    {
+      "id": "43f2eb63-6f52-4a7f-8f09-4a2a4d533797",
+      "type": "thingstudio/config/wifi",
+      "properties": {
+        "credentialName": "mihome",
+        "security": "password",
+        "allowReprovisioning": false
+      }
+    },
+    {
+      "id": "bbbe83f6-d869-43a4-bfd8-5afdf64ad863",
+      "type": "thingstudio/config/mqtt-broker",
+      "properties": {
+        "credentialName": "verdi-mqtt-broker"
+      }
+    }
+  ],
+  "panes": [
+    {
+      "id": "pane-1",
+      "name": "Flow 01"
+    }
+  ],
+  "paneOf": {
+    "038e0f38d34afdd8": "pane-1",
+    "17d5a2bc61fe1d3a": "pane-1",
+    "272387136d690db7": "pane-1",
+    "373a0db9be21e6e7": "pane-1",
+    "61ad53ea35b970ff": "pane-1",
+    "6a2ed9bcd595c459": "pane-1",
+    "79a6bd3c97d48d9a": "pane-1"
+  }
+}

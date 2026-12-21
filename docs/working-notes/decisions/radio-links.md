@@ -69,3 +69,5 @@ Status: decision, started 2026-12-19. The plan is `radio-links-roadmap-briefing.
   board file has one. `resolveLoraConfigs()` (lora-shared.ts) merges both into each radio config before the hooks
   and the compile, in the editor and the command-line check alike, so the band rules and the pin claims are
   unchanged and switching boards switches the pins.
+- **2026-12-19, the split works on the boards.** Both test flows, reopened with a LoRa channel and the board's own
+  radio (no pins set), between the two Heltec V3s (Mike: "all works").

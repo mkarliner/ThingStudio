@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // editor/src/node-library/core-packages/mqtt-publish.ts
 //
-// mqtt_publish as a core package (2026-10-19). The hook validates the topic/qos and derives the flow's WiFi and
+// mqtt_publish as a core package (2026-10-19). The hook validates the qos and derives the flow's WiFi and
 // referenced broker config; the Python publishes through the shared ts_mqtt client (one client per broker, keyed
 // by host:port), which also owns connection, retries and the per-node status report.
+// Topic (2026-12-20, Mike): the node's own topic when set, else the message's msg.topic, as Node-RED does, so
+// several sources fan in to one publish and each sets its topic (the generic source topic, SOURCE_TOPIC_FIELD).
 
 import type { NodeDescriptor } from "../../compiler/node-descriptor.js";
 import { MQTT_DERIVATION } from "./compile-hooks.js";
@@ -19,12 +21,12 @@ export const descriptor: NodeDescriptor = {
   bgcolor: "#4a1f3a",
   icon: "⇧",
   width: 128,
-  description: "Publishes msg.payload to an MQTT topic on the chosen broker.",
+  description: "Publishes msg.payload to an MQTT topic on the chosen broker: the node's topic, or msg.topic when that is blank.",
   ports: {
     inputs: [{ name: "msg", type: "any" }],
   },
   properties: [
-    { name: "topic", label: "topic", kind: "text", default: "" },
+    { name: "topic", label: "topic", kind: "text", default: "", placeholder: "blank: use msg.topic" },
     { name: "retain", label: "retain", kind: "boolean", default: false },
     {
       name: "qos",
@@ -49,8 +51,6 @@ def compile(ctx, properties):
         return {'errors': [err]}
 
     topic = str(properties.get('topic') or '').strip()
-    if not topic:
-        return {'errors': ['mqtt_publish requires a non-empty "topic"']}
     try:
         qos = int(properties.get('qos', 0))
     except (TypeError, ValueError):
@@ -86,5 +86,9 @@ async def run(msg, properties):
         _body = _payload.encode()
     else:
         _body = str(_payload).encode()
-    await _broker.publish(_node_id, _topic, _body, _retain, _qos)
+    _t = _topic or str(msg.get('topic') or '').strip()
+    if not _t:
+        runtime.report_status(_node_id, 'error', 'no topic: set one on this node or in msg.topic')
+        return
+    await _broker.publish(_node_id, _t, _body, _retain, _qos)
 `;

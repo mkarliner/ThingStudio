@@ -54,6 +54,7 @@ Properties explained: [comment](nodes/comment.md)
 | `text` | text | string | `""` |  |
 | `width` | width (characters) | number | `32` |  |
 | `lines` | max lines | number | `8` |  |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### debug
 
@@ -135,6 +136,7 @@ Properties explained: [inject](nodes/inject.md)
 | --- | --- | --- | --- | --- |
 | `payloadType` | payload type | string | `"bool"` | one of `bool`, `number`, `string` |
 | `payloadValue` | value | string | `"true"` |  |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### journal
 
@@ -169,6 +171,7 @@ Properties explained: [startup](nodes/startup.md)
 | --- | --- | --- | --- | --- |
 | `payloadType` | payload type | string | `"bool"` | one of `bool`, `number`, `string`, `reason` |
 | `payloadValue` | value | string | `"true"` |  |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### timer
 
@@ -184,6 +187,7 @@ Properties explained: [timer](nodes/timer.md)
 | Property | Editor label | Type | Default | Allowed values and notes |
 | --- | --- | --- | --- | --- |
 | `intervalMs` | interval (ms) | number | `1000` | milliseconds between messages; the payload is a count that rises 1, 2, 3.. |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ## GUI
 
@@ -360,6 +364,7 @@ Properties explained: [screen](nodes/gui.md)
 | `ok` | ok | colour | none |  |
 | `warn` | warn | colour | none |  |
 | `alarm` | alarm | colour | none |  |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### histogram
 
@@ -404,6 +409,7 @@ Properties explained: [adc](nodes/adc.md)
 | `upper` | upper | number | `50000` | absolute mode: the high bound |
 | `sense` | sense | string | `"outside"` | one of `outside`, `inside`; outside (fire when the value leaves the bounds) or inside (fire when it returns) |
 | `pollMs` | poll (ms) | number | `0` | also send every this many ms; 0 = only on a bounds crossing |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### bme280
 
@@ -421,6 +427,7 @@ Properties explained: [bme280](nodes/bme280.md)
 | `i2cConfigId` | I2C bus | string | `""` | the id of a `thingstudio/config/i2c-bus` config |
 | `address` | address | number | `118` | one of `118`, `119`; the I2C address as a plain number: 118 is 0x76, 119 is 0x77 |
 | `intervalMs` | interval (ms) | number | `5000` | milliseconds between readings, at least 100 |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### display i2c
 
@@ -496,6 +503,7 @@ Properties explained: [ebutton](nodes/ebutton.md)
 | `debounceMs` | debounce (ms) | number | `50` |  |
 | `longPressMs` | long press (ms) | number | `1000` |  |
 | `doubleClickMs` | double click (ms) | number | `400` |  |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### encoder
 
@@ -518,6 +526,7 @@ Properties explained: [encoder](nodes/encoder.md)
 | `vmax` | highest (blank for none) | string | `""` | highest value, or blank for no limit |
 | `mod` | wrap at (blank for none) | string | `""` | wrap the value at this number, or blank for none |
 | `delay` | settle (ms) | number | `100` | ms to wait for motion to settle; also limits how often it sends |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### eswitch
 
@@ -536,6 +545,7 @@ Properties explained: [eswitch](nodes/eswitch.md)
 | `pull` | pull | string | `"none"` | one of `none`, `up`, `down` |
 | `lopen` | open level (lopen) | number | `1` | one of `1`, `0` |
 | `debounceMs` | debounce (ms) | number | `50` |  |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### gpio out
 
@@ -586,6 +596,7 @@ Properties explained: [interrupt](nodes/interrupt.md)
 | --- | --- | --- | --- | --- |
 | `pin` | pin | number | `4` |  |
 | `edge` | edge | string | `"rising"` | one of `rising`, `falling`, `both` |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### neopixel
 
@@ -635,6 +646,7 @@ Properties explained: [touch](nodes/touch-i2c.md)
 | --- | --- | --- | --- | --- |
 | `touchPanelConfigId` | Touch panel | string | `""` | the id of a `thingstudio/config/touch-panel` config |
 | `orientation` | orientation | string | `""` | one of ``, `0`, `90`, `180`, `270` |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### uart in
 
@@ -652,6 +664,7 @@ Properties explained: [uart in](nodes/uart-in.md)
 | `uartConfigId` | UART | string | `""` | the flow's UART config: number, pins and line settings; only one node may read a UART; the id of a `thingstudio/config/uart` config |
 | `mode` | send | string | `"lines"` | one of `lines`, `bytes`; lines: one string per line (\n ends a line, \r is dropped); bytes: each chunk as it arrives; sets the output type |
 | `skipBlank` | skip blank lines | boolean | `true` |  |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### uart out
 
@@ -702,6 +715,7 @@ Properties explained: [ha button](nodes/ha-button.md)
 | Property | Editor label | Type | Default | Allowed values and notes |
 | --- | --- | --- | --- | --- |
 | `name` | name | string | `"Button"` |  |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### ha device
 
@@ -722,6 +736,7 @@ Properties explained: [ha device](nodes/ha-device.md)
 | `brokerConfigId` | MQTT Broker | string | `""` | the id of a `thingstudio/config/mqtt-broker` config |
 | `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
 | `board` | board | string | `""` |  |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### ha number
 
@@ -837,6 +852,7 @@ Properties explained: [ble characteristic in](nodes/ble-characteristic-in.md)
 | `charUuid` | characteristic UUID | string | `""` | the characteristic a connected device writes: 16-bit or 128-bit |
 | `encoding` | encoding | string | `"bytes"` | one of `bytes`, `text`, `int8`, `uint8`, `int16`, `uint16`, `int32`, `uint32`, `float32`; how the written bytes become payload: bytes, text, int8/uint8/int16/uint16/int32/uint32 or float32 (little-endian); sets the output type |
 | `bleConfigId` | BLE | string | `""` | the id of a `thingstudio/config/ble` config |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### ble characteristic out
 
@@ -876,6 +892,7 @@ Properties explained: [ble notify](nodes/ble-notify.md)
 | `serviceUuid` | service UUID | string | `""` | the peer's service: 16-bit or 128-bit |
 | `charUuid` | characteristic UUID | string | `""` | the characteristic subscribed to (notify, or indicate if that's all it has) |
 | `encoding` | encoding | string | `"bytes"` | one of `bytes`, `text`, `int8`, `uint8`, `int16`, `uint16`, `int32`, `uint32`, `float32`; how each value becomes payload; sets the output type |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### ble read
 
@@ -918,6 +935,7 @@ Properties explained: [ble scan](nodes/ble-scan.md)
 | `repeatMs` | repeat window (ms) | number | `1000` | drop an advertisement identical to the same device's last one within this time; 0 sends all |
 | `scanIntervalMs` | scan interval (ms) | number | `320` | how often the radio listens, 2.5-10240 ms; every ble_scan in a flow must agree |
 | `scanWindowMs` | scan window (ms) | number | `30` | how long each listen lasts, up to the interval; longer misses less and leaves WiFi less time |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### ble uart in
 
@@ -935,6 +953,7 @@ Properties explained: [ble uart in](nodes/ble-uart-in.md)
 | --- | --- | --- | --- | --- |
 | `lines` | one message per line | boolean | `true` | one message per line the connected device sends (\n ends a line, \r is dropped); off: one per write |
 | `bleConfigId` | BLE | string | `""` | the id of a `thingstudio/config/ble` config |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### ble uart out
 
@@ -991,6 +1010,7 @@ Properties explained: [http in](nodes/http-in.md)
 | `method` | method | string | `"GET"` | one of `GET`, `POST` |
 | `responseTimeoutMs` | response timeout (ms) | number | `10000` |  |
 | `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### http request
 
@@ -1038,6 +1058,7 @@ Properties explained: [link in](nodes/link-in.md)
 | `loraConfigId` | LoRa radio | string | `""` | the LoRa radio: chip, SPI bus and pins, band and settings; both ends' settings must match; the id of a `thingstudio/config/lora` config |
 | `linkConfigId` | link | string | `""` | the link: the shared secret (a saved credential) and the message budget, the same on every board; the id of a `thingstudio/config/link` config |
 | `onlyFrom` | only from | string | `""` | the boards to accept, by send as or ID, comma-separated; blank accepts every board on the link |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### link out
 
@@ -1128,6 +1149,7 @@ Properties explained: [sms in](nodes/sms-in.md)
 | --- | --- | --- | --- | --- |
 | `modemConfigId` | modem | string | `""` | the flow's modem config: chip, UART and power pins; the modem owns its UART; the id of a `thingstudio/config/modem` config |
 | `allowFrom` | only from | string | `""` | numbers to accept, +country code, comma-separated; blank accepts every text |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### sms out
 
@@ -1162,6 +1184,7 @@ Properties explained: [udp receive](nodes/udp-receive.md)
 | `port` | port | number | `9998` |  |
 | `pollMs` | poll interval (ms) | number | `20` |  |
 | `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ### udp send
 
@@ -1211,6 +1234,7 @@ Properties explained: [wifi status](nodes/wifi-status.md)
 | --- | --- | --- | --- | --- |
 | `pollMs` | poll interval (ms) | number | `5000` |  |
 | `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
+| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
 
 ## Config nodes
 

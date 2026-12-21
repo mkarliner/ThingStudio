@@ -79,6 +79,10 @@ describe("thingstudio/startup package", () => {
     expect(runBuildMsg({ payloadType: "number", payloadValue: "7" }).trim()).toBe("7");
   });
 
+  it("builds a number payload written in hex", () => {
+    expect(runBuildMsg({ payloadType: "number", payloadValue: "0X00FF00" }).trim()).toBe("65280");
+  });
+
   it("builds a string payload", () => {
     expect(runBuildMsg({ payloadType: "string", payloadValue: "boot" }).trim()).toBe("boot");
   });

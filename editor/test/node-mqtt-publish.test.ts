@@ -1,4 +1,4 @@
-// mqtt_publish as a core package with a compile hook (2026-10-19): the hook validates topic/qos and derives the
+// mqtt_publish as a core package with a compile hook (2026-10-19): the hook validates qos and derives the
 // flow's WiFi + referenced broker config; the Python publishes through the shared ts_mqtt client. Behaviour tests
 // run the generated flow against pymock's mqtt_as fixture (connect/publish are recorded and printed); validation
 // tests run the real WASI hook.
@@ -31,10 +31,10 @@ const BROKER = (properties: Record<string, unknown> = { broker: "test.broker.loc
   properties,
 });
 
-function graphWith(props: Record<string, unknown>, configs: GraphConfigNode[] = [WIFI(), BROKER()]): GraphData {
+function graphWith(props: Record<string, unknown>, configs: GraphConfigNode[] = [WIFI(), BROKER()], injectTopic?: string): GraphData {
   return {
     nodes: [
-      { id: "1", type: "thingstudio/inject", properties: { payloadType: "string", payloadValue: "42.5", repeat: "manual" } },
+      { id: "1", type: "thingstudio/inject", properties: { payloadType: "string", payloadValue: "42.5", repeat: "manual", ...(injectTopic ? { topic: injectTopic } : {}) } },
       { id: "2", type: TYPE, properties: { ...props, brokerConfigId: props.brokerConfigId ?? "broker1" } },
     ],
     links: [[1, "1", 0, "2", 0, "string"]],
@@ -135,8 +135,27 @@ describe("thingstudio/mqtt_publish package", () => {
     expect(await hookError(graphWith({ topic: "t" }, [WIFI(), BROKER({ broker: "b", port: 70000 })]))).toMatch(/invalid port/);
   });
 
-  it("rejects a missing topic", async () => {
-    expect(await hookError(graphWith({}))).toMatch(/non-empty "topic"/);
+  it("accepts a blank topic: msg.topic supplies it at run time", async () => {
+    expect(await hookError(graphWith({}))).toBeUndefined();
+  });
+
+  it("publishes to msg.topic when its own topic is blank (the source's topic)", async () => {
+    const { source } = await compileWithHooks(graphWith({ topic: "" }, undefined, "footy/1"), buildRegistry());
+    expect(runGenerated(source)).toContain("MQTT_PUBLISH topic='footy/1' payload=b'42.5'");
+  });
+
+  it("publishes to its own topic over msg.topic when both are set", async () => {
+    const { source } = await compileWithHooks(graphWith({ topic: "fixed" }, undefined, "footy/1"), buildRegistry());
+    const output = runGenerated(source);
+    expect(output).toContain("MQTT_PUBLISH topic='fixed'");
+    expect(output).not.toContain("topic='footy/1'");
+  });
+
+  it("reports an error and publishes nothing when neither it nor msg.topic has a topic", async () => {
+    const { source } = await compileWithHooks(graphWith({}), buildRegistry());
+    const output = runGenerated(source);
+    expect(output).toMatch(/NODE_STATUS node=2 state=error text=.*no topic/);
+    expect(output).not.toContain("MQTT_PUBLISH");
   });
 
   it("rejects an unsupported qos", async () => {

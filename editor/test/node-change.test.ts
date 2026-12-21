@@ -97,6 +97,19 @@ describe("thingstudio/change", () => {
     expect(await hookError({ operation: "set", scope: "msg", property: "  ", valueFrom: "literal", value: "x" })).toMatch(/needs a property/);
   });
 
+  it("sets a msg property from a hex number literal", async () => {
+    const graph: GraphData = {
+      nodes: [
+        { id: "i", type: "thingstudio/inject", properties: { payloadType: "bool", payloadValue: "true" } },
+        node("c", { operation: "set", scope: "msg", property: "payload", valueFrom: "literal", valueType: "number", value: "0x1234" }),
+        { id: "d", type: "thingstudio/debug", properties: {} },
+      ],
+      links: [[1, "i", 0, "c", 0, "any"], [2, "c", 0, "d", 0, "any"]],
+    };
+    const { source } = await compileWithHooks(graph, buildRegistry());
+    expect(run(source)).toContain("payload=4660");
+  });
+
   it("rejects an invalid number literal", async () => {
     expect(await hookError({ operation: "set", scope: "msg", property: "payload", valueFrom: "literal", valueType: "number", value: "nope" })).toMatch(/not a valid number/);
   });

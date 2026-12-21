@@ -20,8 +20,9 @@ export const descriptor: NodeDescriptor = {
   icon: "✦",
   width: 110,
   description:
-    "Drives a WS2812 / NeoPixel strip. Payload is a colour 0xRRGGBB for the whole strip, a list of colours for " +
-    "one per pixel, or {index, colour} for one pixel. RGBW strips take 0xWWRRGGBB.",
+    "Drives a WS2812 / NeoPixel strip. Payload is one colour for the whole strip, a list of colours (the first " +
+    "pixel takes the first colour, and so on), or {index, colour} to set one pixel. A colour is a number such " +
+    "as 0x00ff00, or a string: \"0x00ff00\", \"#00ff00\" or decimal. RGBW strips take 0xWWRRGGBB.",
   ports: {
     inputs: [{ name: "msg", type: "any" }],
   },
@@ -66,7 +67,17 @@ _gpio = runtime.shared('pin', _pin, ('out', 'none'), lambda: machine.Pin(_pin, m
 _neo = neopixel.NeoPixel(_gpio, _count, bpp=_bpp)
 
 
+def _num(_v):
+    if isinstance(_v, str):
+        _v = _v.strip()
+        if _v.startswith('#'):
+            return int(_v[1:], 16)
+        return int(_v, 0)
+    return int(_v)
+
+
 def _colour(_c):
+    _c = _num(_c)
     _r = (_c >> 16) & 0xff
     _g = (_c >> 8) & 0xff
     _b = _c & 0xff
@@ -84,12 +95,12 @@ async def run(msg, properties):
     try:
         _p = msg.get('payload')
         if isinstance(_p, dict):
-            _neo[int(_p.get('index', 0))] = _colour(int(_p.get('colour', _p.get('color', 0))))
+            _neo[_num(_p.get('index', 0))] = _colour(_p.get('colour', _p.get('color', 0)))
         elif isinstance(_p, (list, tuple)):
             for _i in range(min(len(_p), _count)):
-                _neo[_i] = _colour(int(_p[_i]))
+                _neo[_i] = _colour(_p[_i])
         else:
-            _col = _colour(int(_p))
+            _col = _colour(_p)
             for _i in range(_count):
                 _neo[_i] = _col
         _neo.write()

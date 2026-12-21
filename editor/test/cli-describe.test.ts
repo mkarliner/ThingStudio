@@ -18,7 +18,10 @@ describe("node catalog", () => {
     expect(catalog.nodes.length).toBe(Object.keys(NODE_FACTORIES).length);
     const timer = findNode(catalog, "timer")!;
     expect(timer).toMatchObject({ type: "thingstudio/timer", kind: "source", inputs: [], outputs: [{ name: "msg", type: "int" }] });
-    expect(timer.properties).toEqual([{ name: "intervalMs", label: expect.any(String), type: "number", default: 1000, note: expect.stringMatching(/milliseconds between messages/) }]);
+    expect(timer.properties).toEqual([
+      { name: "intervalMs", label: expect.any(String), type: "number", default: 1000, note: expect.stringMatching(/milliseconds between messages/) },
+      { name: "topic", label: "topic", type: "string", default: "", note: expect.stringMatching(/sets msg.topic/) },
+    ]);
   });
 
   it("finds a node by short or full name", () => {

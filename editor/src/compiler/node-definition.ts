@@ -18,7 +18,7 @@
 import type { GraphNode } from "./graph.js";
 import type { Target } from "../definitions/target.js";
 import type { ScreensSection } from "../gui/screens.js";
-import type { NodeDescriptor } from "./node-descriptor.js";
+import { withSourceTopic, wantsSourceTopic, type NodeDescriptor } from "./node-descriptor.js";
 
 // The descriptor primitives (NodeKind/PayloadType/PortType/PortDefinition/resolvePortType) and the
 // canonical NodeDescriptor now live in ./node-descriptor.ts -- re-exported here so every existing
@@ -219,6 +219,9 @@ export interface CodegenContext {
  * here instead of their own hardcoded copies.
  */
 export interface NodeDefinition extends NodeDescriptor {
+  /** Set by addSourceTopic: this source has the generic **topic** field (node-descriptor.ts's
+   * SOURCE_TOPIC_FIELD), so compile.ts sets `msg['topic']` from it when it isn't blank. Never authored. */
+  stampsTopic?: boolean;
   /** Optional compile-time half for a package (`<name>.compile.py`): the sandboxed MicroPython source a
    * pre-pass runs before this node is generated (interfaces/node-compile-context/SPEC.md, draft). A built-in's
    * TypeScript hooks are the same role, executed in-process. */
@@ -242,4 +245,12 @@ export interface NodeDefinition extends NodeDescriptor {
   codegenEventSource?(node: GraphNode, ctx: CodegenContext): EventSourceCodegenResult;
   codegenTransform?(node: GraphNode, ctx: CodegenContext): TransformCodegenResult;
   codegenSink?(node: GraphNode, ctx: CodegenContext): SinkCodegenResult;
+}
+
+/** `def` with the generic source **topic** field and `stampsTopic` when it is a source without its own `topic`
+ * property (node-descriptor.ts's withSourceTopic); otherwise `def` itself. Applied to every built-in in
+ * registry.ts and to every custom package in custom-node.ts, so the compiler and the catalog see the field. */
+export function addSourceTopic(def: NodeDefinition): NodeDefinition {
+  if (!wantsSourceTopic(def)) return def;
+  return { ...withSourceTopic(def), stampsTopic: true };
 }
