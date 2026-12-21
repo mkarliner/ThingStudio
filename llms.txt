@@ -4,8 +4,8 @@
 
 ## Start here to write a flow
 
-- [Authoring guide and node catalog](https://docs.thingstudio.net/llms-authoring.txt): everything needed to write a flow file, in one file of about 21k tokens. Read this first.
-- [Everything](https://docs.thingstudio.net/llms-full.txt): every page in one file, about 131k tokens.
+- [Authoring guide and node catalog](https://docs.thingstudio.net/llms-authoring.txt): everything needed to write a flow file, in one file of about 19k tokens. Read this first.
+- [Everything](https://docs.thingstudio.net/llms-full.txt): every page in one file, about 126k tokens.
 
 ## Nodes
 
@@ -31,7 +31,6 @@ Every node and config a flow file can use, by palette group. The backticked type
 - `thingstudio/gui_label` [label](https://docs.thingstudio.net/nodes/gui/index.md#gui-label) (sink): Shows `msg.payload` as text.
 - `thingstudio/gui_led` [light](https://docs.thingstudio.net/nodes/gui/index.md#gui-light) (sink): A light that is on when `msg.payload` is true and off when it is false.
 - `thingstudio/gui_modal` [modal](https://docs.thingstudio.net/nodes/gui/index.md#modals-in-the-flow-file) (sink): A full-screen message: any payload opens it, `None` closes it.
-- `thingstudio/gui_navigator` [navigator](https://docs.thingstudio.net/nodes/gui/index.md) (transform): Takes page commands (next, prev, back, home or a page name) and sends the page when it changes.
 - `thingstudio/gui_readout` [readout](https://docs.thingstudio.net/nodes/gui/index.md#gui-readout) (sink): Shows `msg.payload` as a number with units.
 - `thingstudio/gui_screen` [screen](https://docs.thingstudio.net/nodes/gui/index.md#gui-screen) (source): Draws a display's pages of widgets and sends the screen to a display spi node.
 - `thingstudio/gui_trend` [histogram](https://docs.thingstudio.net/nodes/gui/index.md#histogram) (sink): A moving histogram: a row of bars, oldest on the left, newest on the right.
@@ -78,13 +77,9 @@ Every node and config a flow file can use, by palette group. The backticked type
 - `thingstudio/http_in` [http in](https://docs.thingstudio.net/nodes/http-in/index.md) (source): Starts (or joins) an HTTP server on the board and sends a message for each matching request.
 - `thingstudio/http_request` [http request](https://docs.thingstudio.net/nodes/http-request/index.md) (transform): Makes one HTTP request per incoming message and returns the response.
 - `thingstudio/http_response` [http response](https://docs.thingstudio.net/nodes/http-response/index.md) (sink): Completes a request that arrived through an http in node.
-- `thingstudio/link_in` [link in](https://docs.thingstudio.net/nodes/link-in/index.md) (source): Outputs a message for each LoRa packet received over the link, signed and not a replay, with msg.from, msg.fromId, msg.rssi and msg.snr.
-- `thingstudio/link_out` [link out](https://docs.thingstudio.net/nodes/link-out/index.md) (sink): Sends each whole message over a LoRa link to the other ThingStudio boards on it, signed with the link's secret.
 - `thingstudio/mqtt_publish` [mqtt publish](https://docs.thingstudio.net/nodes/mqtt-publish/index.md) (sink): Publishes each message's payload to an MQTT topic.
 - `thingstudio/mqtt_subscribe` [mqtt subscribe](https://docs.thingstudio.net/nodes/mqtt-subscribe/index.md) (sink): Sends one message for each message that arrives on a subscribed MQTT topic.
 - `thingstudio/ntp` [ntp](https://docs.thingstudio.net/nodes/ntp/index.md) (sink): Sets the board's clock from the internet and sends the time.
-- `thingstudio/sms_in` [sms in](https://docs.thingstudio.net/nodes/sms-in/index.md) (source): Sends a message for each text the modem receives, with the sender in msg.from.
-- `thingstudio/sms_out` [sms out](https://docs.thingstudio.net/nodes/sms-out/index.md) (sink): Sends each message's payload as a text through the modem, to a set number or msg.to.
 - `thingstudio/udp_receive` [udp receive](https://docs.thingstudio.net/nodes/udp-receive/index.md) (source): Listens on a UDP port and sends one message per datagram received.
 - `thingstudio/udp_send` [udp send](https://docs.thingstudio.net/nodes/udp-send/index.md) (sink): Sends each message's payload as a UDP datagram to a fixed host and port.
 - `thingstudio/wifi_gate` [wifi gate](https://docs.thingstudio.net/nodes/wifi-gate/index.md) (transform): Passes a message through unchanged while the board's WiFi is connected, and drops it while it isn't.
@@ -96,10 +91,6 @@ Every node and config a flow file can use, by palette group. The backticked type
 - `thingstudio/config/ble-peer` [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/index.md) (config): Another Bluetooth LE device the board connects to, such as a sensor or another board. Fields: `addr`, `namePrefix`, `timeoutMs`.
 - `thingstudio/config/gui-theme` [GUI theme](https://docs.thingstudio.net/nodes/gui/index.md#themes) (config): Colours for the flow's GUI screens: a preset, and any colour roles changed. Fields: `preset`, `bg`, `card`, `fg`, `muted`, `track`, `accent`, `on_accent`, `ok`, `warn`, `alarm`.
 - `thingstudio/config/i2c-bus` [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/index.md) (config): The pins and clock of one I2C bus, set once and shared by every node on it. Fields: `bus`, `scl`, `sda`, `freq`.
-- `thingstudio/config/link` [Link](https://docs.thingstudio.net/nodes/link/index.md) (config): A link between ThingStudio boards: the shared secret every board on it signs its messages with, and how many messages a minute each board may send. Fields: `credentialName`, `perMinute`.
-- `thingstudio/config/lora` [LoRa radio](https://docs.thingstudio.net/nodes/lora/index.md) (config): This board's LoRa radio: which channel it uses, its power, and its hardware. Fields: `channelConfigId`, `powerDbm`, `hardware`, `chip`, `spiBus`, `sck`, `mosi`, `miso`, `spiBaud`, `cs`, `busy`, `dio1`, `reset`, `dio2RfSwitch`, `tcxoMv`.
-- `thingstudio/config/lora-channel` [LoRa channel](https://docs.thingstudio.net/nodes/lora-channel/index.md) (config): What every board that talks together over LoRa must share: the band, frequency, spreading factor, bandwidth and coding rate. Fields: `band`, `freqKhz`, `sf`, `bw`, `cr`.
-- `thingstudio/config/modem` [Modem](https://docs.thingstudio.net/nodes/modem/index.md) (config): A cellular modem on one of the board's UARTs: which chip it is, the UART it's on, and the pins that switch it on. Fields: `chip`, `uartConfigId`, `powerPin`, `resetPin`, `pwrkeyPin`.
 - `thingstudio/config/mqtt-broker` [MQTT Broker](https://docs.thingstudio.net/nodes/mqtt-publish/index.md) (config, one per flow): The flow's MQTT broker, by credential name; the mqtt and ha nodes use it. Fields: `credentialName`.
 - `thingstudio/config/touch-panel` [Touch panel](https://docs.thingstudio.net/nodes/touch-panel/index.md) (config): The settings of a capacitive touch panel on an I2C bus, set once in a config node. Fields: `controller`, `i2cConfigId`, `address`, `rstPin`, `pollMs`, `width`, `height`, `swapXY`, `flipX`, `flipY`.
 - `thingstudio/config/uart` [UART](https://docs.thingstudio.net/nodes/uart/index.md) (config): The pins and line settings of one of the board's UARTs (serial ports), set once and shared by the nodes that use it. Fields: `bus`, `tx`, `rx`, `baudrate`, `bits`, `parity`, `stop`, `rxbuf`, `rts`, `cts`.
@@ -107,7 +98,7 @@ Every node and config a flow file can use, by palette group. The backticked type
 
 ### More nodes: ThingStudioExtras
 
-- [ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras) (plain text: https://raw.githubusercontent.com/mkarliner/ThingStudioExtras/main/README.md): optional custom node sets that don't ship with ThingStudio, each a bundle folder to copy into `~/.thingstudio/custom-nodes/`, and worked examples for writing your own. The README lists the sets and the ThingStudio version each needs. Custom nodes need the ThingStudio App; ThingStudio Web has none.
+- [ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras) (plain text: https://raw.githubusercontent.com/mkarliner/ThingStudioExtras/main/README.md): optional custom node sets that don't ship with ThingStudio, installed as add-ons with Tools → Add-ons… in ThingStudio App, and worked examples for writing your own. The README lists the sets. ThingStudio Web has no add-ons or custom nodes.
 
 ## Pages
 
@@ -152,6 +143,7 @@ Every node and config a flow file can use, by palette group. The backticked type
 
 - [Editor in depth](https://docs.thingstudio.net/working-in-the-editor/index.md): Every port has a type: int, number, bool, string, bytes or any.
 - [Flow lifecycle](https://docs.thingstudio.net/flow-lifecycle/index.md): How a flow is saved, opened, deployed and disconnected.
+- [Add-ons](https://docs.thingstudio.net/add-ons/index.md): Installing, updating and removing add-ons in ThingStudio App.
 - [The ThingStudio folder](https://docs.thingstudio.net/thingstudio-folder/index.md): ThingStudio keeps its own files in one folder on your computer:
 
 ## Boards and networks

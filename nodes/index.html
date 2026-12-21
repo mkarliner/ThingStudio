@@ -1246,6 +1246,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../add-ons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add-ons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../thingstudio-folder/" class="md-nav__link">
         
   
@@ -1703,28 +1731,6 @@
     <span class="md-ellipsis">
       
         Network
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#text-messages" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Text messages
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#radio-links" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Radio links
       
     </span>
   </a>
@@ -2465,230 +2471,6 @@
     
   
     mqtt publish
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="sms-in/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    sms in
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="sms-out/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    sms out
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="modem/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Modem
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="link-in/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    link in
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="link-out/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    link out
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="link/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Link
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="lora/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LoRa radio
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="lora-channel/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LoRa channel
   
 
     
@@ -4410,28 +4192,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#text-messages" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Text messages
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#radio-links" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Radio links
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#bluetooth" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4815,55 +4575,6 @@ carries the topic it arrived on.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="text-messages">Text messages</h2>
-<p>These nodes need a cellular modem on the board, such as the LILYGO T-Call's SIM800L. They share the modem: see
-<a href="modem/">Modem</a>.</p>
-<table>
-<thead>
-<tr>
-<th>Node</th>
-<th>Kind</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="sms-in/">sms in</a></td>
-<td>source</td>
-<td>Sends a message for each text the modem receives.</td>
-</tr>
-<tr>
-<td><a href="sms-out/">sms out</a></td>
-<td>sink</td>
-<td>Sends a message's payload as a text.</td>
-</tr>
-</tbody>
-</table>
-<h2 id="radio-links">Radio links</h2>
-<p>These nodes carry messages between ThingStudio boards over LoRa radio, with no WiFi or network between them. They
-need a LoRa radio on the board, such as the Heltec WiFi LoRa 32 V3's. See <a href="lora/">LoRa radio</a>,
-<a href="lora-channel/">LoRa channel</a> and <a href="link/">Link</a>.</p>
-<table>
-<thead>
-<tr>
-<th>Node</th>
-<th>Kind</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="link-in/">link in</a></td>
-<td>source</td>
-<td>Outputs a message for each LoRa packet received over the link.</td>
-</tr>
-<tr>
-<td><a href="link-out/">link out</a></td>
-<td>sink</td>
-<td>Sends each message over the link to the other boards on it.</td>
-</tr>
-</tbody>
-</table>
 <h2 id="bluetooth">Bluetooth</h2>
 <p>These nodes need a board with Bluetooth LE: ESP32, ESP32-S3, ESP32-C3 or ESP32-C5. They share the board's one radio.</p>
 <table>
@@ -5070,22 +4781,15 @@ stops and names both.</p>
   <a href="../working-in-the-editor/#config-nodes">config nodes</a>.</li>
 <li><strong>I2C bus</strong>: the pins and clock for a bus, shared by every I2C node on it. See <a href="i2c-bus/">I2C bus</a>.</li>
 <li><strong>UART</strong>: the pins and line settings of a UART, shared by the nodes that use it. See <a href="uart/">UART</a>.</li>
-<li><strong>Modem</strong>: a cellular modem's chip, UART and power pins, shared by the sms nodes. See <a href="modem/">Modem</a>.</li>
-<li><strong>LoRa channel</strong>: the band, frequency and settings every board talking together shares. See
-  <a href="lora-channel/">LoRa channel</a>.</li>
-<li><strong>LoRa radio</strong>: this board's radio: its channel, power, and the board's own radio or pins set by hand. See
-  <a href="lora/">LoRa radio</a>.</li>
-<li><strong>Link</strong>: a link's secret and message budget, the same on every board on it. See <a href="link/">Link</a>.</li>
 <li><strong>BLE</strong>: the board's Bluetooth name, shared by the ble nodes. See <a href="ble/">BLE</a>.</li>
 <li><strong>BLE peer</strong>: a device the board connects to, shared by the nodes that use it. See <a href="ble-peer/">BLE peer</a>.</li>
 <li><strong>Touch panel</strong>: the controller, bus and size of a touch screen, used by a gui screen or a touch node. See
   <a href="touch-panel/">touch panels</a>.</li>
 </ul>
 <h2 id="something-missing">Something missing?</h2>
-<p><a href="https://github.com/mkarliner/ThingStudioExtras">ThingStudioExtras</a> has sets of ready-made nodes that don't ship with
-ThingStudio, such as Wake on LAN and a camera node for the ESP32-CAM. Its README lists the sets, the state each is in
-and the ThingStudio version each needs. They are custom nodes, so they need ThingStudio App: ThingStudio Web can't use
-them. To install a set, copy its <a href="../custom-nodes/#bundles">bundle</a> folder into <code>~/.thingstudio/custom-nodes/</code>.</p>
+<p><a href="../add-ons/">Add-ons</a> are sets of ready-made nodes that don't ship with ThingStudio, such as Wake on LAN and a camera
+node for the ESP32-CAM. Install them with <strong>Tools → Add-ons…</strong>. They need ThingStudio App: ThingStudio Web can't use
+them.</p>
 <p>A <a href="function/">function</a> node covers most gaps: a comparison, a sum, a calculation on a reading. For
 something you'll use again, <a href="../custom-nodes/">write a custom node</a>.</p>
 

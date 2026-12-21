@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://docs.thingstudio.net/thingstudio-folder/">
       
       
-        <link rel="prev" href="../flow-lifecycle/">
+        <link rel="prev" href="../add-ons/">
       
       
         <link rel="next" href="../supported-hardware/">
@@ -1245,6 +1245,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../add-ons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add-ons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -2398,230 +2426,6 @@
     
   
     mqtt publish
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/sms-in/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    sms in
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/sms-out/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    sms out
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/modem/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Modem
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/link-in/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    link in
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/link-out/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    link out
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/link/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Link
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/lora/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LoRa radio
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/lora-channel/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LoRa channel
   
 
     
@@ -4410,7 +4214,7 @@ choose (see <a href="../flow-lifecycle/#save-and-open">Flow lifecycle</a>).</p>
 <tbody>
 <tr>
 <td><code>credentials/</code></td>
-<td>WiFi and MQTT broker logins and link secrets, saved by name</td>
+<td>WiFi and MQTT broker logins, saved by name</td>
 <td>No, use the editor (but see below to delete one)</td>
 </tr>
 <tr>
@@ -4448,12 +4252,11 @@ choose (see <a href="../flow-lifecycle/#save-and-open">Flow lifecycle</a>).</p>
 <p>Every file is plain JSON, except the Python files of custom nodes and libraries. The editor reads these folders through the
 ThingStudio backend, so they aren't available when the editor talks to the board directly over USB.</p>
 <h2 id="credentials">Credentials</h2>
-<p>A WiFi, MQTT broker or link config node holds only the name of a credential. The SSID, password, broker address,
-login and link secret are stored in <code>credentials/wifi/&lt;name&gt;.json</code>, <code>credentials/mqtt-broker/&lt;name&gt;.json</code> or
-<code>credentials/link/&lt;name&gt;.json</code>. This keeps secrets out of flow files you share or commit. Create and edit credentials
+<p>A WiFi or MQTT broker config node holds only the name of a credential. The SSID, password, broker address and
+login are stored in <code>credentials/wifi/&lt;name&gt;.json</code> or <code>credentials/mqtt-broker/&lt;name&gt;.json</code>. This keeps secrets out of flow files you share or commit. Create and edit credentials
 from the config node (see <a href="../working-in-the-editor/#config-nodes">Config nodes</a>).</p>
 <p>The editor can't delete a saved credential yet. To delete one, delete its file: for example
-<code>~/.thingstudio/credentials/link/&lt;name&gt;.json</code>. A config node that still names it then reports it missing, so pick
+<code>~/.thingstudio/credentials/wifi/&lt;name&gt;.json</code>. A config node that still names it then reports it missing, so pick
 another.</p>
 <p>The files are not encrypted. Anyone who can read your home folder can read them. Don't commit this folder or copy it
 to shared storage.</p>
@@ -4477,7 +4280,8 @@ own. See <a href="../boards/#your-definition-files">Your definition files</a>.</
 <p>Earlier versions wrote the built-in files into these folders. The first start of this version removes those copies:
 every file with a built-in's name. The file <code>.builtin-definitions-moved</code> records that it has been done.</p>
 <h2 id="add-ons">Add-ons</h2>
-<p><code>packages/</code> holds each installed add-on in a folder of its own. Its nodes, libraries, boards and presets load after your
+<p><code>packages/</code> holds each installed <a href="../add-ons/">add-on</a> in a folder of its own. Install and remove them with
+<strong>Tools → Add-ons…</strong>. Its nodes, libraries, boards and presets load after your
 own files, so yours are used when both have the same one, and the console says so. Libraries are the exception: two with
 the same name are both refused (see <a href="../custom-nodes/#your-own-libraries">Your own libraries</a>). An add-on's example flows
 are under <strong>File → Examples</strong>.</p>

@@ -96,27 +96,6 @@ These nodes share the flow's WiFi network. A flow has one, set on any WiFi node'
 | [udp receive](https://docs.thingstudio.net/nodes/udp-receive/) | source | Sends a message for each UDP packet received on a port. |
 | [udp send](https://docs.thingstudio.net/nodes/udp-send/) | sink | Sends a message's payload as a UDP packet. |
 
-## Text messages
-
-These nodes need a cellular modem on the board, such as the LILYGO T-Call's SIM800L. They share the modem: see
-[Modem](https://docs.thingstudio.net/nodes/modem/).
-
-| Node | Kind | What it does |
-| --- | --- | --- |
-| [sms in](https://docs.thingstudio.net/nodes/sms-in/) | source | Sends a message for each text the modem receives. |
-| [sms out](https://docs.thingstudio.net/nodes/sms-out/) | sink | Sends a message's payload as a text. |
-
-## Radio links
-
-These nodes carry messages between ThingStudio boards over LoRa radio, with no WiFi or network between them. They
-need a LoRa radio on the board, such as the Heltec WiFi LoRa 32 V3's. See [LoRa radio](https://docs.thingstudio.net/nodes/lora/),
-[LoRa channel](https://docs.thingstudio.net/nodes/lora-channel/) and [Link](https://docs.thingstudio.net/nodes/link/).
-
-| Node | Kind | What it does |
-| --- | --- | --- |
-| [link in](https://docs.thingstudio.net/nodes/link-in/) | source | Outputs a message for each LoRa packet received over the link. |
-| [link out](https://docs.thingstudio.net/nodes/link-out/) | sink | Sends each message over the link to the other boards on it. |
-
 ## Bluetooth
 
 These nodes need a board with Bluetooth LE: ESP32, ESP32-S3, ESP32-C3 or ESP32-C5. They share the board's one radio.
@@ -190,12 +169,6 @@ Some settings are set once and shared by the nodes that use them:
   [config nodes](https://docs.thingstudio.net/working-in-the-editor/#config-nodes).
 - **I2C bus**: the pins and clock for a bus, shared by every I2C node on it. See [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/).
 - **UART**: the pins and line settings of a UART, shared by the nodes that use it. See [UART](https://docs.thingstudio.net/nodes/uart/).
-- **Modem**: a cellular modem's chip, UART and power pins, shared by the sms nodes. See [Modem](https://docs.thingstudio.net/nodes/modem/).
-- **LoRa channel**: the band, frequency and settings every board talking together shares. See
-  [LoRa channel](https://docs.thingstudio.net/nodes/lora-channel/).
-- **LoRa radio**: this board's radio: its channel, power, and the board's own radio or pins set by hand. See
-  [LoRa radio](https://docs.thingstudio.net/nodes/lora/).
-- **Link**: a link's secret and message budget, the same on every board on it. See [Link](https://docs.thingstudio.net/nodes/link/).
 - **BLE**: the board's Bluetooth name, shared by the ble nodes. See [BLE](https://docs.thingstudio.net/nodes/ble/).
 - **BLE peer**: a device the board connects to, shared by the nodes that use it. See [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/).
 - **Touch panel**: the controller, bus and size of a touch screen, used by a gui screen or a touch node. See
@@ -203,10 +176,9 @@ Some settings are set once and shared by the nodes that use them:
 
 ## Something missing?
 
-[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras) has sets of ready-made nodes that don't ship with
-ThingStudio, such as Wake on LAN and a camera node for the ESP32-CAM. Its README lists the sets, the state each is in
-and the ThingStudio version each needs. They are custom nodes, so they need ThingStudio App: ThingStudio Web can't use
-them. To install a set, copy its [bundle](https://docs.thingstudio.net/custom-nodes/#bundles) folder into `~/.thingstudio/custom-nodes/`.
+[Add-ons](https://docs.thingstudio.net/add-ons/) are sets of ready-made nodes that don't ship with ThingStudio, such as Wake on LAN and a camera
+node for the ESP32-CAM. Install them with **Tools → Add-ons…**. They need ThingStudio App: ThingStudio Web can't use
+them.
 
 A [function](https://docs.thingstudio.net/nodes/function/) node covers most gaps: a comparison, a sum, a calculation on a reading. For
 something you'll use again, [write a custom node](https://docs.thingstudio.net/custom-nodes/).

@@ -34,9 +34,9 @@ ThingStudio is designed to be private, and as open and hackable as possible:
 - **Git friendly.** ThingStudio's files, your programs and your board definitions, are plain, indented
   JSON that you save where you like. They diff cleanly and sit happily in a git repository. Passwords and
   other credentials are stored separately, so a committed program holds no secrets.
-- **Made to be extended.** Write your own [custom nodes](https://docs.thingstudio.net/custom-nodes/), or copy in ready-made ones from
-  [ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras). Add your own
-  [boards](https://docs.thingstudio.net/boards/#adding-a-board) and [processors](https://docs.thingstudio.net/boards/#adding-a-processor). You drop their files into
+- **Made to be extended.** Write your own [custom nodes](https://docs.thingstudio.net/custom-nodes/), or install ready-made ones as
+  [add-ons](https://docs.thingstudio.net/add-ons/). Add your own
+  [boards](https://docs.thingstudio.net/boards/#adding-a-board) and [processors](https://docs.thingstudio.net/boards/#adding-a-processor). Your own are files you drop into
   a folder. There's nothing to rebuild.
 - **Free and open source.** ThingStudio is under the
   [Apache 2.0 license](https://github.com/mkarliner/ThingStudio/blob/main/LICENSE). You can use it, change it and
@@ -850,7 +850,8 @@ The toolbar runs left to right in the order you work: the flow, the board, then 
 - **Board type, pin map:** the **Board** menu sets the board the flow is for; **Auto** uses the connected board.
   **Pins…** opens a page listing that board's pins.
 - **Deploy flow to board:** **Compile → Deploy** turns the flow into MicroPython and sends it to the board.
-- **Board tools, user guide:** the **Tools** menu has board jobs, such as installing the runtime or removing a flow.
+- **Board tools, user guide:** the **Tools** menu has board jobs, such as installing the runtime or removing a flow, and
+  installs [add-ons](https://docs.thingstudio.net/add-ons/).
   The **Help** menu opens this user guide.
 
 ## Palette
@@ -2048,12 +2049,6 @@ and **+** makes a new one. The config nodes are:
 - **MQTT Broker:** a saved credential holding the host, port and optional username and password. One per flow.
 - **I2C bus:** the bus number, SCL and SDA pins, and frequency. See [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/).
 - **UART:** the UART number, TX and RX pins, and line settings. See [UART](https://docs.thingstudio.net/nodes/uart/).
-- **Modem:** the modem chip, its UART and its power pins. See [Modem](https://docs.thingstudio.net/nodes/modem/).
-- **LoRa channel:** the band, frequency and settings every board talking together shares. See
-  [LoRa channel](https://docs.thingstudio.net/nodes/lora-channel/).
-- **LoRa radio:** this board's radio: its channel, power, and the board's own radio or pins set by hand. See
-  [LoRa radio](https://docs.thingstudio.net/nodes/lora/).
-- **Link:** a radio link's saved secret and message budget, the same on every board on it. See [Link](https://docs.thingstudio.net/nodes/link/).
 - **BLE:** the board's Bluetooth name. Optional; one per flow. See [BLE](https://docs.thingstudio.net/nodes/ble/).
 - **BLE peer:** a Bluetooth LE device the board connects to, by address or name. One per device. See
   [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/).
@@ -2173,6 +2168,69 @@ why.
 
 ---
 
+Source: https://docs.thingstudio.net/add-ons/
+
+# Add-ons
+
+Installing, updating and removing add-ons in ThingStudio App. An add-on is a ready-made set of nodes, boards,
+libraries, presets or example flows that doesn't ship with ThingStudio. They come from
+[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras).
+
+Add-ons need ThingStudio App. In ThingStudio Web the menu item is there but disabled.
+
+## Install an add-on
+
+1. Choose **Tools → Add-ons…**. ThingStudio fetches the list, so your computer has to be online.
+2. Click **Install** beside the add-on. **Read more** opens its own page, with its wiring and what it needs.
+3. If it carries Python, the window says so. Click **Install** again to go ahead.
+
+The add-on is ready at once. Its nodes are in the palette, its boards in the **Board** menu and its example flows under
+**File → Examples**.
+
+An add-on's Python runs on your board. If one of its nodes has a compile step, that runs in the editor's sandbox, which
+can't reach your files or the network.
+
+## Update, or go back
+
+Open **Tools → Add-ons…** to see what is new: ThingStudio doesn't check by itself, and nothing updates without you. An
+add-on with a newer version has an **Update** button. Deploy a flow that uses the add-on again to send the new version to
+the board.
+
+When more than one version is listed, pick one from the menu beside the button. Picking an older one changes the
+button to **Go back to** that version.
+
+## Remove an add-on
+
+Click **Remove**. If the open flow uses the add-on's nodes, or is for its board, the window says which and asks first.
+Other flows that use it won't compile until you install it again. A board that is already running such a flow keeps
+running it.
+
+## What the window tells you
+
+| It says | What it means |
+|---|---|
+| `couldn't fetch the index` | The list can't be reached. If ThingStudio has a saved copy, it shows that. Installed add-ons keep working offline. Click **Try again** when you are online. |
+| `needs node-descriptor 2.2; this App has 2.1`, or another name and numbers | That version needs a newer ThingStudio. [Upgrade ThingStudio](https://docs.thingstudio.net/installation-details/) to use it. |
+| `No longer listed` | It has been taken off the list. Your copy stays installed and works as before, without updates. |
+| `the index's signature doesn't match`, or `the index is older` | ThingStudio refused the list, because it isn't one it can trust. Nothing changed. Try again later, and [report it](https://github.com/mkarliner/ThingStudio/issues) if it goes on. |
+| `the download doesn't match the index` | The file that arrived isn't the one that was listed. Nothing was installed. Try again. |
+| `Installed, but its nodes aren't loaded` | Something else has the same node, often a copy you put in `custom-nodes/` by hand. See below. |
+
+## If you copied the files in by hand
+
+A set from ThingStudioExtras that you copied into `~/.thingstudio/custom-nodes/` is yours, so it is used instead of the
+add-on. To change over, install the add-on, then delete your copy. Flows that use the nodes don't need changing.
+
+## Change something in an add-on
+
+Don't edit the files in `~/.thingstudio/packages/`: an update replaces them. Copy a board, preset or node bundle
+into your own [ThingStudio folder](https://docs.thingstudio.net/thingstudio-folder/) and edit the copy, which is then used instead.
+
+To make an add-on of your own, see [Publishing add-ons](https://docs.thingstudio.net/publishing-add-ons/).
+
+
+---
+
 Source: https://docs.thingstudio.net/thingstudio-folder/
 
 # The ThingStudio folder
@@ -2189,7 +2247,7 @@ choose (see [Flow lifecycle](https://docs.thingstudio.net/flow-lifecycle/#save-a
 
 | Folder | Holds | Edit by hand? |
 |---|---|---|
-| `credentials/` | WiFi and MQTT broker logins and link secrets, saved by name | No, use the editor (but see below to delete one) |
+| `credentials/` | WiFi and MQTT broker logins, saved by name | No, use the editor (but see below to delete one) |
 | `presets/` | Saved node settings, one folder per node type | Yes |
 | `custom-nodes/` | Your own node types | Yes |
 | `libraries/` | Your own Python libraries | Yes |
@@ -2202,13 +2260,12 @@ ThingStudio backend, so they aren't available when the editor talks to the board
 
 ## Credentials
 
-A WiFi, MQTT broker or link config node holds only the name of a credential. The SSID, password, broker address,
-login and link secret are stored in `credentials/wifi/<name>.json`, `credentials/mqtt-broker/<name>.json` or
-`credentials/link/<name>.json`. This keeps secrets out of flow files you share or commit. Create and edit credentials
+A WiFi or MQTT broker config node holds only the name of a credential. The SSID, password, broker address and
+login are stored in `credentials/wifi/<name>.json` or `credentials/mqtt-broker/<name>.json`. This keeps secrets out of flow files you share or commit. Create and edit credentials
 from the config node (see [Config nodes](https://docs.thingstudio.net/working-in-the-editor/#config-nodes)).
 
 The editor can't delete a saved credential yet. To delete one, delete its file: for example
-`~/.thingstudio/credentials/link/<name>.json`. A config node that still names it then reports it missing, so pick
+`~/.thingstudio/credentials/wifi/<name>.json`. A config node that still names it then reports it missing, so pick
 another.
 
 The files are not encrypted. Anyone who can read your home folder can read them. Don't commit this folder or copy it
@@ -2245,7 +2302,8 @@ every file with a built-in's name. The file `.builtin-definitions-moved` records
 
 ## Add-ons
 
-`packages/` holds each installed add-on in a folder of its own. Its nodes, libraries, boards and presets load after your
+`packages/` holds each installed [add-on](https://docs.thingstudio.net/add-ons/) in a folder of its own. Install and remove them with
+**Tools → Add-ons…**. Its nodes, libraries, boards and presets load after your
 own files, so yours are used when both have the same one, and the console says so. Libraries are the exception: two with
 the same name are both refused (see [Your own libraries](https://docs.thingstudio.net/custom-nodes/#your-own-libraries)). An add-on's example flows
 are under **File → Examples**.
@@ -2307,10 +2365,10 @@ See [Seeing a board's pins](https://docs.thingstudio.net/boards/#seeing-a-boards
 | LuatOS ESP32C3-CORE | ESP32-C3 | Yes, with the adc and neopixel nodes |
 | [Kitchen sink](https://docs.thingstudio.net/kitchen-sink-board/) (LuatOS ESP32C3-CORE) | ESP32-C3 | Yes, with the adc, ebutton, neopixel and [Home Assistant](https://docs.thingstudio.net/home-assistant/) nodes |
 | ESP32-C5-340X (ESP32-C5-KITC-A) | ESP32-C5 | Yes, with the ble nodes (scan, advertise, characteristics, UART) |
-| LILYGO T-Call (SIM800L, IP5306) | ESP32 | MicroPython and flows run; the modem isn't tested yet |
+| LILYGO T-Call (SIM800L, IP5306) | ESP32 | MicroPython and flows run. No node uses the modem. |
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Yes, display only. |
 | LILYGO TTGO T-Display (v1.1) | ESP32 | Yes, with the display, buttons and battery sense |
-| Heltec WiFi LoRa 32 V3 | ESP32-S3 | Yes, with link in and link out between two boards over LoRa |
+| Heltec WiFi LoRa 32 V3 | ESP32-S3 | MicroPython and flows run. No node uses the LoRa radio. |
 | Freenove ESP32-S3 Display 4.0" (FNK0104S) | ESP32-S3 | Yes, with the display and touch |
 | Pyboard v1.0 | STM32F405 | Yes |
 | Seeed XIAO nRF52840 (Sense) | nRF52840 | Smoke tested, including the IMU |
@@ -2318,8 +2376,8 @@ See [Seeing a board's pins](https://docs.thingstudio.net/boards/#seeing-a-boards
 | AI Thinker ESP32-CAM | ESP32 | Yes, with third-party camera firmware and the camera snapshot custom node (below) |
 
 No built-in node uses the ESP32-CAM's camera. The **camera snapshot** node in
-[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras/tree/main/esp32-cam) takes JPEG pictures with it. It's a
-custom node, so it needs ThingStudio App, and the board needs third-party firmware with a camera driver. The node's
+[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras/tree/main/esp32-cam) takes JPEG pictures with it. It's an
+[add-on](https://docs.thingstudio.net/add-ons/), so it needs ThingStudio App, and the board needs third-party firmware with a camera driver. The node's
 README says which, and how to install it.
 
 MicroPython can be written onto any board in this list from the editor, with **Tools → Install firmware…**: a
@@ -2363,7 +2421,6 @@ For another sensor, look for a ready-made custom node in
 | --- | --- | --- |
 | Analog input (the chip's ADC) | [adc](https://docs.thingstudio.net/nodes/adc/) | Yes, on the LuatOS ESP32C3-CORE |
 | WS2812 / NeoPixel LEDs | [neopixel](https://docs.thingstudio.net/nodes/neopixel/) | Yes, on the LuatOS ESP32C3-CORE |
-| SIM800L 2G modem (SMS) | [sms in](https://docs.thingstudio.net/nodes/sms-in/), [sms out](https://docs.thingstudio.net/nodes/sms-out/) | AT commands on the LILYGO T-Call; texts not yet |
 
 ## Other boards
 
@@ -2473,7 +2530,7 @@ In the properties panel, a pin field shows the board's name for that pin, such a
 | LILYGO T-Call (SIM800L, IP5306) | ESP32 | Pick by hand. SIM800L 2G modem on TX 27 and RX 26 (no RTS or CTS), power on 23, reset on 5, power key on 4. IP5306 battery chip on I2C 21/22. Blue LED on 13; the red LED is the modem's power. GPIO 16 and 17 go to the PSRAM. The modem draws up to 2 A while it transmits, so use a good USB port or the battery. |
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Pick by hand. Display, touch, SD, RGB LED and speaker pins are labelled. |
 | LILYGO TTGO T-Display (v1.1) | ESP32 | Pick by hand. 135x240 ST7789 on SPI bus 2: set the display's colors inverted, color order RGB, and the SPI clock to 27 MHz or less. Buttons on 35 (`BUTTON_1`) and 0 (`BUTTON_2`, also BOOT), low when pressed. Battery voltage on 34 at half scale, only while `BATTERY_EN` (14) is high. No PSRAM: use the [custom firmware for classic ESP32](https://docs.thingstudio.net/custom-firmware/) for GUI flows. |
-| Heltec WiFi LoRa 32 V3 (SX1262, SSD1306) | ESP32-S3 | Pick by hand. No PSRAM: use the plain ESP32-S3 build. Its SX1262 LoRa radio is described in the board file, so a LoRa radio set to the board's own radio needs no pins (SPI 9/10/11, CS 8, reset 12, BUSY 13, DIO1 14). OLED on I2C 17/18, reset 21. VEXT (36) powers the OLED and the external 3.3 V pin: it is on at reset (active low), and the radio works with it off. Free I2C on 41/42. White LED on 35, PRG button on 0. Never transmit without the antenna fitted. |
+| Heltec WiFi LoRa 32 V3 (SX1262, SSD1306) | ESP32-S3 | Pick by hand. No PSRAM: use the plain ESP32-S3 build. LoRa radio (SX1262) on SPI 9/10/11, CS 8, reset 12, BUSY 13, DIO1 14. OLED on I2C 17/18, reset 21. VEXT (36) powers the OLED and the external 3.3 V pin: it is on at reset (active low), and the radio works with it off. Free I2C on 41/42. White LED on 35, PRG button on 0. Never transmit without the antenna fitted. |
 | Freenove ESP32-S3 Display 4.0" (FNK0104S, ST7796) | ESP32-S3 | Pick by hand. Display and touch pins are labelled. 320x480, SPI bus 1. Rotation 1 is portrait. For landscape, set the display's `orientation` to 90 (or 270 for the other way up) and keep the screen and display at 320x480. Display and touch (FT6336U) work. |
 | uCompute Junior (Pico / Pico W) | RP2040 | Pick by hand. JP Michon's Pico carrier. 240x240 ST7789 on SPI bus 0, no CS; set the display node's SPI mode to 3. Three buttons on one ADC pin (`BUTTONS`, GPIO 26), buzzer on 11, NeoPixel on 6, SD and add-on socket on SPI bus 1. |
 | uCompute Junior (Pico 2 / Pico 2 W) | RP2350 | As above, with a Pico 2 or Pico 2 W in the socket. |
@@ -2523,7 +2580,7 @@ There are two ways to change a built-in board:
 - **Replace it.** Save your copy under the same file name, such as `cyd.json`. Your file is used instead, whole, and the
   console says so. It stays in use after an upgrade, so delete it when you want ThingStudio's version back.
 
-An [add-on](https://docs.thingstudio.net/publishing-add-ons/) can also carry boards and processors. When the same file name is in more than one
+An [add-on](https://docs.thingstudio.net/add-ons/) can also carry boards and processors. When the same file name is in more than one
 place, the first of these is used:
 
 1. your own file
@@ -3219,27 +3276,6 @@ These nodes share the flow's WiFi network. A flow has one, set on any WiFi node'
 | [udp receive](https://docs.thingstudio.net/nodes/udp-receive/) | source | Sends a message for each UDP packet received on a port. |
 | [udp send](https://docs.thingstudio.net/nodes/udp-send/) | sink | Sends a message's payload as a UDP packet. |
 
-## Text messages
-
-These nodes need a cellular modem on the board, such as the LILYGO T-Call's SIM800L. They share the modem: see
-[Modem](https://docs.thingstudio.net/nodes/modem/).
-
-| Node | Kind | What it does |
-| --- | --- | --- |
-| [sms in](https://docs.thingstudio.net/nodes/sms-in/) | source | Sends a message for each text the modem receives. |
-| [sms out](https://docs.thingstudio.net/nodes/sms-out/) | sink | Sends a message's payload as a text. |
-
-## Radio links
-
-These nodes carry messages between ThingStudio boards over LoRa radio, with no WiFi or network between them. They
-need a LoRa radio on the board, such as the Heltec WiFi LoRa 32 V3's. See [LoRa radio](https://docs.thingstudio.net/nodes/lora/),
-[LoRa channel](https://docs.thingstudio.net/nodes/lora-channel/) and [Link](https://docs.thingstudio.net/nodes/link/).
-
-| Node | Kind | What it does |
-| --- | --- | --- |
-| [link in](https://docs.thingstudio.net/nodes/link-in/) | source | Outputs a message for each LoRa packet received over the link. |
-| [link out](https://docs.thingstudio.net/nodes/link-out/) | sink | Sends each message over the link to the other boards on it. |
-
 ## Bluetooth
 
 These nodes need a board with Bluetooth LE: ESP32, ESP32-S3, ESP32-C3 or ESP32-C5. They share the board's one radio.
@@ -3313,12 +3349,6 @@ Some settings are set once and shared by the nodes that use them:
   [config nodes](https://docs.thingstudio.net/working-in-the-editor/#config-nodes).
 - **I2C bus**: the pins and clock for a bus, shared by every I2C node on it. See [I2C bus](https://docs.thingstudio.net/nodes/i2c-bus/).
 - **UART**: the pins and line settings of a UART, shared by the nodes that use it. See [UART](https://docs.thingstudio.net/nodes/uart/).
-- **Modem**: a cellular modem's chip, UART and power pins, shared by the sms nodes. See [Modem](https://docs.thingstudio.net/nodes/modem/).
-- **LoRa channel**: the band, frequency and settings every board talking together shares. See
-  [LoRa channel](https://docs.thingstudio.net/nodes/lora-channel/).
-- **LoRa radio**: this board's radio: its channel, power, and the board's own radio or pins set by hand. See
-  [LoRa radio](https://docs.thingstudio.net/nodes/lora/).
-- **Link**: a link's secret and message budget, the same on every board on it. See [Link](https://docs.thingstudio.net/nodes/link/).
 - **BLE**: the board's Bluetooth name, shared by the ble nodes. See [BLE](https://docs.thingstudio.net/nodes/ble/).
 - **BLE peer**: a device the board connects to, shared by the nodes that use it. See [BLE peer](https://docs.thingstudio.net/nodes/ble-peer/).
 - **Touch panel**: the controller, bus and size of a touch screen, used by a gui screen or a touch node. See
@@ -3326,10 +3356,9 @@ Some settings are set once and shared by the nodes that use them:
 
 ## Something missing?
 
-[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras) has sets of ready-made nodes that don't ship with
-ThingStudio, such as Wake on LAN and a camera node for the ESP32-CAM. Its README lists the sets, the state each is in
-and the ThingStudio version each needs. They are custom nodes, so they need ThingStudio App: ThingStudio Web can't use
-them. To install a set, copy its [bundle](https://docs.thingstudio.net/custom-nodes/#bundles) folder into `~/.thingstudio/custom-nodes/`.
+[Add-ons](https://docs.thingstudio.net/add-ons/) are sets of ready-made nodes that don't ship with ThingStudio, such as Wake on LAN and a camera
+node for the ESP32-CAM. Install them with **Tools → Add-ons…**. They need ThingStudio App: ThingStudio Web can't use
+them.
 
 A [function](https://docs.thingstudio.net/nodes/function/) node covers most gaps: a comparison, a sum, a calculation on a reading. For
 something you'll use again, [write a custom node](https://docs.thingstudio.net/custom-nodes/).
@@ -4235,332 +4264,6 @@ the connection, even when an [mqtt subscribe](https://docs.thingstudio.net/nodes
 
 These stop the compile: no MQTT broker or no WiFi network in the flow, a QoS other than 0 or 1, an
 unmanaged WiFi network.
-
-
----
-
-Source: https://docs.thingstudio.net/nodes/sms-in/
-
-# sms in
-
-Sends a message for each text the modem receives.
-
-## Properties
-
-- **modem** — the modem. Required. See [Modem](https://docs.thingstudio.net/nodes/modem/).
-- **only from** — numbers to accept, with `+` and the country code, separated by commas, such as
-  `+447700900123, +447700900456`. Blank accepts every text.
-
-Anyone who knows the SIM's number can text it. If the flow acts on texts, set **only from**.
-
-## Wiring
-
-**Output** — `payload` is the text. `from` is the sender's number, and `topic` is the same. `time` is when the
-network delivered it, as the modem reports it (`24/12/19,11:05:00+00`).
-
-## Behavior
-
-Texts that arrived while the board was off are sent first, when the modem connects. Each text is deleted from the
-SIM once it has been read, so the SIM never fills up.
-
-A text from a number that isn't in **only from** is dropped, and the console says so.
-
-## Errors
-
-- **No modem, or a number in only from without `+` and a country code.** Deploy stops and says which.
-- **Texts arriving faster than the flow takes them.** After 20 waiting, the oldest is dropped, and the status says so.
-
-
----
-
-Source: https://docs.thingstudio.net/nodes/sms-out/
-
-# sms out
-
-Sends each message's payload as a text.
-
-## Properties
-
-- **modem** — the modem. Required. See [Modem](https://docs.thingstudio.net/nodes/modem/).
-- **to** — the number to text, with `+` and the country code, such as `+447700900123`. A message's `msg.to` is used
-  instead, if it has one.
-- **at most one text every (ms)** — default 60000, one a minute. Texts cost money: a message that arrives sooner is
-  dropped and reported. 0 sends every one.
-
-## Wiring
-
-**Input** — `payload` is the text. Plain ASCII letters, digits and punctuation, up to 160 characters. Other characters,
-such as `é` or emoji, aren't supported yet.
-
-## Behavior
-
-If the modem isn't on a network yet, the text waits up to a minute for it.
-
-## Errors
-
-These are reported as a `[NODE_ERROR]`, and the text isn't sent:
-
-- No number: neither **to** nor `msg.to` is set.
-- A text over 160 characters, or with characters the modem can't send.
-- A text sooner than **at most one text every** allows.
-- The modem not on a network after a minute, or refusing the text.
-
-Deploy stops if no modem is picked, or **to** isn't a number with `+` and a country code.
-
-
----
-
-Source: https://docs.thingstudio.net/nodes/modem/
-
-# Modem
-
-A cellular modem on one of the board's UARTs: which chip it is, the UART it's on, and the pins that switch it on. The
-[sms in](https://docs.thingstudio.net/nodes/sms-in/) and [sms out](https://docs.thingstudio.net/nodes/sms-out/) nodes share it.
-
-Each sms node has a **modem** field. Pick one, or add one with **+**.
-
-## Settings
-
-- **chip** — the modem chip. SIM800L (2G) for now. More SIMCom chips will follow.
-- **UART** — the UART the modem is wired to. See [UART](https://docs.thingstudio.net/nodes/uart/). The modem owns it: no
-  [uart in](https://docs.thingstudio.net/nodes/uart-in/) or [uart out](https://docs.thingstudio.net/nodes/uart-out/) node can use the same UART.
-- **power pin** — switches the modem's supply on. Blank if the supply is always on.
-- **reset pin** — held high while the modem runs. Blank if it isn't wired.
-- **power key pin** — held low to switch the modem on. Blank if it isn't wired.
-
-On the [LILYGO T-Call](https://docs.thingstudio.net/boards/#built-in-boards), use UART 1 on TX 27 and RX 26 at 115200, with a receive buffer
-of 2048, power pin 23, reset pin 5 and power key pin 4.
-
-## Behavior
-
-When the flow starts, the modem is switched on, checks its SIM and looks for a network. The status dot on each sms
-node shows where it is:
-
-- **connecting** — starting the modem, or searching for a network.
-- **connected** — on a network, with its name and the signal (out of 31).
-- **error** — what's wrong, and when it will try again. It tries again after 10 s, then waits longer each time, up to
-  5 minutes, and switches the modem off and on again before each try.
-
-Once connected, it checks the network every 30 s. If the modem stops answering, it's switched off and on again.
-
-The SIM needs its PIN turned off: put it in a phone to do that.
-
-2G networks are closing. In the UK, EE starts closing its 2G network in May 2029, O2 in summer 2029 (which also
-covers giffgaff, Tesco Mobile and Sky Mobile) and Vodafone in 2030. All networks close 2G by 2033, and Three has
-none. A SIM800L needs a SIM on a network that still has 2G.
-
-## Power
-
-A 2G modem draws up to 2 A in short bursts while it transmits. On a weak supply, such as a USB hub port that offers
-500 mA, the modem or the whole board resets as it joins the network. Use a good USB port, a powered hub or the
-battery. The status shows **error** with "powered down" when the modem reports it.
-
-## Errors
-
-The status dot says what's wrong:
-
-- `no reply from the SIM800L on UART 1`: it isn't switched on, or TX and RX are the wrong way round.
-- `there's no SIM in the SIM800L on UART 1, or it isn't seated`.
-- `the SIM asks for a PIN`.
-- `the network refused the SIM`: the SIM isn't active, or its network has no 2G.
-- `no network after 120 s`: check the antenna and the coverage.
-
-These stop the deploy:
-
-- No UART picked, or a UART another node also uses.
-- A power, reset or power key pin the board doesn't have, or that another node uses.
-
-
----
-
-Source: https://docs.thingstudio.net/nodes/link-in/
-
-# link in
-
-Outputs a message for each LoRa packet received over the link from another ThingStudio board.
-
-## Properties
-
-- **LoRa radio** — the board's radio. Required. See [LoRa radio](https://docs.thingstudio.net/nodes/lora/).
-- **link** — the link. Required. See [Link](https://docs.thingstudio.net/nodes/link/).
-- **only from** — the boards to accept, by send as or ID, separated by commas. Blank accepts every board on the
-  link.
-
-## Wiring
-
-**Output** — the message as the other board's [link out](https://docs.thingstudio.net/nodes/link-out/) sent it, with these keys added: `from`, the
-sending board's **send as**, or its chip ID in hex if it has none; `fromId`, its chip ID, always, which tells
-boards apart even when they share a send as; `rssi`, the signal strength in dBm; and `snr`, the signal-to-noise ratio in dB.
-
-## Behavior
-
-A message is sent on only if it's signed with the link's secret and is newer than the last one from that board
-(by its chip ID).
-Packets from boards without the secret, damaged packets and replays of old ones are dropped. Several link in nodes
-on one link each get every message.
-
-RSSI and SNR show how good the link is. Around -120 dBm, or an SNR below about -10 dB at SF9, the link is near its
-limit.
-
-## Errors
-
-- **No radio or link, settings outside the band, no secret.** Deploy stops and says which.
-- **Messages arriving faster than the flow takes them.** After 16 waiting, the oldest is dropped, and the status
-  says so.
-
-
----
-
-Source: https://docs.thingstudio.net/nodes/link-out/
-
-# link out
-
-Sends each message over a LoRa link to the other ThingStudio boards on it.
-
-## Properties
-
-- **LoRa radio** — the board's radio. Required. See [LoRa radio](https://docs.thingstudio.net/nodes/lora/).
-- **link** — the link: its secret and its message budget, the same on every board. Required. See [Link](https://docs.thingstudio.net/nodes/link/).
-- **send as** — a name for the other boards to show, in `msg.from`. Up to 16 characters, no spaces. Optional:
-  every message also carries the board's own chip ID, so several boards can share a name, or all leave it blank,
-  and the boards receiving still tell them apart.
-
-## Wiring
-
-**Input** — the whole message is sent: `payload`, `topic` and any other keys, except the runtime's own (those
-starting with `_`). A [link in](https://docs.thingstudio.net/nodes/link-in/) on another board sends it on as it arrived.
-
-## Behavior
-
-Each message goes out as one LoRa packet, signed with the link's secret, so only boards that have the secret accept
-it. Radio is best effort: a packet can be lost, and isn't sent again. A sensor that reports every minute can
-afford that; for a message that must arrive, send it more than once.
-
-A packet holds 255 bytes, and the link adds 20 bytes plus the board's ID (6 on an ESP32) and the send as name, so keep messages short: a few readings, not a
-long text. The longer the message and the higher the spreading factor, the longer it takes on air (about 0.5 s for a
-sensor reading at SF9).
-
-## Errors
-
-- **No radio or link, settings outside the band, no secret.** Deploy stops and says which.
-- **Over the link's messages a minute, or the band's airtime for the last hour.** The message is dropped, and the
-  status says why and when there's room again.
-- **Too big for a packet, or a value a link can't carry** (NaN, infinity). The message is dropped, and the status
-  says which key.
-
-
----
-
-Source: https://docs.thingstudio.net/nodes/link/
-
-# Link
-
-A link between ThingStudio boards: the shared secret every board on it signs its messages with, and how many
-messages a minute each board may send. Every board on the link picks the same one. The [link in](https://docs.thingstudio.net/nodes/link-in/) and
-[link out](https://docs.thingstudio.net/nodes/link-out/) nodes share it.
-
-Each link node has a **link** field. Pick one, or add one with **+**, which asks for a **name** for the saved secret
-(such as `home-sensors`) and the secret itself. On the other boards' flows, pick the same link from the dropdown.
-
-## Settings
-
-- **secret** — a saved link secret. Every board on the link must have the same one. It's kept with your saved
-  credentials on this computer, never in the flow file. Flows you edit here all see it; on another computer, enter
-  it once there.
-- **at most messages a minute** — per board. A message over this is dropped and reported. 0 means no limit, though
-  the band's airtime limit still applies. 10 by default.
-
-What a board sends as is set on its [link out](https://docs.thingstudio.net/nodes/link-out/) node, not here.
-
-Make the secret long and random, such as 30 random letters and digits. Anyone who records the radio traffic can try
-guesses against it at their own pace, so a short or guessable secret can be found.
-
-## Behavior
-
-Messages are signed, not encrypted: anyone listening can read them, but only a board with the secret can send one
-the others accept. Each board numbers its messages, and a receiver drops any that are older than the last it took,
-so recorded messages can't be played back later. One gap: just after a receiver restarts, it can be fooled once
-by a message replayed from the sender's current session.
-
-On the amateur bands, encryption isn't allowed, which fits: links never encrypt.
-
-
----
-
-Source: https://docs.thingstudio.net/nodes/lora/
-
-# LoRa radio
-
-This board's LoRa radio: which [channel](https://docs.thingstudio.net/nodes/lora-channel/) it uses, its power, and its hardware. The
-[link in](https://docs.thingstudio.net/nodes/link-in/) and [link out](https://docs.thingstudio.net/nodes/link-out/) nodes share it. The radio owns its chip and its pins; its SPI bus
-can't be shared with a display, because the radio reads back from it.
-
-Each LoRa node has a **LoRa radio** field. Pick one, or add one with **+**.
-
-## Settings
-
-- **channel** — the shared settings: band, frequency, spreading factor. See [LoRa channel](https://docs.thingstudio.net/nodes/lora-channel/).
-- **power** — at the radio, in dBm. Deploy stops if it's over the channel's limit, or the chip's (up to 22 dBm on
-  the SX1262).
-- **hardware** — **the board's own radio**, for a board with a radio built in, such as the
-  [Heltec WiFi LoRa 32 V3](https://docs.thingstudio.net/boards/#built-in-boards): its chip and pins come from the board picked in the Board
-  menu, and the pin settings below are ignored. **Wired by hand** is for a radio module wired up separately: set
-  the pins below.
-- **chip**, **SPI bus**, **sck**, **mosi**, **miso**, **SPI speed**, **cs**, **busy**, **dio1**, **reset**,
-  **DIO2 switches the antenna** and **TCXO voltage** — only when wired by hand. **dio1** and **reset** can be blank
-  if they aren't wired. A wrong TCXO voltage stops the radio starting.
-
-Never transmit without an antenna fitted: it can damage the radio.
-
-## Behavior
-
-The status dot on each LoRa node shows the radio: **connecting** while it starts, **connected** with its frequency
-and spreading factor once it's listening, and **error** if it didn't start (with the board's own radio, check the
-board picked in the Board menu; wired by hand, check the pins and TCXO voltage).
-
-## Errors
-
-- **The board's own radio, on a board with none described, or with no board picked.** Deploy stops and says so: pick
-  the board, or set the hardware to wired by hand.
-
-
----
-
-Source: https://docs.thingstudio.net/nodes/lora-channel/
-
-# LoRa channel
-
-What every board that talks together over LoRa must share: the band, frequency, spreading factor, bandwidth and
-coding rate. Pick the same channel on each board's [LoRa radio](https://docs.thingstudio.net/nodes/lora/). Boards on different channels don't hear
-each other.
-
-Each LoRa radio has a **channel** field. Pick one, or add one with **+**.
-
-## Settings
-
-- **band** — EU868, licence-free in Europe and the UK.
-- **frequency** — in kHz. 869525 (869.525 MHz) by default.
-- **spreading factor** — higher reaches further and takes longer on air. SF9 by default.
-- **bandwidth** and **coding rate** — 125 kHz and 4/5 by default.
-
-## The band
-
-Deploy stops if the settings break the band's rules, and says what's allowed. In EU868 the frequency and bandwidth
-must fit inside one sub-band, and each sub-band limits power and the share of each hour a radio may transmit:
-
-| Sub-band | Airtime | Power |
-| --- | --- | --- |
-| 863-865 MHz | 0.1% | 14 dBm |
-| 865-868 MHz | 1% | 14 dBm |
-| 868-868.6 MHz | 1% | 14 dBm |
-| 868.7-869.2 MHz | 0.1% | 14 dBm |
-| 869.4-869.65 MHz | 10% | 27 dBm (the SX1262 gives up to 22) |
-| 869.7-870 MHz | 1% | 14 dBm |
-
-869.525 MHz, the default, sits in the 10% sub-band. The board keeps count of its airtime over the last hour: a
-message that would go over is dropped and reported, never queued. The power limits assume an antenna with no gain.
-
-Never transmit without an antenna fitted: it can damage the radio.
 
 
 ---
@@ -6633,9 +6336,8 @@ examples stay deleted. An example added in a later release doesn't reach
 an existing folder: copy its two files from
 [the repository](https://github.com/mkarliner/ThingStudio/tree/main/backend/src/thingstudio_backend/example_nodes).
 
-More nodes that don't ship with ThingStudio are in
-[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras): sets of custom nodes, each a
-[bundle](#bundles) folder to copy in, with the ThingStudio version each needs. Each set also explains how it's
+More nodes that don't ship with ThingStudio are [add-ons](https://docs.thingstudio.net/add-ons/): install them with **Tools → Add-ons…**. They
+come from [ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras), where each set also explains how it's
 built, so they're worked examples for writing your own.
 
 ## The descriptor: `<name>.node.json`
@@ -7204,7 +6906,7 @@ node names is already used, none of it loads, and the console says why. Edit a b
 doesn't change them. A folder whose name starts with `.` or `_` is ignored, so `_drafts/` is a safe place for work
 in progress.
 
-An add-on's nodes load after yours. If you have copied a bundle in by hand and also install it as an add-on, your copy
+An [add-on](https://docs.thingstudio.net/add-ons/)'s nodes load after yours. If you have copied a bundle in by hand and also install it as an add-on, your copy
 is used and the add-on's is left out whole. Delete your copy to use the add-on's.
 
 ### Persisting values
@@ -7525,7 +7227,7 @@ ThingStudio App installs add-ons from one index, [ThingStudioExtras](https://git
 and has no setting for another. The format is written down here so that an index can be built to it from the user
 guide and a ThingStudio build alone.
 
-<!-- When the user's page lands: "How the App installs, updates and loads add-ons is on [Add-ons](https://docs.thingstudio.net/add-ons/)." -->
+How a user installs, updates and removes add-ons is on [Add-ons](https://docs.thingstudio.net/add-ons/).
 
 ## What you publish
 
@@ -8682,22 +8384,6 @@ Properties explained: [modal](https://docs.thingstudio.net/nodes/gui/)
 | `priority` | priority | number | `0` | a higher priority takes the screen from a lower one; the other waits |
 | `timeout` | close after (s, 0 = never) | number | `0` | seconds before the modal closes itself; 0 never |
 
-### navigator
-
-Takes page commands (next, prev, back, home or a page name) and sends the page when it changes.
-
-Type: `gui_navigator`. Kind: transform. Palette group: GUI.
-
-Properties explained: [navigator](https://docs.thingstudio.net/nodes/gui/)
-
-- Inputs: message, any payload
-- Outputs: page (string)
-
-| Property | Editor label | Type | Default | Allowed values and notes |
-| --- | --- | --- | --- | --- |
-| `name` | name | string | `"navigator"` |  |
-| `screen` | screen | string | `""` |  |
-
 ### readout
 
 Shows `msg.payload` as a number with units.
@@ -9429,41 +9115,6 @@ Properties explained: [http response](https://docs.thingstudio.net/nodes/http-re
 - Outputs: none
 - Properties: none
 
-### link in
-
-Outputs a message for each LoRa packet received over the link, signed and not a replay, with msg.from, msg.fromId, msg.rssi and msg.snr.
-
-Type: `link_in`. Kind: source. Palette group: network.
-
-Properties explained: [link in](https://docs.thingstudio.net/nodes/link-in/)
-
-- Inputs: none
-- Outputs: message, any payload
-
-| Property | Editor label | Type | Default | Allowed values and notes |
-| --- | --- | --- | --- | --- |
-| `loraConfigId` | LoRa radio | string | `""` | the LoRa radio: chip, SPI bus and pins, band and settings; both ends' settings must match; the id of a `thingstudio/config/lora` config |
-| `linkConfigId` | link | string | `""` | the link: the shared secret (a saved credential) and the message budget, the same on every board; the id of a `thingstudio/config/link` config |
-| `onlyFrom` | only from | string | `""` | the boards to accept, by send as or ID, comma-separated; blank accepts every board on the link |
-| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
-
-### link out
-
-Sends each whole message over a LoRa link to the other ThingStudio boards on it, signed with the link's secret.
-
-Type: `link_out`. Kind: sink. Palette group: network.
-
-Properties explained: [link out](https://docs.thingstudio.net/nodes/link-out/)
-
-- Inputs: message, any payload
-- Outputs: none
-
-| Property | Editor label | Type | Default | Allowed values and notes |
-| --- | --- | --- | --- | --- |
-| `loraConfigId` | LoRa radio | string | `""` | the LoRa radio: chip, SPI bus and pins, band and settings; both ends' settings must match; the id of a `thingstudio/config/lora` config |
-| `linkConfigId` | link | string | `""` | the link: the shared secret (a saved credential) and the message budget, the same on every board; the id of a `thingstudio/config/link` config |
-| `sendAs` | send as | string | `""` | a name for the other boards to show in msg.from; optional, and may be shared: frames also carry the chip ID (msg.fromId) |
-
 ### mqtt publish
 
 Publishes each message's payload to an MQTT topic.
@@ -9520,40 +9171,6 @@ Properties explained: [ntp](https://docs.thingstudio.net/nodes/ntp/)
 | `dst` | daylight saving | string | `"eu"` | one of `eu`, `none`; eu adds the UK/EU summer hour automatically; none adds nothing |
 | `format` | format | string | `"time"` | one of `time`, `time_seconds`, `time_12h`, `date`, `date_iso`, `iso`, `unix`; what goes in payload: unix (int), time (14:05), time_seconds, time_12h (2:05 pm), date (Wed 14 Oct), date_iso, iso. Every message also carries all seven as fields of those names |
 | `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
-
-### sms in
-
-Sends a message for each text the modem receives, with the sender in msg.from.
-
-Type: `sms_in`. Kind: source. Palette group: network.
-
-Properties explained: [sms in](https://docs.thingstudio.net/nodes/sms-in/)
-
-- Inputs: none
-- Outputs: message, payload string
-
-| Property | Editor label | Type | Default | Allowed values and notes |
-| --- | --- | --- | --- | --- |
-| `modemConfigId` | modem | string | `""` | the flow's modem config: chip, UART and power pins; the modem owns its UART; the id of a `thingstudio/config/modem` config |
-| `allowFrom` | only from | string | `""` | numbers to accept, +country code, comma-separated; blank accepts every text |
-| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
-
-### sms out
-
-Sends each message's payload as a text through the modem, to a set number or msg.to.
-
-Type: `sms_out`. Kind: sink. Palette group: network.
-
-Properties explained: [sms out](https://docs.thingstudio.net/nodes/sms-out/)
-
-- Inputs: message, any payload
-- Outputs: none
-
-| Property | Editor label | Type | Default | Allowed values and notes |
-| --- | --- | --- | --- | --- |
-| `modemConfigId` | modem | string | `""` | the flow's modem config; the id of a `thingstudio/config/modem` config |
-| `to` | to | string | `""` | the number to text, +country code; msg.to overrides it |
-| `minIntervalMs` | at most one text every (ms) | number | `60000` | a message sooner than this after the last text is dropped and reported; 0 sends every one |
 
 ### udp receive
 
@@ -9673,61 +9290,6 @@ Type: `thingstudio/config/i2c-bus`.
 - `freq`, number: 100000 suits most sensors; 400000 for displays that can take it.
 
 Defaults: `{"bus":0,"scl":null,"sda":null,"freq":100000}`
-
-### Link
-
-Type: `thingstudio/config/link`.
-
-- `credentialName`, credential
-- `perMinute`, number: Per board. A message over this is dropped and reported. 0: no limit (the band's airtime still applies).
-
-Defaults: `{"credentialName":"","perMinute":10}`
-
-### LoRa radio
-
-Type: `thingstudio/config/lora`.
-
-- `channelConfigId`, configRef: the id of a `thingstudio/config/lora-channel` config
-- `powerDbm`, number: At the radio, before the antenna. The channel's band limit is checked.
-- `hardware`, select: one of `board`, `wired`; The board's own radio takes its pins from the board picked in the Board menu, such as the Heltec V3.
-- `chip`, select: one of `sx1262`
-- `spiBus`, number
-- `sck`, pin
-- `mosi`, pin
-- `miso`, pin
-- `spiBaud`, number
-- `cs`, pin: The radio's chip select (NSS).
-- `busy`, pin
-- `dio1`, pin: The radio's interrupt. Blank if not wired: the radio is polled instead.
-- `reset`, pin: Blank if not wired.
-- `dio2RfSwitch`, boolean: On for most SX1262 modules.
-- `tcxoMv`, select: one of `0`, `1600`, `1700`, `1800`, `2200`, `2400`, `2700`, `3000`, `3300`; The voltage the radio's DIO3 gives its TCXO. Wrong, and the radio doesn't start.
-
-Defaults: `{"channelConfigId":"","powerDbm":14,"hardware":"board","chip":"sx1262","spiBus":1,"sck":null,"mosi":null,"miso":null,"spiBaud":2000000,"cs":null,"busy":null,"dio1":null,"reset":null,"dio2RfSwitch":true,"tcxoMv":"0"}`
-
-### LoRa channel
-
-Type: `thingstudio/config/lora-channel`.
-
-- `band`, select: one of `eu868`; Decides the frequencies, power and airtime you may use.
-- `freqKhz`, number: 869525 is in EU868's 869.4-869.65 MHz sub-band: 10% airtime, up to 27 dBm.
-- `sf`, select: one of `7`, `8`, `9`, `10`, `11`, `12`; Higher reaches further but takes longer on air.
-- `bw`, select: one of `62.5`, `125`, `250`, `500`
-- `cr`, select: one of `5`, `6`, `7`, `8`
-
-Defaults: `{"band":"eu868","freqKhz":869525,"sf":"9","bw":"125","cr":"5"}`
-
-### Modem
-
-Type: `thingstudio/config/modem`.
-
-- `chip`, select: one of `sim800l`; SIMCom modems. 2G networks are closing: in the UK, all by 2033.
-- `uartConfigId`, configRef: the id of a `thingstudio/config/uart` config
-- `powerPin`, pin: Switches the modem's supply on. Blank if it's always on.
-- `resetPin`, pin: Held high while the modem runs. Blank if not wired.
-- `pwrkeyPin`, pin: Held low to switch the modem on. Blank if not wired.
-
-Defaults: `{"chip":"sim800l","uartConfigId":"","powerPin":null,"resetPin":null,"pwrkeyPin":null}`
 
 ### MQTT Broker
 
@@ -10202,9 +9764,20 @@ public, change the password.
 ## Is there a node for my sensor or device?
 
 Look in the [node reference](https://docs.thingstudio.net/nodes/#which-node-do-i-need) first, then in
-[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras), which has ready-made custom nodes that don't ship with
-ThingStudio. They need ThingStudio App, not ThingStudio Web. If neither has it, use a
+**Tools → Add-ons…**, which installs ready-made nodes that don't ship with ThingStudio (see [Add-ons](https://docs.thingstudio.net/add-ons/)). They
+need ThingStudio App, not ThingStudio Web. If neither has it, use a
 [function](https://docs.thingstudio.net/nodes/function/) node or [write a custom node](https://docs.thingstudio.net/custom-nodes/).
+
+## Why did a flow open with a node missing?
+
+The console says `no custom node defines type` or `came with the add-on`: the flow uses a node you don't have. Install
+the add-on it belongs to from **Tools → Add-ons…**, or copy the node's files into `.thingstudio/custom-nodes/`. Then
+open the flow again. Don't save it before that: the missing node and its wires would be gone from the file.
+
+## I installed an add-on. Why is my old version of the node still used?
+
+You have a copy of it in `.thingstudio/custom-nodes/`, and your own files come first. Delete the copy to use the
+add-on's. See [If you copied the files in by hand](https://docs.thingstudio.net/add-ons/#if-you-copied-the-files-in-by-hand).
 
 ## Why does my ESP32 have so little free memory?
 

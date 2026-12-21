@@ -18,9 +18,20 @@ public, change the password.
 ## Is there a node for my sensor or device?
 
 Look in the [node reference](https://docs.thingstudio.net/nodes/#which-node-do-i-need) first, then in
-[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras), which has ready-made custom nodes that don't ship with
-ThingStudio. They need ThingStudio App, not ThingStudio Web. If neither has it, use a
+**Tools → Add-ons…**, which installs ready-made nodes that don't ship with ThingStudio (see [Add-ons](https://docs.thingstudio.net/add-ons/)). They
+need ThingStudio App, not ThingStudio Web. If neither has it, use a
 [function](https://docs.thingstudio.net/nodes/function/) node or [write a custom node](https://docs.thingstudio.net/custom-nodes/).
+
+## Why did a flow open with a node missing?
+
+The console says `no custom node defines type` or `came with the add-on`: the flow uses a node you don't have. Install
+the add-on it belongs to from **Tools → Add-ons…**, or copy the node's files into `.thingstudio/custom-nodes/`. Then
+open the flow again. Don't save it before that: the missing node and its wires would be gone from the file.
+
+## I installed an add-on. Why is my old version of the node still used?
+
+You have a copy of it in `.thingstudio/custom-nodes/`, and your own files come first. Delete the copy to use the
+add-on's. See [If you copied the files in by hand](https://docs.thingstudio.net/add-ons/#if-you-copied-the-files-in-by-hand).
 
 ## Why does my ESP32 have so little free memory?
 

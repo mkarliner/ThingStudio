@@ -622,22 +622,6 @@ Properties explained: [modal](https://docs.thingstudio.net/nodes/gui/)
 | `priority` | priority | number | `0` | a higher priority takes the screen from a lower one; the other waits |
 | `timeout` | close after (s, 0 = never) | number | `0` | seconds before the modal closes itself; 0 never |
 
-### navigator
-
-Takes page commands (next, prev, back, home or a page name) and sends the page when it changes.
-
-Type: `gui_navigator`. Kind: transform. Palette group: GUI.
-
-Properties explained: [navigator](https://docs.thingstudio.net/nodes/gui/)
-
-- Inputs: message, any payload
-- Outputs: page (string)
-
-| Property | Editor label | Type | Default | Allowed values and notes |
-| --- | --- | --- | --- | --- |
-| `name` | name | string | `"navigator"` |  |
-| `screen` | screen | string | `""` |  |
-
 ### readout
 
 Shows `msg.payload` as a number with units.
@@ -1369,41 +1353,6 @@ Properties explained: [http response](https://docs.thingstudio.net/nodes/http-re
 - Outputs: none
 - Properties: none
 
-### link in
-
-Outputs a message for each LoRa packet received over the link, signed and not a replay, with msg.from, msg.fromId, msg.rssi and msg.snr.
-
-Type: `link_in`. Kind: source. Palette group: network.
-
-Properties explained: [link in](https://docs.thingstudio.net/nodes/link-in/)
-
-- Inputs: none
-- Outputs: message, any payload
-
-| Property | Editor label | Type | Default | Allowed values and notes |
-| --- | --- | --- | --- | --- |
-| `loraConfigId` | LoRa radio | string | `""` | the LoRa radio: chip, SPI bus and pins, band and settings; both ends' settings must match; the id of a `thingstudio/config/lora` config |
-| `linkConfigId` | link | string | `""` | the link: the shared secret (a saved credential) and the message budget, the same on every board; the id of a `thingstudio/config/link` config |
-| `onlyFrom` | only from | string | `""` | the boards to accept, by send as or ID, comma-separated; blank accepts every board on the link |
-| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
-
-### link out
-
-Sends each whole message over a LoRa link to the other ThingStudio boards on it, signed with the link's secret.
-
-Type: `link_out`. Kind: sink. Palette group: network.
-
-Properties explained: [link out](https://docs.thingstudio.net/nodes/link-out/)
-
-- Inputs: message, any payload
-- Outputs: none
-
-| Property | Editor label | Type | Default | Allowed values and notes |
-| --- | --- | --- | --- | --- |
-| `loraConfigId` | LoRa radio | string | `""` | the LoRa radio: chip, SPI bus and pins, band and settings; both ends' settings must match; the id of a `thingstudio/config/lora` config |
-| `linkConfigId` | link | string | `""` | the link: the shared secret (a saved credential) and the message budget, the same on every board; the id of a `thingstudio/config/link` config |
-| `sendAs` | send as | string | `""` | a name for the other boards to show in msg.from; optional, and may be shared: frames also carry the chip ID (msg.fromId) |
-
 ### mqtt publish
 
 Publishes each message's payload to an MQTT topic.
@@ -1460,40 +1409,6 @@ Properties explained: [ntp](https://docs.thingstudio.net/nodes/ntp/)
 | `dst` | daylight saving | string | `"eu"` | one of `eu`, `none`; eu adds the UK/EU summer hour automatically; none adds nothing |
 | `format` | format | string | `"time"` | one of `time`, `time_seconds`, `time_12h`, `date`, `date_iso`, `iso`, `unix`; what goes in payload: unix (int), time (14:05), time_seconds, time_12h (2:05 pm), date (Wed 14 Oct), date_iso, iso. Every message also carries all seven as fields of those names |
 | `wifiConfigId` | WiFi | string | `""` | the id of a `thingstudio/config/wifi` config |
-
-### sms in
-
-Sends a message for each text the modem receives, with the sender in msg.from.
-
-Type: `sms_in`. Kind: source. Palette group: network.
-
-Properties explained: [sms in](https://docs.thingstudio.net/nodes/sms-in/)
-
-- Inputs: none
-- Outputs: message, payload string
-
-| Property | Editor label | Type | Default | Allowed values and notes |
-| --- | --- | --- | --- | --- |
-| `modemConfigId` | modem | string | `""` | the flow's modem config: chip, UART and power pins; the modem owns its UART; the id of a `thingstudio/config/modem` config |
-| `allowFrom` | only from | string | `""` | numbers to accept, +country code, comma-separated; blank accepts every text |
-| `topic` | topic | string | `""` | sets msg.topic on every message; blank keeps the node's own |
-
-### sms out
-
-Sends each message's payload as a text through the modem, to a set number or msg.to.
-
-Type: `sms_out`. Kind: sink. Palette group: network.
-
-Properties explained: [sms out](https://docs.thingstudio.net/nodes/sms-out/)
-
-- Inputs: message, any payload
-- Outputs: none
-
-| Property | Editor label | Type | Default | Allowed values and notes |
-| --- | --- | --- | --- | --- |
-| `modemConfigId` | modem | string | `""` | the flow's modem config; the id of a `thingstudio/config/modem` config |
-| `to` | to | string | `""` | the number to text, +country code; msg.to overrides it |
-| `minIntervalMs` | at most one text every (ms) | number | `60000` | a message sooner than this after the last text is dropped and reported; 0 sends every one |
 
 ### udp receive
 
@@ -1613,61 +1528,6 @@ Type: `thingstudio/config/i2c-bus`.
 - `freq`, number: 100000 suits most sensors; 400000 for displays that can take it.
 
 Defaults: `{"bus":0,"scl":null,"sda":null,"freq":100000}`
-
-### Link
-
-Type: `thingstudio/config/link`.
-
-- `credentialName`, credential
-- `perMinute`, number: Per board. A message over this is dropped and reported. 0: no limit (the band's airtime still applies).
-
-Defaults: `{"credentialName":"","perMinute":10}`
-
-### LoRa radio
-
-Type: `thingstudio/config/lora`.
-
-- `channelConfigId`, configRef: the id of a `thingstudio/config/lora-channel` config
-- `powerDbm`, number: At the radio, before the antenna. The channel's band limit is checked.
-- `hardware`, select: one of `board`, `wired`; The board's own radio takes its pins from the board picked in the Board menu, such as the Heltec V3.
-- `chip`, select: one of `sx1262`
-- `spiBus`, number
-- `sck`, pin
-- `mosi`, pin
-- `miso`, pin
-- `spiBaud`, number
-- `cs`, pin: The radio's chip select (NSS).
-- `busy`, pin
-- `dio1`, pin: The radio's interrupt. Blank if not wired: the radio is polled instead.
-- `reset`, pin: Blank if not wired.
-- `dio2RfSwitch`, boolean: On for most SX1262 modules.
-- `tcxoMv`, select: one of `0`, `1600`, `1700`, `1800`, `2200`, `2400`, `2700`, `3000`, `3300`; The voltage the radio's DIO3 gives its TCXO. Wrong, and the radio doesn't start.
-
-Defaults: `{"channelConfigId":"","powerDbm":14,"hardware":"board","chip":"sx1262","spiBus":1,"sck":null,"mosi":null,"miso":null,"spiBaud":2000000,"cs":null,"busy":null,"dio1":null,"reset":null,"dio2RfSwitch":true,"tcxoMv":"0"}`
-
-### LoRa channel
-
-Type: `thingstudio/config/lora-channel`.
-
-- `band`, select: one of `eu868`; Decides the frequencies, power and airtime you may use.
-- `freqKhz`, number: 869525 is in EU868's 869.4-869.65 MHz sub-band: 10% airtime, up to 27 dBm.
-- `sf`, select: one of `7`, `8`, `9`, `10`, `11`, `12`; Higher reaches further but takes longer on air.
-- `bw`, select: one of `62.5`, `125`, `250`, `500`
-- `cr`, select: one of `5`, `6`, `7`, `8`
-
-Defaults: `{"band":"eu868","freqKhz":869525,"sf":"9","bw":"125","cr":"5"}`
-
-### Modem
-
-Type: `thingstudio/config/modem`.
-
-- `chip`, select: one of `sim800l`; SIMCom modems. 2G networks are closing: in the UK, all by 2033.
-- `uartConfigId`, configRef: the id of a `thingstudio/config/uart` config
-- `powerPin`, pin: Switches the modem's supply on. Blank if it's always on.
-- `resetPin`, pin: Held high while the modem runs. Blank if not wired.
-- `pwrkeyPin`, pin: Held low to switch the modem on. Blank if not wired.
-
-Defaults: `{"chip":"sim800l","uartConfigId":"","powerPin":null,"resetPin":null,"pwrkeyPin":null}`
 
 ### MQTT Broker
 

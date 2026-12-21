@@ -45,9 +45,8 @@ examples stay deleted. An example added in a later release doesn't reach
 an existing folder: copy its two files from
 [the repository](https://github.com/mkarliner/ThingStudio/tree/main/backend/src/thingstudio_backend/example_nodes).
 
-More nodes that don't ship with ThingStudio are in
-[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras): sets of custom nodes, each a
-[bundle](#bundles) folder to copy in, with the ThingStudio version each needs. Each set also explains how it's
+More nodes that don't ship with ThingStudio are [add-ons](https://docs.thingstudio.net/add-ons/): install them with **Tools → Add-ons…**. They
+come from [ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras), where each set also explains how it's
 built, so they're worked examples for writing your own.
 
 ## The descriptor: `<name>.node.json`
@@ -616,7 +615,7 @@ node names is already used, none of it loads, and the console says why. Edit a b
 doesn't change them. A folder whose name starts with `.` or `_` is ignored, so `_drafts/` is a safe place for work
 in progress.
 
-An add-on's nodes load after yours. If you have copied a bundle in by hand and also install it as an add-on, your copy
+An [add-on](https://docs.thingstudio.net/add-ons/)'s nodes load after yours. If you have copied a bundle in by hand and also install it as an add-on, your copy
 is used and the add-on's is left out whole. Delete your copy to use the add-on's.
 
 ### Persisting values

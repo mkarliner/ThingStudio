@@ -19,7 +19,8 @@ The toolbar runs left to right in the order you work: the flow, the board, then 
 - **Board type, pin map:** the **Board** menu sets the board the flow is for; **Auto** uses the connected board.
   **Pins…** opens a page listing that board's pins.
 - **Deploy flow to board:** **Compile → Deploy** turns the flow into MicroPython and sends it to the board.
-- **Board tools, user guide:** the **Tools** menu has board jobs, such as installing the runtime or removing a flow.
+- **Board tools, user guide:** the **Tools** menu has board jobs, such as installing the runtime or removing a flow, and
+  installs [add-ons](https://docs.thingstudio.net/add-ons/).
   The **Help** menu opens this user guide.
 
 ## Palette

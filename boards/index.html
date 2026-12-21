@@ -1246,6 +1246,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../add-ons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add-ons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../thingstudio-folder/" class="md-nav__link">
         
   
@@ -2409,230 +2437,6 @@
     
   
     mqtt publish
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/sms-in/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    sms in
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/sms-out/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    sms out
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/modem/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Modem
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/link-in/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    link in
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/link-out/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    link out
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/link/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Link
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/lora/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LoRa radio
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/lora-channel/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LoRa channel
   
 
     
@@ -4522,7 +4326,7 @@ see <a href="#adding-a-processor">Adding a processor</a>.</p>
 <tr>
 <td>Heltec WiFi LoRa 32 V3 (SX1262, SSD1306)</td>
 <td>ESP32-S3</td>
-<td>Pick by hand. No PSRAM: use the plain ESP32-S3 build. Its SX1262 LoRa radio is described in the board file, so a LoRa radio set to the board's own radio needs no pins (SPI 9/10/11, CS 8, reset 12, BUSY 13, DIO1 14). OLED on I2C 17/18, reset 21. VEXT (36) powers the OLED and the external 3.3 V pin: it is on at reset (active low), and the radio works with it off. Free I2C on 41/42. White LED on 35, PRG button on 0. Never transmit without the antenna fitted.</td>
+<td>Pick by hand. No PSRAM: use the plain ESP32-S3 build. LoRa radio (SX1262) on SPI 9/10/11, CS 8, reset 12, BUSY 13, DIO1 14. OLED on I2C 17/18, reset 21. VEXT (36) powers the OLED and the external 3.3 V pin: it is on at reset (active low), and the radio works with it off. Free I2C on 41/42. White LED on 35, PRG button on 0. Never transmit without the antenna fitted.</td>
 </tr>
 <tr>
 <td>Freenove ESP32-S3 Display 4.0" (FNK0104S, ST7796)</td>
@@ -4641,7 +4445,7 @@ board, click <strong>Pins…</strong>, and open <strong>Show the file</strong> a
 <li><strong>Replace it.</strong> Save your copy under the same file name, such as <code>cyd.json</code>. Your file is used instead, whole, and the
   console says so. It stays in use after an upgrade, so delete it when you want ThingStudio's version back.</li>
 </ul>
-<p>An <a href="../publishing-add-ons/">add-on</a> can also carry boards and processors. When the same file name is in more than one
+<p>An <a href="../add-ons/">add-on</a> can also carry boards and processors. When the same file name is in more than one
 place, the first of these is used:</p>
 <ol>
 <li>your own file</li>

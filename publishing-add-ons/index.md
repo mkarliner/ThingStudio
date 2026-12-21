@@ -8,7 +8,7 @@ ThingStudio App installs add-ons from one index, [ThingStudioExtras](https://git
 and has no setting for another. The format is written down here so that an index can be built to it from the user
 guide and a ThingStudio build alone.
 
-<!-- When the user's page lands: "How the App installs, updates and loads add-ons is on [Add-ons](https://docs.thingstudio.net/add-ons/)." -->
+How a user installs, updates and removes add-ons is on [Add-ons](https://docs.thingstudio.net/add-ons/).
 
 ## What you publish
 

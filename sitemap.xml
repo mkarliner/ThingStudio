@@ -5,6 +5,10 @@
          <lastmod>2026-12-21</lastmod>
     </url>
     <url>
+         <loc>https://docs.thingstudio.net/add-ons/</loc>
+         <lastmod>2026-12-21</lastmod>
+    </url>
+    <url>
          <loc>https://docs.thingstudio.net/ai-authoring/</loc>
          <lastmod>2026-12-21</lastmod>
     </url>
@@ -325,30 +329,6 @@
          <lastmod>2026-12-21</lastmod>
     </url>
     <url>
-         <loc>https://docs.thingstudio.net/nodes/link-in/</loc>
-         <lastmod>2026-12-21</lastmod>
-    </url>
-    <url>
-         <loc>https://docs.thingstudio.net/nodes/link-out/</loc>
-         <lastmod>2026-12-21</lastmod>
-    </url>
-    <url>
-         <loc>https://docs.thingstudio.net/nodes/link/</loc>
-         <lastmod>2026-12-21</lastmod>
-    </url>
-    <url>
-         <loc>https://docs.thingstudio.net/nodes/lora-channel/</loc>
-         <lastmod>2026-12-21</lastmod>
-    </url>
-    <url>
-         <loc>https://docs.thingstudio.net/nodes/lora/</loc>
-         <lastmod>2026-12-21</lastmod>
-    </url>
-    <url>
-         <loc>https://docs.thingstudio.net/nodes/modem/</loc>
-         <lastmod>2026-12-21</lastmod>
-    </url>
-    <url>
          <loc>https://docs.thingstudio.net/nodes/mqtt-publish/</loc>
          <lastmod>2026-12-21</lastmod>
     </url>
@@ -366,14 +346,6 @@
     </url>
     <url>
          <loc>https://docs.thingstudio.net/nodes/pwm-out/</loc>
-         <lastmod>2026-12-21</lastmod>
-    </url>
-    <url>
-         <loc>https://docs.thingstudio.net/nodes/sms-in/</loc>
-         <lastmod>2026-12-21</lastmod>
-    </url>
-    <url>
-         <loc>https://docs.thingstudio.net/nodes/sms-out/</loc>
          <lastmod>2026-12-21</lastmod>
     </url>
     <url>

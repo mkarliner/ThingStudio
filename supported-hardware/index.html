@@ -1246,6 +1246,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../add-ons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add-ons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../thingstudio-folder/" class="md-nav__link">
         
   
@@ -2398,230 +2426,6 @@
     
   
     mqtt publish
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/sms-in/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    sms in
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/sms-out/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    sms out
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/modem/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Modem
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/link-in/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    link in
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/link-out/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    link out
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/link/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Link
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/lora/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LoRa radio
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/lora-channel/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LoRa channel
   
 
     
@@ -4492,7 +4296,7 @@ See <a href="../boards/#seeing-a-boards-pins">Seeing a board's pins</a>.</p>
 <tr>
 <td>LILYGO T-Call (SIM800L, IP5306)</td>
 <td>ESP32</td>
-<td>MicroPython and flows run; the modem isn't tested yet</td>
+<td>MicroPython and flows run. No node uses the modem.</td>
 </tr>
 <tr>
 <td>CYD (ESP32-2432S028, ST7789)</td>
@@ -4507,7 +4311,7 @@ See <a href="../boards/#seeing-a-boards-pins">Seeing a board's pins</a>.</p>
 <tr>
 <td>Heltec WiFi LoRa 32 V3</td>
 <td>ESP32-S3</td>
-<td>Yes, with link in and link out between two boards over LoRa</td>
+<td>MicroPython and flows run. No node uses the LoRa radio.</td>
 </tr>
 <tr>
 <td>Freenove ESP32-S3 Display 4.0" (FNK0104S)</td>
@@ -4537,8 +4341,8 @@ See <a href="../boards/#seeing-a-boards-pins">Seeing a board's pins</a>.</p>
 </tbody>
 </table>
 <p>No built-in node uses the ESP32-CAM's camera. The <strong>camera snapshot</strong> node in
-<a href="https://github.com/mkarliner/ThingStudioExtras/tree/main/esp32-cam">ThingStudioExtras</a> takes JPEG pictures with it. It's a
-custom node, so it needs ThingStudio App, and the board needs third-party firmware with a camera driver. The node's
+<a href="https://github.com/mkarliner/ThingStudioExtras/tree/main/esp32-cam">ThingStudioExtras</a> takes JPEG pictures with it. It's an
+<a href="../add-ons/">add-on</a>, so it needs ThingStudio App, and the board needs third-party firmware with a camera driver. The node's
 README says which, and how to install it.</p>
 <p>MicroPython can be written onto any board in this list from the editor, with <strong>Tools → Install firmware…</strong>: a
 serial port for the ESP32 family, a mounted drive for RP2040, RP2350 and nRF52 boards, or an image file you
@@ -4639,11 +4443,6 @@ way. The Pyboard is the exception: it installs over DFU, which the editor doesn'
 <td>WS2812 / NeoPixel LEDs</td>
 <td><a href="../nodes/neopixel/">neopixel</a></td>
 <td>Yes, on the LuatOS ESP32C3-CORE</td>
-</tr>
-<tr>
-<td>SIM800L 2G modem (SMS)</td>
-<td><a href="../nodes/sms-in/">sms in</a>, <a href="../nodes/sms-out/">sms out</a></td>
-<td>AT commands on the LILYGO T-Call; texts not yet</td>
 </tr>
 </tbody>
 </table>

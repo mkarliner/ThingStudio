@@ -1246,6 +1246,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../add-ons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add-ons
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../thingstudio-folder/" class="md-nav__link">
         
   
@@ -2261,230 +2289,6 @@
     
   
     mqtt publish
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/sms-in/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    sms in
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/sms-out/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    sms out
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/modem/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Modem
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/link-in/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    link in
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/link-out/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    link out
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/link/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Link
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/lora/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LoRa radio
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../nodes/lora-channel/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    LoRa channel
   
 
     
@@ -4773,9 +4577,8 @@ them. ThingStudio adds them only the first time it runs, so deleted
 examples stay deleted. An example added in a later release doesn't reach
 an existing folder: copy its two files from
 <a href="https://github.com/mkarliner/ThingStudio/tree/main/backend/src/thingstudio_backend/example_nodes">the repository</a>.</p>
-<p>More nodes that don't ship with ThingStudio are in
-<a href="https://github.com/mkarliner/ThingStudioExtras">ThingStudioExtras</a>: sets of custom nodes, each a
-<a href="#bundles">bundle</a> folder to copy in, with the ThingStudio version each needs. Each set also explains how it's
+<p>More nodes that don't ship with ThingStudio are <a href="../add-ons/">add-ons</a>: install them with <strong>Tools → Add-ons…</strong>. They
+come from <a href="https://github.com/mkarliner/ThingStudioExtras">ThingStudioExtras</a>, where each set also explains how it's
 built, so they're worked examples for writing your own.</p>
 <h2 id="the-descriptor-namenodejson">The descriptor: <code>&lt;name&gt;.node.json</code></h2>
 <p>Example — a node that doubles a numeric payload:</p>
@@ -5282,7 +5085,7 @@ your own libraries. Other folders in a bundle, such as <code>examples/</code>, a
 node names is already used, none of it loads, and the console says why. Edit a bundle's files directly: the editor
 doesn't change them. A folder whose name starts with <code>.</code> or <code>_</code> is ignored, so <code>_drafts/</code> is a safe place for work
 in progress.</p>
-<p>An add-on's nodes load after yours. If you have copied a bundle in by hand and also install it as an add-on, your copy
+<p>An <a href="../add-ons/">add-on</a>'s nodes load after yours. If you have copied a bundle in by hand and also install it as an add-on, your copy
 is used and the add-on's is left out whole. Delete your copy to use the add-on's.</p>
 <h3 id="persisting-values">Persisting values</h3>
 <p><code>runtime.settings</code> keeps a value across reboots and redeploys of the same flow. Use it for an application

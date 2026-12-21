@@ -12,7 +12,7 @@ choose (see [Flow lifecycle](https://docs.thingstudio.net/flow-lifecycle/#save-a
 
 | Folder | Holds | Edit by hand? |
 |---|---|---|
-| `credentials/` | WiFi and MQTT broker logins and link secrets, saved by name | No, use the editor (but see below to delete one) |
+| `credentials/` | WiFi and MQTT broker logins, saved by name | No, use the editor (but see below to delete one) |
 | `presets/` | Saved node settings, one folder per node type | Yes |
 | `custom-nodes/` | Your own node types | Yes |
 | `libraries/` | Your own Python libraries | Yes |
@@ -25,13 +25,12 @@ ThingStudio backend, so they aren't available when the editor talks to the board
 
 ## Credentials
 
-A WiFi, MQTT broker or link config node holds only the name of a credential. The SSID, password, broker address,
-login and link secret are stored in `credentials/wifi/<name>.json`, `credentials/mqtt-broker/<name>.json` or
-`credentials/link/<name>.json`. This keeps secrets out of flow files you share or commit. Create and edit credentials
+A WiFi or MQTT broker config node holds only the name of a credential. The SSID, password, broker address and
+login are stored in `credentials/wifi/<name>.json` or `credentials/mqtt-broker/<name>.json`. This keeps secrets out of flow files you share or commit. Create and edit credentials
 from the config node (see [Config nodes](https://docs.thingstudio.net/working-in-the-editor/#config-nodes)).
 
 The editor can't delete a saved credential yet. To delete one, delete its file: for example
-`~/.thingstudio/credentials/link/<name>.json`. A config node that still names it then reports it missing, so pick
+`~/.thingstudio/credentials/wifi/<name>.json`. A config node that still names it then reports it missing, so pick
 another.
 
 The files are not encrypted. Anyone who can read your home folder can read them. Don't commit this folder or copy it
@@ -68,7 +67,8 @@ every file with a built-in's name. The file `.builtin-definitions-moved` records
 
 ## Add-ons
 
-`packages/` holds each installed add-on in a folder of its own. Its nodes, libraries, boards and presets load after your
+`packages/` holds each installed [add-on](https://docs.thingstudio.net/add-ons/) in a folder of its own. Install and remove them with
+**Tools → Add-ons…**. Its nodes, libraries, boards and presets load after your
 own files, so yours are used when both have the same one, and the console says so. Libraries are the exception: two with
 the same name are both refused (see [Your own libraries](https://docs.thingstudio.net/custom-nodes/#your-own-libraries)). An add-on's example flows
 are under **File → Examples**.
