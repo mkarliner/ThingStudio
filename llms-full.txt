@@ -2035,7 +2035,8 @@ A preset is a named set of property values, such as the pins and size of one dis
 Applying a preset copies the values once. Later changes to the node or the preset don't affect each other.
 
 Each preset is a JSON file in `~/.thingstudio/presets/<node type>/`, which you can also write by hand. A file that
-isn't valid JSON appears in the menu disabled, with the file named. See
+isn't valid JSON appears in the menu disabled, with the file named. A preset from an add-on shows the add-on's name;
+saving under the same name makes your own copy, which is then used. See
 [The ThingStudio folder](https://docs.thingstudio.net/thingstudio-folder/#presets).
 
 ## Config nodes
@@ -2116,6 +2117,8 @@ file holds the nodes and their properties, the wiring, the canvas layout and the
 - **Open recent**, in the File menu, lists the last 8 files you opened or saved, newest first, with each one's flow
   name. After a reload the browser asks once for permission to use the file again. A file that has moved or been
   deleted is taken off the list. **Clear recent files** forgets the list, not the files.
+- **File → Examples** lists the example flows of your installed add-ons. An example opens as a new flow, so Save asks
+  where to put it. The menu item is there when an add-on has examples.
 - **File → New flow** starts an empty flow with no file.
 
 If the file has changed on disk since you opened or last saved it, for example after a `git checkout`, Save asks
@@ -2190,8 +2193,9 @@ choose (see [Flow lifecycle](https://docs.thingstudio.net/flow-lifecycle/#save-a
 | `presets/` | Saved node settings, one folder per node type | Yes |
 | `custom-nodes/` | Your own node types | Yes |
 | `libraries/` | Your own Python libraries | Yes |
-| `boards/` | Board definitions | Yes |
-| `processors/` | Processor definitions | Yes |
+| `boards/` | Your own board definitions | Yes |
+| `processors/` | Your own processor definitions | Yes |
+| `packages/` | Installed add-ons | No |
 
 Every file is plain JSON, except the Python files of custom nodes and libraries. The editor reads these folders through the
 ThingStudio backend, so they aren't available when the editor talks to the board directly over USB.
@@ -2232,14 +2236,21 @@ to the board when a flow needs it (see [Your own libraries](https://docs.thingst
 
 ## Boards and processors
 
-At every start, ThingStudio writes the built-in definitions into `boards/` and `processors/`, replacing files of the
-same name. An upgrade's changes therefore arrive on the next start.
+`boards/` and `processors/` hold only your own definitions. The built-in ones load from ThingStudio itself. A file of
+yours with a built-in's name, such as `cyd.json`, replaces it. A file with any other name is a board or processor of its
+own. See [Your definition files](https://docs.thingstudio.net/boards/#your-definition-files).
 
-- To keep your own version of a built-in, save it under a different name (for example `my-cyd.json`). It is then a
-  board or processor of its own, and is never overwritten.
-- Editing a built-in file in place works until the next start, when the built-in replaces it.
+Earlier versions wrote the built-in files into these folders. The first start of this version removes those copies:
+every file with a built-in's name. The file `.builtin-definitions-moved` records that it has been done.
 
-See [Boards and processors](https://docs.thingstudio.net/boards/).
+## Add-ons
+
+`packages/` holds each installed add-on in a folder of its own. Its nodes, libraries, boards and presets load after your
+own files, so yours are used when both have the same one, and the console says so. Libraries are the exception: two with
+the same name are both refused (see [Your own libraries](https://docs.thingstudio.net/custom-nodes/#your-own-libraries)). An add-on's example flows
+are under **File → Examples**.
+
+To change something from an add-on, copy the file into your own folder and edit the copy.
 
 ## Using a different folder
 
@@ -2362,8 +2373,8 @@ definition if you want the board's own pins labelled.
 You can write definition files yourself: [Adding a board](https://docs.thingstudio.net/boards/#adding-a-board) and [Adding a
 processor](https://docs.thingstudio.net/boards/#adding-a-processor) describe every field of the JSON. Or an AI assistant can draft one. Point
 it at the board maker's web page for the board, and it can usually write the file in seconds. For a processor, give
-it the chip's datasheet. One of the existing files in `~/.thingstudio/boards/` or `~/.thingstudio/processors/` makes
-a good example to include. Check the result against the datasheet. A missing reserved pin means the compile won't
+it the chip's datasheet. A built-in definition makes a good example to include: pick a board, click **Pins…** and open
+**Show the file**. Check the result against the datasheet. A missing reserved pin means the compile won't
 stop a flow that crashes the board.
 
 ## Reporting hardware
@@ -2417,6 +2428,8 @@ processor picked there. The cheat sheet lists, in order:
   with power and ground marked
 - every pin, with whether it's free, reserved or best avoided, and why
 - which pins each SPI and I2C bus, and each UART, can use
+
+The page ends with the definition files themselves: where each came from, and its JSON to copy.
 
 The page is read from the definition files each time you click. After changing a file, click **Pins…** again.
 
@@ -2498,21 +2511,38 @@ The definition files list every pin to avoid, with the reason.
 
 ## Your definition files
 
-Definition files live in `~/.thingstudio/boards/` and `~/.thingstudio/processors/`. When ThingStudio starts, it writes
-every built-in file there, replacing a file of the same name, so an upgrade's changes arrive on the next start.
+Your definition files live in `~/.thingstudio/boards/` and `~/.thingstudio/processors/`. ThingStudio never changes them.
 
-To keep your own version of a built-in board, save it under a different name (for example `my-cyd.json`) and give it its
-own name in the file. It is then a board of its own in the Board menu, and is never overwritten. Editing a built-in
-file in place lasts until the next start.
+The built-in definitions load from ThingStudio itself, so they aren't in those folders. To see or copy one, pick the
+board, click **Pins…**, and open **Show the file** at the end of the page.
 
-ThingStudio reads these files when the editor starts, when you connect, and when you deploy. If a file has a mistake, it isn't loaded and the built-in is used instead. The console says what's wrong, and the Board menu lists the file under **Invalid files**.
+There are two ways to change a built-in board:
+
+- **Add a board beside it.** Save your copy under a different file name, such as `my-cyd.json`, and give it its own
+  `name`. Both are in the Board menu.
+- **Replace it.** Save your copy under the same file name, such as `cyd.json`. Your file is used instead, whole, and the
+  console says so. It stays in use after an upgrade, so delete it when you want ThingStudio's version back.
+
+An [add-on](https://docs.thingstudio.net/publishing-add-ons/) can also carry boards and processors. When the same file name is in more than one
+place, the first of these is used:
+
+1. your own file
+2. an add-on from ThingStudioExtras
+3. the built-in
+4. an add-on from any other index, which can add boards but can't replace one
+
+The Board menu shows where a board came from: **(yours)**, or the add-on's name and version. A built-in has neither.
+
+ThingStudio reads these files when the editor starts, when its window gets the focus, when you connect, and when you
+deploy. If a file has a mistake, it isn't loaded and the next one in the list is used instead. The console says what's
+wrong, and the Board menu lists the file under **Invalid files**.
 
 ## Adding a board
 
 Save a JSON file in `~/.thingstudio/boards/`. The file name, without `.json`, is the board's id. Use lowercase letters, digits, `-` and `_`.
 
 A board file can't build on another one. To describe a built-in board with parts you have wired to it, copy the
-built-in's file, give it a new file name and `name`, and add a name in `pins` for each part, such as `"POT": 0`.
+built-in's file from its [Pins… page](#your-definition-files), give it a new file name and `name`, and add a name in `pins` for each part, such as `"POT": 0`.
 [Kitchen-sink board](https://docs.thingstudio.net/kitchen-sink-board/) is a built-in made this way.
 
 ```json
@@ -2558,7 +2588,7 @@ To find the name MicroPython reports, connect the board and look for `chipType` 
 
 ## Adding a processor
 
-Save a JSON file in `~/.thingstudio/processors/`, named the same way as a board file. The built-in files in that folder are good examples.
+Save a JSON file in `~/.thingstudio/processors/`, named the same way as a board file. The built-in processors are good examples: pick one in the Board menu, click **Pins…**, and open **Show the file**.
 
 The fields are:
 
@@ -7148,7 +7178,7 @@ has `runtime` without importing it.
 A library is refused, with a line in the console, when its name is already taken: by a library in the table above,
 by a module of ThingStudio's own runtime such as `runtime`, or by a module MicroPython provides such as `machine` or
 `json`. A name that isn't a plain Python name (letters, digits and `_`) is refused too. Two libraries with the same
-name, one in this folder and one in a bundle say, are both refused: rename one. A library that doesn't compile stops
+name, one in this folder and one in a bundle or an add-on say, are both refused: rename one. A library that doesn't compile stops
 the deploy that needs it, and the console names the file.
 
 Libraries aren't available in ThingStudio Web.
@@ -7173,6 +7203,9 @@ A bundle loads whole or not at all. If one of its nodes has a problem, one of it
 node names is already used, none of it loads, and the console says why. Edit a bundle's files directly: the editor
 doesn't change them. A folder whose name starts with `.` or `_` is ignored, so `_drafts/` is a safe place for work
 in progress.
+
+An add-on's nodes load after yours. If you have copied a bundle in by hand and also install it as an add-on, your copy
+is used and the add-on's is left out whole. Delete your copy to use the add-on's.
 
 ### Persisting values
 
@@ -7573,6 +7606,25 @@ The App checks these limits itself, as it downloads and unpacks:
 The App doesn't check what the files say. A board definition that fails its checks, or a node descriptor with a
 mistake, is reported when it loads, as your own files are, and the rest of the add-on still loads. Test each kind
 the way the page on its format says.
+
+## How the App loads it
+
+Each kind loads as the user's own files of that kind do, after them. When something else has the same item:
+
+| Kind | The same item is | What happens |
+|---|---|---|
+| Boards, processors | the same file name | The user's file is used, then an Extras add-on's, then the built-in. An add-on from any other index can't replace one. |
+| Custom nodes | the same package name or `type` | The one loaded first stays: the user's, then each add-on's by package id. A clash leaves the later bundle out whole. No add-on can replace a built-in node. |
+| Libraries | the same module name | Both are refused, and a bundle that carries one is left out whole. |
+| Presets | the same node type and file name | The user's file is used, then an Extras add-on's. |
+| Examples | never the same | Each add-on's are listed under its `name` in **File → Examples**. |
+
+The console, the Board menu and the node palette name an add-on by its index, package id and version, such as
+`Extras vl53l0x 1.0.0`. An example that uses a node type the App doesn't have opens without that node, and the console
+names the example and the add-on.
+
+[`thingstudio-compile`](https://docs.thingstudio.net/check-a-flow/) loads the installed add-ons' custom nodes too, so remove an installed copy, or
+use `--custom-nodes`, when you test a new version.
 
 ## `package.json`
 
@@ -8144,7 +8196,7 @@ If no node does the job and a function node is not enough, write a custom node: 
 `<name>.node.py`. [Writing custom nodes](https://docs.thingstudio.net/custom-nodes/) is complete on its own (as plain Markdown:
 https://docs.thingstudio.net/custom-nodes/index.md). The two files go in `~/.thingstudio/custom-nodes/` on the
 computer running ThingStudio. In a flow file, the node's `type` is the `type` in its descriptor, exactly as written
-(for example `custom/doubler`), not `thingstudio/<kind>`. The check command loads that folder (or the one given with `--custom-nodes <dir>`), so
+(for example `custom/doubler`), not `thingstudio/<kind>`. The check command loads that folder and the installed add-ons (or only the folder given with `--custom-nodes <dir>`), so
 check a flow that uses the node: a bad descriptor is reported by file, and the node's wires, properties and compile
 hook are checked like a built-in's. What the Python does on the board isn't checked: test its body on its own with
 sample messages, as [Testing custom nodes](https://docs.thingstudio.net/testing-custom-nodes/) describes.
@@ -8238,8 +8290,8 @@ The exit code is 0 for a valid flow, 1 for a flow with errors, and 2 for a bad c
   generated from the code.
 - `--spec-versions` prints the interface spec versions this build implements, the ones an add-on's `requires` is
   checked against (see [requires](https://docs.thingstudio.net/publishing-add-ons/#requires)). Add `--json` for JSON.
-- `--custom-nodes ~/my-nodes` loads custom node packages from that folder. Without it, the check loads
-  `~/.thingstudio/custom-nodes/` when it exists, as the editor does. `--no-custom-nodes` loads none.
+- `--custom-nodes ~/my-nodes` loads custom node packages from that folder only. Without it, the check loads
+  `~/.thingstudio/custom-nodes/` and the installed add-ons, as the editor does. `--no-custom-nodes` loads none.
 - `--no-syntax` skips the MicroPython syntax check. `--arch` sets its `-march`; the default is the `--board`'s
   processor (`rv32imc` for an ESP32-C3 or C5), or `xtensawin` without a board.
 
@@ -10402,3 +10454,14 @@ the number of entities. Remove entities, shorten their names, or split them acro
 A folder from the old custom-node bundle is still in the `.thingstudio/custom-nodes/` folder. Delete
 `.thingstudio/custom-nodes/home-assistant/`; the nodes are built in now. See
 [Upgrading from the custom-node bundle](https://docs.thingstudio.net/home-assistant/#upgrading-from-the-custom-node-bundle).
+
+## Where did the files in `boards/` and `processors/` go?
+
+ThingStudio used to write its built-in definitions there at every start. They now load from ThingStudio itself, and the
+old copies are removed once. To copy one, pick the board, click **Pins…** and open **Show the file**. See
+[Your definition files](https://docs.thingstudio.net/boards/#your-definition-files).
+
+## Why does the console say my board file replaces the built-in?
+
+A file in `.thingstudio/boards/` or `processors/` has the same name as a built-in or an add-on's, so yours is used. It
+stays in use after an upgrade that fixes the original. If you don't need your version, delete the file.

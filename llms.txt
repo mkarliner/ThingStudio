@@ -5,7 +5,7 @@
 ## Start here to write a flow
 
 - [Authoring guide and node catalog](https://docs.thingstudio.net/llms-authoring.txt): everything needed to write a flow file, in one file of about 21k tokens. Read this first.
-- [Everything](https://docs.thingstudio.net/llms-full.txt): every page in one file, about 129k tokens.
+- [Everything](https://docs.thingstudio.net/llms-full.txt): every page in one file, about 131k tokens.
 
 ## Nodes
 

@@ -90,6 +90,25 @@ The App doesn't check what the files say. A board definition that fails its chec
 mistake, is reported when it loads, as your own files are, and the rest of the add-on still loads. Test each kind
 the way the page on its format says.
 
+## How the App loads it
+
+Each kind loads as the user's own files of that kind do, after them. When something else has the same item:
+
+| Kind | The same item is | What happens |
+|---|---|---|
+| Boards, processors | the same file name | The user's file is used, then an Extras add-on's, then the built-in. An add-on from any other index can't replace one. |
+| Custom nodes | the same package name or `type` | The one loaded first stays: the user's, then each add-on's by package id. A clash leaves the later bundle out whole. No add-on can replace a built-in node. |
+| Libraries | the same module name | Both are refused, and a bundle that carries one is left out whole. |
+| Presets | the same node type and file name | The user's file is used, then an Extras add-on's. |
+| Examples | never the same | Each add-on's are listed under its `name` in **File → Examples**. |
+
+The console, the Board menu and the node palette name an add-on by its index, package id and version, such as
+`Extras vl53l0x 1.0.0`. An example that uses a node type the App doesn't have opens without that node, and the console
+names the example and the add-on.
+
+[`thingstudio-compile`](https://docs.thingstudio.net/check-a-flow/) loads the installed add-ons' custom nodes too, so remove an installed copy, or
+use `--custom-nodes`, when you test a new version.
+
 ## `package.json`
 
 `package.json` says what the add-on is without the index. Four of its fields must equal the index's entry for this

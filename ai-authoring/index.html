@@ -4809,7 +4809,7 @@ plug), <code>gui.md</code> has the wiring.</p>
 <code>&lt;name&gt;.node.py</code>. <a href="../custom-nodes/">Writing custom nodes</a> is complete on its own (as plain Markdown:
 https://docs.thingstudio.net/custom-nodes/index.md). The two files go in <code>~/.thingstudio/custom-nodes/</code> on the
 computer running ThingStudio. In a flow file, the node's <code>type</code> is the <code>type</code> in its descriptor, exactly as written
-(for example <code>custom/doubler</code>), not <code>thingstudio/&lt;kind&gt;</code>. The check command loads that folder (or the one given with <code>--custom-nodes &lt;dir&gt;</code>), so
+(for example <code>custom/doubler</code>), not <code>thingstudio/&lt;kind&gt;</code>. The check command loads that folder and the installed add-ons (or only the folder given with <code>--custom-nodes &lt;dir&gt;</code>), so
 check a flow that uses the node: a bad descriptor is reported by file, and the node's wires, properties and compile
 hook are checked like a built-in's. What the Python does on the board isn't checked: test its body on its own with
 sample messages, as <a href="../testing-custom-nodes/">Testing custom nodes</a> describes.</p>

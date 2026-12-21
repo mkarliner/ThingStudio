@@ -284,7 +284,7 @@ If no node does the job and a function node is not enough, write a custom node: 
 `<name>.node.py`. [Writing custom nodes](https://docs.thingstudio.net/custom-nodes/) is complete on its own (as plain Markdown:
 https://docs.thingstudio.net/custom-nodes/index.md). The two files go in `~/.thingstudio/custom-nodes/` on the
 computer running ThingStudio. In a flow file, the node's `type` is the `type` in its descriptor, exactly as written
-(for example `custom/doubler`), not `thingstudio/<kind>`. The check command loads that folder (or the one given with `--custom-nodes <dir>`), so
+(for example `custom/doubler`), not `thingstudio/<kind>`. The check command loads that folder and the installed add-ons (or only the folder given with `--custom-nodes <dir>`), so
 check a flow that uses the node: a bad descriptor is reported by file, and the node's wires, properties and compile
 hook are checked like a built-in's. What the Python does on the board isn't checked: test its body on its own with
 sample messages, as [Testing custom nodes](https://docs.thingstudio.net/testing-custom-nodes/) describes.

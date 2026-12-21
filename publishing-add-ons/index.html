@@ -3975,6 +3975,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#how-the-app-loads-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the App loads it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#packagejson" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4383,6 +4394,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#how-the-app-loads-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the App loads it
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#packagejson" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4626,6 +4648,49 @@ vl53l0x/examples/distance-debug.flow.json
 <p>The App doesn't check what the files say. A board definition that fails its checks, or a node descriptor with a
 mistake, is reported when it loads, as your own files are, and the rest of the add-on still loads. Test each kind
 the way the page on its format says.</p>
+<h2 id="how-the-app-loads-it">How the App loads it</h2>
+<p>Each kind loads as the user's own files of that kind do, after them. When something else has the same item:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>The same item is</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Boards, processors</td>
+<td>the same file name</td>
+<td>The user's file is used, then an Extras add-on's, then the built-in. An add-on from any other index can't replace one.</td>
+</tr>
+<tr>
+<td>Custom nodes</td>
+<td>the same package name or <code>type</code></td>
+<td>The one loaded first stays: the user's, then each add-on's by package id. A clash leaves the later bundle out whole. No add-on can replace a built-in node.</td>
+</tr>
+<tr>
+<td>Libraries</td>
+<td>the same module name</td>
+<td>Both are refused, and a bundle that carries one is left out whole.</td>
+</tr>
+<tr>
+<td>Presets</td>
+<td>the same node type and file name</td>
+<td>The user's file is used, then an Extras add-on's.</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>never the same</td>
+<td>Each add-on's are listed under its <code>name</code> in <strong>File → Examples</strong>.</td>
+</tr>
+</tbody>
+</table>
+<p>The console, the Board menu and the node palette name an add-on by its index, package id and version, such as
+<code>Extras vl53l0x 1.0.0</code>. An example that uses a node type the App doesn't have opens without that node, and the console
+names the example and the add-on.</p>
+<p><a href="../check-a-flow/"><code>thingstudio-compile</code></a> loads the installed add-ons' custom nodes too, so remove an installed copy, or
+use <code>--custom-nodes</code>, when you test a new version.</p>
 <h2 id="packagejson"><code>package.json</code></h2>
 <p><code>package.json</code> says what the add-on is without the index. Four of its fields must equal the index's entry for this
 version, or the App refuses the add-on:</p>

@@ -5264,7 +5264,7 @@ has <code>runtime</code> without importing it.</p>
 <p>A library is refused, with a line in the console, when its name is already taken: by a library in the table above,
 by a module of ThingStudio's own runtime such as <code>runtime</code>, or by a module MicroPython provides such as <code>machine</code> or
 <code>json</code>. A name that isn't a plain Python name (letters, digits and <code>_</code>) is refused too. Two libraries with the same
-name, one in this folder and one in a bundle say, are both refused: rename one. A library that doesn't compile stops
+name, one in this folder and one in a bundle or an add-on say, are both refused: rename one. A library that doesn't compile stops
 the deploy that needs it, and the console names the file.</p>
 <p>Libraries aren't available in ThingStudio Web.</p>
 <h3 id="bundles">Bundles</h3>
@@ -5282,6 +5282,8 @@ your own libraries. Other folders in a bundle, such as <code>examples/</code>, a
 node names is already used, none of it loads, and the console says why. Edit a bundle's files directly: the editor
 doesn't change them. A folder whose name starts with <code>.</code> or <code>_</code> is ignored, so <code>_drafts/</code> is a safe place for work
 in progress.</p>
+<p>An add-on's nodes load after yours. If you have copied a bundle in by hand and also install it as an add-on, your copy
+is used and the add-on's is left out whole. Delete your copy to use the add-on's.</p>
 <h3 id="persisting-values">Persisting values</h3>
 <p><code>runtime.settings</code> keeps a value across reboots and redeploys of the same flow. Use it for an application
 setting a user changes on the device — units, a colour scheme — not for per-message state, which belongs in a

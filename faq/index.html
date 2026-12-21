@@ -4622,6 +4622,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#where-did-the-files-in-boards-and-processors-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where did the files in boards/ and processors/ go?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-does-the-console-say-my-board-file-replaces-the-built-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why does the console say my board file replaces the built-in?
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5137,6 +5159,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#where-did-the-files-in-boards-and-processors-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where did the files in boards/ and processors/ go?
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#why-does-the-console-say-my-board-file-replaces-the-built-in" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why does the console say my board file replaces the built-in?
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -5361,6 +5405,13 @@ the number of entities. Remove entities, shorten their names, or split them acro
 <p>A folder from the old custom-node bundle is still in the <code>.thingstudio/custom-nodes/</code> folder. Delete
 <code>.thingstudio/custom-nodes/home-assistant/</code>; the nodes are built in now. See
 <a href="../home-assistant/#upgrading-from-the-custom-node-bundle">Upgrading from the custom-node bundle</a>.</p>
+<h2 id="where-did-the-files-in-boards-and-processors-go">Where did the files in <code>boards/</code> and <code>processors/</code> go?</h2>
+<p>ThingStudio used to write its built-in definitions there at every start. They now load from ThingStudio itself, and the
+old copies are removed once. To copy one, pick the board, click <strong>Pins…</strong> and open <strong>Show the file</strong>. See
+<a href="../boards/#your-definition-files">Your definition files</a>.</p>
+<h2 id="why-does-the-console-say-my-board-file-replaces-the-built-in">Why does the console say my board file replaces the built-in?</h2>
+<p>A file in <code>.thingstudio/boards/</code> or <code>processors/</code> has the same name as a built-in or an add-on's, so yours is used. It
+stays in use after an upgrade that fixes the original. If you don't need your version, delete the file.</p>
 
 
 

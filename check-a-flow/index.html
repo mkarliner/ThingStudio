@@ -4367,8 +4367,8 @@ npm run build:cli
   generated from the code.</li>
 <li><code>--spec-versions</code> prints the interface spec versions this build implements, the ones an add-on's <code>requires</code> is
   checked against (see <a href="../publishing-add-ons/#requires">requires</a>). Add <code>--json</code> for JSON.</li>
-<li><code>--custom-nodes ~/my-nodes</code> loads custom node packages from that folder. Without it, the check loads
-  <code>~/.thingstudio/custom-nodes/</code> when it exists, as the editor does. <code>--no-custom-nodes</code> loads none.</li>
+<li><code>--custom-nodes ~/my-nodes</code> loads custom node packages from that folder only. Without it, the check loads
+  <code>~/.thingstudio/custom-nodes/</code> and the installed add-ons, as the editor does. <code>--no-custom-nodes</code> loads none.</li>
 <li><code>--no-syntax</code> skips the MicroPython syntax check. <code>--arch</code> sets its <code>-march</code>; the default is the <code>--board</code>'s
   processor (<code>rv32imc</code> for an ESP32-C3 or C5), or <code>xtensawin</code> without a board.</li>
 </ul>

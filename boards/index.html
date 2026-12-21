@@ -4436,6 +4436,7 @@ processor picked there. The cheat sheet lists, in order:</p>
 <li>every pin, with whether it's free, reserved or best avoided, and why</li>
 <li>which pins each SPI and I2C bus, and each UART, can use</li>
 </ul>
+<p>The page ends with the definition files themselves: where each came from, and its JSON to copy.</p>
 <p>The page is read from the definition files each time you click. After changing a file, click <strong>Pins…</strong> again.</p>
 <p>If ThingStudio knows the board's processor but not the board, the page shows the processor's pins and says the
 board's own ones, like its LED, are missing. It gives a starter file to add them: see
@@ -4630,16 +4631,32 @@ and nRF52840 have no UART a flow can use yet.</p>
 <p>On the nRF52840, any pin works for SPI and I2C. SPI uses buses 2 and 3, up to 8 MHz; I2C uses buses 0 and 1.</p>
 <p>The definition files list every pin to avoid, with the reason.</p>
 <h2 id="your-definition-files">Your definition files</h2>
-<p>Definition files live in <code>~/.thingstudio/boards/</code> and <code>~/.thingstudio/processors/</code>. When ThingStudio starts, it writes
-every built-in file there, replacing a file of the same name, so an upgrade's changes arrive on the next start.</p>
-<p>To keep your own version of a built-in board, save it under a different name (for example <code>my-cyd.json</code>) and give it its
-own name in the file. It is then a board of its own in the Board menu, and is never overwritten. Editing a built-in
-file in place lasts until the next start.</p>
-<p>ThingStudio reads these files when the editor starts, when you connect, and when you deploy. If a file has a mistake, it isn't loaded and the built-in is used instead. The console says what's wrong, and the Board menu lists the file under <strong>Invalid files</strong>.</p>
+<p>Your definition files live in <code>~/.thingstudio/boards/</code> and <code>~/.thingstudio/processors/</code>. ThingStudio never changes them.</p>
+<p>The built-in definitions load from ThingStudio itself, so they aren't in those folders. To see or copy one, pick the
+board, click <strong>Pins…</strong>, and open <strong>Show the file</strong> at the end of the page.</p>
+<p>There are two ways to change a built-in board:</p>
+<ul>
+<li><strong>Add a board beside it.</strong> Save your copy under a different file name, such as <code>my-cyd.json</code>, and give it its own
+  <code>name</code>. Both are in the Board menu.</li>
+<li><strong>Replace it.</strong> Save your copy under the same file name, such as <code>cyd.json</code>. Your file is used instead, whole, and the
+  console says so. It stays in use after an upgrade, so delete it when you want ThingStudio's version back.</li>
+</ul>
+<p>An <a href="../publishing-add-ons/">add-on</a> can also carry boards and processors. When the same file name is in more than one
+place, the first of these is used:</p>
+<ol>
+<li>your own file</li>
+<li>an add-on from ThingStudioExtras</li>
+<li>the built-in</li>
+<li>an add-on from any other index, which can add boards but can't replace one</li>
+</ol>
+<p>The Board menu shows where a board came from: <strong>(yours)</strong>, or the add-on's name and version. A built-in has neither.</p>
+<p>ThingStudio reads these files when the editor starts, when its window gets the focus, when you connect, and when you
+deploy. If a file has a mistake, it isn't loaded and the next one in the list is used instead. The console says what's
+wrong, and the Board menu lists the file under <strong>Invalid files</strong>.</p>
 <h2 id="adding-a-board">Adding a board</h2>
 <p>Save a JSON file in <code>~/.thingstudio/boards/</code>. The file name, without <code>.json</code>, is the board's id. Use lowercase letters, digits, <code>-</code> and <code>_</code>.</p>
 <p>A board file can't build on another one. To describe a built-in board with parts you have wired to it, copy the
-built-in's file, give it a new file name and <code>name</code>, and add a name in <code>pins</code> for each part, such as <code>"POT": 0</code>.
+built-in's file from its <a href="#your-definition-files">Pins… page</a>, give it a new file name and <code>name</code>, and add a name in <code>pins</code> for each part, such as <code>"POT": 0</code>.
 <a href="../kitchen-sink-board/">Kitchen-sink board</a> is a built-in made this way.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"My weather station"</span><span class="p">,</span>
@@ -4731,7 +4748,7 @@ is drawn in two columns, like the Pico's. For a board with several connectors, n
 <p>Pin lists take numbers and ranges: <code>[0, 2, "4-7"]</code>. In <code>reserved</code> and <code>avoid</code>, the key is a pin or a range: <code>{ "6-11": "Wired to the flash chip." }</code>. A processor whose pins are named uses the names in the same places: see <a href="#pins-that-arent-numbers">Pins that aren't numbers</a>.</p>
 <p>To find the name MicroPython reports, connect the board and look for <code>chipType</code> in the console's <code>[HELLO]</code> line. The board name is the part before " with ".</p>
 <h2 id="adding-a-processor">Adding a processor</h2>
-<p>Save a JSON file in <code>~/.thingstudio/processors/</code>, named the same way as a board file. The built-in files in that folder are good examples.</p>
+<p>Save a JSON file in <code>~/.thingstudio/processors/</code>, named the same way as a board file. The built-in processors are good examples: pick one in the Board menu, click <strong>Pins…</strong>, and open <strong>Show the file</strong>.</p>
 <p>The fields are:</p>
 <table>
 <thead>
