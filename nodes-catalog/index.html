@@ -6207,6 +6207,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td><code>8</code></td>
 <td></td>
 </tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
+</tr>
 </tbody>
 </table>
 <h3 id="debug">debug</h3>
@@ -6389,6 +6396,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td><code>"true"</code></td>
 <td></td>
 </tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
+</tr>
 </tbody>
 </table>
 <h3 id="journal">journal</h3>
@@ -6473,6 +6487,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td><code>"true"</code></td>
 <td></td>
 </tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
+</tr>
 </tbody>
 </table>
 <h3 id="timer">timer</h3>
@@ -6500,6 +6521,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td>number</td>
 <td><code>1000</code></td>
 <td>milliseconds between messages; the payload is a count that rises 1, 2, 3..</td>
+</tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
 </tr>
 </tbody>
 </table>
@@ -7104,6 +7132,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td>none</td>
 <td></td>
 </tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
+</tr>
 </tbody>
 </table>
 <h3 id="histogram">histogram</h3>
@@ -7245,6 +7280,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td><code>0</code></td>
 <td>also send every this many ms; 0 = only on a bounds crossing</td>
 </tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
+</tr>
 </tbody>
 </table>
 <h3 id="bme280">bme280</h3>
@@ -7286,6 +7328,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td>number</td>
 <td><code>5000</code></td>
 <td>milliseconds between readings, at least 100</td>
+</tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
 </tr>
 </tbody>
 </table>
@@ -7581,6 +7630,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td><code>400</code></td>
 <td></td>
 </tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
+</tr>
 </tbody>
 </table>
 <h3 id="encoder">encoder</h3>
@@ -7658,6 +7714,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td><code>100</code></td>
 <td>ms to wait for motion to settle; also limits how often it sends</td>
 </tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
+</tr>
 </tbody>
 </table>
 <h3 id="eswitch">eswitch</h3>
@@ -7706,6 +7769,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td>number</td>
 <td><code>50</code></td>
 <td></td>
+</tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
 </tr>
 </tbody>
 </table>
@@ -7826,6 +7896,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td><code>"rising"</code></td>
 <td>one of <code>rising</code>, <code>falling</code>, <code>both</code></td>
 </tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
+</tr>
 </tbody>
 </table>
 <h3 id="neopixel">neopixel</h3>
@@ -7938,6 +8015,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td><code>""</code></td>
 <td>one of <code>`,</code>0<code>,</code>90<code>,</code>180<code>,</code>270`</td>
 </tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
+</tr>
 </tbody>
 </table>
 <h3 id="uart-in">uart in</h3>
@@ -7979,6 +8063,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td>boolean</td>
 <td><code>true</code></td>
 <td></td>
+</tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
 </tr>
 </tbody>
 </table>
@@ -8086,6 +8177,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td><code>"Button"</code></td>
 <td></td>
 </tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
+</tr>
 </tbody>
 </table>
 <h3 id="ha-device">ha device</h3>
@@ -8148,6 +8246,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td>string</td>
 <td><code>""</code></td>
 <td></td>
+</tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
 </tr>
 </tbody>
 </table>
@@ -8467,6 +8572,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td><code>""</code></td>
 <td>the id of a <code>thingstudio/config/ble</code> config</td>
 </tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
+</tr>
 </tbody>
 </table>
 <h3 id="ble-characteristic-out">ble characteristic out</h3>
@@ -8573,6 +8685,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td>string</td>
 <td><code>"bytes"</code></td>
 <td>one of <code>bytes</code>, <code>text</code>, <code>int8</code>, <code>uint8</code>, <code>int16</code>, <code>uint16</code>, <code>int32</code>, <code>uint32</code>, <code>float32</code>; how each value becomes payload; sets the output type</td>
+</tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
 </tr>
 </tbody>
 </table>
@@ -8702,6 +8821,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td><code>30</code></td>
 <td>how long each listen lasts, up to the interval; longer misses less and leaves WiFi less time</td>
 </tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
+</tr>
 </tbody>
 </table>
 <h3 id="ble-uart-in">ble uart in</h3>
@@ -8737,6 +8863,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td>string</td>
 <td><code>""</code></td>
 <td>the id of a <code>thingstudio/config/ble</code> config</td>
+</tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
 </tr>
 </tbody>
 </table>
@@ -8887,6 +9020,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td><code>""</code></td>
 <td>the id of a <code>thingstudio/config/wifi</code> config</td>
 </tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
+</tr>
 </tbody>
 </table>
 <h3 id="http-request">http request</h3>
@@ -8986,6 +9126,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td>string</td>
 <td><code>""</code></td>
 <td>the boards to accept, by send as or ID, comma-separated; blank accepts every board on the link</td>
+</tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
 </tr>
 </tbody>
 </table>
@@ -9232,6 +9379,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td><code>""</code></td>
 <td>numbers to accept, +country code, comma-separated; blank accepts every text</td>
 </tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
+</tr>
 </tbody>
 </table>
 <h3 id="sms-out">sms out</h3>
@@ -9315,6 +9469,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td>string</td>
 <td><code>""</code></td>
 <td>the id of a <code>thingstudio/config/wifi</code> config</td>
+</tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
 </tr>
 </tbody>
 </table>
@@ -9427,6 +9588,13 @@ a flow file without the editor, see <a href="../check-a-flow/">Check a flow with
 <td>string</td>
 <td><code>""</code></td>
 <td>the id of a <code>thingstudio/config/wifi</code> config</td>
+</tr>
+<tr>
+<td><code>topic</code></td>
+<td>topic</td>
+<td>string</td>
+<td><code>""</code></td>
+<td>sets msg.topic on every message; blank keeps the node's own</td>
 </tr>
 </tbody>
 </table>

@@ -4933,8 +4933,12 @@ extra keys you add. <code>topic</code> is a routing/identification string — th
 <code>mqtt subscribe</code> built-in node, for instance, fills it with the real
 MQTT topic a message arrived on. Most nodes have no natural topic of
 their own; set it to <code>''</code> rather than a real value. The key is
-required either way — don't leave it out. <code>properties</code> is a dict of
-the node instance's configured values.</p>
+required either way — don't leave it out. A source node also gets a
+<strong>topic</strong> property you don't declare: when the user sets it, it replaces
+the <code>topic</code> your <code>emit</code> returns (see
+<a href="../nodes/#topic-on-source-nodes">Topic on source nodes</a>). Declare
+your own <code>topic</code> property and the node keeps yours instead.
+<code>properties</code> is a dict of the node instance's configured values.</p>
 <p>Transform — return the (possibly modified) <code>msg</code>, or <code>None</code> to stop it
 propagating:</p>
 <div class="highlight"><pre><span></span><code><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">msg</span><span class="p">,</span> <span class="n">properties</span><span class="p">):</span>

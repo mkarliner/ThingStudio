@@ -4320,8 +4320,9 @@
 <span class="n">msg</span><span class="p">[</span><span class="s1">'payload'</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mh">0xff0000</span><span class="p">,</span> <span class="mh">0x00ff00</span><span class="p">,</span> <span class="mh">0x0000ff</span><span class="p">]</span>      <span class="c1"># one color per pixel, from the first</span>
 <span class="n">msg</span><span class="p">[</span><span class="s1">'payload'</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'index'</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="s1">'colour'</span><span class="p">:</span> <span class="mh">0x00ff00</span><span class="p">}</span>    <span class="c1"># one pixel; 'color' works too</span>
 </code></pre></div>
-<p>A color is <code>0xRRGGBB</code>, 0 to 255 for each of red, green and blue. A strip with a white channel takes
-<code>0xWWRRGGBB</code>; a plain <code>0xRRGGBB</code> leaves white off. A list shorter than the strip leaves the other pixels as they
+<p>A color is <code>0xRRGGBB</code>, 0 to 255 for each of red, green and blue. A string works too: <code>"0x00ff00"</code>, <code>"#00ff00"</code>
+or decimal, such as <code>"65280"</code>, so a <a href="../startup/">startup</a> or <a href="../inject/">inject</a> node can send it with payload type
+<code>string</code>. A strip with a white channel takes <code>0xWWRRGGBB</code>; a plain <code>0xRRGGBB</code> leaves white off. A list shorter than the strip leaves the other pixels as they
 were; one longer than the strip is cut off.</p>
 <p>This node has no output.</p>
 <h2 id="behavior">Behavior</h2>

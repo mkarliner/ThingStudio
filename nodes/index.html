@@ -1657,6 +1657,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Kinds of node">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#topic-on-source-nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Topic on source nodes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4340,6 +4357,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Kinds of node">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#topic-on-source-nodes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Topic on source nodes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4501,6 +4535,13 @@ all, grouped as in the editor's palette: General, Network and Hardware.</p>
 <li><strong>Sink</strong>: takes a message in and acts on it. Has no output.</li>
 </ul>
 <p>See <a href="../background/flows-and-nodes/">flows, nodes and messages</a> for how they fit together.</p>
+<h3 id="topic-on-source-nodes">Topic on source nodes</h3>
+<p>Every source node has a <strong>topic</strong> property. Set it, and each message the node sends carries that <code>topic</code>; blank
+leaves the node's own (<code>''</code> for most). Use it to send several sources into one node and tell them apart there: three
+buttons with topics <code>footy/1</code>, <code>footy/2</code> and <code>footy/3</code> can share one <a href="mqtt-publish/">mqtt publish</a> whose own topic
+is blank. Its pages don't list it again.</p>
+<p><a href="mqtt-subscribe/">mqtt subscribe</a> is the exception: its <strong>topic</strong> is what it subscribes to, and each message
+carries the topic it arrived on.</p>
 <h2 id="which-node-do-i-need">Which node do I need?</h2>
 <table>
 <thead>
