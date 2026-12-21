@@ -38,6 +38,7 @@ from pathlib import Path
 from serial.tools import list_ports
 
 from . import assets, catalogue_source
+from .builtin_reference import effective_definitions
 from .persisted_store import PersistedStore
 
 logger = logging.getLogger(__name__)
@@ -146,8 +147,8 @@ def families(store: PersistedStore) -> dict[str, Family]:
     """Every processor that says how it is flashed, keyed by the processor id. A processor with no `flash` block
     (the STM32/pyboard, until `dfu` exists) is simply not flashable from here."""
     found: dict[str, Family] = {}
-    for item in store.list_definitions("processors"):
-        if not item.valid or not isinstance(item.data, dict):
+    for item in effective_definitions(store, "processors"):
+        if not isinstance(item.data, dict):
             continue
         flash = item.data.get("flash")
         if not isinstance(flash, dict):

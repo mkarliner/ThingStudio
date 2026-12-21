@@ -13,7 +13,8 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { boardChoices, boardInfo, checkFlowText, nativeArchFor, relayoutFlowText, type CheckResult, type CustomNodes } from "./check-flow.js";
-import { loadAllCustomNodes, type CustomNodeListing, type CustomNodeSource } from "../app/custom-node-loader.js";
+import { loadAllCustomNodes, type CustomNodeListing, type CustomNodeProblem, type CustomNodeSource } from "../app/custom-node-loader.js";
+import { addOnFolders } from "./add-on-folders.js";
 import { buildCatalog, findNode, renderMarkdown, renderNode } from "./describe.js";
 import { renderSpecVersions, specVersions } from "./spec-versions.js";
 
@@ -28,7 +29,8 @@ Options:
   --strict           Warnings fail the check too
   --layout           Also check the layout: left to right, tight, nothing overlapping (problems are warnings)
   --relayout         Rewrite each file's node positions to follow the layout rules, then check it
-  --custom-nodes <dir>  Load custom node packages from this folder (default ~/.thingstudio/custom-nodes/, if it exists)
+  --custom-nodes <dir>  Load custom node packages from this folder only (default: ~/.thingstudio/custom-nodes/ and
+                     the installed add-ons)
   --no-custom-nodes  Load no custom node packages
   --no-syntax        Skip the MicroPython syntax check of the generated code (mpy-cross)
   --arch <march>     mpy-cross -march for that check (default: the --board's processor, else xtensawin)
@@ -148,53 +150,68 @@ function printText(file: string, r: CheckResult): void {
   for (const n of r.notes) console.log(`  note: ${n}`);
 }
 
-/** custom-node-loader.ts's source, over a folder on disk: `<name>.node.json` + `<name>.node.py` (+ `<name>.compile.py`),
- * then the folder's bundles (node-descriptor SPEC §3.1), with the backend's structural checks: a bad folder name, a
- * missing `.node.py`, a package name already loaded. A bundle's `lib/` isn't read here: the CLI checks flows, it
- * doesn't deploy them, so library refusals (library-format SPEC §4) are only reported by the editor for now. */
+/** custom-node-loader.ts's source, over folders on disk: `<name>.node.json` + `<name>.node.py` (+ `<name>.compile.py`),
+ * then the folder's bundles (node-descriptor SPEC §3.1), folder by folder, with the backend's structural checks: a bad
+ * folder name, a missing `.node.py`, a package name already loaded. A bundle's `lib/` isn't read here: the CLI checks
+ * flows, it doesn't deploy them, so library refusals (library-format SPEC §4) are only reported by the editor for now. */
 const BUNDLE_NAME = /^[a-z0-9][a-z0-9_-]*$/;
 
-function folderSource(dir: string, shown: string): CustomNodeSource {
-  const folderOf = new Map<string, string>();
+interface SearchFolder {
+  dir: string;
+  /** The folder as the user would write it. */
+  shown: string;
+  /** The add-on it belongs to. */
+  addOn?: string;
+}
+
+function foldersSource(folders: readonly SearchFolder[]): CustomNodeSource {
+  const found = new Map<string, { dir: string; file: string }>();
   const stems = (d: string) => readdirSync(d).filter((f) => f.endsWith(".node.json")).map((f) => f.slice(0, -".node.json".length)).sort();
   return {
     async list() {
       const names: string[] = [];
       const packages: CustomNodeListing["packages"] = [];
       const skippedBundles: NonNullable<CustomNodeListing["skippedBundles"]> = [];
-      for (const name of stems(dir)) {
-        names.push(name);
-        packages.push({ name, file: join(shown, `${name}.node.json`) });
-        folderOf.set(name, dir);
-      }
-      const bundles = readdirSync(dir, { withFileTypes: true })
-        .filter((e) => e.isDirectory() && !/^[._]/.test(e.name))
-        .map((e) => e.name)
-        .sort();
-      for (const bundle of bundles) {
-        const bundleDir = join(dir, bundle);
-        const bundleNames = stems(bundleDir);
-        const problems: string[] = [];
-        if (!BUNDLE_NAME.test(bundle)) problems.push(`folder name "${bundle}" isn't a bundle name -- use lowercase letters, digits, - and _`);
-        for (const name of bundleNames) {
-          if (!existsSync(join(bundleDir, `${name}.node.py`))) problems.push(`${name}.node.py is missing: a package needs both files`);
-          const earlier = folderOf.get(name);
-          if (earlier !== undefined) problems.push(`package ${name} is already loaded from ${earlier === dir ? shown : join(shown, earlier.slice(dir.length + 1))}`);
-        }
-        if (problems.length > 0) {
-          skippedBundles.push({ bundle, folder: join(shown, bundle), problems });
-          continue;
-        }
-        for (const name of bundleNames) {
+      for (const { dir, shown, addOn } of folders.filter((f) => existsSync(f.dir))) {
+        const origin = addOn ? { addOn } : {};
+        for (const name of stems(dir)) {
+          const file = join(shown, `${name}.node.json`);
+          const earlier = found.get(name);
+          packages.push({ name, file, ...origin, ...(earlier ? { shadowedBy: earlier.file } : {}) });
+          if (earlier) continue;
           names.push(name);
-          packages.push({ name, file: join(shown, bundle, `${name}.node.json`), bundle });
-          folderOf.set(name, bundleDir);
+          found.set(name, { dir, file });
+        }
+        const bundles = readdirSync(dir, { withFileTypes: true })
+          .filter((e) => e.isDirectory() && !/^[._]/.test(e.name))
+          .map((e) => e.name)
+          .sort();
+        for (const bundle of bundles) {
+          const bundleDir = join(dir, bundle);
+          const bundleNames = stems(bundleDir);
+          const problems: string[] = [];
+          if (!BUNDLE_NAME.test(bundle)) problems.push(`folder name "${bundle}" isn't a bundle name -- use lowercase letters, digits, - and _`);
+          for (const name of bundleNames) {
+            if (!existsSync(join(bundleDir, `${name}.node.py`))) problems.push(`${name}.node.py is missing: a package needs both files`);
+            const earlier = found.get(name);
+            if (earlier) problems.push(`package ${name} is already loaded from ${earlier.file}`);
+          }
+          if (problems.length > 0) {
+            skippedBundles.push({ bundle, folder: join(shown, bundle), problems, ...origin });
+            continue;
+          }
+          for (const name of bundleNames) {
+            const file = join(shown, bundle, `${name}.node.json`);
+            names.push(name);
+            packages.push({ name, file, bundle, ...origin });
+            found.set(name, { dir: bundleDir, file });
+          }
         }
       }
       return { names, packages, skippedBundles };
     },
     async read(name) {
-      const d = folderOf.get(name) ?? dir;
+      const d = found.get(name)!.dir;
       const descriptor = readFileSync(join(d, `${name}.node.json`), "utf8");
       let implementation: string;
       try {
@@ -208,16 +225,35 @@ function folderSource(dir: string, shown: string): CustomNodeSource {
   };
 }
 
-/** The packages to check against: the folder given, else the user's own folder when it exists, else none. */
+/** The packages to check against: the folder given, alone, so a check doesn't depend on what this computer has
+ * installed; else what the App would load, the user's own folder and then the installed add-ons. */
 async function loadCustomNodes(args: Args): Promise<CustomNodes | undefined | string> {
   if (args.noCustomNodes) return undefined;
-  const userDir = join(homedir(), ".thingstudio", "custom-nodes");
-  const dir = args.customNodesDir ? resolve(args.customNodesDir) : existsSync(userDir) ? userDir : null;
-  if (!dir) return undefined;
-  if (!existsSync(dir)) return `--custom-nodes: no folder ${args.customNodesDir}`;
-  const shown = args.customNodesDir ?? "~/.thingstudio/custom-nodes";
-  const { loaded, problems } = await loadAllCustomNodes(folderSource(dir, shown));
-  return { dir: shown, loaded, problems };
+  if (args.customNodesDir) {
+    const dir = resolve(args.customNodesDir);
+    if (!existsSync(dir)) return `--custom-nodes: no folder ${args.customNodesDir}`;
+    const { loaded, problems } = await loadAllCustomNodes(foldersSource([{ dir, shown: args.customNodesDir }]));
+    return { dir: args.customNodesDir, loaded, problems };
+  }
+  const dataDir = join(homedir(), ".thingstudio");
+  const userDir = join(dataDir, "custom-nodes");
+  const addOns = addOnFolders(dataDir);
+  if (!existsSync(userDir) && addOns.folders.length === 0 && addOns.problems.length === 0) return undefined;
+  const { loaded, problems } = await loadAllCustomNodes(foldersSource([
+    { dir: userDir, shown: "~/.thingstudio/custom-nodes" },
+    ...addOns.folders.map((f) => ({ dir: f.dir, shown: join("~/.thingstudio", f.dir.slice(dataDir.length + 1)), addOn: f.label })),
+  ]));
+  const n = addOns.folders.length;
+  return {
+    dir: `~/.thingstudio/custom-nodes${n > 0 ? ` and ${n} add-on${n === 1 ? "" : "s"}` : ""}`,
+    loaded,
+    problems: [...addOns.problems.map((line) => ({ file: "", message: line, line })), ...problems],
+  };
+}
+
+/** One line for a package that didn't load. */
+function problemLine(p: CustomNodeProblem): string {
+  return p.line ?? `custom node ${p.file}: ${p.message}`;
 }
 
 async function main(): Promise<number> {
@@ -251,7 +287,7 @@ async function main(): Promise<number> {
   const customNodes = await loadCustomNodes(args);
   if (typeof customNodes === "string") { console.error(`thingstudio-compile: ${customNodes}`); return 2; }
   // A package that didn't load is named once, up front; a flow that uses its type also fails, naming the file.
-  if (customNodes && !args.json) for (const p of customNodes.problems) console.log(`custom node ${p.file}: ${p.message}`);
+  if (customNodes && !args.json) for (const p of customNodes.problems) console.log(problemLine(p));
   const arch = args.arch ?? (args.board ? nativeArchFor(args.board) : null) ?? "xtensawin";
 
   const mpy = args.syntax ? await loadMpyCross() : null;
@@ -276,7 +312,7 @@ async function main(): Promise<number> {
       }
     }
     const result = checkFlowText(text, { board: args.board, layout: args.layout, customNodes });
-    if (customNodes && args.json) for (const p of customNodes.problems) result.notes.push(`custom node ${p.file}: ${p.message}`);
+    if (customNodes && args.json) for (const p of customNodes.problems) result.notes.push(problemLine(p));
     if (customNodes && customNodes.loaded.length > 0) {
       result.notes.push(`${customNodes.loaded.length} custom node package${customNodes.loaded.length === 1 ? "" : "s"} loaded from ${customNodes.dir}.`);
     }

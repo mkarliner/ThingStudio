@@ -61,7 +61,8 @@ A preset is a named set of property values, such as the pins and size of one dis
 Applying a preset copies the values once. Later changes to the node or the preset don't affect each other.
 
 Each preset is a JSON file in `~/.thingstudio/presets/<node type>/`, which you can also write by hand. A file that
-isn't valid JSON appears in the menu disabled, with the file named. See
+isn't valid JSON appears in the menu disabled, with the file named. A preset from an add-on shows the add-on's name;
+saving under the same name makes your own copy, which is then used. See
 [The ThingStudio folder](thingstudio-folder.md#presets).
 
 ## Config nodes

@@ -8,7 +8,7 @@ import { buildDefinitionSet, type RawDefinitionFile } from "../src/definitions/d
 import { buildTarget, resolveTarget, type Target } from "../src/definitions/target.js";
 
 const defs = buildDefinitionSet(BUILTIN_DEFINITION_FILES, []);
-const OPTS = { generated: "Shown now.", docsUrl: "http://127.0.0.1:8765/docs/boards/" };
+const OPTS = { generated: "Shown now.", docsUrl: "http://127.0.0.1:8765/docs/boards/", definitions: defs };
 
 function boardTarget(id: string): Target {
   const t = resolveTarget(defs, `board:${id}`, null).target;
@@ -90,13 +90,29 @@ describe("renderDefinitionPage", () => {
   it("a processor-only target says 'any board' and names only the processor file", () => {
     const html = renderDefinitionPage(buildTarget(defs.processors.get("rp2040")!, null), OPTS);
     expect(html).toContain("<h1>RP2040 (any board)</h1>");
-    expect(html).toContain("<code>~/.thingstudio/processors/rp2040.json</code>. Edit it");
+    expect(html).toContain("<code>~/.thingstudio/processors/rp2040.json</code>");
+    expect(html).not.toContain("Board file");
     expect(html).not.toContain("WiFi:");
+  });
+
+  it("says where each file came from, and shows it to copy", () => {
+    const pico = BUILTIN_DEFINITION_FILES.find((f) => f.kind === "board" && f.id === "pico")!;
+    const addOn = { label: "Extras boards 1.0.0", overBuiltins: true };
+    const from = (extra: Partial<RawDefinitionFile>) => {
+      const set = buildDefinitionSet(BUILTIN_DEFINITION_FILES, [{ ...pico, source: "~/.thingstudio/boards/pico.json", ...extra }]);
+      return renderDefinitionPage(resolveTarget(set, "board:pico", null).target!, { ...OPTS, definitions: set });
+    };
+    const builtin = renderDefinitionPage(boardTarget("pico"), OPTS);
+    expect(builtin).toContain("Built in. To change it, save a copy as <code>~/.thingstudio/boards/pico.json</code>.");
+    expect(builtin).toContain("&quot;processor&quot;: &quot;rp2040&quot;");
+    expect(from({ addOn })).toContain("From the add-on Extras boards 1.0.0.");
+    expect(from({})).toContain("Yours: <code>~/.thingstudio/boards/pico.json</code>.");
   });
 
   it("names both files for a board, and links the docs by absolute URL", () => {
     const html = renderDefinitionPage(boardTarget("pico"), OPTS);
-    expect(html).toContain("<code>~/.thingstudio/boards/pico.json</code> and <code>~/.thingstudio/processors/rp2040.json</code>");
+    expect(html).toContain("<code>~/.thingstudio/boards/pico.json</code>");
+    expect(html).toContain("<code>~/.thingstudio/processors/rp2040.json</code>");
     expect(html).toContain('href="http://127.0.0.1:8765/docs/boards/"');
   });
 
@@ -110,7 +126,7 @@ describe("renderDefinitionPage", () => {
       },
     ];
     const set = buildDefinitionSet(BUILTIN_DEFINITION_FILES, user);
-    const html = renderDefinitionPage(resolveTarget(set, "board:evil", null).target!, OPTS);
+    const html = renderDefinitionPage(resolveTarget(set, "board:evil", null).target!, { ...OPTS, definitions: set });
     expect(html).not.toContain("<script>");
     expect(html).not.toContain("<b>X</b>");
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");

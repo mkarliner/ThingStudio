@@ -4,87 +4,98 @@
 import json
 import logging
 
+from thingstudio_backend import builtin_reference
 from thingstudio_backend.builtin_reference import (
     EXAMPLE_NODES_DIR,
-    copy_builtins,
+    MIGRATED_FILE,
     copy_example_custom_nodes,
     default_definitions_dir,
-    seed_builtin_definitions,
+    effective_definitions,
+    migrate_definitions,
+    remove_old_copies,
     seed_example_custom_nodes,
 )
+from thingstudio_backend.persisted_store import PersistedStore
 
 
-def _source(tmp_path, board_a: str):
+def _source(tmp_path):
     src = tmp_path / "src"
     for kind in ("boards", "processors"):
         (src / kind).mkdir(parents=True, exist_ok=True)
-    (src / "boards" / "a.json").write_text(board_a)
+    (src / "boards" / "a.json").write_text('{"v": 1}')
+    (src / "processors" / "chip.json").write_text('{"c": 1}')
     return src
 
 
-def test_copies_the_real_built_ins_into_the_user_folders(tmp_path) -> None:
-    written = copy_builtins(tmp_path)
-    src = default_definitions_dir()
-    boards = sorted(p.name for p in (src / "boards").glob("*.json"))
-    processors = sorted(p.name for p in (src / "processors").glob("*.json"))
-    assert boards and processors, "no built-ins found -- wrong source path?"
-    assert sorted(p.name for p in (tmp_path / "boards").glob("*.json")) == boards
-    assert sorted(p.name for p in (tmp_path / "processors").glob("*.json")) == processors
-    assert len(written) == len(boards) + len(processors)
-    assert json.loads((tmp_path / "boards" / "pico.json").read_text())["processor"] == "rp2040"
-    # Nothing differs on a second start, so nothing is rewritten.
-    assert copy_builtins(tmp_path) == []
+# -- the old copies, removed once (package-index SPEC §12) -----------------------
 
 
-def test_replaces_an_existing_file_and_restores_a_deleted_one(tmp_path) -> None:
-    # Mike, 2026-10-25, revoking "an existing file is never touched": a seeded copy hid every later change to a
-    # built-in -- the flash recipes reached nobody who already had the folder. A user who wants their own version
-    # saves it under another name, which is not a built-in and is never written.
-    src = tmp_path / "src"
-    for kind in ("boards", "processors"):
-        (src / kind).mkdir(parents=True)
-    (src / "boards" / "a.json").write_text('{"v": 2}')
-    (src / "boards" / "b.json").write_text('{"b": 1}')
-    data = tmp_path / "data"
+def test_the_first_start_removes_the_old_copies_and_nothing_else(tmp_path) -> None:
+    src, data = _source(tmp_path), tmp_path / "data"
     (data / "boards").mkdir(parents=True)
-    (data / "boards" / "a.json").write_text('{"mine": true}')
+    (data / "processors").mkdir()
+    (data / "boards" / "a.json").write_text('{"v": 0}')  # an older release's copy: the content doesn't matter
     (data / "boards" / "mine.json").write_text('{"v": 99}')
-
-    assert copy_builtins(data, src) == ["boards/a.json", "boards/b.json"]
-    assert (data / "boards" / "a.json").read_text() == '{"v": 2}'
-    assert (data / "boards" / "mine.json").read_text() == '{"v": 99}'
-
-    (data / "boards" / "b.json").unlink()
-    assert copy_builtins(data, src) == ["boards/b.json"]
-    assert (data / "boards" / "b.json").read_text() == '{"b": 1}'
-    assert copy_builtins(data, src) == []
+    (data / "boards" / ".builtin-copies").write_text("{}")
+    (data / "processors" / "chip.json").write_text('{"c": 1}')
+    assert remove_old_copies(data, src) == ["processors/chip.json", "boards/a.json"]
+    assert [p.name for p in (data / "boards").iterdir()] == ["mine.json"]
 
 
-def test_a_changed_file_is_replaced_and_the_start_says_so(tmp_path, caplog) -> None:
-    src = _source(tmp_path, '{"v": 1}')
-    data = tmp_path / "data"
-    copy_builtins(data, src)
-    (src / "boards" / "a.json").write_text('{"v": 2}')
-    with caplog.at_level(logging.INFO):
-        seed_builtin_definitions(data, src)
-    assert (data / "boards" / "a.json").read_text() == '{"v": 2}'
-    assert "replacing boards/a.json" in caplog.text and "wrote built-in definitions" in caplog.text
+def test_a_users_own_override_survives_every_later_start(tmp_path) -> None:
+    src, data = _source(tmp_path), tmp_path / "data"
+    migrate_definitions(data, src)
+    assert (data / "boards").is_dir() and (data / "processors").is_dir()  # there to save files in
+    (data / "boards" / "a.json").write_text('{"mine": true}')
+    for _ in range(2):
+        migrate_definitions(data, src)
+    assert (data / "boards" / "a.json").read_text() == '{"mine": true}'
 
 
-def test_the_old_copy_record_is_removed(tmp_path) -> None:
-    src = _source(tmp_path, '{"v": 1}')
-    data = tmp_path / "data"
+def test_nothing_is_removed_when_that_cannot_be_recorded(tmp_path, caplog) -> None:
+    # Removing without the record would remove the user's own override at the next start.
+    src, data = _source(tmp_path), tmp_path / "data"
     (data / "boards").mkdir(parents=True)
-    (data / "boards" / ".builtin-copies").write_text('{"a.json": "abc"}')
-    copy_builtins(data, src)
-    assert not (data / "boards" / ".builtin-copies").exists()
+    (data / "boards" / "a.json").write_text("{}")
+    real = builtin_reference.Path.write_text
+
+    def refuse(self, *a, **kw):
+        if self.name == MIGRATED_FILE:
+            raise OSError("No space left on device")
+        return real(self, *a, **kw)
+
+    builtin_reference.Path.write_text = refuse
+    try:
+        migrate_definitions(data, src)
+    finally:
+        builtin_reference.Path.write_text = real
+    assert (data / "boards" / "a.json").exists()
+    assert "No space left on device" in caplog.text
 
 
-def test_seed_logs_and_carries_on_when_the_source_is_missing(tmp_path, caplog) -> None:
-    with caplog.at_level(logging.WARNING):
-        seed_builtin_definitions(tmp_path / "data", tmp_path / "nowhere")
-    assert "could not write built-in board/processor definitions" in caplog.text
+def test_a_missing_install_is_logged_and_not_recorded(tmp_path, caplog) -> None:
+    migrate_definitions(tmp_path / "data", tmp_path / "nowhere")
+    assert "built-in definitions not found" in caplog.text
     assert not (tmp_path / "data").exists()
+
+
+# -- the definition in use, for the backend ---------------------------------------
+
+
+def test_the_install_supplies_every_built_in(tmp_path) -> None:
+    store = PersistedStore(tmp_path)
+    for kind in ("boards", "processors"):
+        built_in = sorted(p.stem for p in (default_definitions_dir() / kind).glob("*.json"))
+        assert built_in and [d.name for d in effective_definitions(store, kind)] == built_in
+
+
+def test_a_users_file_replaces_the_built_in_unless_it_is_broken(tmp_path) -> None:
+    src, store = _source(tmp_path), PersistedStore(tmp_path / "data")
+    (store.boards_dir).mkdir(parents=True)
+    (store.boards_dir / "a.json").write_text('{"mine": true}')
+    assert [d.data for d in effective_definitions(store, "boards", src)] == [{"mine": True}]
+    (store.boards_dir / "a.json").write_text("{")
+    assert [d.data for d in effective_definitions(store, "boards", src)] == [{"v": 1}]
 
 
 # -- example custom nodes (2026-09-30) -------------------------------------------

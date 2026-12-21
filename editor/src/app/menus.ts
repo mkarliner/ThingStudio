@@ -9,7 +9,8 @@
 // Behaviour: click the menu button to open or close; one menu open at a time; a click outside, Escape, or
 // choosing an item closes it (Escape returns focus to the menu button). Up/Down move between the items
 // that are shown and enabled; Down on a closed menu button opens it at the first item. A select inside a
-// menu (Tools -> Native code) keeps the menu open while it's used.
+// menu (Tools -> Native code) keeps the menu open while it's used. An item with data-submenu="<id>" (File ->
+// Examples) shows or hides that list in place instead of closing the menu.
 
 const ITEM_SELECTOR = "button, a, select";
 
@@ -70,7 +71,13 @@ export function setupMenus(root: ParentNode = document): void {
     // Choosing an item closes the menu; its own click handler (main.ts) has already run by then, since
     // this listener is on the list and the event reaches the item first.
     p.list.addEventListener("click", (e) => {
-      const item = (e.target as HTMLElement).closest("button, a");
+      const item = (e.target as HTMLElement).closest<HTMLElement>("button, a");
+      const sub = item?.dataset.submenu ? p.list.querySelector<HTMLElement>(`#${item.dataset.submenu}`) : null;
+      if (item && sub) {
+        sub.hidden = !sub.hidden;
+        item.setAttribute("aria-expanded", String(!sub.hidden));
+        return;
+      }
       if (item && p.list.contains(item)) close(p);
     });
   }

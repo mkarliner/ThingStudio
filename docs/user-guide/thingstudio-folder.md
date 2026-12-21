@@ -16,8 +16,9 @@ choose (see [Flow lifecycle](flow-lifecycle.md#save-and-open)).
 | `presets/` | Saved node settings, one folder per node type | Yes |
 | `custom-nodes/` | Your own node types | Yes |
 | `libraries/` | Your own Python libraries | Yes |
-| `boards/` | Board definitions | Yes |
-| `processors/` | Processor definitions | Yes |
+| `boards/` | Your own board definitions | Yes |
+| `processors/` | Your own processor definitions | Yes |
+| `packages/` | Installed add-ons | No |
 
 Every file is plain JSON, except the Python files of custom nodes and libraries. The editor reads these folders through the
 ThingStudio backend, so they aren't available when the editor talks to the board directly over USB.
@@ -58,14 +59,21 @@ to the board when a flow needs it (see [Your own libraries](custom-nodes.md#your
 
 ## Boards and processors
 
-At every start, ThingStudio writes the built-in definitions into `boards/` and `processors/`, replacing files of the
-same name. An upgrade's changes therefore arrive on the next start.
+`boards/` and `processors/` hold only your own definitions. The built-in ones load from ThingStudio itself. A file of
+yours with a built-in's name, such as `cyd.json`, replaces it. A file with any other name is a board or processor of its
+own. See [Your definition files](boards.md#your-definition-files).
 
-- To keep your own version of a built-in, save it under a different name (for example `my-cyd.json`). It is then a
-  board or processor of its own, and is never overwritten.
-- Editing a built-in file in place works until the next start, when the built-in replaces it.
+Earlier versions wrote the built-in files into these folders. The first start of this version removes those copies:
+every file with a built-in's name. The file `.builtin-definitions-moved` records that it has been done.
 
-See [Boards and processors](boards.md).
+## Add-ons
+
+`packages/` holds each installed add-on in a folder of its own. Its nodes, libraries, boards and presets load after your
+own files, so yours are used when both have the same one, and the console says so. Libraries are the exception: two with
+the same name are both refused (see [Your own libraries](custom-nodes.md#your-own-libraries)). An add-on's example flows
+are under **File → Examples**.
+
+To change something from an add-on, copy the file into your own folder and edit the copy.
 
 ## Using a different folder
 

@@ -29,8 +29,9 @@
 #                                         "Presets" section further down)
 #     packages/<index id>/<package>/  -- installed add-ons (2026-12-21,
 #                                         interfaces/package-index/SPEC.md
-#                                         §7.5). package_manager.py's, not
-#                                         this module's; not loaded yet.
+#                                         §7.5). package_manager.py writes
+#                                         them; read here, after the user's
+#                                         own files (§12, addon.py).
 #     processors/<id>.json            -- hand-written processor and board
 #     boards/<id>.json                   definitions (added 2026-09-23, MVP
 #                                         item 4, see "Definitions" below).
@@ -140,9 +141,11 @@ import json
 import os
 import re
 import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from .addon import AddOn
 from .user_libraries import LibrarySource
 
 _NAME_RE = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
@@ -191,6 +194,8 @@ class CustomNodeListing:
     shadowed_by: Path | None = None
     # The bundle folder name when the package sits in a bundle (node-descriptor SPEC §3.1), else None.
     bundle: str | None = None
+    # The add-on it came from (AddOn.label), else None for the user's own.
+    add_on: str | None = None
 
 
 @dataclass(frozen=True)
@@ -202,10 +207,20 @@ class CustomNodeBundle:
     path: Path
     packages: tuple[str, ...]
     problems: tuple[str, ...] = ()
+    add_on: str | None = None
+    # Which folder this is, for library messages and for matching a refused library to its bundle. Not the name alone:
+    # an add-on's bundle and the user's hand-installed copy of it have the same name.
+    origin: str = ""
+    # True when `problems` has more than refused libraries: its lib/ then isn't read at all.
+    broken: bool = False
 
 
 # A bundle folder's name: lowercase letters, digits, '-' and '_', starting with a letter or digit.
 _BUNDLE_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+
+
+def _bundle_origin(name: str, add_on: AddOn | None) -> str:
+    return f"bundle:{name}" if add_on is None else f"bundle:{name} from {add_on.label}"
 
 
 def display_path(path: Path) -> str:
@@ -226,6 +241,7 @@ class PresetInfo:
     name: str
     valid: bool
     error: str | None = None
+    add_on: str | None = None  # AddOn.label, or None for the user's own
 
 
 @dataclass(frozen=True)
@@ -239,9 +255,37 @@ class DefinitionFile:
     valid: bool
     error: str | None = None
     data: object = None
+    file: str = ""  # for messages
+    add_on: AddOn | None = None  # None for the user's own (and for a built-in, builtin_reference.py)
 
 
 _DEFINITION_KINDS = ("processors", "boards")
+
+
+def read_definition_folder(folder: Path, add_on: AddOn | None = None) -> list[DefinitionFile]:
+    """Every *.json in one folder of definitions, by name. One with a bad name or bad JSON is listed as invalid with
+    the reason, never skipped, so a mistake in a hand-edited file shows up in the editor instead of silently doing
+    nothing (same rule as list_presets)."""
+    if not folder.is_dir():
+        return []
+    out: list[DefinitionFile] = []
+    for path in sorted(folder.glob("*.json"), key=lambda p: p.stem):
+        def bad(why: str, path: Path = path) -> DefinitionFile:
+            return DefinitionFile(path.stem, False, why, file=display_path(path), add_on=add_on)
+
+        if not _NAME_RE.match(path.stem):
+            out.append(bad(f"file name {path.name!r} must be letters, digits, '_' or '-' only, ending in .json"))
+            continue
+        try:
+            data = json.loads(path.read_bytes().decode("utf-8"))
+        except json.JSONDecodeError as exc:
+            out.append(bad(f"not valid JSON: {exc}"))
+            continue
+        except (OSError, UnicodeDecodeError) as exc:
+            out.append(bad(f"failed reading file: {exc}"))
+            continue
+        out.append(DefinitionFile(path.stem, True, data=data, file=display_path(path), add_on=add_on))
+    return out
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -301,12 +345,17 @@ class PersistedStore:
         self.flows_dir = self.base_dir / "flows"
         self.custom_nodes_dir = self.base_dir / "custom-nodes"
         # Folders searched for custom node packages, in order; for the same
-        # package name, the first folder wins. Only the user's folder today.
+        # package name, the first folder wins. The user's folder; each
+        # add-on's custom-nodes/ follows it (_node_folders()).
         # A folder of built-in node packages shipped with the install would
         # go first (Mike, 2026-09-30: built-ins may move to the package
         # format, but beside the install, not in ~/.thingstudio). Writes and
         # deletes only ever touch custom_nodes_dir.
         self.custom_node_dirs: list[Path] = [self.custom_nodes_dir]
+        # The usable add-ons in SPEC §12's order, asked for on every read so
+        # installs and removals show at once. None until admin_api.py
+        # connects the package manager.
+        self.add_ons: Callable[[], list[AddOn]] = list
         self.libraries_dir = self.base_dir / "libraries"
         self.credentials_dir = self.base_dir / "credentials"
         self.presets_dir = self.base_dir / "presets"
@@ -347,6 +396,15 @@ class PersistedStore:
 
     # -- custom node packages ------------------------------------------
 
+    def _node_folders(self) -> list[tuple[Path, AddOn | None]]:
+        """Every custom node search folder in load order, with the add-on it belongs to."""
+        folders: list[tuple[Path, AddOn | None]] = [(d, None) for d in self.custom_node_dirs]
+        for add_on in self.add_ons():
+            folder = add_on.folder("custom-nodes")
+            if folder is not None:
+                folders.append((folder, add_on))
+        return folders
+
     def _bundle_dirs(self, folder: Path) -> list[Path]:
         """A search folder's bundle folders, in name order. Names starting
         with '.' or '_' are ignored (node-descriptor SPEC §3.1)."""
@@ -363,18 +421,19 @@ class PersistedStore:
         """Packages and bundles, in load order (node-descriptor SPEC §3.1):
         per search folder, its top-level packages by name, then its bundles
         by folder name. A bundle with any problem is skipped whole and its
-        packages aren't listed. `library_problems` maps a library origin
-        ("bundle:<name>") to the libraries refused there, which skip that
-        bundle too (user_libraries.py decides those)."""
+        packages aren't listed. `library_problems` maps a bundle's origin
+        to the libraries refused there, which skip that bundle too
+        (user_libraries.py decides those)."""
         listings: list[CustomNodeListing] = []
         bundles: list[CustomNodeBundle] = []
         first_seen: dict[str, Path] = {}
-        for folder in self.custom_node_dirs:
+        for folder, add_on in self._node_folders():
             if not folder.is_dir():
                 continue
+            label = add_on.label if add_on else None
             for path in sorted(folder.glob("*.node.json")):
                 name = path.name[: -len(".node.json")]
-                listings.append(CustomNodeListing(name=name, path=path, shadowed_by=first_seen.get(name)))
+                listings.append(CustomNodeListing(name=name, path=path, shadowed_by=first_seen.get(name), add_on=label))
                 first_seen.setdefault(name, path)
             for bundle_dir in self._bundle_dirs(folder):
                 names = sorted(p.name[: -len(".node.json")] for p in bundle_dir.glob("*.node.json"))
@@ -390,14 +449,18 @@ class PersistedStore:
                         problems.append(f"{name}.node.py is missing: a package needs both files")
                     if name in first_seen:
                         problems.append(f"package {name} is already loaded from {display_path(first_seen[name])}")
-                for library in (library_problems or {}).get(f"bundle:{bundle_dir.name}", []):
+                broken = bool(problems)
+                origin = _bundle_origin(bundle_dir.name, add_on)
+                for library in (library_problems or {}).get(origin, []):
                     problems.append(f"its library {library} was refused")
-                bundles.append(CustomNodeBundle(bundle_dir.name, bundle_dir, tuple(names), tuple(problems)))
+                bundles.append(CustomNodeBundle(
+                    bundle_dir.name, bundle_dir, tuple(names), tuple(problems), add_on=label, origin=origin, broken=broken,
+                ))
                 if problems:
                     continue
                 for name in names:
                     path = bundle_dir / f"{name}.node.json"
-                    listings.append(CustomNodeListing(name=name, path=path, bundle=bundle_dir.name))
+                    listings.append(CustomNodeListing(name=name, path=path, bundle=bundle_dir.name, add_on=label))
                     first_seen[name] = path
         return listings, bundles
 
@@ -417,17 +480,24 @@ class PersistedStore:
 
     def library_sources(self) -> list[LibrarySource]:
         """Where user libraries come from, in order (library-format SPEC §1):
-        the libraries folder, then each bundle's lib/, bundles by name."""
+        the libraries folder, then each bundle's lib/, bundles by name, then
+        each add-on's libraries/. No order of precedence among them: two that
+        offer one name are both refused (§4)."""
         sources = [LibrarySource("libraries", self.libraries_dir)]
-        for folder in self.custom_node_dirs:
+        for folder, add_on in self._node_folders():
             for bundle_dir in self._bundle_dirs(folder):
                 if _BUNDLE_NAME_RE.match(bundle_dir.name) and (bundle_dir / "lib").is_dir():
-                    sources.append(LibrarySource(f"bundle:{bundle_dir.name}", bundle_dir / "lib"))
+                    sources.append(LibrarySource(_bundle_origin(bundle_dir.name, add_on), bundle_dir / "lib"))
+        for add_on in self.add_ons():
+            libraries = add_on.folder("libraries")
+            if libraries is not None:
+                sources.append(LibrarySource(f"libraries from {add_on.label}", libraries))
         return sources
 
     def _bundle_holding(self, name: str) -> Path | None:
-        """The bundle folder whose package `name` is, when it isn't a single
-        package at the top of a search folder."""
+        """The user's own bundle folder whose package `name` is, when it isn't
+        a single package at the top of a search folder. Add-ons don't count:
+        the user may have a package of their own by the same name."""
         for folder in self.custom_node_dirs:
             if (folder / f"{name}.node.json").is_file():
                 return None
@@ -445,18 +515,23 @@ class PersistedStore:
                 f"edit its files in {display_path(bundle_dir)} instead"
             )
 
-    def _find_custom_node(self, name: str) -> Path:
-        """The folder holding package `name`: the first search folder that has
-        its descriptor, else a bundle that has it, else the user's folder (so
-        "not found" names it)."""
-        for folder in self.custom_node_dirs:
-            if (folder / f"{name}.node.json").is_file():
-                return folder
-        return self._bundle_holding(name) or self.custom_nodes_dir
-
-    def read_custom_node(self, name: str) -> CustomNodePackage:
+    def custom_node_folders(self, name: str) -> list[Path]:
+        """Every folder (search folder or bundle) with a package `name`, in
+        load order. More than one: which one loads depends on which bundles
+        were skipped, so ask scan_custom_nodes()."""
         _validate_name(name, kind="custom node")
-        folder = self._find_custom_node(name)
+        return [
+            d
+            for folder, _add_on in self._node_folders()
+            for d in (folder, *self._bundle_dirs(folder))
+            if (d / f"{name}.node.json").is_file()
+        ]
+
+    def read_custom_node(self, name: str, folder: Path | None = None) -> CustomNodePackage:
+        """Package `name` from `folder`, or from the first folder that has it."""
+        _validate_name(name, kind="custom node")
+        if folder is None:
+            folder = next(iter(self.custom_node_folders(name)), self.custom_nodes_dir)
         descriptor_path = folder / f"{name}.node.json"
         impl_path = folder / f"{name}.node.py"
         try:
@@ -571,30 +646,62 @@ class PersistedStore:
     # (and read) time is the one real behavioral departure from the
     # credentials methods just above; everything else mirrors them.
 
+    # Add-ons' presets are listed and read after the user's (package-index
+    # SPEC §12), per file. Saving and deleting only ever touch the user's
+    # folder, so saving under an add-on's name makes the user's own copy.
+
+    def _preset_folders(self) -> list[tuple[Path, AddOn | None]]:
+        folders: list[tuple[Path, AddOn | None]] = [(self.presets_dir, None)]
+        for add_on in self.add_ons():
+            folder = add_on.folder("presets")
+            if folder is not None:
+                folders.append((folder, add_on))
+        return folders
+
     def list_presets(self, preset_type: str) -> list[PresetInfo]:
         _validate_name(preset_type, kind="preset type")
-        d = self.presets_dir / preset_type
-        if not d.is_dir():
-            return []
-        infos: list[PresetInfo] = []
-        for path in sorted(d.glob("*.json"), key=lambda p: p.stem):
-            try:
-                text = path.read_text(encoding="utf-8")
-            except OSError as exc:
-                infos.append(PresetInfo(name=path.stem, valid=False, error=f"failed reading file: {exc}"))
-                continue
-            try:
-                json.loads(text)
-            except json.JSONDecodeError as exc:
-                infos.append(PresetInfo(name=path.stem, valid=False, error=f"not valid JSON: {exc}"))
-                continue
-            infos.append(PresetInfo(name=path.stem, valid=True))
-        return infos
+        infos: dict[str, PresetInfo] = {}
+        for folder, add_on in self._preset_folders():
+            label = add_on.label if add_on else None
+            for path in sorted((folder / preset_type).glob("*.json"), key=lambda p: p.stem):
+                if path.stem in infos:
+                    continue
+                error = None
+                try:
+                    json.loads(path.read_text(encoding="utf-8"))
+                except json.JSONDecodeError as exc:
+                    error = f"not valid JSON: {exc}"
+                except (OSError, UnicodeDecodeError) as exc:
+                    error = f"failed reading file: {exc}"
+                infos[path.stem] = PresetInfo(name=path.stem, valid=error is None, error=error, add_on=label)
+        return list(infos.values())
+
+    def preset_replacements(self) -> list[str]:
+        """One line per add-on preset that another file of the same type and name is used instead of (SPEC §12)."""
+        lines: list[str] = []
+        held: dict[tuple[str, str], AddOn | None] = {}
+        for folder, add_on in self._preset_folders():
+            for path in sorted(folder.glob("*/*.json")):
+                key = (path.parent.name, path.stem)
+                if add_on is None or key not in held:
+                    held[key] = add_on
+                    continue
+                kind, name = key
+                holder = held[key]
+                if not add_on.over_builtins:
+                    who = f"{name} from {holder.label}" if holder else f"your presets/{kind}/{name}.json"
+                    lines.append(f"{kind} preset {name} from {add_on.label} is not loaded: {who} has the same name")
+                elif holder is None:
+                    lines.append(f"your presets/{kind}/{name}.json replaces {name} from {add_on.label}")
+                else:
+                    lines.append(f"{kind} preset {name} from {holder.label} replaces {name} from {add_on.label}")
+        return lines
 
     def read_preset(self, preset_type: str, name: str) -> str:
         _validate_name(preset_type, kind="preset type")
         _validate_name(name, kind="preset")
-        path = self.presets_dir / preset_type / f"{name}.json"
+        paths = [folder / preset_type / f"{name}.json" for folder, _add_on in self._preset_folders()]
+        path = next((p for p in paths if p.is_file()), paths[0])
         try:
             text = path.read_text(encoding="utf-8")
         except FileNotFoundError as exc:
@@ -627,38 +734,35 @@ class PersistedStore:
 
     # -- processor and board definitions -----------------------------------
     # docs/working-notes/decisions/chip-board-definitions.md. Read-only: the
-    # files are written by hand. Every *.json file is listed, including ones
-    # with a bad name or bad JSON -- flagged invalid with the reason, never
-    # skipped, so a mistake in a hand-edited file shows up in the editor
-    # instead of silently doing nothing (same rule as list_presets above).
+    # files are written by hand, or come with an add-on. The built-ins aren't
+    # here: they load from the install (builtin_reference.py).
 
     def list_definitions(self, kind: str) -> list[DefinitionFile]:
+        """The user's files, then each add-on's, in SPEC §12's order. Every
+        one is listed, same-named ones too: the editor picks and reports."""
         if kind not in _DEFINITION_KINDS:
             raise PersistedStoreError(f"NODE_ERROR: invalid definition kind {kind!r} -- must be one of {_DEFINITION_KINDS}")
-        d = self.base_dir / kind
-        if not d.is_dir():
-            return []
-        out: list[DefinitionFile] = []
-        for path in sorted(d.glob("*.json"), key=lambda p: p.stem):
-            if not _NAME_RE.match(path.stem):
-                out.append(
-                    DefinitionFile(
-                        name=path.stem,
-                        valid=False,
-                        error=f"file name {path.name!r} must be letters, digits, '_' or '-' only, ending in .json",
-                    )
-                )
-                continue
-            try:
-                raw = path.read_bytes()
-                text = raw.decode("utf-8")
-            except (OSError, UnicodeDecodeError) as exc:
-                out.append(DefinitionFile(name=path.stem, valid=False, error=f"failed reading file: {exc}"))
-                continue
-            try:
-                data = json.loads(text)
-            except json.JSONDecodeError as exc:
-                out.append(DefinitionFile(name=path.stem, valid=False, error=f"not valid JSON: {exc}"))
-                continue
-            out.append(DefinitionFile(name=path.stem, valid=True, data=data))
+        out = read_definition_folder(self.base_dir / kind)
+        for add_on in self.add_ons():
+            folder = add_on.folder(kind)
+            if folder is not None:
+                out.extend(read_definition_folder(folder, add_on))
         return out
+
+    # -- example flows -----------------------------------------------------
+    # Add-ons' only. Each add-on's are a group of their own, so none clash.
+
+    def read_example(self, index_id: str, package_id: str, name: str) -> str:
+        for add_on in self.add_ons():
+            if (add_on.index_id, add_on.id) == (index_id, package_id):
+                # Looked up in the listing, never built from the name, so a name can't reach another file.
+                path = add_on.examples().get(name)
+                if path is None:
+                    break
+                try:
+                    return path.read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError) as exc:
+                    raise PersistedStoreError(
+                        f"NODE_ERROR: failed reading example {name!r} from {add_on.label}: {exc}"
+                    ) from exc
+        raise PersistedStoreNotFoundError(f"NODE_ERROR: no example {name!r} in the add-on {package_id!r}")

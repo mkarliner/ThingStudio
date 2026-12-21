@@ -8,7 +8,7 @@
 # A change is prepared beside the target and put in place with renames, so a failure at any step leaves what was
 # installed as it was, and a process killed between two renames is put right by clean_up() at the next start.
 #
-# Nothing loads an installed add-on yet: that is step 4 of docs/working-notes/package-index-scoping.md.
+# usable() is what the loaders ask (persisted_store.py): the installed add-ons this App can use, in SPEC §12's order.
 
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import package_zip, signed_fetch
+from .addon import AddOn
 from .package_index import (
     CONFIGURED_INDEXES,
     ID_RE,
@@ -157,6 +158,29 @@ class PackageManager:
                 return {}
             found = sorted(p for p in folder.iterdir() if ID_RE.fullmatch(p.name) and p.is_dir())
             return {p.name: self._read_installed(index_id, p) for p in found}
+
+    def usable(self) -> tuple[list[AddOn], list[str]]:
+        """The add-ons to load, in order (indexes as configured, add-ons by id), and one line for each that isn't.
+        Reads the folders every time, so an install or a removal shows at the next load. Never raises: a problem with
+        add-ons must not take the user's own files with it."""
+        found: list[AddOn] = []
+        problems: list[str] = []
+        for index_id, configured in self.indexes.items():
+            try:
+                installed = self.installed(index_id)
+            except (OSError, ValueError, KeyError) as exc:
+                problems.append(f"{configured.name}: couldn't read the installed add-ons ({exc!r}). None are loaded.")
+                continue
+            for item in installed.values():
+                if item.problem is not None or item.manifest is None:
+                    problems.append(f"{item.id} is not loaded: {item.problem.message if item.problem else 'no package.json'}")
+                    continue
+                found.append(AddOn(
+                    index_id=index_id, id=item.id, name=item.manifest["name"],
+                    label=f"{configured.label or configured.name} {item.id} {item.manifest['version']}",
+                    path=item.path, contains=tuple(item.manifest["contains"]), over_builtins=configured.over_builtins,
+                ))
+        return found, problems
 
     def _read_installed(self, index_id: str, path: Path) -> Installed:
         rules = self._loaded_rules()

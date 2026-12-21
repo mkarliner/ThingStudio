@@ -2,8 +2,8 @@
 
 **Status: scoped, 2026-12-18; spec written and approved by Mike the same day** (`../../interfaces/package-index/SPEC.md`). Mike's
 decisions are below. Step 1b (publisher docs) written 2026-12-18. Step 2 (Extras) done 2026-12-21: serial 0 built, signed
-and verified, not published. Step 3 (the installer in the backend) done 2026-12-21. Next: step 4,
-`package-index-loaders-briefing.md`.
+and verified, not published. Step 3 (the installer in the backend) done 2026-12-21. Step 4 (the
+loaders) done 2026-12-21. Next: step 5, `package-index-window-briefing.md`.
 
 Goal: ThingStudio App lists the ThingStudioExtras sets and installs, updates and removes them on request: board
 definitions, custom-node bundles (with their libraries), presets and example flows. Today a user copies a set's
@@ -181,5 +181,6 @@ loaders, the dialog, and the Extras release workflow. Most of the trust code is 
    **Done 2026-12-21** (`package-index-installer-briefing.md`, "What was built"): every vector passes, and the real
    serial 0 index verifies with the shipped key and its three add-ons install and remove.
 4. Loaders: folder lists for boards, processors, presets, examples; custom nodes get the package folders added.
-   **Next:** `package-index-loaders-briefing.md`.
-5. The dialog, docs (`thingstudio-folder.md`, `custom-nodes.md`, `boards.md`, a new `add-ons.md`), FAQ.
+   **Done 2026-12-21** (`package-index-loaders-briefing.md`, "What was built"): with the three real add-ons installed,
+   their nodes, libraries and examples are in the App, and built-in boards load from the install.
+5. **Next:** `package-index-window-briefing.md`. The dialog, docs (`thingstudio-folder.md`, `custom-nodes.md`, `boards.md`, a new `add-ons.md`), FAQ.

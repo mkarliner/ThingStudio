@@ -270,3 +270,14 @@ the number of entities. Remove entities, shorten their names, or split them acro
 A folder from the old custom-node bundle is still in the `.thingstudio/custom-nodes/` folder. Delete
 `.thingstudio/custom-nodes/home-assistant/`; the nodes are built in now. See
 [Upgrading from the custom-node bundle](home-assistant.md#upgrading-from-the-custom-node-bundle).
+
+## Where did the files in `boards/` and `processors/` go?
+
+ThingStudio used to write its built-in definitions there at every start. They now load from ThingStudio itself, and the
+old copies are removed once. To copy one, pick the board, click **Pins…** and open **Show the file**. See
+[Your definition files](boards.md#your-definition-files).
+
+## Why does the console say my board file replaces the built-in?
+
+A file in `.thingstudio/boards/` or `processors/` has the same name as a built-in or an add-on's, so yours is used. It
+stays in use after an upgrade that fixes the original. If you don't need your version, delete the file.

@@ -24,7 +24,7 @@ from aiohttp import web
 
 from .app import EDITOR_SEEN_KEY, create_app
 from .assets import asset_dirs, missing_assets
-from .builtin_reference import seed_builtin_definitions, seed_example_custom_nodes
+from .builtin_reference import migrate_definitions, seed_example_custom_nodes
 from .middleware import DEFAULT_ALLOWED_HOSTS
 from .package_manager import PackageManager
 from .persisted_store import PersistedStore
@@ -132,9 +132,9 @@ def main(argv: list[str] | None = None) -> int:
 
     _report_assets()
     allowed_hosts = DEFAULT_ALLOWED_HOSTS | frozenset(args.allowed_hosts or ())
-    # Copies any missing built-in board/processor files into ~/.thingstudio (builtin_reference.py).
+    # Removes the copies of the built-in boards and processors older releases made, once (builtin_reference.py).
     # Here rather than in create_app() so tests building an app never write to a real home folder.
-    seed_builtin_definitions(PersistedStore(args.data_dir).base_dir)
+    migrate_definitions(PersistedStore(args.data_dir).base_dir)
     # Example custom nodes, the first time only (builtin_reference.py). Same reason for being here.
     seed_example_custom_nodes(PersistedStore(args.data_dir).base_dir)
     # An add-on install, update or removal the last run didn't finish. Same reason for being here.

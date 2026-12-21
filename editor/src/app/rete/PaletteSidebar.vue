@@ -93,7 +93,7 @@
           :class="{ 'is-unmet': row.unmet.length > 0 }"
           :style="{ borderColor: row.color }"
           :disabled="row.unmet.length > 0"
-          :title="row.unmet.length ? `Needs ${row.unmet.join(', ')}, which this board doesn't have` : undefined"
+          :title="rowTitle(row)"
           :draggable="row.unmet.length === 0"
           @click="onRowClick(row)"
           @dragstart="onRowDragStart($event, row)"
@@ -104,7 +104,7 @@
       </template>
       <p v-if="groupedRows.length === 0" class="hint">No nodes match "{{ filter }}".</p>
 
-      <button v-if="!DEMO" class="palette-row load-custom-row" title="Read the custom node folder again, after you change a file there" @click="emit('reloadCustomNodes')">
+      <button v-if="!DEMO" class="palette-row load-custom-row" title="Read the custom nodes, boards and add-ons again, after you change a file" @click="emit('reloadCustomNodes')">
         <span class="palette-icon">⟳</span>
         <span class="palette-label">Reload custom nodes</span>
       </button>
@@ -210,6 +210,17 @@ interface PaletteRow {
   priority: number;
   /** Capabilities this node needs that the current target lacks. Empty = usable (or no target known). */
   unmet: string[];
+  /** The add-on it came with, if any. */
+  addOn?: string;
+}
+
+/** The row's tooltip: what the board lacks, and the add-on the node came with. */
+function rowTitle(row: PaletteRow): string | undefined {
+  const lines = [
+    row.unmet.length > 0 ? `Needs ${row.unmet.join(", ")}, which this board doesn't have` : null,
+    row.addOn ? `From ${row.addOn}` : null,
+  ].filter((l): l is string => l !== null);
+  return lines.length > 0 ? lines.join("\n") : undefined;
 }
 
 const allRows = computed<PaletteRow[]>(() => {
@@ -256,6 +267,7 @@ const allRows = computed<PaletteRow[]>(() => {
       // own doc comment on this field).
       priority: pkg.descriptor.priority ?? DEFAULT_KIND_STYLE.priority,
       unmet: unmetCapabilities(pkg.descriptor.requires?.capabilities),
+      ...(pkg.addOn ? { addOn: pkg.addOn } : {}),
     }))
     .filter((row) => row.label.toLowerCase().includes(needle));
 

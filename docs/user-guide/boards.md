@@ -34,6 +34,8 @@ processor picked there. The cheat sheet lists, in order:
 - every pin, with whether it's free, reserved or best avoided, and why
 - which pins each SPI and I2C bus, and each UART, can use
 
+The page ends with the definition files themselves: where each came from, and its JSON to copy.
+
 The page is read from the definition files each time you click. After changing a file, click **Pins…** again.
 
 If ThingStudio knows the board's processor but not the board, the page shows the processor's pins and says the
@@ -114,21 +116,38 @@ The definition files list every pin to avoid, with the reason.
 
 ## Your definition files
 
-Definition files live in `~/.thingstudio/boards/` and `~/.thingstudio/processors/`. When ThingStudio starts, it writes
-every built-in file there, replacing a file of the same name, so an upgrade's changes arrive on the next start.
+Your definition files live in `~/.thingstudio/boards/` and `~/.thingstudio/processors/`. ThingStudio never changes them.
 
-To keep your own version of a built-in board, save it under a different name (for example `my-cyd.json`) and give it its
-own name in the file. It is then a board of its own in the Board menu, and is never overwritten. Editing a built-in
-file in place lasts until the next start.
+The built-in definitions load from ThingStudio itself, so they aren't in those folders. To see or copy one, pick the
+board, click **Pins…**, and open **Show the file** at the end of the page.
 
-ThingStudio reads these files when the editor starts, when you connect, and when you deploy. If a file has a mistake, it isn't loaded and the built-in is used instead. The console says what's wrong, and the Board menu lists the file under **Invalid files**.
+There are two ways to change a built-in board:
+
+- **Add a board beside it.** Save your copy under a different file name, such as `my-cyd.json`, and give it its own
+  `name`. Both are in the Board menu.
+- **Replace it.** Save your copy under the same file name, such as `cyd.json`. Your file is used instead, whole, and the
+  console says so. It stays in use after an upgrade, so delete it when you want ThingStudio's version back.
+
+An [add-on](publishing-add-ons.md) can also carry boards and processors. When the same file name is in more than one
+place, the first of these is used:
+
+1. your own file
+2. an add-on from ThingStudioExtras
+3. the built-in
+4. an add-on from any other index, which can add boards but can't replace one
+
+The Board menu shows where a board came from: **(yours)**, or the add-on's name and version. A built-in has neither.
+
+ThingStudio reads these files when the editor starts, when its window gets the focus, when you connect, and when you
+deploy. If a file has a mistake, it isn't loaded and the next one in the list is used instead. The console says what's
+wrong, and the Board menu lists the file under **Invalid files**.
 
 ## Adding a board
 
 Save a JSON file in `~/.thingstudio/boards/`. The file name, without `.json`, is the board's id. Use lowercase letters, digits, `-` and `_`.
 
 A board file can't build on another one. To describe a built-in board with parts you have wired to it, copy the
-built-in's file, give it a new file name and `name`, and add a name in `pins` for each part, such as `"POT": 0`.
+built-in's file from its [Pins… page](#your-definition-files), give it a new file name and `name`, and add a name in `pins` for each part, such as `"POT": 0`.
 [Kitchen-sink board](kitchen-sink-board.md) is a built-in made this way.
 
 ```json
@@ -174,7 +193,7 @@ To find the name MicroPython reports, connect the board and look for `chipType` 
 
 ## Adding a processor
 
-Save a JSON file in `~/.thingstudio/processors/`, named the same way as a board file. The built-in files in that folder are good examples.
+Save a JSON file in `~/.thingstudio/processors/`, named the same way as a board file. The built-in processors are good examples: pick one in the Board menu, click **Pins…**, and open **Show the file**.
 
 The fields are:
 

@@ -119,7 +119,7 @@ function unknownTypeMessage(id: string, type: string, lib: Library): string {
   if (failed) return `node ${id}: custom node type "${type}" didn't load -- ${failed.file}: ${failed.message}`;
   if (!type.startsWith("thingstudio/")) {
     const where = lib.customNodes ? lib.customNodes.dir : "~/.thingstudio/custom-nodes/ (or the folder given with --custom-nodes)";
-    return `node ${id}: no custom node package defines type "${type}" -- its .node.json and .node.py go in ${where}`;
+    return `node ${id}: no custom node package defines type "${type}" -- its .node.json and .node.py go in ${where}, or install the add-on it comes with`;
   }
   return `node ${id}: unknown node type "${type}"`;
 }

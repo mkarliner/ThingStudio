@@ -590,7 +590,7 @@ has `runtime` without importing it.
 A library is refused, with a line in the console, when its name is already taken: by a library in the table above,
 by a module of ThingStudio's own runtime such as `runtime`, or by a module MicroPython provides such as `machine` or
 `json`. A name that isn't a plain Python name (letters, digits and `_`) is refused too. Two libraries with the same
-name, one in this folder and one in a bundle say, are both refused: rename one. A library that doesn't compile stops
+name, one in this folder and one in a bundle or an add-on say, are both refused: rename one. A library that doesn't compile stops
 the deploy that needs it, and the console names the file.
 
 Libraries aren't available in ThingStudio Web.
@@ -615,6 +615,9 @@ A bundle loads whole or not at all. If one of its nodes has a problem, one of it
 node names is already used, none of it loads, and the console says why. Edit a bundle's files directly: the editor
 doesn't change them. A folder whose name starts with `.` or `_` is ignored, so `_drafts/` is a safe place for work
 in progress.
+
+An add-on's nodes load after yours. If you have copied a bundle in by hand and also install it as an add-on, your copy
+is used and the add-on's is left out whole. Delete your copy to use the add-on's.
 
 ### Persisting values
 

@@ -88,17 +88,19 @@
   .menu-list { position: absolute; top: calc(100% + 4px); left: 0; z-index: 50; min-width: 210px; display: flex;
     flex-direction: column; gap: 1px; padding: 4px; background: var(--panel); border: 1px solid var(--border);
     border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); min-width: 240px; }
-  .menu-list[hidden] { display: none; }
+  .menu-list[hidden], .menu-sub[hidden] { display: none; }
+  .menu-sub { display: flex; flex-direction: column; gap: 1px; margin-left: 10px; max-height: 45vh; overflow-y: auto; }
   .menu-list.menu-right { left: auto; right: 0; }
-  .menu-list > button, .menu-list > .menu-link { border: none; border-radius: 5px; background: transparent; text-align: left;
+  .menu-list > button, .menu-sub > button, .menu-list > .menu-link { border: none; border-radius: 5px; background: transparent; text-align: left;
     padding: 7px 10px; font-size: 12px; color: var(--text); text-decoration: none; font-family: inherit; }
-  .menu-list > button:hover:not(:disabled), .menu-list > button:focus-visible, .menu-list > .menu-link:hover,
+  .menu-list > button:hover:not(:disabled), .menu-list > button:focus-visible, .menu-sub > button:hover, .menu-sub > button:focus-visible, .menu-list > .menu-link:hover,
     .menu-list > .menu-link:focus-visible { background: var(--bg); outline: none; }
   .menu-list > hr { border: none; border-top: 1px solid var(--border); margin: 4px 2px; width: auto; }
   .menu-list > hr[hidden], .menu-row[hidden] { display: none; }
   /* Save / Save As / Open Recent (2026-10-17): a shortcut on the right of its item; a recent file's flow name
      dimmed beside its file name; the flow's own file next to the flow name in the toolbar. */
   .menu-list > button:not([hidden]) { display: flex; align-items: baseline; gap: 16px; }
+  .menu-more { margin-left: auto; }
   .menu-key { margin-left: auto; color: var(--dim); font-size: 11px; }
   .recent-item span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .recent-flow { margin-left: auto; color: var(--dim); font-size: 11px; white-space: nowrap; overflow: hidden;
@@ -267,6 +269,9 @@
           <button id="btnOpenFlow" role="menuitem" title="Open a flow file, via the OS's own open dialog">Open…<span class="menu-key" data-key="O"></span></button>
           <button id="btnSaveFlow" class="installed-only" role="menuitem" title="Save to this flow's file. A flow that has no file yet asks where, like Save As.">Save<span class="menu-key" data-key="S"></span></button>
           <button id="btnSaveFlowAs" role="menuitem" title="Save this flow to a file you choose, via the OS's own save dialog">Save As…<span class="menu-key" data-key="S" data-shift="1"></span></button>
+          <!-- Installed add-ons' example flows, filled by main.ts; hidden when there are none. -->
+          <button id="btnExamples" role="menuitem" data-submenu="addOnExamples" aria-expanded="false" title="Example flows from your installed add-ons" hidden>Examples<span class="menu-more">▾</span></button>
+          <div id="addOnExamples" class="menu-sub" hidden></div>
           <hr id="recentSep" />
           <div id="recentHeading" class="menu-row">Open recent</div>
           <!-- main.ts inserts the recent files here, before Clear. -->

@@ -14,6 +14,8 @@ file holds the nodes and their properties, the wiring, the canvas layout and the
 - **Open recent**, in the File menu, lists the last 8 files you opened or saved, newest first, with each one's flow
   name. After a reload the browser asks once for permission to use the file again. A file that has moved or been
   deleted is taken off the list. **Clear recent files** forgets the list, not the files.
+- **File → Examples** lists the example flows of your installed add-ons. An example opens as a new flow, so Save asks
+  where to put it. The menu item is there when an add-on has examples.
 - **File → New flow** starts an empty flow with no file.
 
 If the file has changed on disk since you opened or last saved it, for example after a `git checkout`, Save asks

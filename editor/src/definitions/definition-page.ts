@@ -13,7 +13,7 @@
 // Pure: returns an HTML string, touches no DOM, so it's unit-tested (test/definition-page.test.ts).
 // Everything taken from a definition file is escaped: those files are hand-written.
 
-import { formatPinSet, pinLabel, type PinId, type ProcessorDef } from "./definitions.js";
+import { definitionKey, formatPinSet, pinLabel, type DefinitionKind, type DefinitionSet, type PinId, type ProcessorDef } from "./definitions.js";
 import { splitChipType, type Target } from "./target.js";
 
 function esc(s: string): string {
@@ -235,6 +235,25 @@ export interface PageOptions {
   /** What the connected board reports (HELLO chipType), when Auto found its processor but not the board
    * itself. The page then says board-specific pins are missing and how to add a board file. */
   readonly unlistedBoard?: string | null;
+  /** The definitions in use, to say where this board's and processor's files came from and show them: a built-in's
+   * file is inside the install, so this page is where a user copies it from. */
+  readonly definitions: DefinitionSet;
+}
+
+/** One definition's file: where it is, and its JSON to copy. */
+function fileSection(kind: DefinitionKind, id: string, set: DefinitionSet): string {
+  const f = set.files.get(definitionKey(kind, id));
+  if (!f) return "";
+  const path = `~/.thingstudio/${kind === "board" ? "boards" : "processors"}/${id}.json`;
+  const where = f.addOn
+    ? `From the add-on ${esc(f.addOn.label)}. To change it, save a copy as <code>${esc(path)}</code>.`
+    : f.source === "built-in"
+      ? `Built in. To change it, save a copy as <code>${esc(path)}</code>.`
+      : `Yours: <code>${esc(f.source)}</code>. Edit it to correct this page.`;
+  return (
+    `<h2>${kind === "board" ? "Board" : "Processor"} file</h2><p>${where}</p>` +
+    `<details><summary>Show the file</summary><pre><code>${esc(JSON.stringify(f.data, null, 2))}</code></pre></details>`
+  );
 }
 
 function page(title: string, body: string): string {
@@ -335,10 +354,6 @@ export function renderDefinitionPage(target: Target, opts: PageOptions): string 
     `<th>Status</th><th>Why</th></tr></thead><tbody>${pinRows.join("")}</tbody></table></div>` +
     `<p class="key">Reserved pins stop the compile. Pins to avoid work, but the compile warns. Blue rows have limits.</p>`;
 
-  const files = [board ? `<code>~/.thingstudio/boards/${esc(board.id)}.json</code>` : null, `<code>~/.thingstudio/processors/${esc(processor.id)}.json</code>`]
-    .filter(Boolean)
-    .join(" and ");
-
   const notice = !board && opts.unlistedBoard ? unlistedBoardNote(opts.unlistedBoard, processor, opts) : "";
   return page(
     `${title} pins`,
@@ -351,8 +366,9 @@ export function renderDefinitionPage(target: Target, opts: PageOptions): string 
       spiSection(processor) +
       i2cSection(processor) +
       uartSection(processor) +
-      `<footer><p>From ${files}. Edit ${board ? "them" : "it"} to correct this page. ` +
-      `See <a href="${esc(opts.docsUrl)}">Boards and processors</a>.</p>` +
+      (board ? fileSection("board", board.id, opts.definitions) : "") +
+      fileSection("processor", processor.id, opts.definitions) +
+      `<footer><p>See <a href="${esc(opts.docsUrl)}">Boards and processors</a>.</p>` +
       `<p>${esc(opts.generated)}</p></footer>`,
   );
 }

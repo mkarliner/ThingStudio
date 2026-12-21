@@ -27,6 +27,8 @@ export interface CustomNodeListingEntry {
   shadowedBy?: string;
   /** The bundle folder name when the package is part of a bundle. */
   bundle?: string;
+  /** The add-on it came with ("Extras vl53l0x 1.0.0"); absent for the user's own. */
+  addOn?: string;
 }
 
 export interface SkippedBundle {
@@ -34,6 +36,7 @@ export interface SkippedBundle {
   /** The bundle folder, for messages. */
   folder: string;
   problems: string[];
+  addOn?: string;
 }
 
 export interface CustomNodeListing {
@@ -59,6 +62,8 @@ export interface LoadedCustomNode {
   /** The package's optional compile-time hook (<name>.compile.py), when it ships one. */
   compileHook?: string;
   file: string;
+  /** The add-on it came with, as in the listing. */
+  addOn?: string;
 }
 
 export interface CustomNodeProblem {
@@ -88,10 +93,25 @@ function claimedType(raw: unknown): string | undefined {
   return undefined;
 }
 
+/** One bundle folder. Its name isn't enough: an add-on's bundle and the user's own copy of it share one. */
+interface BundleRef {
+  key: string;
+  name: string;
+  addOn?: string;
+}
+
+function bundleRef(name: string, addOn?: string): BundleRef {
+  return { key: JSON.stringify([addOn ?? null, name]), name, ...(addOn ? { addOn } : {}) };
+}
+
+function bundleLine(b: BundleRef, why: string): string {
+  return b.addOn ? `[add-ons] ${b.name} from ${b.addOn} is not loaded: ${why}` : `[custom nodes] bundle ${b.name} is not loaded: ${why}`;
+}
+
 interface Attempt {
   name: string;
   file: string;
-  bundle?: string;
+  bundle?: BundleRef;
   node?: LoadedCustomNode;
   problem?: CustomNodeProblem;
 }
@@ -101,19 +121,21 @@ interface Attempt {
 export async function loadAllCustomNodes(source: CustomNodeSource): Promise<CustomNodeLoadResult> {
   const listing = await source.list();
   const fileOf = new Map<string, string>();
-  const bundleOf = new Map<string, string>();
+  const bundleOf = new Map<string, BundleRef>();
+  const addOnOf = new Map<string, string>();
   const problems: CustomNodeProblem[] = [];
   for (const line of listing.libraryRefusals ?? []) problems.push({ file: "", message: line, line: `[libraries] ${line}` });
   for (const b of listing.skippedBundles ?? []) {
     for (const why of b.problems) {
-      problems.push({ file: b.folder, message: why, line: `[custom nodes] bundle ${b.bundle} is not loaded: ${why}` });
+      problems.push({ file: b.folder, message: why, line: bundleLine(bundleRef(b.bundle, b.addOn), why) });
     }
   }
   for (const p of listing.packages) {
     if (p.shadowedBy) problems.push({ file: p.file, message: `${p.shadowedBy} has the same name and is used instead` });
     else {
       fileOf.set(p.name, p.file);
-      if (p.bundle) bundleOf.set(p.name, p.bundle);
+      if (p.bundle) bundleOf.set(p.name, bundleRef(p.bundle, p.addOn));
+      if (p.addOn) addOnOf.set(p.name, p.addOn);
     }
   }
 
@@ -141,7 +163,10 @@ export async function loadAllCustomNodes(source: CustomNodeSource): Promise<Cust
     const type = claimedType(raw);
     try {
       const descriptor = validateCustomNodeDescriptor(raw);
-      attempt.node = { descriptor, pythonSource: text.implementation, ...(text.compile ? { compileHook: text.compile } : {}), file };
+      const addOn = addOnOf.get(name);
+      attempt.node = {
+        descriptor, pythonSource: text.implementation, ...(text.compile ? { compileHook: text.compile } : {}), file, ...(addOn ? { addOn } : {}),
+      };
     } catch (err) {
       attempt.problem = { file, ...(type !== undefined ? { type } : {}), message: errorText(err) };
     }
@@ -149,8 +174,10 @@ export async function loadAllCustomNodes(source: CustomNodeSource): Promise<Cust
 
   // Pass 2: claim types in order, leaving out failed bundles. A bundle package that loses a type clash fails its
   // bundle, which can free types for later packages, so repeat until nothing changes.
-  const failedBundles = new Map<string, string>(); // bundle -> the package file that failed it
-  for (const a of attempts) if (a.problem && a.bundle && !failedBundles.has(a.bundle)) failedBundles.set(a.bundle, a.file);
+  const failedBundles = new Map<string, { bundle: BundleRef; file: string }>(); // by key, with the package file that failed it
+  for (const a of attempts) {
+    if (a.problem && a.bundle && !failedBundles.has(a.bundle.key)) failedBundles.set(a.bundle.key, { bundle: a.bundle, file: a.file });
+  }
   let loaded: LoadedCustomNode[] = [];
   let clashes: CustomNodeProblem[] = [];
   for (;;) {
@@ -159,12 +186,12 @@ export async function loadAllCustomNodes(source: CustomNodeSource): Promise<Cust
     const fileOfType = new Map<string, string>();
     let newlyFailed = false;
     for (const a of attempts) {
-      if (!a.node || (a.bundle && failedBundles.has(a.bundle))) continue;
+      if (!a.node || (a.bundle && failedBundles.has(a.bundle.key))) continue;
       const earlier = fileOfType.get(a.node.descriptor.type);
       if (earlier !== undefined) {
         clashes.push({ file: a.file, message: `type "${a.node.descriptor.type}" is already used by ${earlier}, which is loaded instead` });
         if (a.bundle) {
-          failedBundles.set(a.bundle, a.file);
+          failedBundles.set(a.bundle.key, { bundle: a.bundle, file: a.file });
           newlyFailed = true;
         }
         continue;
@@ -177,9 +204,9 @@ export async function loadAllCustomNodes(source: CustomNodeSource): Promise<Cust
 
   for (const a of attempts) if (a.problem) problems.push(a.problem);
   problems.push(...clashes);
-  for (const [bundle, file] of failedBundles) {
+  for (const { bundle, file } of failedBundles.values()) {
     const message = `${file} didn't load, so the whole bundle is left out`;
-    problems.push({ file, message, line: `[custom nodes] bundle ${bundle} is not loaded: ${message}` });
+    problems.push({ file, message, line: bundleLine(bundle, message) });
   }
   return { loaded, problems };
 }

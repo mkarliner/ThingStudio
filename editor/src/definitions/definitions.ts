@@ -7,8 +7,10 @@
 // loaded by builtin.ts), and a user's own files live in
 // ~/.thingstudio/processors/ and ~/.thingstudio/boards/ (served by the
 // backend's GET /api/definitions). The id is the file name without `.json`,
-// never a field inside the file, so the two can't disagree. A user file with
-// the same id as a built-in replaces it whole -- no field-level merging.
+// never a field inside the file, so the two can't disagree. An installed
+// add-on's boards/ and processors/ come the same way. Same id: the user's file,
+// then an Extras add-on's, then the built-in, then any other index's add-on
+// (interfaces/package-index/SPEC.md §12), whole files -- no field-level merging.
 //
 // This module is pure: parsing, validating and merging only. It doesn't
 // fetch anything or know about the DOM, so it's unit-testable and usable
@@ -155,6 +157,13 @@ export interface BoardDef {
 
 export type DefinitionKind = "processor" | "board";
 
+/** The add-on a definition came with. `overBuiltins`: its index is placed before the built-ins, so it can replace
+ * one; otherwise it only adds (package-index SPEC §12). */
+export interface DefinitionAddOn {
+  readonly label: string;
+  readonly overBuiltins: boolean;
+}
+
 /** One definition file as it arrived, before validation. */
 export interface RawDefinitionFile {
   readonly kind: DefinitionKind;
@@ -162,6 +171,8 @@ export interface RawDefinitionFile {
   readonly id: string;
   /** Where it came from, for messages: "built-in" or "~/.thingstudio/boards/x.json". */
   readonly source: string;
+  /** The add-on it came with; absent for a built-in or the user's own. */
+  readonly addOn?: DefinitionAddOn | null;
   /** Parsed JSON, or null when the file didn't parse. */
   readonly data: unknown;
   /** Set when the file didn't even parse (the backend reports this). */
@@ -178,9 +189,40 @@ export interface DefinitionProblem {
 export interface DefinitionSet {
   readonly processors: ReadonlyMap<string, ProcessorDef>;
   readonly boards: ReadonlyMap<string, BoardDef>;
-  /** Invalid files, and user files that replaced a built-in. Show every one. */
+  /** The file each definition in use came from, by definitionKey(). */
+  readonly files: ReadonlyMap<string, RawDefinitionFile>;
+  /** Files not in use, with why, and files that replaced another. Show every one. */
   readonly problems: readonly DefinitionProblem[];
-  readonly overrides: readonly { kind: DefinitionKind; id: string; source: string }[];
+  readonly overrides: readonly DefinitionOverride[];
+}
+
+/** `by` is in use instead of `replaced`, which has the same kind and id. */
+export interface DefinitionOverride {
+  readonly by: RawDefinitionFile;
+  readonly replaced: RawDefinitionFile;
+}
+
+export function definitionKey(kind: DefinitionKind, id: string): string {
+  return `${kind}:${id}`;
+}
+
+function isBuiltin(f: RawDefinitionFile): boolean {
+  return f.source === "built-in";
+}
+
+/** The console line for one replacement (package-index SPEC §12). */
+export function overrideLine({ by, replaced }: DefinitionOverride): string {
+  const mine = `your ${by.kind === "board" ? "boards" : "processors"}/${by.id}.json`;
+  const what = isBuiltin(replaced) ? "the built-in" : `${by.id} from ${replaced.addOn?.label ?? replaced.source}`;
+  if (by.addOn) return `[add-ons] ${by.kind} ${by.id} from ${by.addOn.label} replaces ${what}`;
+  return `[${isBuiltin(replaced) ? "definitions" : "add-ons"}] ${mine} replaces ${what}`;
+}
+
+/** Where a definition came from, for the Board menu: " (yours)", " (Extras cyd 1.2.0)", or "" for a built-in. */
+export function originSuffix(set: DefinitionSet, kind: DefinitionKind, id: string): string {
+  const f = set.files.get(definitionKey(kind, id));
+  if (!f || isBuiltin(f)) return "";
+  return ` (${f.addOn?.label ?? "yours"})`;
 }
 
 export class DefinitionError extends Error {}
@@ -627,26 +669,39 @@ function errorText(err: unknown): string {
 }
 
 /**
- * Validates and merges definition files. `builtin` first, then `user`: a
- * valid user file replaces the built-in with the same id (reported in
- * `overrides` only when its content differs). An invalid user file does
- * NOT fall back silently to the built-in it would have replaced -- it's
- * reported in `problems`, and the
- * built-in stays in use, so the problem list is the one place to look.
+ * Validates and merges definition files. `installed` is the backend's listing: the
+ * user's files, then each add-on's in order of precedence. A file replaces a same-id
+ * one from a later source, and each replacement is in `overrides` (except a user's
+ * unchanged copy of a built-in). An add-on placed after the built-ins replaces
+ * nothing: a clash is refused, in `problems`. An invalid file does NOT fall back
+ * silently to the one it would have replaced -- it's reported in `problems`, and the
+ * other stays in use, so the problem list is the one place to look.
  * Processors are resolved before boards, since a board names its processor.
  */
-export function buildDefinitionSet(builtin: readonly RawDefinitionFile[], user: readonly RawDefinitionFile[]): DefinitionSet {
+export function buildDefinitionSet(builtin: readonly RawDefinitionFile[], installed: readonly RawDefinitionFile[]): DefinitionSet {
   const problems: DefinitionProblem[] = [];
-  const overrides: { kind: DefinitionKind; id: string; source: string }[] = [];
+  const overrides: DefinitionOverride[] = [];
   const processors = new Map<string, ProcessorDef>();
   const boards = new Map<string, BoardDef>();
-  // The backend writes every built-in into the user folders on each start (builtin_reference.py), replacing
-  // whatever was there, so a user file that differs from its built-in is an edit made since that start -- and a
-  // user's own definition under another name is simply a board or processor of its own.
-  const builtinData = new Map(builtin.map((f) => [`${f.kind}:${f.id}`, JSON.stringify(f.data)]));
+  const files = new Map<string, RawDefinitionFile>();
+  // Lowest precedence first, each replacing what is there; then the add-ons that may only add.
+  const over = installed.filter((f) => f.addOn?.overBuiltins);
+  const after = installed.filter((f) => f.addOn && !f.addOn.overBuiltins);
+  const ordered = [...builtin, ...over.reverse(), ...installed.filter((f) => !f.addOn), ...after];
+  const claimedBy = new Map<string, RawDefinitionFile>(); // whoever has the id, its file valid or not
+  for (const f of ordered) if (!after.includes(f)) claimedBy.set(definitionKey(f.kind, f.id), f);
 
-  const ordered = [...builtin, ...user];
   const tryAdd = (file: RawDefinitionFile): void => {
+    const key = definitionKey(file.kind, file.id);
+    if (after.includes(file)) {
+      const earlier = claimedBy.get(key);
+      if (earlier) {
+        const who = isBuiltin(earlier) ? "the built-in" : (earlier.addOn?.label ?? earlier.source);
+        problems.push({ kind: file.kind, id: file.id, source: file.source, message: `${who} has the same id and is used instead` });
+        return;
+      }
+      claimedBy.set(key, file);
+    }
     if (file.parseError) {
       problems.push({ kind: file.kind, id: file.id, source: file.source, message: file.parseError });
       return;
@@ -654,17 +709,17 @@ export function buildDefinitionSet(builtin: readonly RawDefinitionFile[], user: 
     try {
       if (file.kind === "processor") processors.set(file.id, parseProcessor(file.id, file.data));
       else boards.set(file.id, parseBoard(file.id, file.data, processors));
-      const original = builtinData.get(`${file.kind}:${file.id}`);
-      if (!builtin.includes(file) && original !== undefined && original !== JSON.stringify(file.data)) {
-        overrides.push({ kind: file.kind, id: file.id, source: file.source });
-      }
+      const replaced = files.get(key);
+      const unchangedCopy = replaced && isBuiltin(replaced) && !file.addOn && JSON.stringify(replaced.data) === JSON.stringify(file.data);
+      if (replaced && !unchangedCopy) overrides.push({ by: file, replaced });
+      files.set(key, file);
     } catch (err) {
       problems.push({ kind: file.kind, id: file.id, source: file.source, message: errorText(err) });
     }
   };
   for (const f of ordered) if (f.kind === "processor") tryAdd(f);
   for (const f of ordered) if (f.kind === "board") tryAdd(f);
-  return { processors, boards, problems, overrides };
+  return { processors, boards, files, problems, overrides };
 }
 
 /** "0-19, 21-23, 32-39" -- compact text for named pins, used in messages and the UI. Numbers are
@@ -689,17 +744,18 @@ export function formatPinSet(pins: Iterable<PinId>): string {
   return parts.join(", ");
 }
 
-type DefinitionListingEntry = { name: string; valid: boolean; error: string | null; data: unknown };
+type DefinitionListingEntry = { name: string; valid: boolean; error: string | null; data: unknown; file?: string; addOn?: DefinitionAddOn | null };
 
-/** Turns the backend's /api/definitions listing into RawDefinitionFiles. */
-export function userDefinitionFiles(listing: {
+/** Turns the backend's /api/definitions listing (the user's files and the add-ons') into RawDefinitionFiles. */
+export function installedDefinitionFiles(listing: {
   processors: readonly DefinitionListingEntry[];
   boards: readonly DefinitionListingEntry[];
 }): RawDefinitionFile[] {
   const convert = (kind: DefinitionKind, dir: string) => (f: DefinitionListingEntry) => ({
     kind,
     id: f.name,
-    source: `~/.thingstudio/${dir}/${f.name}.json`,
+    source: f.addOn ? `${dir}/${f.name}.json from ${f.addOn.label}` : f.file || `~/.thingstudio/${dir}/${f.name}.json`,
+    ...(f.addOn ? { addOn: f.addOn } : {}),
     data: f.valid ? f.data : null,
     parseError: f.valid ? null : (f.error ?? "invalid file"),
   });

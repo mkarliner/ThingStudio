@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import { checkFlowText, type CustomNodes } from "../src/cli/check-flow.js";
 import { loadAllCustomNodes } from "../src/app/custom-node-loader.js";
+import { ADD_ON_INDEXES, CONTENT_KINDS } from "../src/cli/add-on-folders.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const editorDir = join(__dirname, "..");
@@ -244,6 +245,55 @@ describe("the command", () => {
     const none = run([write("cn-none.json", flow([dbl]))]);
     expect(none.status).toBe(1);
     expect(none.stdout).toMatch(/no custom node package defines type "examples\/doubler" -- its \.node\.json and \.node\.py go in/);
+  });
+
+  it("loads what the App would: the user's own folder, then the installed add-ons", () => {
+    const home = mkdtempSync(join(tmpdir(), "thingstudio-home-"));
+    const runHome = (args: string[]) => spawnSync("node", [cli, "--no-syntax", ...args], { encoding: "utf8", env: { ...process.env, HOME: home, USERPROFILE: home } });
+    const put = (rel: string, content: string) => {
+      const p = join(home, ".thingstudio", rel);
+      mkdirSync(dirname(p), { recursive: true });
+      writeFileSync(p, content);
+    };
+    const sink = (type: string) => JSON.stringify({ type, kind: "sink", label: type, ports: { inputs: [{ name: "msg", type: "any" }], outputs: [] }, properties: [] });
+    const py = "async def run(msg, properties):\n    pass\n";
+    const addOn = (id: string, requires: Record<string, string>) => {
+      const root = `packages/thingstudio-extras/${id}`;
+      put(`${root}/package.json`, JSON.stringify({ formatVersion: "1.0", id, name: id, version: "1.0.0", requires, contains: ["custom-nodes"], hasCode: true }));
+      put(`${root}/custom-nodes/${id}/${id}.node.json`, sink(`${id}/${id}`));
+      put(`${root}/custom-nodes/${id}/${id}.node.py`, py);
+    };
+    addOn("wol", { "node-descriptor": "2.0" });
+    addOn("future", { "node-descriptor": "99.0" });
+    const uses = (type: string) => write(`uses-${type.replace("/", "-")}.json`, flow([
+      { id: "i1", type: "thingstudio/inject", properties: { payloadType: "number", payloadValue: "3" } },
+      { id: "n1", type, properties: {} },
+    ], [["i1", 0, "n1", 0]]));
+
+    const ok = runHome([uses("wol/wol")]);
+    expect(ok.stdout).toMatch(/^add-on future is not loaded: it needs node-descriptor 99\.0/m);
+    expect(ok.stdout).toMatch(/^OK /m);
+    expect(ok.stdout).toContain("loaded from ~/.thingstudio/custom-nodes and 1 add-on.");
+    expect(runHome([uses("future/future")]).status).toBe(1);
+
+    // The user's own package of the same name wins, and the add-on's bundle is left out, as in the App.
+    put("custom-nodes/wol.node.json", sink("my/wol"));
+    put("custom-nodes/wol.node.py", py);
+    expect(runHome([uses("my/wol")]).stdout).toMatch(/\[add-ons\] wol from Extras wol 1\.0\.0 is not loaded: package wol is already loaded from/);
+    expect(runHome([uses("wol/wol")]).status).toBe(1);
+
+    // A folder given is the only one read.
+    mkdirSync(join(home, "empty"));
+    expect(runHome(["--custom-nodes", join(home, "empty"), uses("my/wol")]).status).toBe(1);
+  });
+
+  it("knows the same indexes and content kinds as the backend", () => {
+    const py = readFileSync(join(editorDir, "..", "backend", "src", "thingstudio_backend", "package_index.py"), "utf8");
+    const block = /CONFIGURED_INDEXES[^=]*= \(([\s\S]*?)\n\)/.exec(py)![1]!;
+    const indexes = [...block.matchAll(/ConfiguredIndex\(\s*"([^"]+)"[\s\S]*?label="([^"]+)"/g)].map((m) => ({ id: m[1], label: m[2] }));
+    expect(indexes).toEqual(ADD_ON_INDEXES);
+    const kinds = [.../KINDS = frozenset\(\{([^}]*)\}/.exec(py)![1]!.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    expect(kinds.sort()).toEqual([...CONTENT_KINDS].sort());
   });
 
   it("names a custom node package that didn't load, and the file, when a flow uses it", () => {

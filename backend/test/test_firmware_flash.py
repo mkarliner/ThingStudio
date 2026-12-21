@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from thingstudio_backend import firmware_flash
+from thingstudio_backend import builtin_reference, firmware_flash
 from thingstudio_backend.firmware_flash import (
     FirmwareError,
     FirmwareJobs,
@@ -92,7 +92,9 @@ def add_processor(store: PersistedStore, name: str, flash: dict | None = None) -
 
 
 @pytest.fixture
-def store(tmp_path: Path) -> PersistedStore:
+def store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> PersistedStore:
+    # No built-ins, so a test's processors are the ones it names.
+    monkeypatch.setattr(builtin_reference, "default_definitions_dir", lambda: tmp_path / "no-built-ins")
     s = PersistedStore(base_dir=tmp_path / "ts")
     (s.base_dir / "boards").mkdir(parents=True)
     add_processor(s, "esp32", {"tool": "esptool", "chip": "esp32", "address": 4096})
@@ -166,6 +168,13 @@ def test_a_family_is_a_processor_that_says_how_it_is_flashed(store):
     assert set(known) == {"esp32", "rp2040"}
     assert known["esp32"].tool == "esptool" and known["esp32"].chip == "esp32" and known["esp32"].address == 4096
     assert known["rp2040"].tool == "uf2"
+
+
+def test_every_built_in_chip_is_offered_with_nothing_in_the_users_folder(tmp_path):
+    # The built-ins used to be copied into the user's folder, and this read them there.
+    source = builtin_reference.default_definitions_dir() / "processors"
+    flashable = {p.stem for p in source.glob("*.json") if "flash" in json.loads(p.read_text())}
+    assert "esp32" in flashable and set(families(PersistedStore(tmp_path / "empty"))) == flashable
 
 
 def test_a_processor_with_an_unknown_flash_tool_is_not_offered(store, caplog):

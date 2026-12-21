@@ -164,3 +164,15 @@ Status: detail file for `decisions.md`'s "Processor and board definitions" index
   match `XIAO nRF52840 Sense` (plain and Sense run the same firmware), QSPI 20–25 reserved, battery pins
   (14/31/13) and charge LED (17) in `avoid` per Seeed's battery-charging page. `/flash` root is covered by
   `board_fs.py` (nrf `_boot.py` chdirs there). Not verified on hardware.
+- **2026-12-21 — Built-ins load from the install; the user's folder is the user's (package-index SPEC §12, Mike,
+  2026-12-18).** Replaces the 2026-10-25 entry. That one rewrote every built-in into `boards/` and `processors/` at each
+  start so that updates reached everyone; loading from the install does that with no copies, and lets a user's
+  `boards/cyd.json` replace the built-in, which the copies made impossible. `definitions.ts` merges user, Extras,
+  built-in, other indexes; the backend does the same for its own needs (`builtin_reference.effective_definitions`, which
+  Install firmware reads for its chips).
+  - The old copies are removed once per data folder. `.builtin-definitions-moved` records it, written **before**
+    anything is removed: a second run would delete an override the user has made since. If it can't be written, nothing
+    is removed, and the log says so.
+  - Running an older ThingStudio on the same folder afterwards writes the copies back, and they then count as the
+    user's. Copies equal to the built-in say nothing; others get a console line each. Accepted.
+  - The user still needs a built-in's JSON to start from, so the Pins… page shows both files.

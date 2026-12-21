@@ -278,4 +278,40 @@ describe("loadAllCustomNodes with bundles", () => {
       "[custom nodes] bundle broken is not loaded: half.node.py is missing: a package needs both files",
     ]);
   });
+
+  // An add-on's bundle and the user's own copy of it, installed by hand before add-ons, have one name.
+  const twins = (mine: string, theirs: string): CustomNodeSource => ({
+    list: async () => ({
+      names: ["a", "b"],
+      packages: [
+        { name: "a", file: `${DIR}/tof/a.node.json`, bundle: "tof" },
+        { name: "b", file: "packages/tof/b.node.json", bundle: "tof", addOn: "Extras tof 1.0.0" },
+      ],
+    }),
+    read: async (name) => ({ descriptor: name === "a" ? mine : theirs, implementation: RUN }),
+  });
+
+  it("a failed bundle doesn't take an add-on's bundle of the same name with it", async () => {
+    const result = await loadAllCustomNodes(twins("{not json", transform("tof/b")));
+    expect(result.loaded.map((p) => [p.descriptor.type, p.addOn])).toEqual([["tof/b", "Extras tof 1.0.0"]]);
+  });
+
+  it("names the add-on whose bundle gives way", async () => {
+    const result = await loadAllCustomNodes(twins(transform("tof/x"), transform("tof/x")));
+    expect(result.loaded.map((p) => p.file)).toEqual([`${DIR}/tof/a.node.json`]);
+    expect(result.problems.at(-1)?.line).toMatch(/^\[add-ons\] tof from Extras tof 1\.0\.0 is not loaded: /);
+    const skipped = await loadAllCustomNodes(bundleBackend({}, {
+      skippedBundles: [{ bundle: "tof", folder: "x", problems: ["package tof is already loaded from y"], addOn: "Extras tof 1.0.0" }],
+    }));
+    expect(skipped.problems[0]?.line).toBe("[add-ons] tof from Extras tof 1.0.0 is not loaded: package tof is already loaded from y");
+  });
+
+  it("a flow using a removed add-on's node is told which add-on to install", async () => {
+    const { loaded } = await loadAllCustomNodes(twins(transform("my/a"), transform("tof/b")));
+    replaceAllCustomNodePackages(loaded, []);
+    expect(getCustomNodePackage("tof/b")?.addOn).toBe("Extras tof 1.0.0");
+    replaceAllCustomNodePackages([], []);
+    expect(missingNodeTypeMessage("tof/b")).toContain("came with the add-on Extras tof 1.0.0");
+    expect(missingNodeTypeMessage("my/a")).not.toContain("came with");
+  });
 });

@@ -11,3 +11,5 @@ protocol conformance vectors are in `test/test_conformance.py`, and run on `make
 
 It also implements the add-on installer defined in `../interfaces/package-index/` (`package_index.py`,
 `package_zip.py`, `package_manager.py`); its vectors run in `test/test_package_conformance.py`.
+What an installed add-on carries loads through `persisted_store.py`, after the user's own files (`addon.py`, SPEC §12;
+`test/test_add_on_loading.py`).

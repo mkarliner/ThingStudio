@@ -314,7 +314,7 @@ async def test_put_then_get_preset_round_trips(tmp_path) -> None:
         assert await get_resp.text() == body
 
         list_resp = await client.get("/api/presets/display_spi")
-        assert (await list_resp.json())["presets"] == [{"name": "cyd", "valid": True, "error": None}]
+        assert (await list_resp.json())["presets"] == [{"name": "cyd", "valid": True, "error": None, "addOn": None}]
 
 
 @pytest.mark.asyncio
@@ -340,8 +340,8 @@ async def test_preset_types_are_independent_namespaces(tmp_path) -> None:
         await client.put("/api/presets/display_i2c/shared-name", data='{"scl": 22}')
         spi_list = await client.get("/api/presets/display_spi")
         i2c_list = await client.get("/api/presets/display_i2c")
-        assert (await spi_list.json())["presets"] == [{"name": "shared-name", "valid": True, "error": None}]
-        assert (await i2c_list.json())["presets"] == [{"name": "shared-name", "valid": True, "error": None}]
+        assert (await spi_list.json())["presets"] == [{"name": "shared-name", "valid": True, "error": None, "addOn": None}]
+        assert (await i2c_list.json())["presets"] == [{"name": "shared-name", "valid": True, "error": None, "addOn": None}]
 
 
 @pytest.mark.asyncio
@@ -459,7 +459,10 @@ async def test_list_definitions_returns_parsed_files_and_flags_bad_ones(tmp_path
     (base / "processors" / "esp32.json").write_text(json.dumps({"name": "My ESP32"}))
     async with _client(tmp_path) as client:
         body = await (await client.get("/api/definitions")).json()
-    assert body["processors"] == [{"name": "esp32", "valid": True, "error": None, "data": {"name": "My ESP32"}}]
+    assert body["processors"] == [{
+        "name": "esp32", "valid": True, "error": None, "data": {"name": "My ESP32"},
+        "file": str(base / "processors" / "esp32.json"), "addOn": None,
+    }]
     boards = {b["name"]: b for b in body["boards"]}
     assert set(boards) == {"bad name", "broken", "my-board"}
     assert boards["my-board"] == {
@@ -467,6 +470,8 @@ async def test_list_definitions_returns_parsed_files_and_flags_bad_ones(tmp_path
         "valid": True,
         "error": None,
         "data": {"name": "Mine", "processor": "esp32", "match": [], "pins": {"LED": 2}},
+        "file": str(base / "boards" / "my-board.json"),
+        "addOn": None,
     }
     assert boards["broken"]["valid"] is False
     assert "line 3" in boards["broken"]["error"]
@@ -521,7 +526,7 @@ async def test_firmware_catalogue_lists_the_families_and_their_builds(tmp_path, 
     monkeypatch.setattr(firmware_flash, "catalogue_sources", lambda: [_catalogue_file(tmp_path)])
     async with _client(tmp_path) as client:
         body = await (await client.get("/api/firmware/catalogue")).json()
-    assert [f["id"] for f in body["families"]] == ["esp32"]
+    assert "esp32" in [f["id"] for f in body["families"]]
     assert body["families"][0]["tool"] == "esptool" and body["families"][0]["address"] == 4096
     assert body["builds"][0]["id"] == "esp32-generic"
     assert body["builds"][0]["versions"][0] == {

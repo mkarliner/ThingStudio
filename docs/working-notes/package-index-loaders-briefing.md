@@ -1,7 +1,7 @@
 # Package index: installed add-ons load (briefing)
 
-Status: written 2026-12-21, not started. Step 4 of `package-index-scoping.md`, after the installer (step 3, done). In
-`~/Src/ThingStudio`, backend and editor. The Add-ons window is step 5.
+Status: **done 2026-12-21**; what was built is at the end. Step 4 of `package-index-scoping.md`, after the installer
+(step 3, done). In `~/Src/ThingStudio`, backend and editor. The Add-ons window is step 5.
 
 ## Goal
 
@@ -79,3 +79,31 @@ can't use. Skip those, with the line it gives.
 - Install firmware still lists every chip.
 - `package-index-scoping.md` and `BACKLOG.md` say step 4 is done, and the step 5 briefing is written (the Add-ons
   window, `add-ons.md`, FAQ).
+
+## What was built (2026-12-21)
+
+- `PackageManager.usable()` gives the add-ons to load, in §12's order, as `AddOn` (`addon.py`), and one line for each
+  that can't be used. `PersistedStore.add_ons` asks it on every read, so nothing is cached in the backend.
+- **Definitions**: `/api/definitions` entries carry `file` and `addOn`. `buildDefinitionSet()` merges and reports each
+  replacement (`overrides`, `overrideLine()`); `DefinitionSet.files` says where each one in use came from.
+- **Built-ins** load from the install; the old copies are removed once (`decisions/chip-board-definitions.md`,
+  2026-12-21). Install firmware reads the merged processors.
+- **The library trap**: a bundle's origin now names its add-on (`bundle:vl53l0x from Extras vl53l0x 0.1.0`), so a
+  hand-copied bundle keeps its library. Two more like it, found and fixed: a bundle skipped for a refused library freed
+  its node names, and the add-on's bundle of the same name then loaded without its library (`library_catalog()` repeats
+  until nothing new is refused); and the editor matched failed bundles by name alone.
+- **Presets** per file, the user's first; only the user's folder is written.
+- **Examples**: `GET /api/packages/loaded` lists them by add-on, with the `[add-ons]` lines for unusable add-ons and
+  replaced presets. It asks no index, so it works offline. File → Examples opens one as a new flow.
+- **Reloading**: `reloadInstalled()` in `main.ts` reads everything again. It runs on start, on focus, when the backend
+  comes back, and on Reload custom nodes. A load asked for while one is running runs again after it.
+- **A removed add-on**: the editor remembers in the browser which add-on each node type came with, so the message
+  names it. A type this browser never loaded gets the general message.
+- **`thingstudio-compile` loads add-ons** (decided here): otherwise a flow that works in the App fails its check.
+  `--custom-nodes <dir>` still loads that folder alone, which is what Extras' release tests need. It doesn't know
+  add-on boards for `--board`, as it doesn't know the user's own.
+
+A second index would need: its entry in `CONFIGURED_INDEXES` and in the CLI's `add-on-folders.ts` (a test compares
+them), and its keys file.
+
+Not tested: a deploy to a real board, Windows, and the live index, which isn't published.

@@ -60,8 +60,8 @@ The exit code is 0 for a valid flow, 1 for a flow with errors, and 2 for a bad c
   generated from the code.
 - `--spec-versions` prints the interface spec versions this build implements, the ones an add-on's `requires` is
   checked against (see [requires](publishing-add-ons.md#requires)). Add `--json` for JSON.
-- `--custom-nodes ~/my-nodes` loads custom node packages from that folder. Without it, the check loads
-  `~/.thingstudio/custom-nodes/` when it exists, as the editor does. `--no-custom-nodes` loads none.
+- `--custom-nodes ~/my-nodes` loads custom node packages from that folder only. Without it, the check loads
+  `~/.thingstudio/custom-nodes/` and the installed add-ons, as the editor does. `--no-custom-nodes` loads none.
 - `--no-syntax` skips the MicroPython syntax check. `--arch` sets its `-march`; the default is the `--board`'s
   processor (`rv32imc` for an ESP32-C3 or C5), or `xtensawin` without a board.
 

@@ -10,7 +10,7 @@ import { CompileError } from "../src/compiler/errors.js";
 import type { GraphLink, GraphNode } from "../src/compiler/graph.js";
 import type { CodegenContext } from "../src/compiler/node-definition.js";
 import { BUILTIN_DEFINITION_FILES } from "../src/definitions/builtin.js";
-import { buildDefinitionSet, formatPinSet, parsePinSpec, type RawDefinitionFile } from "../src/definitions/definitions.js";
+import { buildDefinitionSet, formatPinSet, parsePinSpec, type RawDefinitionFile, installedDefinitionFiles, originSuffix, overrideLine } from "../src/definitions/definitions.js";
 import { checkUart, FALLBACK_MAX_PIN, NO_TARGET_WARNING } from "../src/definitions/pin-check.js";
 import { buildTarget, choiceForConnectedBoard, resolveTarget, widestGpio, type Target } from "../src/definitions/target.js";
 import { inferNativeArch } from "../src/app/native-arch.js";
@@ -169,7 +169,9 @@ describe("definition file validation", () => {
       user("board", "pico", { name: "My Pico", processor: "rp2040", match: ["Raspberry Pi Pico"], pins: { LED: 25, BUZZER: 15 } }),
     ]);
     expect(set.boards.get("pico")!.name).toBe("My Pico");
-    expect(set.overrides).toEqual([{ kind: "board", id: "pico", source: "~/.thingstudio/boards/pico.json" }]);
+    expect(set.overrides.map(overrideLine)).toEqual(["[definitions] your boards/pico.json replaces the built-in"]);
+    expect(originSuffix(set, "board", "pico")).toBe(" (yours)");
+    expect(originSuffix(set, "board", "pico-w")).toBe("");
   });
 
   it("doesn't report an untouched copy of a built-in as an override", () => {
@@ -180,8 +182,6 @@ describe("definition file validation", () => {
   });
 
   it("uses a user's own definition under another name beside the built-ins", () => {
-    // The backend rewrites the built-ins on every start (builtin_reference.py, 2026-10-25), so a definition a
-    // user wants to keep lives under a name of its own -- and is another board, never an override.
     const custom = user("board", "my-pico", { name: "My Pico", processor: "rp2040", match: ["Raspberry Pi Pico"], pins: { LED: 25 } });
     const set = buildDefinitionSet(BUILTIN_DEFINITION_FILES, [custom]);
     expect(set.overrides).toEqual([]);
@@ -193,6 +193,83 @@ describe("definition file validation", () => {
     const set = buildDefinitionSet(BUILTIN_DEFINITION_FILES, [user("board", "pico", { name: "My Pico" })]);
     expect(set.boards.get("pico")!.name).toBe("Raspberry Pi Pico");
     expect(set.problems[0]!.message).toMatch(/missing required key "processor"/);
+  });
+
+  // package-index SPEC §12: the user's own, then Extras, then the built-in, then any other index.
+  describe("with add-ons", () => {
+    const pico = (name: string) => ({ name, processor: "rp2040", match: [], pins: {} });
+    const from = (label: string, id: string, data: unknown, overBuiltins = true, kind: "board" | "processor" = "board"): RawDefinitionFile => ({
+      kind, id, source: `${kind}s/${id}.json from ${label}`, data, addOn: { label, overBuiltins },
+    });
+
+    it("an Extras add-on replaces the built-in, and the user's file replaces that", () => {
+      const extras = from("Extras cyd 1.2.0", "pico", pico("Extras Pico"));
+      const one = buildDefinitionSet(BUILTIN_DEFINITION_FILES, [extras]);
+      expect(one.boards.get("pico")!.name).toBe("Extras Pico");
+      expect(one.overrides.map(overrideLine)).toEqual(["[add-ons] board pico from Extras cyd 1.2.0 replaces the built-in"]);
+      expect(originSuffix(one, "board", "pico")).toBe(" (Extras cyd 1.2.0)");
+
+      const both = buildDefinitionSet(BUILTIN_DEFINITION_FILES, [user("board", "pico", pico("My Pico")), extras]);
+      expect(both.boards.get("pico")!.name).toBe("My Pico");
+      expect(both.overrides.map(overrideLine)).toEqual([
+        "[add-ons] board pico from Extras cyd 1.2.0 replaces the built-in",
+        "[add-ons] your boards/pico.json replaces pico from Extras cyd 1.2.0",
+      ]);
+    });
+
+    it("does the same for processors, and a board can name an add-on's", () => {
+      const chip = from("Extras chip 1.0.0", "newchip", minimalProcessor, true, "processor");
+      const set = buildDefinitionSet(BUILTIN_DEFINITION_FILES, [
+        user("board", "mine", { name: "Mine", processor: "newchip", match: [], pins: { LED: 3 } }),
+        chip,
+        from("Extras chip 1.0.0", "rp2040", { ...minimalProcessor, name: "Extras RP2040", gpio: ["0-29"] }, true, "processor"),
+      ]);
+      expect(set.boards.get("mine")!.processor).toBe("newchip");
+      expect(set.processors.get("rp2040")!.name).toBe("Extras RP2040");
+      expect(set.overrides.map(overrideLine)).toEqual(["[add-ons] processor rp2040 from Extras chip 1.0.0 replaces the built-in"]);
+    });
+
+    it("the earlier of two add-ons wins", () => {
+      const set = buildDefinitionSet([], [
+        user("processor", "rp2040", minimalProcessor),
+        from("Extras a 1.0.0", "x", pico("A")),
+        from("Extras b 1.0.0", "x", pico("B")),
+      ]);
+      expect(set.boards.get("x")!.name).toBe("A");
+      expect(set.overrides.map(overrideLine)).toEqual(["[add-ons] board x from Extras a 1.0.0 replaces x from Extras b 1.0.0"]);
+    });
+
+    it("an add-on from a later index adds, and replaces nothing", () => {
+      const set = buildDefinitionSet(BUILTIN_DEFINITION_FILES, [
+        user("board", "mine", pico("Mine")),
+        from("Extras a 1.0.0", "x", pico("X")),
+        ...["mine", "x", "pico", "new"].map((id) => from("Other o 1.0.0", id, pico("Other"), false)),
+        from("Other p 1.0.0", "new", pico("Later"), false),
+      ]);
+      expect(["mine", "x", "pico", "new"].map((id) => set.boards.get(id)!.name)).toEqual(["Mine", "X", "Raspberry Pi Pico", "Other"]);
+      expect(set.problems.map((p) => `${p.source}: ${p.message}`)).toEqual([
+        "boards/mine.json from Other o 1.0.0: ~/.thingstudio/boards/mine.json has the same id and is used instead",
+        "boards/x.json from Other o 1.0.0: Extras a 1.0.0 has the same id and is used instead",
+        "boards/pico.json from Other o 1.0.0: the built-in has the same id and is used instead",
+        "boards/new.json from Other p 1.0.0: Other o 1.0.0 has the same id and is used instead",
+      ]);
+      expect(set.overrides).toEqual([]);
+    });
+
+    it("a broken file leaves the next one in use, and says which file", () => {
+      const set = buildDefinitionSet(BUILTIN_DEFINITION_FILES, [user("board", "pico", { name: "typo" }), from("Extras a 1.0.0", "pico", pico("Extras Pico"))]);
+      expect(set.boards.get("pico")!.name).toBe("Extras Pico");
+      expect(set.problems.map((p) => p.source)).toEqual(["~/.thingstudio/boards/pico.json"]);
+    });
+
+    it("reads both origins from the backend's listing", () => {
+      const entry = { name: "x", valid: true, error: null, data: {} };
+      const files = installedDefinitionFiles({
+        processors: [],
+        boards: [{ ...entry, file: "/data/boards/x.json", addOn: null }, { ...entry, addOn: { label: "Extras a 1.0.0", overBuiltins: true } }],
+      });
+      expect(files.map((f) => [f.source, f.addOn?.label])).toEqual([["/data/boards/x.json", undefined], ["boards/x.json from Extras a 1.0.0", "Extras a 1.0.0"]]);
+    });
   });
 
   it("passes a file's JSON syntax error straight through as a problem", () => {

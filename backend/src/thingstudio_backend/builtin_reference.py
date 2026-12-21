@@ -1,25 +1,17 @@
 # SPDX-License-Identifier: Apache-2.0
 # backend/src/thingstudio_backend/builtin_reference.py
 #
-# Writes the built-in processor and board definitions into
-# ~/.thingstudio/processors/ and ~/.thingstudio/boards/ on backend start, so
-# a user can see and change them without a copy of the repo (Mike,
-# 2026-09-24).
+# The built-in processor and board definitions, read from the install, and the example custom nodes a new user starts
+# with.
 #
-# Every built-in is written on every start, replacing whatever file is there (Mike, 2026-10-25). Before that an
-# existing copy was never touched, which meant a later release's change to a built-in reached nobody who already
-# had the file -- and the board flash recipes, added to eight definitions, reached nobody at all -- while the
-# "is this copy still unedited?" bookkeeping needed a hash record and an explanation to be understood. A user who
-# wants a different definition saves their copy under another name; that file has its own id, is not a built-in,
-# and is never written to.
+# Until 2026-12-21 every built-in was also written into ~/.thingstudio/processors/ and boards/ on every start,
+# replacing same-named files, so a user's folder couldn't hold a version of its own. Now those folders are the user's
+# alone, and a file there named like a built-in replaces it (interfaces/package-index/SPEC.md §12). The copies older
+# releases left are removed once (remove_old_copies()).
 #
-# Runs at backend start rather than "install time" because Thingstudio has
-# no install step of its own yet (pip install -e + a build). A failure here
-# is logged and ignored: it must never stop the editor from starting, and
-# the editor has its own bundled copy of the built-ins anyway.
+# Runs at backend start. A failure here is logged and ignored: it must never stop the editor from starting.
 #
-# Source: editor/src/definitions/ in a dev checkout, _assets/definitions/
-# in a packaged install (assets.py).
+# Source: editor/src/definitions/ in a dev checkout, _assets/definitions/ in a packaged install (assets.py).
 
 from __future__ import annotations
 
@@ -27,14 +19,22 @@ import logging
 from pathlib import Path
 
 from .assets import asset_dirs
+from .persisted_store import DefinitionFile, PersistedStore, read_definition_folder
 
 log = logging.getLogger(__name__)
 
 KINDS = ("processors", "boards")
 
-# Written by builds before 2026-10-25, when a copy's hash was recorded so an untouched old copy could be told from
-# an edit. Nothing reads it now; a start removes it so it doesn't linger in the folder.
+# Written by builds before 2026-10-25 beside the copies. Nothing reads it.
 _LEGACY_COPIES_FILE = ".builtin-copies"
+
+# Says the old copies have been dealt with, so a same-named file found later is the user's own and stays.
+MIGRATED_FILE = ".builtin-definitions-moved"
+_MIGRATED_TEXT = (
+    "ThingStudio no longer copies its built-in boards and processors into this folder.\n"
+    "This file records that the old copies were removed. Without it, the next start removes every file in boards/ and\n"
+    "processors/ that has a built-in's name, your own included.\n"
+)
 
 
 def default_definitions_dir() -> Path:
@@ -42,39 +42,61 @@ def default_definitions_dir() -> Path:
     return asset_dirs().definitions
 
 
-def copy_builtins(data_dir: Path, source_dir: Path | None = None) -> list[str]:
-    """Writes each built-in definition into <data_dir>/<kind>/, replacing a different file of the same name.
-    Returns the "<kind>/<file>" paths that changed on disk. Raises OSError on failure; the caller decides
-    whether that's fatal."""
+def effective_definitions(store: PersistedStore, kind: str, source_dir: Path | None = None) -> list[DefinitionFile]:
+    """The definition in use for each id, by id: SPEC §12's order, whole files. For the backend's own needs (which
+    chips can be flashed); the editor merges for itself, because only it validates the fields (definitions.ts)."""
+    installed = store.list_definitions(kind)
+    ordered = [
+        *(d for d in installed if d.add_on is None or d.add_on.over_builtins),
+        *read_definition_folder((source_dir or default_definitions_dir()) / kind),
+        *(d for d in installed if d.add_on is not None and not d.add_on.over_builtins),
+    ]
+    used: dict[str, DefinitionFile] = {}
+    for d in ordered:
+        if d.valid:
+            used.setdefault(d.name, d)
+    return [used[name] for name in sorted(used)]
+
+
+def remove_old_copies(data_dir: Path, source_dir: Path | None = None) -> list[str]:
+    """Once per data folder: removes the files in <data_dir>/<kind>/ named like a built-in, which older releases wrote
+    there. Returns the "<kind>/<file>" paths removed. Raises OSError when it can't record that it has run, before
+    removing anything: running twice would delete a file the user has since made."""
+    marker = data_dir / MIGRATED_FILE
+    if marker.exists():
+        return []
     source_dir = source_dir or default_definitions_dir()
     if not all((source_dir / kind).is_dir() for kind in KINDS):
         raise OSError(f"built-in definitions not found at {source_dir}")
-    written: list[str] = []
     for kind in KINDS:
-        out = data_dir / kind
-        out.mkdir(parents=True, exist_ok=True)
-        (out / _LEGACY_COPIES_FILE).unlink(missing_ok=True)
-        for src in sorted((source_dir / kind).glob("*.json")):
-            dest = out / src.name
-            content = src.read_bytes()
-            if dest.exists():
-                if dest.read_bytes() == content:
-                    continue
-                log.info("replacing %s/%s with the built-in", kind, src.name)
-            dest.write_bytes(content)
-            written.append(f"{kind}/{src.name}")
-    return written
+        (data_dir / kind).mkdir(parents=True, exist_ok=True)
+    marker.write_text(_MIGRATED_TEXT, encoding="utf-8")
+    removed: list[str] = []
+    for kind in KINDS:
+        names = [_LEGACY_COPIES_FILE, *sorted(p.name for p in (source_dir / kind).glob("*.json"))]
+        for name in names:
+            copy = data_dir / kind / name
+            if not copy.is_file():
+                continue
+            try:
+                copy.unlink()
+            except OSError as exc:
+                log.warning("couldn't remove %s (%s): it replaces the built-in until you delete it", copy, exc)
+                continue
+            if name != _LEGACY_COPIES_FILE:
+                removed.append(f"{kind}/{name}")
+    return removed
 
 
-def seed_builtin_definitions(data_dir: Path, source_dir: Path | None = None) -> None:
-    """copy_builtins, logging instead of raising."""
+def migrate_definitions(data_dir: Path, source_dir: Path | None = None) -> None:
+    """remove_old_copies, logging instead of raising."""
     try:
-        written = copy_builtins(data_dir, source_dir)
+        removed = remove_old_copies(data_dir, source_dir)
     except OSError as exc:
-        log.warning("could not write built-in board/processor definitions into %s: %s", data_dir, exc)
+        log.warning("couldn't remove the old copies of the built-in boards and processors in %s: %s", data_dir, exc)
         return
-    if written:
-        log.info("wrote built-in definitions into %s: %s", data_dir, ", ".join(written))
+    if removed:
+        log.info("built-in boards and processors now load from the install; removed the old copies: %s", ", ".join(removed))
 
 
 # -- example custom nodes ------------------------------------------------------

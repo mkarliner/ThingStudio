@@ -108,6 +108,8 @@ Each entry: what crosses, the rule, status, stance. "Gap" marks something known 
   WebSocket relay (deploy, runtime install, tool commands).
 - Installing or removing an add-on is a request too (`/api/packages`, 2026-12-21). It can only install what a signed
   index lists, but nothing at this boundary proves the user asked: the same exposure as writing a custom node.
+  Reading an example flow (`GET /api/packages/{index}/{package}/examples/{name}`) looks the name up in the add-on's
+  own listing and never builds a path from it.
 - Rule: the backend binds to loopback only and refuses any other address (`backend/.../__main__.py`) until posture-2
   auth exists. Every HTTP request and WebSocket upgrade is checked against a Host allowlist (`middleware.py`), the
   defence against DNS rebinding (`docs/working-notes/backend-editor-auth-and-protocol.md` §1).
@@ -140,9 +142,13 @@ Each entry: what crosses, the rule, status, stance. "Gap" marks something known 
 - Compile hooks: run only in the WASM worker, with no host imports beyond the context; output is validated data with
   size limits, never Python source; a timeout terminates the worker (`interfaces/node-compile-context/SPEC.md`,
   draft). `flow.configs` is redacted; only configs the node references carry secrets.
+- Installed add-ons (2026-12-21): their nodes, hooks and libraries load as the user's own do, after them, with the same
+  trust and no more. An add-on can't replace a built-in node, a library or anything of the user's; only the Extras index
+  may replace a built-in board or processor, and each replacement is a console line (package-index SPEC §12).
 - Gap: the CLI builds hook contexts without redaction or target, and runs hooks synchronously with no containment
   (`docs/working-notes/reviews/2026-10-19-compile-hooks-response.md`, findings 2 and 15). CLI custom-node loading
-  must not land without containment.
+  must not land without containment. It has landed, for the user's folder and, since 2026-12-21, installed add-ons: a
+  hook runs in the WASM sandbox, but without the timeout a worker gives. The gap stands.
 - Gap: shared flow files and packages have no provenance or review mechanism; they are trusted like the user's own.
   A registry or marketplace is the trigger to revisit (Decision 5), and would move into the Defend tier.
 - AI agents act with the user's privileges through the CLI and skills; the same rules apply to what they write.
@@ -209,8 +215,8 @@ Gaps:
   Otherwise the saved or bundled copy is used and the dialog says why (`catalogue_source.py`). The private keys
   stay on the maintainer's machine, passphrase-encrypted, with a spare kept offline; nothing in CI can sign, so a
   compromised workflow or Pages branch can withhold the catalogue but not change it.
-- **Add-ons come from a signed index** (`interfaces/package-index/SPEC.md`, installer built 2026-12-21; nothing loads
-  an installed add-on yet). `package_index.py` uses the index only when its Ed25519 signature verifies against that
+- **Add-ons come from a signed index** (`interfaces/package-index/SPEC.md`, installer and
+  loaders built 2026-12-21). `package_index.py` uses the index only when its Ed25519 signature verifies against that
   index's own keys, shipped in `package-index/keys/`: never the firmware keys, and the other way round. An older serial
   than one accepted is refused. Each zip is pinned by size and SHA-256 in the index, and what is in it is checked
   anyway (`package_zip.py`: paths, symlinks, duplicate names, sizes counted as written). There is no unsigned mode.

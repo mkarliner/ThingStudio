@@ -52,6 +52,8 @@ from .library_catalog import library_catalog, library_problems
 from .package_index import PackageRefused
 from .package_manager import PackageManager, PackageNotFound
 from .persisted_store import (
+    CustomNodeBundle,
+    CustomNodeListing,
     DefinitionFile,
     PersistedStore,
     PersistedStoreError,
@@ -70,15 +72,22 @@ def _preset_info_json(info: PresetInfo) -> dict:
     # error is always None when valid is True (PresetInfo's own invariant) --
     # included either way so the editor doesn't need a second round trip to
     # find out *why* an entry it can already see is invalid.
-    return {"name": info.name, "valid": info.valid, "error": info.error}
+    return {"name": info.name, "valid": info.valid, "error": info.error, "addOn": info.add_on}
 
 
 def _definition_json(info: DefinitionFile) -> dict:
-    return {"name": info.name, "valid": info.valid, "error": info.error, "data": info.data}
+    return {
+        "name": info.name, "valid": info.valid, "error": info.error, "data": info.data,
+        "file": info.file,
+        "addOn": {"label": info.add_on.label, "overBuiltins": info.add_on.over_builtins} if info.add_on else None,
+    }
 
 
 def make_admin_routes(store: PersistedStore, packages: PackageManager | None = None) -> list[web.RouteDef]:
-    packages = packages if packages is not None else PackageManager(store.base_dir)
+    if packages is None:
+        packages = PackageManager(store.base_dir)
+    # The same manager installs and is asked what to load, so a change shows at the next load.
+    store.add_ons = lambda: packages.usable()[0]
 
     # -- flows ----------------------------------------------------------
 
@@ -114,6 +123,17 @@ def make_admin_routes(store: PersistedStore, packages: PackageManager | None = N
 
     # -- custom node packages --------------------------------------------
 
+    def scan_nodes() -> tuple[list[CustomNodeListing], list[CustomNodeBundle], list[str]]:
+        """What loads, and one line per refused library."""
+        problems: dict[str, list[str]] | None = None
+        try:
+            _catalog, refusals = library_catalog(store)
+            refused = [r.message for r in refusals]
+            problems = library_problems(refusals)
+        except Exception as exc:  # noqa: BLE001 -- a broken built-in list mustn't hide the custom nodes
+            refused = [f"couldn't check libraries: {exc}"]
+        return *store.scan_custom_nodes(problems), refused
+
     async def list_custom_nodes(request: web.Request) -> web.Response:
         # `customNodes`: the names to load, in order. `packages`: every
         # package file found, for messages that name the file -- including
@@ -122,29 +142,26 @@ def make_admin_routes(store: PersistedStore, packages: PackageManager | None = N
         # why (node-descriptor SPEC §3.1). `libraryRefusals`: one console
         # line per refused user library (library-format SPEC §4), here
         # because the editor shows them when it loads custom nodes.
-        library_refusals: list[str] = []
-        problems: dict[str, list[str]] | None = None
-        try:
-            _catalog, refusals = library_catalog(store)
-            library_refusals = [r.message for r in refusals]
-            problems = library_problems(refusals)
-        except Exception as exc:  # noqa: BLE001 -- a broken built-in list mustn't hide the custom nodes
-            library_refusals = [f"couldn't check libraries: {exc}"]
-        listings, bundles = store.scan_custom_nodes(problems)
-        packages = [
+        # `addOn` names the add-on a package or bundle came from.
+        listings, bundles, library_refusals = scan_nodes()
+        found = [
             {
                 "name": p.name,
                 "file": display_path(p.path),
                 **({"shadowedBy": display_path(p.shadowed_by)} if p.shadowed_by else {}),
                 **({"bundle": p.bundle} if p.bundle else {}),
+                **({"addOn": p.add_on} if p.add_on else {}),
             }
             for p in listings
         ]
         return web.json_response({
             "customNodes": [p.name for p in listings if p.shadowed_by is None],
-            "packages": packages,
+            "packages": found,
             "skippedBundles": [
-                {"bundle": b.name, "folder": display_path(b.path), "problems": list(b.problems)}
+                {
+                    "bundle": b.name, "folder": display_path(b.path), "problems": list(b.problems),
+                    **({"addOn": b.add_on} if b.add_on else {}),
+                }
                 for b in bundles
                 if b.problems
             ],
@@ -154,7 +171,11 @@ def make_admin_routes(store: PersistedStore, packages: PackageManager | None = N
     async def get_custom_node(request: web.Request) -> web.Response:
         name = request.match_info["name"]
         try:
-            package = store.read_custom_node(name)
+            folder = None
+            if len(store.custom_node_folders(name)) > 1:
+                # The one the listing loads: the first may be in a bundle that was skipped.
+                folder = next((p.path.parent for p in scan_nodes()[0] if p.name == name and not p.shadowed_by), None)
+            package = store.read_custom_node(name, folder)
         except PersistedStoreError as exc:
             return _error_response(exc)
         return web.json_response({"descriptor": package.descriptor, "implementation": package.implementation, "compile": package.compile})
@@ -282,7 +303,8 @@ def make_admin_routes(store: PersistedStore, packages: PackageManager | None = N
     # -- processor and board definitions -------------------------------------
     # docs/working-notes/decisions/chip-board-definitions.md. One read-only
     # route returning both kinds, since the editor always needs both (a
-    # board names its processor). Built-ins aren't served from here -- they
+    # board names its processor): the user's files, then each add-on's.
+    # Built-ins aren't served from here -- they
     # ship inside the editor so direct-WebSerial mode has them too.
 
     async def list_definitions(request: web.Request) -> web.Response:
@@ -389,6 +411,30 @@ def make_admin_routes(store: PersistedStore, packages: PackageManager | None = N
     async def list_packages(request: web.Request) -> web.Response:
         return await packages_call(packages.list)
 
+    async def loaded_packages(request: web.Request) -> web.Response:
+        """The installed add-ons the App is using, without asking any index: their example flows, and one line per
+        add-on or preset that isn't used as installed. Boards, nodes and presets come from those kinds' own routes."""
+
+        def call() -> dict:
+            add_ons, problems = packages.usable()
+            return {
+                "addOns": [
+                    {"index": a.index_id, "id": a.id, "name": a.name, "label": a.label, "examples": list(a.examples())}
+                    for a in add_ons
+                ],
+                "messages": [*problems, *store.preset_replacements()],
+            }
+
+        return await packages_call(call)
+
+    async def get_example(request: web.Request) -> web.Response:
+        m = request.match_info
+        try:
+            text = await asyncio.to_thread(store.read_example, m["index"], m["package"], m["name"])
+        except PersistedStoreError as exc:
+            return _error_response(exc)
+        return web.Response(text=text, content_type="application/json")
+
     async def install_package(request: web.Request) -> web.Response:
         try:
             body = await request.json()
@@ -412,6 +458,8 @@ def make_admin_routes(store: PersistedStore, packages: PackageManager | None = N
 
     return [
         web.get("/api/packages", list_packages),
+        web.get("/api/packages/loaded", loaded_packages),
+        web.get("/api/packages/{index}/{package}/examples/{name}", get_example),
         web.put("/api/packages/{index}/{package}", install_package),
         web.delete("/api/packages/{index}/{package}", remove_package),
         web.get("/api/firmware/catalogue", firmware_catalogue),

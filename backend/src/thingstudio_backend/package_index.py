@@ -38,12 +38,17 @@ class ConfiguredIndex:
     id: str
     name: str  # for messages when there is no index to read its name from
     url: str
+    label: str = ""  # short name in front of an add-on's own ("Extras vl53l0x 1.0.0"); empty: `name`
+    over_builtins: bool = False  # placed before the built-ins in SPEC §12's order; any further index goes after them
 
 
-# The indexes this App installs from, in order of precedence (SPEC §12). A second one needs an entry here and its keys
-# file in package-index/keys/.
+# The indexes this App installs from, in order of precedence (SPEC §12). A second one needs an entry here, its keys
+# file in package-index/keys/, and an entry in the editor's cli/add-on-folders.ts (a test compares the two).
 CONFIGURED_INDEXES: tuple[ConfiguredIndex, ...] = (
-    ConfiguredIndex("thingstudio-extras", "ThingStudio Extras", "https://mkarliner.github.io/ThingStudioExtras/index.json"),
+    ConfiguredIndex(
+        "thingstudio-extras", "ThingStudio Extras", "https://mkarliner.github.io/ThingStudioExtras/index.json",
+        label="Extras", over_builtins=True,
+    ),
 )
 
 

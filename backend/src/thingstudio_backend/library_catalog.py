@@ -22,11 +22,22 @@ def library_catalog(store: PersistedStore, runtime_src_dir: Path | None = None) 
     builtins = load_dependencies(runtime_src_dir)
     # A bundle is skipped whole (node-descriptor SPEC §3.1), lib/ included: a structurally broken one contributes no
     # libraries, and one with a refused library loses its other libraries too. Its refusal messages still stand.
-    _listings, bundles = store.scan_custom_nodes(None)
-    broken = {f"bundle:{b.name}" for b in bundles if b.problems}
-    sources = [s for s in store.library_sources() if s.origin not in broken]
-    user, refusals = load_user_libraries(sources, builtins, runtime_module_names(runtime_src_dir))
-    lost = {r.origin for r in refusals if r.origin.startswith("bundle:")}
+    # Skipping a bundle for a refused library frees its package names, which can let a later bundle of the same name
+    # load (an add-on's, behind the user's own copy), libraries and all. So repeat until no new library is refused;
+    # refusals are only ever added, so this ends.
+    refused: dict[tuple[str, str], LibraryRefusal] = {}
+    while True:
+        known = len(refused)
+        _listings, bundles = store.scan_custom_nodes(library_problems(list(refused.values())))
+        broken = {b.origin for b in bundles if b.broken}
+        sources = [s for s in store.library_sources() if s.origin not in broken]
+        user, found = load_user_libraries(sources, builtins, runtime_module_names(runtime_src_dir))
+        for r in found:
+            refused.setdefault((r.origin, r.library), r)
+        if len(refused) == known:
+            break
+    refusals = list(refused.values())
+    lost = {r.origin for r in refusals} & {b.origin for b in bundles}
     if lost:
         dropped = {d.name for d in user if d.origin in lost}
         user = [replace(d, requires=tuple(r for r in d.requires if r not in dropped)) for d in user if d.origin not in lost]

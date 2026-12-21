@@ -47,7 +47,7 @@
         <select :value="selectedName" @change="onSelect(($event.target as HTMLSelectElement).value)" :disabled="loading">
           <option value="" disabled>{{ loading ? "loading..." : "load preset..." }}</option>
           <option v-for="p in presets" :key="p.name" :value="p.name" :disabled="!p.valid">
-            {{ p.name }}{{ p.valid ? "" : " (invalid)" }}
+            {{ p.name }}{{ p.addOn ? ` (${p.addOn})` : "" }}{{ p.valid ? "" : " (invalid)" }}
           </option>
         </select>
         <button type="button" class="icon-btn" title="save current values as a preset" @click="openSave">&#128190;</button>
@@ -108,7 +108,7 @@ const error = ref<string | null>(null);
 const selectedName = ref("");
 
 const invalidWarning = computed(() => {
-  const broken = presets.value.filter((p) => !p.valid);
+  const broken = presets.value.filter((p) => !p.valid && !p.addOn); // an add-on's own is not the user's to fix
   if (broken.length === 0) return null;
   const names = broken.map((p) => p.name).join(", ");
   // Deliberately names the on-disk location, not just "something's wrong"

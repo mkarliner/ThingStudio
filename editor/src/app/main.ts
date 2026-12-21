@@ -152,7 +152,7 @@ import { formatMemoryLine, type MemoryFigures } from "./memory-report.js";
 import { memoryRows, memoryStamp } from "./memory-panel.js";
 import { migrateI2cBusConfigs } from "../node-library/i2c-shared.js";
 import { BUILTIN_DEFINITION_FILES } from "../definitions/builtin.js";
-import { buildDefinitionSet, userDefinitionFiles, type DefinitionSet } from "../definitions/definitions.js";
+import { buildDefinitionSet, installedDefinitionFiles, originSuffix, overrideLine, type DefinitionSet } from "../definitions/definitions.js";
 import { choiceForConnectedBoard, resolveTarget, type TargetResolution } from "../definitions/target.js";
 import { renderDefinitionPage, renderUnknownBoardPage } from "../definitions/definition-page.js";
 import type { BoardSettingsResultMessage, HelloMessage, Message, NodeStatusMessage, ProtocolVersion } from "../protocol/messages.js";
@@ -188,7 +188,7 @@ import {
   type FlowFileConfig,
   type CanvasNodeSnapshot,
 } from "../flow-file/flow-file.js";
-import { DEFAULT_BACKEND_WS_URL, backendHttpBaseUrl, initialBackendWsUrl, slugifyFlowName, getCredential, putCredential, listDefinitions, listCustomNodePackages, readCustomNode, type CredentialType, listFirmwareCatalogue, listFirmwareTargets, uploadFirmwareImage, detectFirmwareChip, startFirmwareFlash, getFirmwareJob, type FirmwareBuild, type FirmwareCatalogue, type FirmwareFamily, type FirmwareJobState, type FirmwareVersion } from "../flow-file/admin-api-client.js";
+import { DEFAULT_BACKEND_WS_URL, backendHttpBaseUrl, initialBackendWsUrl, slugifyFlowName, getCredential, putCredential, listDefinitions, listCustomNodePackages, listLoadedAddOns, readCustomNode, readExample, type LoadedAddOn, type CredentialType, listFirmwareCatalogue, listFirmwareTargets, uploadFirmwareImage, detectFirmwareChip, startFirmwareFlash, getFirmwareJob, type FirmwareBuild, type FirmwareCatalogue, type FirmwareFamily, type FirmwareJobState, type FirmwareVersion } from "../flow-file/admin-api-client.js";
 import { catalogueLine, choiceProblem, doneLine, flashBoard, imageChoices, uf2FamilyForBoard, jobLine, needsRuntimeInstall, type FirmwareChoice, type FirmwareFile, type ImageChoice } from "./firmware-dialog.js";
 // slugifyFlowName is reused here purely for a nicer suggested filename in
 // the save dialog below -- its own header's reasoning for why a display
@@ -328,7 +328,7 @@ createApp(PaletteSidebar, {
     void addCustomNodeOfType(type);
   },
   onReloadCustomNodes: () => {
-    if (!__DEMO__) void loadCustomNodes(true);
+    if (!__DEMO__) void reloadInstalled(true);
   },
 }).mount(el("palette-mount"));
 
@@ -551,7 +551,7 @@ async function resolveConfigCredentials(onlyChanged = false): Promise<void> {
  * socket key, or a connection Rete's own validation pipe rejects, is
  * reported and skipped the same way rather than treated as fatal.
  */
-async function applyFlowFile(file: FlowFile): Promise<void> {
+async function applyFlowFile(file: FlowFile, from = ""): Promise<void> {
   await reteHandle.clear();
   placeCount = 0;
   // Configs load before nodes: a node's own ConfigRefField (PropertyPanel.vue)
@@ -612,7 +612,7 @@ async function applyFlowFile(file: FlowFile): Promise<void> {
       const factory = NODE_FACTORIES[kind];
       if (!factory) {
         skippedFileIds.add(n.id);
-        logLine(`[load: skipped node ${n.id}: ${missingNodeTypeMessage(n.type)}]`, "err");
+        logLine(`[load: skipped node ${n.id}: ${missingNodeTypeMessage(n.type)}${from ? ` (${from})` : ""}]`, "err");
         continue;
       }
       node = factory();
@@ -796,10 +796,11 @@ async function saveFlow(): Promise<void> {
   }
 }
 
-/** Loads a flow file's text onto the canvas; `ref` (when the browser gave a handle) becomes the flow's file. */
-async function loadFlowText(text: string, ref: FlowFileRef | null): Promise<void> {
+/** Loads a flow file's text onto the canvas; `ref` (when the browser gave a handle) becomes the flow's file. `from`
+ * says where a flow with no file came from, for messages about its nodes. */
+async function loadFlowText(text: string, ref: FlowFileRef | null, from = ""): Promise<void> {
   const file = parseFlowFile(text); // before touching the canvas, so an invalid file changes nothing
-  await applyFlowFile(file);
+  await applyFlowFile(file, from);
   // Mirrors the file's own saved name into the input -- shows "" (the
   // placeholder) rather than literally re-typing DEFAULT_FLOW_NAME for
   // an older file that never had one, same reasoning clear-canvas's own
@@ -836,6 +837,44 @@ async function openRecentFile(r: RecentFile): Promise<void> {
       return;
     }
     logLine(`[load failed] ${fileErrorText(err, r.name)}`, "err");
+  }
+}
+
+/** File → Examples: each installed add-on's example flows under its name. */
+function renderExamples(addOns: readonly LoadedAddOn[]): void {
+  const withExamples = addOns.filter((a) => a.examples.length > 0);
+  const button = el<HTMLButtonElement>("btnExamples");
+  const list = el("addOnExamples");
+  button.hidden = withExamples.length === 0;
+  if (button.hidden) {
+    list.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+  }
+  list.replaceChildren();
+  for (const addOn of withExamples) {
+    const heading = document.createElement("div");
+    heading.className = "menu-row";
+    heading.textContent = addOn.name;
+    heading.title = addOn.label;
+    list.append(heading);
+    for (const name of addOn.examples) {
+      const item = document.createElement("button");
+      item.setAttribute("role", "menuitem");
+      item.textContent = name;
+      item.addEventListener("click", () => void openExample(addOn, name));
+      list.append(item);
+    }
+  }
+}
+
+/** Opens a copy: the flow has no file, so Save asks for one and the add-on's own is never written. */
+async function openExample(addOn: LoadedAddOn, name: string): Promise<void> {
+  const from = `example ${name} from ${addOn.label}`;
+  try {
+    await loadFlowText(await readExample(currentBackendWsUrl(), addOn, name), null, from);
+    await reteHandle.fitView();
+  } catch (err) {
+    logLine(`[load failed] ${from}: ${err instanceof Error ? err.message : String(err)}`, "err");
   }
 }
 
@@ -1822,8 +1861,8 @@ for (const opt of NATIVE_ARCH_OPTIONS) {
 // ---------------------------------------------------------------------
 // Processor and board definitions (MVP item 4, docs/working-notes/decisions/chip-board-definitions.md)
 // ---------------------------------------------------------------------
-// Built-ins ship with the editor; the user's own ~/.thingstudio/processors/ and boards/ files come
-// from the backend and are merged on top by id. Every invalid file is logged, never skipped quietly.
+// Built-ins ship with the editor; the user's own ~/.thingstudio/processors/ and boards/ files and the
+// installed add-ons' come from the backend and are merged by id (buildDefinitionSet). Every invalid file is logged, never skipped quietly.
 // The Board menu picks the target by hand; "Auto" follows the connected board's HELLO.
 
 let definitions: DefinitionSet = buildDefinitionSet(BUILTIN_DEFINITION_FILES, []);
@@ -1845,10 +1884,10 @@ function populateBoardSelect(): void {
   // the pin cheat sheet, on top.
   const processors = document.createElement("optgroup");
   processors.label = "Processors";
-  for (const p of [...definitions.processors.values()].sort(byName)) add(processors, `processor:${p.id}`, `${p.name} (any board)`);
+  for (const p of [...definitions.processors.values()].sort(byName)) add(processors, `processor:${p.id}`, `${p.name} (any board)${originSuffix(definitions, "processor", p.id)}`);
   const boards = document.createElement("optgroup");
   boards.label = "Boards (adds pin names)";
-  for (const b of [...definitions.boards.values()].sort(byName)) add(boards, `board:${b.id}`, b.name);
+  for (const b of [...definitions.boards.values()].sort(byName)) add(boards, `board:${b.id}`, `${b.name}${originSuffix(definitions, "board", b.id)}`);
   select.append(processors, boards);
   if (definitions.problems.length > 0) {
     const bad = document.createElement("optgroup");
@@ -1982,6 +2021,7 @@ el("btnBoardPins").addEventListener("click", async () => {
     generated: __DEMO__ ? `ThingStudio's built-in definition, ${new Date().toLocaleString()}.` : `Read from the files ${new Date().toLocaleString()}. Click Pins… again after changing them.`,
     docsUrl: __DEMO__ ? `${PUBLIC_DOCS_URL}boards/` : `${backendHttpBaseUrl(currentBackendWsUrl())}/docs/boards/`,
     // Auto found the processor but not the board: the page says the board's own pins are missing.
+    definitions,
     unlistedBoard: resolution.how === "detected" && !resolution.target?.board ? lastHelloChipType : null,
   };
   let html: string;
@@ -2013,8 +2053,10 @@ function logLedPins(resolution: TargetResolution): void {
 
 // What the last load reported, so reloading on every Connect/Deploy only logs what changed.
 let lastDefinitionsReport = "";
+let lastDefinitionsListing = "";
 
-async function loadUserDefinitions(): Promise<void> {
+/** `ifChanged`: leave the Board menu and the target alone when no file changed (the window regaining focus). */
+async function loadUserDefinitions(ifChanged = false): Promise<void> {
   let listing;
   try {
     listing = await listDefinitions(currentBackendWsUrl());
@@ -2022,11 +2064,15 @@ async function loadUserDefinitions(): Promise<void> {
     const line = `[definitions] using built-in boards only -- ${err instanceof Error ? err.message : String(err)}`;
     if (line !== lastDefinitionsReport) logLine(line, "");
     lastDefinitionsReport = line;
+    lastDefinitionsListing = "";
     return;
   }
-  definitions = buildDefinitionSet(BUILTIN_DEFINITION_FILES, userDefinitionFiles(listing));
+  const listingText = JSON.stringify(listing);
+  if (ifChanged && listingText === lastDefinitionsListing) return;
+  lastDefinitionsListing = listingText;
+  definitions = buildDefinitionSet(BUILTIN_DEFINITION_FILES, installedDefinitionFiles(listing));
   const lines = [
-    ...definitions.overrides.map((o) => ({ text: `[definitions] ${o.source} replaces the built-in ${o.kind} "${o.id}"`, cls: "" as const })),
+    ...definitions.overrides.map((o) => ({ text: overrideLine(o), cls: "" as const })),
     ...definitions.problems.map((p) => ({ text: `[definitions] ${p.source} is not loaded: ${p.message}`, cls: "err" as const })),
   ];
   const report = JSON.stringify(lines);
@@ -2043,9 +2089,14 @@ async function loadUserDefinitions(): Promise<void> {
 // except on an explicit reload, which always reports.
 let lastCustomNodesReport = "";
 let customNodesLoading = false;
+/** Asked for while a load was running, whose listing may be from before the change: load again after it. */
+let customNodesAgain: { explicit: boolean } | null = null;
 
 async function loadCustomNodes(explicit = false): Promise<void> {
-  if (customNodesLoading) return;
+  if (customNodesLoading) {
+    customNodesAgain = { explicit: explicit || (customNodesAgain?.explicit ?? false) };
+    return;
+  }
   customNodesLoading = true;
   try {
     const wsUrl = currentBackendWsUrl();
@@ -2088,6 +2139,35 @@ async function loadCustomNodes(explicit = false): Promise<void> {
   } finally {
     customNodesLoading = false;
   }
+  if (customNodesAgain) {
+    const again = customNodesAgain;
+    customNodesAgain = null;
+    await loadCustomNodes(again.explicit);
+  }
+}
+
+let lastAddOnsReport = "";
+async function loadAddOns(): Promise<void> {
+  let loaded;
+  try {
+    loaded = await listLoadedAddOns(currentBackendWsUrl());
+  } catch (err) {
+    const line = `[add-ons] ${err instanceof Error ? err.message : String(err)}`;
+    if (line !== lastAddOnsReport) logLine(line, "err");
+    lastAddOnsReport = line;
+    return; // the menu keeps what it had
+  }
+  const report = JSON.stringify(loaded);
+  if (report === lastAddOnsReport) return;
+  lastAddOnsReport = report;
+  for (const m of loaded.messages) logLine(`[add-ons] ${m}`, "");
+  renderExamples(loaded.addOns);
+}
+
+/** Everything read from the ThingStudio folder: the user's files and the add-ons'. What an install or a removal calls
+ * (package-index SPEC §7.5), as well as start, the backend coming back and the window regaining focus. */
+async function reloadInstalled(explicit = false): Promise<void> {
+  await Promise.all([loadUserDefinitions(true), loadCustomNodes(explicit), loadAddOns()]);
 }
 
 populateBoardSelect();
@@ -2144,12 +2224,11 @@ if (!__DEMO__) {
   });
 }
 
-// The user's own board/processor files. Read again on Connect and on Deploy, so an edit made in a
-// text editor takes effect without reloading the page.
+// The user's own files and the add-ons'. Read again when the window regains focus (boards also on Connect and on
+// Deploy), so an edit made in a text editor takes effect without reloading the page.
 if (!__DEMO__) {
-  void loadUserDefinitions();
-  void loadCustomNodes();
-  window.addEventListener("focus", () => void loadCustomNodes());
+  void reloadInstalled();
+  window.addEventListener("focus", () => void reloadInstalled());
 }
 
 /** Populates backendPortSelect from the backend's own list_ports control
@@ -2558,7 +2637,7 @@ async function watchBackend(): Promise<void> {
     logLine("[backend] stopped -- this tab reconnects by itself when it's back", "err");
   } else if (ok && !backendAlive) {
     logLine("[backend] back. If you rebuilt the editor, save your flow and reload this page to use the new build.", "ok");
-    void loadCustomNodes();
+    void reloadInstalled();
     if (!transport.isConnected) void refreshBackendPorts();
   }
   backendAlive = ok;

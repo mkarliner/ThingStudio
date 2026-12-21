@@ -31,6 +31,8 @@ export interface CustomNodePackage {
   pythonSource: string;
   /** Optional compile-time hook source (<name>.compile.py). */
   compileHook?: string;
+  /** The add-on it came with ("Extras vl53l0x 1.0.0"); absent for the user's own. */
+  addOn?: string;
 }
 
 export const customNodePackages = ref<Map<string, CustomNodePackage>>(new Map());
@@ -72,14 +74,15 @@ export function loadOrReplaceCustomNodePackage(descriptor: CustomNodeDescriptor,
  * that type already on the canvas stays there and fails to compile, naming the type. `problems` are
  * kept by claimed type so opening a flow that uses one can say which file failed (main.ts). */
 export function replaceAllCustomNodePackages(
-  packages: { descriptor: CustomNodeDescriptor; pythonSource: string; compileHook?: string; file: string }[],
+  packages: { descriptor: CustomNodeDescriptor; pythonSource: string; compileHook?: string; file: string; addOn?: string }[],
   problems: { file: string; type?: string; message: string }[],
 ): void {
   customNodePackages.value = new Map(
-    packages.map((p) => [p.descriptor.type, { descriptor: p.descriptor, pythonSource: p.pythonSource, ...(p.compileHook ? { compileHook: p.compileHook } : {}) }]),
+    packages.map((p) => [p.descriptor.type, { descriptor: p.descriptor, pythonSource: p.pythonSource, ...(p.compileHook ? { compileHook: p.compileHook } : {}), ...(p.addOn ? { addOn: p.addOn } : {}) }]),
   );
   customNodeFiles.clear();
   for (const p of packages) customNodeFiles.set(p.descriptor.type, p.file);
+  rememberAddOns(packages);
   failedCustomNodeTypes.clear();
   for (const p of problems) if (p.type) failedCustomNodeTypes.set(p.type, { file: p.file, message: p.message });
   bumpCustomNodesVersion();
@@ -88,6 +91,41 @@ export function replaceAllCustomNodePackages(
 /** Which file each loaded type came from, and which claimed types failed to load and why. */
 export const customNodeFiles = new Map<string, string>();
 export const failedCustomNodeTypes = new Map<string, { file: string; message: string }>();
+
+/** The add-on each node type last came with, kept in this browser: once an add-on is removed nothing else says which
+ * one a flow's node needs. A type this browser never had loaded isn't here, and the message then says less. */
+const ADD_ON_TYPES_KEY = "thingstudio.addOnNodeTypes";
+let addOnOfType: Record<string, string> | null = null;
+function addOnTypes(): Record<string, string> {
+  if (addOnOfType === null) {
+    addOnOfType = {};
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(ADD_ON_TYPES_KEY) ?? "{}");
+      if (saved !== null && typeof saved === "object") {
+        for (const [type, label] of Object.entries(saved)) if (typeof label === "string") addOnOfType[type] = label;
+      }
+    } catch {
+      // storage blocked or damaged: remembered for this session only
+    }
+  }
+  return addOnOfType;
+}
+function rememberAddOns(packages: { descriptor: CustomNodeDescriptor; addOn?: string }[]): void {
+  const known = addOnTypes();
+  let changed = false;
+  for (const { descriptor, addOn } of packages) {
+    if (known[descriptor.type] === addOn) continue;
+    if (addOn) known[descriptor.type] = addOn;
+    else delete known[descriptor.type]; // the user's own now
+    changed = true;
+  }
+  if (!changed) return;
+  try {
+    localStorage.setItem(ADD_ON_TYPES_KEY, JSON.stringify(known));
+  } catch {
+    // as above
+  }
+}
 
 export function listCustomNodePackages(): CustomNodePackage[] {
   return [...customNodePackages.value.values()];
@@ -117,7 +155,9 @@ export function missingNodeTypeMessage(type: string): string {
   const failed = failedCustomNodeTypes.get(type);
   if (failed) return `custom node type "${type}" didn't load -- ${failed.file}: ${failed.message}`;
   if (!type.startsWith("thingstudio/")) {
-    return `no custom node package defines type "${type}" -- add its two files to ~/.thingstudio/custom-nodes/, then click Reload custom nodes`;
+    const addOn = addOnTypes()[type];
+    if (addOn) return `node type "${type}" came with the add-on ${addOn}, which isn't loaded -- install it, then click Reload custom nodes`;
+    return `no custom node package defines type "${type}" -- install the add-on it comes with, or add its files to ~/.thingstudio/custom-nodes/, then click Reload custom nodes`;
   }
   return `unknown node type "${type}"`;
 }

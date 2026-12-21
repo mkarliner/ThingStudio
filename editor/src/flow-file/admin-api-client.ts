@@ -57,8 +57,8 @@
  * passes this to the loader. */
 export interface CustomNodeListing {
   names: string[];
-  packages: { name: string; file: string; shadowedBy?: string; bundle?: string }[];
-  skippedBundles?: { bundle: string; folder: string; problems: string[] }[];
+  packages: { name: string; file: string; shadowedBy?: string; bundle?: string; addOn?: string }[];
+  skippedBundles?: { bundle: string; folder: string; problems: string[]; addOn?: string }[];
   libraryRefusals?: string[];
 }
 
@@ -310,6 +310,8 @@ export interface PresetInfo {
    * silently skipped. */
   valid: boolean;
   error: string | null;
+  /** The add-on it came with ("Extras cyd 1.2.0"); null or absent for the user's own. */
+  addOn?: string | null;
 }
 
 export async function listPresets(wsUrl: string, presetType: string): Promise<PresetInfo[]> {
@@ -341,7 +343,8 @@ export async function deletePreset(wsUrl: string, presetType: string, name: stri
 
 // -- processor and board definitions ---------------------------------------
 // docs/working-notes/decisions/chip-board-definitions.md. Read-only: the
-// user's own ~/.thingstudio/processors/ and boards/ files, each already
+// user's own ~/.thingstudio/processors/ and boards/ files, then each
+// installed add-on's in order of precedence, each already
 // JSON-parsed by the backend (or flagged invalid with the reason). Field
 // validation happens in definitions/definitions.ts, not here.
 
@@ -350,17 +353,55 @@ export interface DefinitionFileInfo {
   valid: boolean;
   error: string | null;
   data: unknown;
+  /** Where the file is, for messages. */
+  file?: string;
+  /** The add-on it came with; null for the user's own. */
+  addOn?: { label: string; overBuiltins: boolean } | null;
 }
 
-export interface UserDefinitionFiles {
+export interface InstalledDefinitionFiles {
   processors: DefinitionFileInfo[];
   boards: DefinitionFileInfo[];
 }
 
-export async function listDefinitions(wsUrl: string): Promise<UserDefinitionFiles> {
+export async function listDefinitions(wsUrl: string): Promise<InstalledDefinitionFiles> {
   const res = await request(wsUrl, "/api/definitions");
   if (!res.ok) throw new AdminApiError(`load processor/board definitions failed: ${await parseErrorBody(res)}`);
-  return (await res.json()) as UserDefinitionFiles;
+  return (await res.json()) as InstalledDefinitionFiles;
+}
+
+// -- installed add-ons (interfaces/package-index/SPEC.md §12) ----------------
+// What the App is using, with no index asked: example flows, and what isn't used as installed. An add-on's boards,
+// nodes and presets come from those kinds' own routes above.
+
+export interface LoadedAddOn {
+  index: string;
+  id: string;
+  /** "VL53L0X distance sensor". */
+  name: string;
+  /** "Extras vl53l0x 1.0.0". */
+  label: string;
+  /** Example flow names, without `.flow.json`. */
+  examples: string[];
+}
+
+export interface LoadedAddOns {
+  addOns: LoadedAddOn[];
+  /** One console line each: an add-on that isn't loaded, a preset that is replaced. */
+  messages: string[];
+}
+
+export async function listLoadedAddOns(wsUrl: string): Promise<LoadedAddOns> {
+  const res = await request(wsUrl, "/api/packages/loaded");
+  if (!res.ok) throw new AdminApiError(`list the installed add-ons failed: ${await parseErrorBody(res)}`);
+  return (await res.json()) as LoadedAddOns;
+}
+
+export async function readExample(wsUrl: string, addOn: LoadedAddOn, name: string): Promise<string> {
+  const path = [addOn.index, addOn.id, "examples", name].map(encodeURIComponent).join("/");
+  const res = await request(wsUrl, `/api/packages/${path}`);
+  if (!res.ok) throw new AdminApiError(await parseErrorBody(res));
+  return res.text();
 }
 
 // -- firmware flashing ------------------------------------------------------

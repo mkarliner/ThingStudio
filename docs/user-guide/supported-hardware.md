@@ -104,8 +104,8 @@ definition if you want the board's own pins labelled.
 You can write definition files yourself: [Adding a board](boards.md#adding-a-board) and [Adding a
 processor](boards.md#adding-a-processor) describe every field of the JSON. Or an AI assistant can draft one. Point
 it at the board maker's web page for the board, and it can usually write the file in seconds. For a processor, give
-it the chip's datasheet. One of the existing files in `~/.thingstudio/boards/` or `~/.thingstudio/processors/` makes
-a good example to include. Check the result against the datasheet. A missing reserved pin means the compile won't
+it the chip's datasheet. A built-in definition makes a good example to include: pick a board, click **Pins…** and open
+**Show the file**. Check the result against the datasheet. A missing reserved pin means the compile won't
 stop a flow that crashes the board.
 
 ## Reporting hardware
