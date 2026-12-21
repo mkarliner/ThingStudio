@@ -59,7 +59,7 @@ plus:
 | Field | Value |
 |---|---|
 | `source` | `"user"` (built-ins carry `"builtin"` once this lands) |
-| `origin` | where it came from, for messages: `"libraries"` or `"bundle:<bundle folder name>"` |
+| `origin` | where it came from, for messages: `"libraries"` or `"bundle:<bundle folder name>"`; from an installed add-on, `"libraries from <add-on>"` or `"bundle:<bundle folder name> from <add-on>"`, such as `"bundle:vl53l0x from Extras vl53l0x 1.0.0"` |
 
 From there everything is the existing flow-dependency path, unchanged: the editor resolves a flow's imports
 against the merged catalog, closes over `requires`, compiles to `.mpy`, hashes, sends what the board lacks with

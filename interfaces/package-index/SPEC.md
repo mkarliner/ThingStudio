@@ -3,7 +3,7 @@
 Status: **v1.0, approved by Mike 2026-12-18** (the seven decisions, and the five changes made while writing it), and
 amended with his approval 2026-12-21, before anything was published, so still 1.0: redirects (§3.4, §7.1), an unknown
 kind or spec rules out a version rather than the add-on (§4.2, §9), and codes for three more failures (§8). The App's
-installer implements it; the loaders (§12) are still to come. The points marked
+installer and loaders implement it (2026-12-21). The points marked
 *decided* were settled with Mike before it was written (`../../docs/working-notes/package-index-spec-briefing.md`,
 "Decided in review"); the rest follows from them.
 
@@ -544,12 +544,12 @@ What "the same item" means, by kind:
 | Presets | same `<node type>/<name>.json` | the order above, per file |
 | Examples | — | never clash: each add-on's examples are a group of their own under File → Examples |
 
-**Built-in boards and processors move to loading from the install** (step 4). Today they are written into the
-user's `boards/` and `processors/` at every start, overwriting same-name files, so the user's folder can't hold an
-override and the order above can't work. With that change, the first start also does a one-off migration: files in
-`boards/` and `processors/` named like a built-in are the old copies, not the user's (the user guide already says
-in-place edits don't survive a start), and are removed so they don't override every later fix. That belongs to the
-step 4 briefing; it is here so it isn't lost.
+**Built-in boards and processors load from the install**, never from the user's folder. Until 2026-12-21 they were
+written into the user's `boards/` and `processors/` at every start, overwriting same-name files, so that folder couldn't
+hold an override. The first start since then does a one-off migration: files in `boards/` and `processors/` named like
+a built-in are the old copies, not the user's (in-place edits never survived a start), and are removed so they don't
+override every later fix. `.builtin-definitions-moved` in the ThingStudio folder records that it has run, and is written
+before anything is removed, so an override the user makes later is never taken for a copy.
 
 ## 13. Notes and open ends
 

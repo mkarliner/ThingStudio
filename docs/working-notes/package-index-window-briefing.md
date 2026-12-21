@@ -58,13 +58,6 @@ Mike asked for at the start: a list of installable extras in the App.
 - **Compile hooks from an add-on run in the CLI without a worker's timeout** (`docs/security-policy.md` §3.4, a gap that
   was there before add-ons).
 
-## Waiting on Mike (specs, not changed)
-
-1. `library-format` SPEC §3's `origin` row lists `"libraries"` or `"bundle:<bundle folder name>"`. An add-on's are now
-   `"bundle:<name> from <add-on>"` and `"libraries from <add-on>"`. It is text for messages; the row needs the two
-   added.
-2. `package-index` SPEC: the status line and §12's last paragraph still say the loaders are to come.
-
 ## Environment
 
 - Everything runs in a cloud clone of the repo. Backend: `uv venv --python 3.12`, `uv pip install --require-hashes -r
