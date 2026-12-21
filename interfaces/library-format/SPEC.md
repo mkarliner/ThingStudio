@@ -19,6 +19,7 @@ catalog defined in `../runtime-api/SPEC.md` §3; nothing about how a library rea
 | Built-in | `device-runtime/runtime_manifest.py` `DEPENDENCIES` | first |
 | Your libraries folder | `~/.thingstudio/libraries/` (beside `custom-nodes/`) | second |
 | A bundle's own libraries | `~/.thingstudio/custom-nodes/<bundle>/lib/` (bundles: `../node-descriptor/SPEC.md` §3.1) | third, bundles in folder-name order |
+| An installed add-on's | its `libraries/` and its bundles' `lib/`, under `~/.thingstudio/packages/<index id>/<package id>/` (`../package-index/SPEC.md` §12) | last, after your own |
 
 The libraries folder and every bundle's `lib/` are read when the editor loads custom nodes, and again on
 **Reload custom nodes** (which reloads libraries too). The `thingstudio-compile` CLI loads bundles' packages with
