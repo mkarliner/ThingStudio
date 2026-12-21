@@ -4508,6 +4508,8 @@ guide and a ThingStudio build alone.</p>
 <li><strong><code>index.json</code></strong>, the list of add-ons and their versions;</li>
 <li><strong><code>index.json.sig</code></strong>, beside it, the signature of <code>index.json</code>'s exact bytes.</li>
 </ul>
+<p>The App follows redirects, to HTTPS addresses only, when it fetches the index, its signature or a zip. So a
+zip can be a GitHub release asset, whose address redirects.</p>
 <p>Each index has an <strong>id</strong>, and each add-on a <strong>package id</strong>, unique within its index. Both follow one rule: lowercase
 letters, digits and <code>-</code>, not starting or ending with <code>-</code>, at most 64 characters. For example <code>wake-on-lan</code>, never
 <code>Wake_On_LAN</code>.</p>
@@ -4747,8 +4749,8 @@ flow-file             1.0
 </table>
 <p>An App can use a version when, for every spec in <code>requires</code>, it knows the spec, the first numbers are equal, and
 the add-on's second number is no higher than its own. With <code>node-descriptor</code> at 2.0, an add-on requiring 2.0 is
-usable and one requiring 2.1 or 3.0 isn't: the App lists it, with the reason, and doesn't install it. A spec name the App doesn't
-know refuses the add-on. <code>{}</code> is allowed, for an add-on of presets alone.</p>
+usable and one requiring 2.1 or 3.0 isn't: the App lists it, with the reason, and doesn't install it. The same goes
+for a version that requires a spec the App doesn't know. <code>{}</code> is allowed, for an add-on of presets alone.</p>
 <p><code>requires</code> doesn't cover built-in nodes. An example flow that uses a node only a newer ThingStudio has fails to
 open with an unknown node type error, naming the example.</p>
 <h2 id="indexjson"><code>index.json</code></h2>
@@ -4880,8 +4882,9 @@ wc<span class="w"> </span>-c<span class="w"> </span>&lt;<span class="w"> </span>
 you stop listing stays installed where it is, shown as no longer listed.</p>
 <p>The App remembers the highest <code>serial</code> it has accepted from each index and refuses an index with a lower one. An
 equal one is accepted, so raise it at every publish.</p>
-<p>A field the App doesn't know is ignored, at every level. A kind in <code>contains</code> or a spec in <code>requires</code> that it
-doesn't know refuses that add-on, and the rest of the index is still listed.</p>
+<p>A field the App doesn't know is ignored, at every level. A version with a kind in <code>contains</code>
+or a spec in <code>requires</code> that it doesn't know can't be installed. The App offers the newest version it can use, so an
+add-on that starts using a new kind should keep its last version without it in the list.</p>
 <h2 id="signing">Signing</h2>
 <p><code>index.json.sig</code> is a JSON object naming a key and holding the Ed25519 signature of <code>index.json</code>'s exact bytes, in
 base64:</p>

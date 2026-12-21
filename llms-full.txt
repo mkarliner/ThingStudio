@@ -7502,6 +7502,9 @@ An index is three kinds of file, all served over HTTPS:
 - **`index.json`**, the list of add-ons and their versions;
 - **`index.json.sig`**, beside it, the signature of `index.json`'s exact bytes.
 
+The App follows redirects, to HTTPS addresses only, when it fetches the index, its signature or a zip. So a
+zip can be a GitHub release asset, whose address redirects.
+
 Each index has an **id**, and each add-on a **package id**, unique within its index. Both follow one rule: lowercase
 letters, digits and `-`, not starting or ending with `-`, at most 64 characters. For example `wake-on-lan`, never
 `Wake_On_LAN`.
@@ -7630,8 +7633,8 @@ Which specs each kind needs:
 
 An App can use a version when, for every spec in `requires`, it knows the spec, the first numbers are equal, and
 the add-on's second number is no higher than its own. With `node-descriptor` at 2.0, an add-on requiring 2.0 is
-usable and one requiring 2.1 or 3.0 isn't: the App lists it, with the reason, and doesn't install it. A spec name the App doesn't
-know refuses the add-on. `{}` is allowed, for an add-on of presets alone.
+usable and one requiring 2.1 or 3.0 isn't: the App lists it, with the reason, and doesn't install it. The same goes
+for a version that requires a spec the App doesn't know. `{}` is allowed, for an add-on of presets alone.
 
 `requires` doesn't cover built-in nodes. An example flow that uses a node only a newer ThingStudio has fails to
 open with an unknown node type error, naming the example.
@@ -7681,8 +7684,9 @@ you stop listing stays installed where it is, shown as no longer listed.
 The App remembers the highest `serial` it has accepted from each index and refuses an index with a lower one. An
 equal one is accepted, so raise it at every publish.
 
-A field the App doesn't know is ignored, at every level. A kind in `contains` or a spec in `requires` that it
-doesn't know refuses that add-on, and the rest of the index is still listed.
+A field the App doesn't know is ignored, at every level. A version with a kind in `contains`
+or a spec in `requires` that it doesn't know can't be installed. The App offers the newest version it can use, so an
+add-on that starts using a new kind should keep its last version without it in the list.
 
 ## Signing
 
