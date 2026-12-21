@@ -38,10 +38,10 @@ See [Seeing a board's pins](boards.md#seeing-a-boards-pins).
 | LuatOS ESP32C3-CORE | ESP32-C3 | Yes, with the adc and neopixel nodes |
 | [Kitchen sink](kitchen-sink-board.md) (LuatOS ESP32C3-CORE) | ESP32-C3 | Yes, with the adc, ebutton, neopixel and [Home Assistant](home-assistant.md) nodes |
 | ESP32-C5-340X (ESP32-C5-KITC-A) | ESP32-C5 | Yes, with the ble nodes (scan, advertise, characteristics, UART) |
-| LILYGO T-Call (SIM800L, IP5306) | ESP32 | MicroPython and flows run; the modem isn't tested yet |
+| LILYGO T-Call (SIM800L, IP5306) | ESP32 | MicroPython and flows run. No node uses the modem. |
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Yes, display only. |
 | LILYGO TTGO T-Display (v1.1) | ESP32 | Yes, with the display, buttons and battery sense |
-| Heltec WiFi LoRa 32 V3 | ESP32-S3 | Yes, with link in and link out between two boards over LoRa |
+| Heltec WiFi LoRa 32 V3 | ESP32-S3 | MicroPython and flows run. No node uses the LoRa radio. |
 | Freenove ESP32-S3 Display 4.0" (FNK0104S) | ESP32-S3 | Yes, with the display and touch |
 | Pyboard v1.0 | STM32F405 | Yes |
 | Seeed XIAO nRF52840 (Sense) | nRF52840 | Smoke tested, including the IMU |
@@ -49,8 +49,8 @@ See [Seeing a board's pins](boards.md#seeing-a-boards-pins).
 | AI Thinker ESP32-CAM | ESP32 | Yes, with third-party camera firmware and the camera snapshot custom node (below) |
 
 No built-in node uses the ESP32-CAM's camera. The **camera snapshot** node in
-[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras/tree/main/esp32-cam) takes JPEG pictures with it. It's a
-custom node, so it needs ThingStudio App, and the board needs third-party firmware with a camera driver. The node's
+[ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras/tree/main/esp32-cam) takes JPEG pictures with it. It's an
+[add-on](add-ons.md), so it needs ThingStudio App, and the board needs third-party firmware with a camera driver. The node's
 README says which, and how to install it.
 
 MicroPython can be written onto any board in this list from the editor, with **Tools → Install firmware…**: a
@@ -94,7 +94,6 @@ For another sensor, look for a ready-made custom node in
 | --- | --- | --- |
 | Analog input (the chip's ADC) | [adc](nodes/adc.md) | Yes, on the LuatOS ESP32C3-CORE |
 | WS2812 / NeoPixel LEDs | [neopixel](nodes/neopixel.md) | Yes, on the LuatOS ESP32C3-CORE |
-| SIM800L 2G modem (SMS) | [sms in](nodes/sms-in.md), [sms out](nodes/sms-out.md) | AT commands on the LILYGO T-Call; texts not yet |
 
 ## Other boards
 

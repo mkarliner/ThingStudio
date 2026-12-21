@@ -71,6 +71,8 @@ export interface CustomNodeProblem {
   /** The type id the package claims, when its descriptor got far enough to say. */
   type?: string;
   message: string;
+  /** The add-on that isn't loaded because of it, for the Add-ons window. */
+  addOn?: string;
   /** A complete console line, used as it is instead of "<file> is not loaded: <message>". */
   line?: string;
 }
@@ -127,11 +129,11 @@ export async function loadAllCustomNodes(source: CustomNodeSource): Promise<Cust
   for (const line of listing.libraryRefusals ?? []) problems.push({ file: "", message: line, line: `[libraries] ${line}` });
   for (const b of listing.skippedBundles ?? []) {
     for (const why of b.problems) {
-      problems.push({ file: b.folder, message: why, line: bundleLine(bundleRef(b.bundle, b.addOn), why) });
+      problems.push({ file: b.folder, message: why, line: bundleLine(bundleRef(b.bundle, b.addOn), why), ...(b.addOn ? { addOn: b.addOn } : {}) });
     }
   }
   for (const p of listing.packages) {
-    if (p.shadowedBy) problems.push({ file: p.file, message: `${p.shadowedBy} has the same name and is used instead` });
+    if (p.shadowedBy) problems.push({ file: p.file, message: `${p.shadowedBy} has the same name and is used instead`, ...(p.addOn ? { addOn: p.addOn } : {}) });
     else {
       fileOf.set(p.name, p.file);
       if (p.bundle) bundleOf.set(p.name, bundleRef(p.bundle, p.addOn));
@@ -180,6 +182,7 @@ export async function loadAllCustomNodes(source: CustomNodeSource): Promise<Cust
   }
   let loaded: LoadedCustomNode[] = [];
   let clashes: CustomNodeProblem[] = [];
+  const bundleClashes: CustomNodeProblem[] = [];
   for (;;) {
     loaded = [];
     clashes = [];
@@ -189,8 +192,10 @@ export async function loadAllCustomNodes(source: CustomNodeSource): Promise<Cust
       if (!a.node || (a.bundle && failedBundles.has(a.bundle.key))) continue;
       const earlier = fileOfType.get(a.node.descriptor.type);
       if (earlier !== undefined) {
-        clashes.push({ file: a.file, message: `type "${a.node.descriptor.type}" is already used by ${earlier}, which is loaded instead` });
-        if (a.bundle) {
+        const clash: CustomNodeProblem = { file: a.file, message: `type "${a.node.descriptor.type}" is already used by ${earlier}, which is loaded instead`, ...(a.bundle?.addOn ? { addOn: a.bundle.addOn } : {}) };
+        if (!a.bundle) clashes.push(clash);
+        else {
+          bundleClashes.push(clash); // kept: the next round leaves this bundle out, and the reason would go with it
           failedBundles.set(a.bundle.key, { bundle: a.bundle, file: a.file });
           newlyFailed = true;
         }
@@ -203,10 +208,10 @@ export async function loadAllCustomNodes(source: CustomNodeSource): Promise<Cust
   }
 
   for (const a of attempts) if (a.problem) problems.push(a.problem);
-  problems.push(...clashes);
+  problems.push(...clashes, ...bundleClashes);
   for (const { bundle, file } of failedBundles.values()) {
     const message = `${file} didn't load, so the whole bundle is left out`;
-    problems.push({ file, message, line: bundleLine(bundle, message) });
+    problems.push({ file, message, line: bundleLine(bundle, message), ...(bundle.addOn ? { addOn: bundle.addOn } : {}) });
   }
   return { loaded, problems };
 }

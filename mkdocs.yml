@@ -15,6 +15,19 @@ repo_name: mkarliner/ThingStudio
 docs_dir: docs/user-guide
 site_dir: site
 
+# Pages for nodes that are built but not released (docs/working-notes/decisions/radio-links.md, 2026-12-21). To
+# release one: take it out of here, drop `hidden` from its descriptor, and put its page back in the nav and in
+# nodes/index.md.
+exclude_docs: |
+  nodes/link-in.md
+  nodes/link-out.md
+  nodes/link.md
+  nodes/lora.md
+  nodes/lora-channel.md
+  nodes/modem.md
+  nodes/sms-in.md
+  nodes/sms-out.md
+
 # Writes llms.txt and llms-full.txt into the built site (tools/build_llms_txt.py).
 hooks:
   - tools/mkdocs_llms_hook.py
@@ -87,6 +100,7 @@ nav:
   - Building flows:
       - Editor in depth: working-in-the-editor.md
       - Flow lifecycle: flow-lifecycle.md
+      - Add-ons: add-ons.md
       - The ThingStudio folder: thingstudio-folder.md
   - Boards and networks:
       - Supported hardware: supported-hardware.md
@@ -120,14 +134,6 @@ nav:
           - http response: nodes/http-response.md
           - udp send: nodes/udp-send.md
           - mqtt publish: nodes/mqtt-publish.md
-          - sms in: nodes/sms-in.md
-          - sms out: nodes/sms-out.md
-          - Modem: nodes/modem.md
-          - link in: nodes/link-in.md
-          - link out: nodes/link-out.md
-          - Link: nodes/link.md
-          - LoRa radio: nodes/lora.md
-          - LoRa channel: nodes/lora-channel.md
       - Bluetooth:
           - ble scan: nodes/ble-scan.md
           - ble advertise: nodes/ble-advertise.md

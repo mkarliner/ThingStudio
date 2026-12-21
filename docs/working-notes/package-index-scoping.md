@@ -3,7 +3,8 @@
 **Status: scoped, 2026-12-18; spec written and approved by Mike the same day** (`../../interfaces/package-index/SPEC.md`). Mike's
 decisions are below. Step 1b (publisher docs) written 2026-12-18. Step 2 (Extras) done 2026-12-21: serial 0 built, signed
 and verified, not published. Step 3 (the installer in the backend) done 2026-12-21. Step 4 (the
-loaders) done 2026-12-21. Next: step 5, `package-index-window-briefing.md`.
+loaders) and step 5 (the Add-ons window) done 2026-12-21. **The package index is done** in the App; Extras
+published its index the same day, on GitHub Pages, and Mike installed from it.
 
 Goal: ThingStudio App lists the ThingStudioExtras sets and installs, updates and removes them on request: board
 definitions, custom-node bundles (with their libraries), presets and example flows. Today a user copies a set's
@@ -35,7 +36,7 @@ not this one.
 - The App fetches the Extras index from `https://mkarliner.github.io/ThingStudioExtras/index.json`.
 - LoRa can't move yet: an add-on can't carry its config nodes, its credential type or its board settings
   (`node-parity-remaining.md`, items 1 and 14 to 16).
-- **Open, for Mike, before the next release from `main`:** LoRa is on `main` but in no release (latest v0.17.3), and the
+- **Settled 2026-12-21: v0.18.0 hides LoRa** (`decisions/radio-links.md`). It was open because LoRa is on `main` but in no release (latest v0.17.3), and the
   installer needs a release to reach users. Once LoRa ships in core, moving it breaks the flows that use it. Either
   leave it out of that release or hide it (the session's recommendation), or move it first.
 
@@ -183,4 +184,5 @@ loaders, the dialog, and the Extras release workflow. Most of the trust code is 
 4. Loaders: folder lists for boards, processors, presets, examples; custom nodes get the package folders added.
    **Done 2026-12-21** (`package-index-loaders-briefing.md`, "What was built"): with the three real add-ons installed,
    their nodes, libraries and examples are in the App, and built-in boards load from the install.
-5. **Next:** `package-index-window-briefing.md`. The dialog, docs (`thingstudio-folder.md`, `custom-nodes.md`, `boards.md`, a new `add-ons.md`), FAQ.
+5. The window, **Tools → Add-ons…**, with `add-ons.md` and the FAQ. **Done 2026-12-21**
+   (`package-index-window-briefing.md`, "What was built").

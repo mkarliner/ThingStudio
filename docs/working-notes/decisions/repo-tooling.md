@@ -30,3 +30,7 @@ Status: detail file, split out of `decisions.md` on 2026-09-06 to keep that inde
   come up with problems now, this applies to all major features from now on." First one: `online-editor-webserial`,
   built in a cloud session's clone and pushed to GitHub; Mike tests it on boards in a `git worktree`, so his own
   checkout stays on `main` for fixes. Rule in `AGENTS.md`, "Commits".
+- **2026-12-21 — Short branches are tested in the main checkout; worktrees are for long-running ones** (Mike). Amends
+  2026-11-18. Testing `add-ons-window` in a worktree, he saw no Add-ons item and asked why a separate copy was needed;
+  the likely cause was running the main checkout's older build. A worktree costs a second `npm ci`, build and `.venv`,
+  and a second copy to run by mistake. Rule in `AGENTS.md`, "Commits".

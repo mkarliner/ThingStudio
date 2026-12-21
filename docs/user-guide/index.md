@@ -25,9 +25,9 @@ ThingStudio is designed to be private, and as open and hackable as possible:
 - **Git friendly.** ThingStudio's files, your programs and your board definitions, are plain, indented
   JSON that you save where you like. They diff cleanly and sit happily in a git repository. Passwords and
   other credentials are stored separately, so a committed program holds no secrets.
-- **Made to be extended.** Write your own [custom nodes](custom-nodes.md), or copy in ready-made ones from
-  [ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras). Add your own
-  [boards](boards.md#adding-a-board) and [processors](boards.md#adding-a-processor). You drop their files into
+- **Made to be extended.** Write your own [custom nodes](custom-nodes.md), or install ready-made ones as
+  [add-ons](add-ons.md). Add your own
+  [boards](boards.md#adding-a-board) and [processors](boards.md#adding-a-processor). Your own are files you drop into
   a folder. There's nothing to rebuild.
 - **Free and open source.** ThingStudio is under the
   [Apache 2.0 license](https://github.com/mkarliner/ThingStudio/blob/main/LICENSE). You can use it, change it and

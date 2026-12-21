@@ -162,6 +162,16 @@ class Redirects(unittest.TestCase):
             self.assertEqual((out / "timer" / "index.html").read_text(encoding="utf-8"), "real")
             self.assertFalse((out / "faq" / "index.html").exists())
 
+    def test_a_page_left_out_of_the_site_gets_no_redirect(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            docs, out = Path(tmp) / "docs", Path(tmp) / "site"
+            (docs / "nodes").mkdir(parents=True)
+            for name in ("timer", "lora"):
+                (docs / "nodes" / f"{name}.md").write_text("# x\n", encoding="utf-8")
+            mkdocs = Path(tmp) / "mkdocs.yml"
+            mkdocs.write_text("docs_dir: docs\nexclude_docs: |\n  nodes/lora.md\nnav:\n", encoding="utf-8")
+            self.assertEqual(b.write_redirects(docs, out, SITE, b.read_excluded(mkdocs)), ["timer"])
+
 
 if __name__ == "__main__":
     unittest.main()

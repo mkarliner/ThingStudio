@@ -11,6 +11,7 @@ import { loadAllCustomNodes, type CustomNodeListing, type CustomNodeSource } fro
 import {
   customNodePackages,
   getCustomNodePackage,
+  addOnProblems,
   missingNodeTypeMessage,
   replaceAllCustomNodePackages,
 } from "../src/app/rete/custom-nodes-store.js";
@@ -155,7 +156,9 @@ describe("custom-nodes-store after a load", () => {
 
   it("says where packages go for a custom type nothing defines, and stays plain for a built-in id", () => {
     expect(missingNodeTypeMessage("my/nowhere")).toContain("~/.thingstudio/custom-nodes/");
-    expect(missingNodeTypeMessage("my/nowhere")).toContain("Reload custom nodes");
+    expect(missingNodeTypeMessage("my/nowhere")).toContain("Tools → Add-ons…");
+    expect(missingNodeTypeMessage("my/nowhere")).not.toContain("open this flow again");
+    expect(missingNodeTypeMessage("my/nowhere", true)).toContain("then open this flow again");
     expect(missingNodeTypeMessage("thingstudio/from_the_future")).toBe('unknown node type "thingstudio/from_the_future"');
   });
 });
@@ -306,12 +309,23 @@ describe("loadAllCustomNodes with bundles", () => {
     expect(skipped.problems[0]?.line).toBe("[add-ons] tof from Extras tof 1.0.0 is not loaded: package tof is already loaded from y");
   });
 
+  it("tells the Add-ons window why an installed add-on's nodes aren't loaded", async () => {
+    const result = await loadAllCustomNodes(twins(transform("tof/x"), transform("tof/x")));
+    replaceAllCustomNodePackages(result.loaded, result.problems);
+    expect(addOnProblems("Extras tof 1.0.0")[0]).toContain("already used by");
+    expect(addOnProblems("Extras other 1.0.0")).toEqual([]);
+    expect(addOnProblems(null)).toEqual([]);
+    replaceAllCustomNodePackages([], []);
+    expect(addOnProblems("Extras tof 1.0.0")).toEqual([]);
+  });
+
   it("a flow using a removed add-on's node is told which add-on to install", async () => {
     const { loaded } = await loadAllCustomNodes(twins(transform("my/a"), transform("tof/b")));
     replaceAllCustomNodePackages(loaded, []);
     expect(getCustomNodePackage("tof/b")?.addOn).toBe("Extras tof 1.0.0");
     replaceAllCustomNodePackages([], []);
     expect(missingNodeTypeMessage("tof/b")).toContain("came with the add-on Extras tof 1.0.0");
+    expect(missingNodeTypeMessage("tof/b")).toContain("install it from Tools → Add-ons…");
     expect(missingNodeTypeMessage("my/a")).not.toContain("came with");
   });
 });

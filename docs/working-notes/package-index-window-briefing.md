@@ -1,6 +1,6 @@
 # Package index: the Add-ons window (briefing)
 
-Status: written 2026-12-21, not started. Step 5, the last, of `package-index-scoping.md`. In `~/Src/ThingStudio`,
+Status: **done 2026-12-21**; what was built is at the end. Step 5, the last, of `package-index-scoping.md`. In `~/Src/ThingStudio`,
 editor and docs; the backend is done.
 
 ## Goal
@@ -76,3 +76,25 @@ Mike asked for at the start: a list of installable extras in the App.
 - From the window, with the three real add-ons: install, update, remove, and each result shows without a page reload.
 - Offline, refused, unlisted and unusable each show their own line.
 - `add-ons.md` is written, and `package-index-scoping.md` and `BACKLOG.md` say the package index is done.
+
+## What was built (2026-12-21)
+
+- `editor/src/app/add-ons.ts` decides (buttons, lines, warnings; tested without a browser), `AddOnsWindow.vue` draws and
+  makes the calls, `main.ts` only connects them. `admin-api-client.ts` has `listAddOns()`, `installAddOn()`,
+  `removeAddOn()`.
+- The code warning asks before an install, and before an update only when the installed version had no code.
+- After a change the window patches its own list instead of asking again, which offline would take up to 15 s.
+- Remove asks first when the open flow uses the add-on's nodes or board, or when it can't be installed again.
+- An installed add-on whose nodes aren't loaded says why. The loader now passes each problem's add-on, and keeps the
+  reason when a bundle loses a type clash (it was dropped: the console said only that the bundle was left out).
+- The missing-node message points at the window. On opening a flow it adds "then open this flow again": opening leaves
+  the node out, so installing alone doesn't bring it back.
+- ThingStudio Web: a greyed item in Tools. In a browser with no Web Serial there is no Tools menu, so no item.
+
+Decided with Mike, 2026-12-21: the index doesn't list node types (an optional field can be added later); the next App
+release waits until Extras has published its index.
+
+Checked in Chromium against the real backend, with the three real add-ons read from the release folder: install, update
+(to a repacked 0.1.1), go back, remove, offline with and without a saved copy, a bad signature, a bad download,
+unlisted, unusable, and a hand-copied bundle. Mike installed from the live index the same day. Not tested: Windows, Safari, and an add-on that carries a
+board (none does yet).

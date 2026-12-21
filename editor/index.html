@@ -332,6 +332,9 @@
         <div class="menu-list menu-right" role="menu" hidden>
           <button id="btnCheckStatus" role="menuitem" disabled hidden title="Ask the board to identify itself again -- no reset, no redeploy">Check status</button>
           <button id="btnBoardSettings" role="menuitem" disabled hidden title="The board's network name and WiFi password. Change these over USB.">Board settings…</button>
+          <button id="btnAddOns" class="installed-only" role="menuitem" title="Install extra nodes, boards and example flows from ThingStudio Extras">Add-ons…</button>
+          <!-- Online: greyed, not hidden (Mike, 2026-11-18), as the palette's custom nodes are. -->
+          <button class="demo-only" role="menuitem" disabled title="Add-ons are installed on your computer, so they need ThingStudio App.">Add-ons: in ThingStudio App</button>
           <button id="btnInstallFirmware" role="menuitem" title="Flash MicroPython or a ThingStudio image onto a board in its bootloader. Erases the flow, settings and WiFi password.">Install firmware…</button>
           <button id="btnInstallRuntime" role="menuitem" title="Install the ThingStudio runtime on the board in the selected port. The board needs MicroPython first. Resets the board; reconnect afterwards.">Install runtime…</button>
           <button id="btnRemoveFlow" role="menuitem" title="Delete the saved flow from the board in the selected port, even one that crashes it or won't let go. Keeps retrying while you press reset.">Remove flow…</button>
@@ -588,6 +591,7 @@
     </div>
   </form>
 </dialog>
+<div id="add-ons-mount"></div>
 <dialog id="firmwareDialog">
   <form method="dialog">
     <h2>Install firmware: advanced</h2>

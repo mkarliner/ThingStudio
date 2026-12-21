@@ -404,6 +404,84 @@ export async function readExample(wsUrl: string, addOn: LoadedAddOn, name: strin
   return res.text();
 }
 
+// -- the Add-ons window (interfaces/package-index/SPEC.md §3.4, §4.3, §8) ---
+// Every message is written by the backend and shown as it is, so errors here carry no prefix.
+
+export interface AddOnRefusal {
+  /** SPEC §8's code, for logs and tests. */
+  code: string;
+  message: string;
+}
+
+export interface AddOnVersion {
+  version: string;
+  contains: string[];
+  hasCode: boolean;
+  size: number;
+  /** Why this App can't use this version; null when it can. */
+  problem: AddOnRefusal | null;
+}
+
+export interface InstalledAddOn {
+  /** Null, like hasCode, when its package.json can't be read; `problem` then says so. */
+  version: string | null;
+  contains: string[];
+  hasCode: boolean | null;
+  problem: AddOnRefusal | null;
+}
+
+export interface AddOnPackage {
+  id: string;
+  name: string;
+  summary: string;
+  docs: string;
+  /** "unknown": installed, with no index to ask. */
+  standing: "listed" | "unlisted" | "refused" | "unknown";
+  problem: AddOnRefusal | null;
+  /** The newest version this App can use. */
+  offered: string | null;
+  versions: AddOnVersion[];
+  installed: InstalledAddOn | null;
+  updateAvailable: boolean;
+}
+
+export interface AddOnIndex {
+  id: string;
+  name: string;
+  source: "fetched" | "saved" | null;
+  serial: number | null;
+  refusal: AddOnRefusal | null;
+  packages: AddOnPackage[];
+  refused: (AddOnRefusal & { entry: string | number })[];
+}
+
+function addOnPath(indexId: string, packageId: string): string {
+  return `/api/packages/${encodeURIComponent(indexId)}/${encodeURIComponent(packageId)}`;
+}
+
+/** Every index with its add-ons. Asks the network: up to about 15 s an index when its host doesn't answer. */
+export async function listAddOns(wsUrl: string): Promise<AddOnIndex[]> {
+  const res = await request(wsUrl, "/api/packages");
+  if (!res.ok) throw new AdminApiError(await parseErrorBody(res));
+  return ((await res.json()) as { indexes: AddOnIndex[] }).indexes;
+}
+
+/** Installs, updates or goes back to `version`. */
+export async function installAddOn(wsUrl: string, indexId: string, packageId: string, version: string): Promise<InstalledAddOn> {
+  const res = await request(wsUrl, addOnPath(indexId, packageId), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ version }),
+  });
+  if (!res.ok) throw new AdminApiError(await parseErrorBody(res));
+  return ((await res.json()) as { installed: InstalledAddOn }).installed;
+}
+
+export async function removeAddOn(wsUrl: string, indexId: string, packageId: string): Promise<void> {
+  const res = await request(wsUrl, addOnPath(indexId, packageId), { method: "DELETE" });
+  if (!res.ok) throw new AdminApiError(await parseErrorBody(res));
+}
+
 // -- firmware flashing ------------------------------------------------------
 // decisions/firmware-catalogue.md. The backend owns the tools, the catalogue and the files; the editor picks a
 // target and a build (or a file), uploads the file when there is one, and polls a job.

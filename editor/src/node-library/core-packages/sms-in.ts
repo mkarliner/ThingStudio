@@ -20,6 +20,7 @@ export const descriptor: NodeDescriptor = {
   bgcolor: "#3a2a4a",
   icon: "✉",
   width: 84,
+  hidden: true, // not in a release yet (decisions/radio-links.md, 2026-12-21)
   description:
     "Sends a message for each text the modem receives: the text in msg.payload, the sender's number in msg.from. " +
     "Anyone who knows the SIM's number can text it: list the numbers to accept.",

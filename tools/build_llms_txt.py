@@ -112,13 +112,21 @@ REDIRECT = """<!doctype html>
 """
 
 
-def write_redirects(docs: Path, out_dir: Path, site_url: str) -> list[str]:
+def read_excluded(mkdocs: Path) -> set[str]:
+    """The pages mkdocs.yml's `exclude_docs: |` block leaves out of the site."""
+    m = re.search(r"^exclude_docs: \|\n((?:  .*\n)*)", mkdocs.read_text(encoding="utf-8"), re.M)
+    return {line.strip() for line in m.group(1).splitlines()} if m else set()
+
+
+def write_redirects(docs: Path, out_dir: Path, site_url: str, excluded: set[str] = frozenset()) -> list[str]:
     """A redirect page at /<name>/ for each node page, nodes/<name>.md, unless a real page is already there. It loads
     the GoatCounter script and waits a second, so a visit still counts under the old path (the marketing repo's weekly
     check watches those)."""
     written = []
     for page in sorted((docs / "nodes").glob("*.md")):
         name = page.stem
+        if f"nodes/{page.name}" in excluded:
+            continue  # not published: a redirect would lead to a 404
         if name == "index" or (docs / f"{name}.md").exists() or (docs / name).is_dir():
             continue
         target = out_dir / name / "index.html"
@@ -297,9 +305,8 @@ def nodes_section(docs: Path, site: str) -> list[str]:
         "### More nodes: ThingStudioExtras", "",
         "- [ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras) (plain text: "
         "https://raw.githubusercontent.com/mkarliner/ThingStudioExtras/main/README.md): optional custom node sets that "
-        "don't ship with ThingStudio, each a bundle folder to copy into `~/.thingstudio/custom-nodes/`, and worked "
-        "examples for writing your own. The README lists the sets and the ThingStudio version each needs. Custom "
-        "nodes need the ThingStudio App; ThingStudio Web has none.", "",
+        "don't ship with ThingStudio, installed as add-ons with Tools → Add-ons… in ThingStudio App, and worked examples "
+        "for writing your own. The README lists the sets. ThingStudio Web has no add-ons or custom nodes.", "",
     ]
     return out
 
@@ -368,7 +375,7 @@ def build(root: Path, out_dir: Path) -> list[str]:
     (out_dir / "llms.txt").write_text(index_text, encoding="utf-8")
     (out_dir / "llms-full.txt").write_text(full_text, encoding="utf-8")
     (out_dir / "llms-authoring.txt").write_text(authoring_text, encoding="utf-8")
-    write_redirects(docs, out_dir, site)
+    write_redirects(docs, out_dir, site, read_excluded(root / "mkdocs.yml"))
     return [p for _, pages in nav for _, p in pages]
 
 

@@ -20,6 +20,7 @@ export const descriptor: NodeDescriptor = {
   bgcolor: "#1a3a3a",
   icon: "≋",
   width: 84,
+  hidden: true, // not in a release yet (decisions/radio-links.md, 2026-12-21)
   description:
     "Outputs a message for each LoRa packet received over the link. msg.from says which board sent it; msg.rssi and " +
     "msg.snr say how well it was heard.",

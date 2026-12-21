@@ -109,6 +109,8 @@
 // file lives.
 
 import { createApp, nextTick, watch } from "vue";
+import AddOnsWindow from "./AddOnsWindow.vue";
+import { boardFromAddOn, loadedAddOns, type AddOnUse } from "./add-ons.js";
 import { compile } from "../compiler/compile.js";
 import type { NodeLineRange } from "../compiler/compile.js";
 import { WIFI_CONFIG_TYPE, computeWifiProvisionMarker, normalizeWifiConfigs } from "../node-library/wifi-status.js";
@@ -188,7 +190,7 @@ import {
   type FlowFileConfig,
   type CanvasNodeSnapshot,
 } from "../flow-file/flow-file.js";
-import { DEFAULT_BACKEND_WS_URL, backendHttpBaseUrl, initialBackendWsUrl, slugifyFlowName, getCredential, putCredential, listDefinitions, listCustomNodePackages, listLoadedAddOns, readCustomNode, readExample, type LoadedAddOn, type CredentialType, listFirmwareCatalogue, listFirmwareTargets, uploadFirmwareImage, detectFirmwareChip, startFirmwareFlash, getFirmwareJob, type FirmwareBuild, type FirmwareCatalogue, type FirmwareFamily, type FirmwareJobState, type FirmwareVersion } from "../flow-file/admin-api-client.js";
+import { DEFAULT_BACKEND_WS_URL, backendHttpBaseUrl, initialBackendWsUrl, slugifyFlowName, getCredential, putCredential, listDefinitions, listCustomNodePackages, listLoadedAddOns, listAddOns, installAddOn, removeAddOn, readCustomNode, readExample, type LoadedAddOn, type CredentialType, listFirmwareCatalogue, listFirmwareTargets, uploadFirmwareImage, detectFirmwareChip, startFirmwareFlash, getFirmwareJob, type FirmwareBuild, type FirmwareCatalogue, type FirmwareFamily, type FirmwareJobState, type FirmwareVersion } from "../flow-file/admin-api-client.js";
 import { catalogueLine, choiceProblem, doneLine, flashBoard, imageChoices, uf2FamilyForBoard, jobLine, needsRuntimeInstall, type FirmwareChoice, type FirmwareFile, type ImageChoice } from "./firmware-dialog.js";
 // slugifyFlowName is reused here purely for a nicer suggested filename in
 // the save dialog below -- its own header's reasoning for why a display
@@ -612,7 +614,7 @@ async function applyFlowFile(file: FlowFile, from = ""): Promise<void> {
       const factory = NODE_FACTORIES[kind];
       if (!factory) {
         skippedFileIds.add(n.id);
-        logLine(`[load: skipped node ${n.id}: ${missingNodeTypeMessage(n.type)}${from ? ` (${from})` : ""}]`, "err");
+        logLine(`[load: skipped node ${n.id}: ${missingNodeTypeMessage(n.type, true)}${from ? ` (${from})` : ""}]`, "err");
         continue;
       }
       node = factory();
@@ -2092,11 +2094,15 @@ let customNodesLoading = false;
 /** Asked for while a load was running, whose listing may be from before the change: load again after it. */
 let customNodesAgain: { explicit: boolean } | null = null;
 
-async function loadCustomNodes(explicit = false): Promise<void> {
-  if (customNodesLoading) {
-    customNodesAgain = { explicit: explicit || (customNodesAgain?.explicit ?? false) };
-    return;
-  }
+let customNodesRun: Promise<void> = Promise.resolve();
+/** Resolves once what is on disk now is loaded, also when a load was already running. */
+function loadCustomNodes(explicit = false): Promise<void> {
+  if (customNodesLoading) customNodesAgain = { explicit: explicit || (customNodesAgain?.explicit ?? false) };
+  else customNodesRun = runCustomNodesLoad(explicit);
+  return customNodesRun;
+}
+
+async function runCustomNodesLoad(explicit: boolean): Promise<void> {
   customNodesLoading = true;
   try {
     const wsUrl = currentBackendWsUrl();
@@ -2142,7 +2148,7 @@ async function loadCustomNodes(explicit = false): Promise<void> {
   if (customNodesAgain) {
     const again = customNodesAgain;
     customNodesAgain = null;
-    await loadCustomNodes(again.explicit);
+    await runCustomNodesLoad(again.explicit);
   }
 }
 
@@ -2161,6 +2167,7 @@ async function loadAddOns(): Promise<void> {
   if (report === lastAddOnsReport) return;
   lastAddOnsReport = report;
   for (const m of loaded.messages) logLine(`[add-ons] ${m}`, "");
+  loadedAddOns.value = loaded.addOns;
   renderExamples(loaded.addOns);
 }
 
@@ -2168,6 +2175,23 @@ async function loadAddOns(): Promise<void> {
  * (package-index SPEC §7.5), as well as start, the backend coming back and the window regaining focus. */
 async function reloadInstalled(explicit = false): Promise<void> {
   await Promise.all([loadUserDefinitions(true), loadCustomNodes(explicit), loadAddOns()]);
+}
+
+// Tools → Add-ons… (AddOnsWindow.vue). ThingStudio Web has no backend to install into: its menu item is greyed.
+if (!__DEMO__) {
+  const addOnsWindow = createApp(AddOnsWindow, {
+    list: () => listAddOns(currentBackendWsUrl()),
+    install: (index: string, id: string, version: string) => installAddOn(currentBackendWsUrl(), index, id, version),
+    remove: (index: string, id: string) => removeAddOn(currentBackendWsUrl(), index, id),
+    reload: () => reloadInstalled(true),
+    usedBy: (label: string): AddOnUse => ({
+      nodes: (reteEditor.getNodes() as AnyThingstudioNode[]).filter((n) => getCustomNodePackage(n.nodeType)?.addOn === label).map((n) => n.label),
+      // The Board menu's own pick only: Auto finds another definition by itself.
+      board: el<HTMLSelectElement>("boardSelect").value === "auto" ? null : boardFromAddOn(definitions, activeTarget.value, label),
+    }),
+    log: (text: string, bad: boolean) => logLine(`[add-ons] ${text}`, bad ? "err" : "ok"),
+  }).mount(el("add-ons-mount")) as unknown as { open(): void };
+  el("btnAddOns").addEventListener("click", () => addOnsWindow.open());
 }
 
 populateBoardSelect();
