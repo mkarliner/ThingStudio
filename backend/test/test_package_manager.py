@@ -74,7 +74,7 @@ def site() -> Site:
 
 
 def manager(tmp_path, site, **kw) -> PackageManager:
-    kw.setdefault("rules", pv.rules())
+    kw.setdefault("rules", pv.rules(**{"board-descriptor": "1.0"}))
     return PackageManager(tmp_path, indexes=[pv.CONFIGURED], fetcher=site.fetch, keys=lambda _id: {"main": PUBLIC}, **kw)
 
 
@@ -207,7 +207,7 @@ def test_a_rename_that_fails_puts_the_old_version_back(tmp_path, site, monkeypat
     monkeypatch.setattr(Path, "rename", rename)
     with pytest.raises(PackageRefused, match="couldn't write it to disk") as refused:
         m.install(pv.INDEX_ID, "blinker", "1.1.0")
-    assert refused.value.code is None and board(tmp_path) == "one\n"
+    assert refused.value.code == "write-failed" and board(tmp_path) == "one\n"
     assert sorted(p.name for p in home(tmp_path).iterdir()) == [".index", "blinker"]
 
 
@@ -378,6 +378,18 @@ async def test_an_api_refusal_carries_its_code_and_message(tmp_path, site) -> No
         assert (await client.put(f"/api/packages/{pv.INDEX_ID}/blinker", json={})).status == 400
         assert (await client.put("/api/packages/other/blinker", json={"version": "1.0.0"})).status == 404
         assert (await client.delete(f"/api/packages/{pv.INDEX_ID}/..%2F.index")).status == 404
+
+
+@pytest.mark.asyncio
+async def test_a_disk_that_refuses_is_a_500_with_its_code(tmp_path, site, monkeypatch) -> None:
+    def full(*_args):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(package_manager.package_zip, "unpack", full)
+    async with _client(tmp_path, site) as client:
+        resp = await client.put(f"/api/packages/{pv.INDEX_ID}/blinker", json={"version": "1.0.0"})
+        body = await resp.json()
+    assert resp.status == 500 and body["code"] == "write-failed" and "No space left" in body["error"]
 
 
 @pytest.mark.asyncio

@@ -10,7 +10,7 @@ To pick the next piece of work, start from `BACKLOG.md` (one row per scoped init
 
 - `package-index-loaders-briefing.md` — 2026-12-21 — step 4 of `package-index-scoping.md`: installed add-ons' boards,
   custom nodes, libraries, presets and examples load, and built-in boards load from the install. Not started; the
-  current priority. Carries five spec points for Mike.
+  current priority.
 - `package-index-installer-briefing.md` — 2026-12-21 — step 3: the backend fetches and verifies the Extras index and
   installs, updates and removes an add-on. Done 2026-12-21.
 - `radio-links-roadmap-briefing.md` — 2026-12-19 — the plan for radio links and networks: a service model (datagram,

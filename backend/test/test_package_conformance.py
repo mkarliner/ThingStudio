@@ -124,5 +124,5 @@ def test_the_good_zip_is_the_one_the_good_index_lists() -> None:
 
 
 def test_the_vectors_are_all_there() -> None:
-    assert len(pv.index_cases()) >= 22 and len(ZIP_CASES) >= 29
+    assert len(pv.index_cases()) >= 23 and len(ZIP_CASES) >= 29
     assert check_signature(*pv.index_files("good"), pv.test_keys()) == "main"

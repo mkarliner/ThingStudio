@@ -16,24 +16,12 @@ the user's folder.
 3. `docs/user-guide/boards.md` and `thingstudio-folder.md`: what users are told today.
 4. `package-index-installer-briefing.md`, "What was built".
 
-## Settle with Mike first
+## Settled with Mike (2026-12-21)
 
-Found while building the installer. The spec wasn't changed. 1 to 4 need his yes; 5 is wording.
-
-1. **Redirects.** The installer follows them to HTTPS only; the spec doesn't say so and Extras has asked the guide to.
-   Proposed, for SPEC §7.1 step 2 and §3.4, and *Publishing add-ons*, "What you publish": "The App follows redirects,
-   to HTTPS addresses only, when it fetches the index, its signature or a zip."
-2. **Two vectors have gone stale.** `spec-minor-newer` and `older-version-for-older-app` need an App at node-descriptor
-   2.0, and `versions.json` is at 2.1 now. The backend test fixes §4.2's table (`package_vectors.py`, `SPEC_TABLE`) so
-   they still test what they say. Proposed: give both cases `appSpecs: {"node-descriptor": "2.0"}` in
-   `make_vectors.py`, then drop the fixed table.
-3. **One newer version can hide an add-on.** §8 and §9 refuse the whole add-on for an unknown kind or spec in any listed
-   version. So when 2.0.0 adds a kind an older App doesn't know, that App loses 1.0.0 too, against §4.3's purpose.
-   Built as written. Proposed: make both codes per version, as `spec-too-new` is. Cheapest before the first publish.
-4. **Three failures have no code of their own in §8.** A zip that can't be downloaded uses `fetch-failed` (listed for
-   the index only); a zip that can't be read uses `layout`; a disk that can't be written has `code: null`. Proposed:
-   add the first two to those rows, and a new `write-failed`.
-5. SPEC's status line and `vectors/README.md` still say nothing implements it.
+The five points the installer raised are approved and done, in the spec, vectors, code and publisher guide: redirects
+to HTTPS only; an unknown kind or spec rules out that version, not the whole add-on; `fetch-failed` and `layout` cover
+a zip that can't be downloaded or read, and `write-failed` is new; two vectors pin the App to node-descriptor 2.0. No
+spec point is waiting.
 
 ## What to do
 

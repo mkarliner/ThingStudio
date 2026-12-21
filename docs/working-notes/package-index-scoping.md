@@ -140,7 +140,7 @@ and the board list, as the existing reload actions do. No automatic updates.
 |---|---|
 | Makers' indexes | Settings hold a **list** of index URLs with one entry, not a hard-coded URL; installs keyed by index id |
 | A maker's own key | The index names its key id; keys come from a keys file now, and later also from a key recorded when the URL is added (trust on first use) |
-| Packages for other formats | `contains` is an open list; an App that doesn't know a kind refuses that package by name |
+| Packages for other formats | `contains` is an open list; an App that doesn't know a kind can't use that version, and says so |
 | ThingStudio Web | The format is plain HTTPS + JSON + zip; Web would need CORS on index hosts, a CSP change and a folder to install into (`web-custom-nodes-scoping.md` *(project)*) |
 | Firmware images from an index | Keep the trust code shared with `catalogue_source.py`, so a package could later list firmware too |
 

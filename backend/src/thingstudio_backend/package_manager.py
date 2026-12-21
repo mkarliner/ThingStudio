@@ -227,7 +227,9 @@ class PackageManager:
                 self._swap_in(tmp, self.dir / index_id / entry.id)
                 installed = self._read_installed(index_id, self.dir / index_id / entry.id)
         except OSError as exc:
-            raise PackageRefused(None, f"{label}: couldn't write it to disk ({exc}). Nothing was installed.") from exc
+            raise PackageRefused(
+                "write-failed", f"{label}: couldn't write it to disk ({exc}). Nothing was installed."
+            ) from exc
         finally:
             if tmp.exists():
                 self._discard(tmp)
@@ -250,7 +252,9 @@ class PackageManager:
                     _delete(old)  # left by an update; clean_up() would bring it back as the installed version
                 target.rename(gone)
             except OSError as exc:
-                raise PackageRefused(None, f"{package_id}: couldn't remove it ({exc}). It is still installed.") from exc
+                raise PackageRefused(
+                    "write-failed", f"{package_id}: couldn't remove it ({exc}). It is still installed."
+                ) from exc
         self._discard(gone)
         logger.info("[add-ons] removed %s", package_id)
 
@@ -322,7 +326,7 @@ class PackageManager:
                     old.rename(target)
                 except OSError:
                     raise PackageRefused(
-                        None,
+                        "write-failed",
                         f"{target.name}: couldn't put the new version in place ({exc}), or the old one back. Restart "
                         "ThingStudio to get the old one back.",
                     ) from exc  # clean_up() does it

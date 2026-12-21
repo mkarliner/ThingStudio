@@ -372,8 +372,8 @@ def make_admin_routes(store: PersistedStore, packages: PackageManager | None = N
             return web.json_response({"error": exc.message}, status=404)
 
     # -- add-ons (interfaces/package-index/SPEC.md) --------------------------
-    # A refusal is {"error": <the line to show>, "code": <SPEC §8's code, or null>}: 409, or 500 when it has no code
-    # (the disk). 404 is for what doesn't exist. Every handler works in a thread: they wait on the network and disk.
+    # A refusal is {"error": <the line to show>, "code": <SPEC §8's code>}: 409, or 500 when the disk
+    # refused. 404 is for what doesn't exist. Every handler works in a thread: they wait on the network and disk.
 
     async def packages_call(call) -> web.Response:  # noqa: ANN001 -- a no-argument function returning JSON
         try:
@@ -381,7 +381,7 @@ def make_admin_routes(store: PersistedStore, packages: PackageManager | None = N
         except PackageNotFound as exc:
             return web.json_response({"error": f"{exc}", "code": None}, status=404)
         except PackageRefused as exc:
-            return web.json_response({"error": exc.message, "code": exc.code}, status=409 if exc.code else 500)
+            return web.json_response({"error": exc.message, "code": exc.code}, status=500 if exc.code == "write-failed" else 409)
         except (OSError, ValueError, KeyError) as exc:
             # The rules shipped with the install (package_index.load_rules) or the packages folder can't be read.
             return web.json_response({"error": f"NODE_ERROR: add-ons aren't usable: {exc!r}", "code": None}, status=500)

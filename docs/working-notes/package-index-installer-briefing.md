@@ -63,6 +63,8 @@ starting with `rm -f .git/index.lock`.
   new dependency).
 - Admin API: `GET /api/packages`; `PUT /api/packages/{index}/{package}` with `{"version": "X.Y.Z"}` for install,
   update and downgrade alike; `DELETE` on the same path. A refusal is `{"error": message, "code": §8's code}`.
+- The spec was amended the same day with Mike's approval (its status line lists what): redirects, unknown kinds and
+  specs per version, three failure codes.
 - `package-index/keys/thingstudio-extras.json`, and `tools/build_assets.py` ships it with `versions.json` and the
   schemas.
 - Tests: `test_package_conformance.py` (every vector), `test_package_manager.py`, `test_signed_fetch.py` (a real

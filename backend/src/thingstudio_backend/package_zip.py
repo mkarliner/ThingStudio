@@ -151,7 +151,7 @@ def _check_tree(folder: Path, entry: Entry, version: Version, rules: Rules) -> d
     try:
         manifest = read_manifest(folder, rules)
     except PackageRefused as exc:
-        raise _refuse(entry, version, exc.code or "manifest-invalid", f": {exc.message}") from exc
+        raise _refuse(entry, version, exc.code, f": {exc.message}") from exc
     if has_code and not manifest["hasCode"]:
         raise has_code
     for field, ours, theirs in (

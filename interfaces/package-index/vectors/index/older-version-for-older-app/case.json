@@ -5,7 +5,9 @@
     "configuredId": "thingstudio-extras",
     "keys": "test",
     "savedSerial": null,
-    "appSpecs": {},
+    "appSpecs": {
+      "node-descriptor": "2.0"
+    },
     "signedBy": "main"
   },
   "expect": {

@@ -1,6 +1,6 @@
 {
   "name": "unknown-spec",
-  "about": "requires names a spec this App has never heard of.",
+  "about": "requires names a spec this App has never heard of: listed greyed with the reason, not installable.",
   "setup": {
     "configuredId": "thingstudio-extras",
     "keys": "test",
@@ -19,7 +19,8 @@
       },
       "wake-on-lan": {
         "schema": "valid",
-        "outcome": "refused",
+        "outcome": "listed",
+        "installable": false,
         "reason": "unknown-spec"
       }
     }

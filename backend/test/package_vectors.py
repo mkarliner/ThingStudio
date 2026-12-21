@@ -19,21 +19,15 @@ INDEX_ID = "thingstudio-extras"
 URL = "https://index.example/index.json"
 CONFIGURED = ConfiguredIndex(INDEX_ID, "ThingStudio Extras", URL)
 
-# The vectors are written for an App with SPEC §4.2's table, node-descriptor 2.0 (spec-minor-newer and
-# older-version-for-older-app need it older than 2.1). interfaces/versions.json has moved on since, so the table is
-# fixed here; a case's own appSpecs still go on top.
-SPEC_TABLE = {
-    "package-index": "1.0", "node-descriptor": "2.0", "node-compile-context": "1.0", "library-format": "1.0",
-    "board-descriptor": "1.0", "runtime-api": "1.0", "flow-file": "1.0",
-}
-
 
 def schemas() -> Schemas:
     return load_rules().schemas
 
 
 def rules(**overrides) -> Rules:
-    return Rules(schemas(), {**SPEC_TABLE, **overrides})
+    """This App's own, with some spec versions replaced (a case's appSpecs)."""
+    ours = load_rules()
+    return Rules(ours.schemas, {**ours.specs, **overrides})
 
 
 def test_keys() -> dict[str, bytes]:

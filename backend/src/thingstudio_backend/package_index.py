@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 MAX_INDEX_BYTES = 1024 * 1024  # SPEC §7.2's MB, as its 10 MB and 50 MB are
 ID_RE = re.compile(r"[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?")  # with fullmatch: SPEC §2's rule and length
 
-# SPEC §5.1. An add-on that declares any other kind is refused by name.
+# SPEC §5.1. A version that declares any other kind can't be used.
 KINDS = frozenset({"boards", "processors", "custom-nodes", "libraries", "presets", "examples"})
 
 # (url, most bytes wanted) -> the bytes, or the first max + 1 of more; OSError on failure (signed_fetch.fetch).
@@ -48,10 +48,9 @@ CONFIGURED_INDEXES: tuple[ConfiguredIndex, ...] = (
 
 
 class PackageRefused(Exception):
-    """One of SPEC §8's refusals: a code for logs and tests, and the line the user reads. `code` is None for a failure
-    the spec has no code for."""
+    """One of SPEC §8's refusals: a code for logs and tests, and the line the user reads."""
 
-    def __init__(self, code: str | None, message: str) -> None:
+    def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
         self.code = code
         self.message = message
@@ -69,7 +68,7 @@ class Version:
     url: str
     sha256: str
     size: int
-    problem: PackageRefused | None  # why this App can't use it (spec-too-new)
+    problem: PackageRefused | None  # why this App can't use it (SPEC §4.2, §9)
 
 
 @dataclass(frozen=True)
@@ -127,10 +126,10 @@ def compatibility(name: str, version: str, requires: dict, contains: Sequence[st
     installed add-on's own package.json, which an App upgrade can change the answer to."""
     for kind in contains:
         if kind not in KINDS:
-            return PackageRefused("unknown-contains", f'{name} contains "{kind}", which this App can\'t install.')
+            return PackageRefused("unknown-contains", f'{name} {version} contains "{kind}", which this App can\'t install.')
     for spec in requires:
         if spec not in specs:
-            return PackageRefused("unknown-spec", f'{name} needs "{spec}", which this App doesn\'t have.')
+            return PackageRefused("unknown-spec", f'{name} {version} needs "{spec}", which this App doesn\'t have.')
     for spec, needed in requires.items():
         (major, minor), (our_major, our_minor) = version_key(needed), version_key(specs[spec])
         if major != our_major or minor > our_minor:
@@ -219,8 +218,6 @@ def _read_entry(index_name: str, position: int, package_id: str | None, raw: dic
     versions = []
     for v in sorted(raw["versions"], key=lambda v: version_key(v["version"]), reverse=True):
         why = compatibility(package_id, v["version"], v["requires"], v["contains"], rules.specs)
-        if why is not None and why.code != "spec-too-new":
-            raise why  # an unknown kind or spec refuses the add-on, whichever version names it (SPEC §8, §9)
         versions.append(
             Version(v["version"], v["requires"], tuple(v["contains"]), v["hasCode"], v["url"], v["sha256"], v["size"], why)
         )

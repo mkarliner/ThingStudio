@@ -1,6 +1,6 @@
 {
   "name": "unknown-contains",
-  "about": "wake-on-lan declares a content kind this App doesn't know: that add-on is refused, the rest listed.",
+  "about": "wake-on-lan declares a content kind this App doesn't know: listed greyed with the reason, not installable.",
   "setup": {
     "configuredId": "thingstudio-extras",
     "keys": "test",
@@ -19,7 +19,8 @@
       },
       "wake-on-lan": {
         "schema": "valid",
-        "outcome": "refused",
+        "outcome": "listed",
+        "installable": false,
         "reason": "unknown-contains"
       }
     }

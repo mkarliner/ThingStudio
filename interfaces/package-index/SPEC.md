@@ -1,7 +1,9 @@
 # Package index — v1 specification
 
-Status: **v1.0, approved by Mike 2026-12-18** (the seven decisions, and the five changes made while writing it). Nothing
-implements it yet. The points marked
+Status: **v1.0, approved by Mike 2026-12-18** (the seven decisions, and the five changes made while writing it), and
+amended with his approval 2026-12-21, before anything was published, so still 1.0: redirects (§3.4, §7.1), an unknown
+kind or spec rules out a version rather than the add-on (§4.2, §9), and codes for three more failures (§8). The App's
+installer implements it; the loaders (§12) are still to come. The points marked
 *decided* were settled with Mike before it was written (`../../docs/working-notes/package-index-spec-briefing.md`,
 "Decided in review"); the rest follows from them.
 
@@ -124,6 +126,8 @@ That scheme is the definition; in short:
   fetch fails or is refused, the dialog shows the saved copy, marked "offline, as of serial N", so installed
   add-ons are still listed; installing still needs the network. Its serial is the one remembered. There is no
   bundled copy.
+- **Redirects**: The App follows redirects, to HTTPS addresses only, when it fetches the
+  index, its signature or a zip.
 - **Signing never happens in CI**: on Mike's machine, after the tests, with the private key outside every
   repository (the firmware catalogue's rule).
 - There is no `signingKey` field: the `.sig` already names its key (*decided*).
@@ -153,9 +157,9 @@ number or its internals, so compatibility is stated against **spec versions**.
 | `flow-file` | 1.0 | example flows; was `formatVersion: 1` |
 
 A version entry's `requires` maps spec names to the version it needs. **A version is usable when, for every entry,
-the App knows the spec, the majors are equal, and the add-on's minor is no higher than the App's.** A spec name the
-App doesn't know refuses the add-on (`unknown-spec`, §9). A spec the App has at too low a minor, or another major,
-makes that version unusable (`spec-too-new`).
+the App knows the spec, the majors are equal, and the add-on's minor is no higher than the App's.** Otherwise that
+version is unusable, and the add-on's other versions are unaffected: `unknown-spec` for a spec name the App doesn't
+know (§9), `spec-too-new` for one it has at too low a minor or another major.
 
 A spec's **minor** rises for an addition an older reader can safely ignore, its **major** for anything else, in the
 same change as the spec, under the existing rule that a spec changes only with Mike's permission. The files those
@@ -200,8 +204,8 @@ Each kind in `contains` is one top-level folder, and **the folders present must 
 | `presets` | `presets/` | `<node type>/<name>.json` | no spec yet (§13) | none |
 | `examples` | `examples/` | `<name>.flow.json` | flow file | `flow-file` |
 
-`contains` is an open list: a later spec version may add kinds. An App that doesn't know a kind refuses that add-on,
-by name, and the rest of the index is unaffected (`unknown-contains`, §9).
+`contains` is an open list: a later spec version may add kinds. An App that doesn't know a kind can't use that
+version; the add-on's other versions and the rest of the index are unaffected (`unknown-contains`, §9).
 
 ### 5.2 Other files at the top
 
@@ -248,8 +252,9 @@ refuses that one add-on, by name, with one line saying what to do, and leaves wh
 ### 7.1 Order
 
 1. The version must be usable (§4.2) and its entry valid.
-2. Download at most `size` + 1 bytes over HTTPS. The byte count must equal `size` (`size-mismatch`), then the
-   sha256 must equal `sha256` (`hash-mismatch`). Nothing is opened before both pass.
+2. Download at most `size` + 1 bytes over HTTPS, following redirects to HTTPS addresses only (`fetch-failed`).
+   The byte count must equal `size` (`size-mismatch`), then the sha256 must equal `sha256`
+   (`hash-mismatch`). Nothing is opened before both pass.
 3. Read the zip's central directory and check every entry against §7.2 and §7.3, before writing anything.
 4. Unpack into a temporary folder beside the target (§7.5), counting as it writes (§7.2).
 5. Check the unpacked tree: layout (§5.1, §5.2), `hasCode` (§5.3), `package.json` (§6).
@@ -328,7 +333,7 @@ what is installed as it was. "Index" refusals fall back to the saved copy (§3.4
 | Code | Scope | When | Example message |
 |---|---|---|---|
 | `no-keys` | index | No keys file shipped for this index id | `Add-ons aren't available yet.` |
-| `fetch-failed` | index | Network or HTTP error, or not HTTPS | `ThingStudio Extras: couldn't fetch the index (timed out). Showing the copy from serial 7.` |
+| `fetch-failed` | index, install | Network or HTTP error, or not HTTPS, for the index or a zip | `ThingStudio Extras: couldn't fetch the index (timed out). Showing the copy from serial 7.` `vl53l0x 1.0.0: couldn't download it (timed out). Nothing was installed.` |
 | `index-too-large` | index | Over 1 MB | `ThingStudio Extras: the index is larger than 1 MB; not used.` |
 | `signature-invalid` | index | The `.sig` is unreadable or doesn't verify | `ThingStudio Extras: the index's signature doesn't match (key main); not used.` |
 | `unknown-key` | index | `keyId` isn't in this index's keys file | `ThingStudio Extras: signed by key "x", which this App doesn't know; not used.` |
@@ -339,16 +344,17 @@ what is installed as it was. "Index" refusals fall back to the saved copy (§3.4
 | `entry-invalid` | add-on | The entry fails `#/$defs/package` | `ThingStudio Extras: entry 2 isn't valid (id); skipped.` |
 | `duplicate-id` | add-on | Two entries share an id: both | `ThingStudio Extras lists vl53l0x twice; skipped.` |
 | `duplicate-version` | add-on | A version listed twice | `vl53l0x lists 1.0.0 twice; skipped.` |
-| `unknown-contains` | add-on | A kind this App doesn't know | `wake-on-lan contains "firmware", which this App can't install.` |
-| `unknown-spec` | add-on | A `requires` spec this App doesn't know | `wake-on-lan needs "sound-format", which this App doesn't have.` |
+| `unknown-contains` | version | A kind this App doesn't know | `wake-on-lan 1.2.0 contains "firmware", which this App can't install.` |
+| `unknown-spec` | version | A `requires` spec this App doesn't know | `wake-on-lan 1.2.0 needs "sound-format", which this App doesn't have.` |
 | `spec-too-new` | version | A required spec too new, or another major | `vl53l0x 1.1.0 needs node-descriptor 2.1; this App has 2.0.` |
 | `size-mismatch` | install | Bytes received ≠ `size` | `vl53l0x 1.0.0: the download isn't the size the index says. Nothing was installed.` |
 | `hash-mismatch` | install | sha256 differs | `vl53l0x 1.0.0: the download doesn't match the index. Nothing was installed.` |
 | `too-many-entries`, `unpacked-too-large`, `ratio` | install | §7.2 | `vl53l0x 1.0.0: the zip unpacks past 50 MB. Nothing was installed.` |
-| `layout`, `path-outside`, `path-absolute`, `path-invalid`, `not-regular`, `encrypted`, `duplicate-name`, `junk-entry` | install | §5.2, §7.3 | `vl53l0x 1.0.0: the zip has a symlink (examples/link.flow.json). Nothing was installed.` |
+| `layout`, `path-outside`, `path-absolute`, `path-invalid`, `not-regular`, `encrypted`, `duplicate-name`, `junk-entry` | install | §5.2, §7.3; `layout` also for a zip that can't be read | `vl53l0x 1.0.0: the zip has a symlink (examples/link.flow.json). Nothing was installed.` |
 | `contains-mismatch` | install | §5.1 | `vl53l0x 1.0.0: the zip has presets/, which contains doesn't declare. Nothing was installed.` |
 | `has-code-mismatch` | install | §5.3 | `vl53l0x 1.0.0 says it has no code but carries vl53l0x.node.py. Nothing was installed.` |
 | `no-manifest`, `manifest-invalid`, `manifest-mismatch` | install | §6 | `vl53l0x 1.0.0: package.json says version 1.0.1. Nothing was installed.` |
+| `write-failed` | install, remove | The disk refused: full, no permission, a file in use | `vl53l0x 1.0.0: couldn't write it to disk (No space left on device). Nothing was installed.` |
 
 The code is for logs and tests; users read the message.
 
@@ -357,8 +363,8 @@ The code is for logs and tests; users read the message.
 Two channels:
 
 - **Must-understand: `contains` and `requires`.** These are the only places a new value can mean "you can't
-  handle this", so an unknown kind or spec refuses that add-on (`unknown-contains`, `unknown-spec`). The rest of
-  the index still lists and installs.
+  handle this", so an unknown kind or spec makes that version unusable (`unknown-contains`, `unknown-spec`). An older
+  version without it is still offered, as §4.3 says, and the rest of the index still lists and installs.
 - **May-ignore: every other field.** An unknown field at the top of the index, in a package entry, in a version
   entry or in `package.json` is ignored. A later minor can then add optional things (an icon, tags, release notes)
   without old Apps refusing the index.
@@ -507,7 +513,7 @@ would be skipped whole (§12).
 
 - **Schema**, now: `editor/test/package-index-schema.test.ts` checks every vector's JSON against the schemas,
   `../versions.json`'s shape, and that §10 is the `good` vectors exactly.
-- **Behaviour**, with the installer (order of work step 3): a backend conformance test runs every case (index:
+- **Behaviour**, now: `backend/test/test_package_conformance.py` runs every case (index:
   signature, keys, serial, id, format, entries, versions offered; zip: every check of §7 and its reason code),
   building each zip from its description as `vectors/README.md` says. The installer is written against this spec
   and that test, not against the firmware catalogue's code, though it shares that code for the signature.

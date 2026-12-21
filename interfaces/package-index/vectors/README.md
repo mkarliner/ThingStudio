@@ -9,7 +9,7 @@ Two kinds of check use these files:
 - **Schema** (`editor/test/package-index-schema.test.ts`, runs now): each `index.json`'s top level against
   `../index.schema.json`, each of its package entries on its own against `#/$defs/package`, each zip case's
   `package.json` against `../package.schema.json`, and SPEC.md's worked example against the `good` vectors.
-- **Behaviour** (the installer's conformance test, order of work step 3; not written yet): signatures, keys,
+- **Behaviour** (the installer's conformance test, `backend/test/test_package_conformance.py`): signatures, keys,
   serials, versions offered, every zip check and every refusal reason. Most cases below are schema-valid on
   purpose: their refusal is the installer's, not the schema's.
 
@@ -35,8 +35,9 @@ Each folder holds `index.json`, `index.json.sig` and `case.json`:
 - **`setup.configuredId`**: the id the App has this index's URL configured under.
 - **`setup.keys`**: `"test"`, the keys file is `test-keys.json`; `"none"`, no keys file is shipped for this index.
 - **`setup.savedSerial`**: the serial of the copy the App accepted before, or `null` for none.
-- **`setup.appSpecs`**: overrides of `../../versions.json` for this case (none use it yet: the App is
-  `versions.json` as it stands).
+- **`setup.appSpecs`**: overrides of `../../versions.json` for this case; otherwise the App is
+  `versions.json` as it stands. A case that needs the App to be older than some version sets it, so raising a
+  spec's version doesn't break the case.
 - **`setup.signedBy`**: informative; `tampered` means signed by `main`, then one byte changed.
 - **`expect.index`**: `accepted`, or `refused` with a reason from SPEC.md §8. `schema` is given only where the top
   level is meant to fail the schema.
@@ -65,9 +66,10 @@ Each folder holds `index.json`, `index.json.sig` and `case.json`:
 | `older-version-for-older-app` | Two versions listed; this App has node-descriptor 2.0, so it offers 1.0.0, not 1.1.0. | index accepted; vl53l0x offers 1.0.0 |
 | `spec-major-different` | vl53l0x needs runtime-api 2.0; this App has 1.0. | index accepted; vl53l0x listed, not installable (`spec-too-new`) |
 | `spec-minor-newer` | vl53l0x needs node-descriptor 2.1; this App has 2.0. Listed greyed with the reason, not installable. | index accepted; vl53l0x listed, not installable (`spec-too-new`) |
-| `unknown-contains` | wake-on-lan declares a content kind this App doesn't know: that add-on is refused, the rest listed. | index accepted; wake-on-lan refused (`unknown-contains`) |
+| `unknown-contains` | wake-on-lan declares a content kind this App doesn't know: listed greyed with the reason, not installable. | index accepted; wake-on-lan listed, not installable (`unknown-contains`) |
+| `unknown-in-newer-version` | vl53l0x 1.1.0 has a kind and 1.2.0 a spec this App doesn't know: it offers 1.0.0. | index accepted; vl53l0x offers 1.0.0 |
 | `unknown-key` | Signed by a key id this App's keys file for the index does not list. | index refused (`unknown-key`) |
-| `unknown-spec` | requires names a spec this App has never heard of. | index accepted; wake-on-lan refused (`unknown-spec`) |
+| `unknown-spec` | requires names a spec this App has never heard of: listed greyed with the reason, not installable. | index accepted; wake-on-lan listed, not installable (`unknown-spec`) |
 
 ## Zip cases: `packages.json`
 

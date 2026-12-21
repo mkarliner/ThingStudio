@@ -1,0 +1,27 @@
+{
+  "name": "unknown-in-newer-version",
+  "about": "vl53l0x 1.1.0 has a kind and 1.2.0 a spec this App doesn't know: it offers 1.0.0.",
+  "setup": {
+    "configuredId": "thingstudio-extras",
+    "keys": "test",
+    "savedSerial": null,
+    "appSpecs": {},
+    "signedBy": "main"
+  },
+  "expect": {
+    "index": {
+      "outcome": "accepted"
+    },
+    "entries": {
+      "vl53l0x": {
+        "schema": "valid",
+        "outcome": "listed",
+        "offered": "1.0.0"
+      },
+      "wake-on-lan": {
+        "schema": "valid",
+        "outcome": "listed"
+      }
+    }
+  }
+}
