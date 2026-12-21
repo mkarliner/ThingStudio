@@ -674,6 +674,10 @@ ThingStudioMarketing repo, not here.
     web.thingstudio.net stays on stable. A second web app site for dev trials is a possible later step, not now.
   - Release notes for a dev build say in one line that flows saved in it may not open in stable.
 
+- **[P2]** **Run the bundle smoke test before a release -- new item, 2026-12-21.** `tools/smoke_test_bundle.py` runs only
+  in the Release workflow, so a check it made of the old behaviour (built-in boards copied into the user's folder)
+  failed on all five platforms after the v0.18.0 tag was pushed, though CI was green. Either build and smoke-test the
+  Linux bundle in CI, or make "Run workflow" on Release a step before every tag.
 - **[P2]** **Credit Parin Anand (@Parin-08) in the next release notes -- new item, 2026-12-02.** His
   ThingStudio capitalisation fix (issue #29, branch `fix/thingstudio-brand-capitalization` on his fork) came in
   by a local merge, not a PR, so GitHub's generated notes won't list him. Add a line such as "Thanks to
