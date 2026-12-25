@@ -13,8 +13,9 @@ structural problem, not something that can be patched over." Deploy-side guards 
 - **A flow can override the board's network.** Mike: "a flow can override the board level wifi, but maybe with a
   warning popup. I can see a use can where I want to remotely change ssid's, which is a risk, but maybe what I want to
   do". Replaces 2026-11-13's "no override".
-- **The board password:** "board password is on only if if set." Replaces 2026-11-13's "on by default, with an
-  opt-out". **To confirm with Mike:** does a board with no password accept WiFi sessions from anyone, or none (today)?
+- **The board password:** "board password is on only if if set", then "refuse. no password no access." A board with no
+  password accepts no WiFi sessions, as today. Replaces 2026-11-13's "on by default, with an opt-out": there is no
+  password-free mode, so `TSAUTH1` needs no unauthenticated mode.
 - **Networks are a list.** Mike: "list would be good." The cap of four and the order are still the session's proposal.
 - **Saved credentials on the computer:** deferred to the backlog, how to secure them not chosen.
 

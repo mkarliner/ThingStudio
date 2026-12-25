@@ -10,7 +10,7 @@ Classes (from the brief): **Recorded**, **Buried**, **Lost**, **Reversed**, **Co
 | Topic | Trawled | Ruled on |
 |---|---|---|
 | 1. Deploy and the flow lifecycle | 2026-12-25 | waiting for Mike: 1.1, 1.2, 1.3 |
-| 2. Fault handling and recovery | 2026-12-25 | 2026-12-25, except the no-password case (2.4) and the retry at boot (2.6) |
+| 2. Fault handling and recovery | 2026-12-25 | 2026-12-25 |
 | 3. Hardware resources and singletons | no | |
 | 4. Interface specs and their versions | no | |
 | 5. First ten minutes and board install | no | |
@@ -88,9 +88,9 @@ The table above is as it stood before these.
 | 2.1 | Answering whether to record it, with changes: "a flow can override the board level wifi, but maybe with a warning popup. I can see a use can where I want to remotely change ssid's, which is a risk, but maybe what I want to do". Reverses his own "agreed" of 2026-11-13 on no override | `decisions/wifi-transport.md`; the September entries marked; the branch note is now on `main`, P1 |
 | 2.2 | "list would be good" | Same |
 | 2.3, 2.9 | No change asked for | Same; `security-policy.md` §3.5 |
-| 2.4 | "board password is on only if if set". Replaces "on by default". **Open:** whether a board with none accepts WiFi sessions | Same |
+| 2.4 | "board password is on only if if set". Then, on a board with none: "refuse. no password no access." Replaces "on by default" and the dev opt-out; today's behaviour stands | Same |
 | 2.5 | "defer to backlog, but remember it this time" | `BACKLOG.md`, `security-policy.md` §4 |
-| 2.6 | "fail well rather than work badly. I can't enumerate all the ways that the retry could go badly wrong, I think the dumb answer may be best. thoughts?" **Open:** leaning to no retry at boot, waiting for his yes | Here only |
+| 2.6 | "fail well rather than work badly. I can't enumerate all the ways that the retry could go badly wrong, I think the dumb answer may be best. thoughts?" Then "yes" to: the board only starts a flow at boot if it has started successfully once | `decisions/board-recovery-and-commands.md`; the code contradicts it, so also `outstanding-items.md` |
 | 2.7 | "wait until the actual requirement reveals itself, keeps as a note" | `outstanding-items.md`, as a note |
 | 2.8 | "as above" | Same; the 2026-09-06 rejection corrected in `outstanding-items/resolved.md` |
 

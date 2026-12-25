@@ -13,8 +13,8 @@
     2026-09-14 rule that it doesn't reopen on failure unless the flow opts in.
   - A board's network can be changed over WiFi, going back to the old one if the new one can't be joined: "It's caveat
     emptor" (2026-11-13).
-  - "board password is on only if if set" (2026-12-25). What a board without one accepts over WiFi is to be confirmed;
-    until then the 2026-09-24 rule below (no password, no WiFi sessions) stands.
+  - Board password: "refuse. no password no access" (2026-12-25). A board with no password accepts no WiFi sessions, so
+    the 2026-09-24 rule below stands. This drops the 2026-11-13 idea of a password-free mode for dev work.
 - **2026-09-24 — Shape agreed with Mike.** *(WiFi ownership replaced 2026-12-25, above.)* Backend stays in the
   middle: a TCP link backend⇄listener carrying the
   same `F64:` lines as serial. The flow's `wifi_status` stays the only WiFi owner; the listener opens its TCP

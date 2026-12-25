@@ -348,6 +348,10 @@ ThingStudioMarketing repo, not here.
   2026-12-25).** Today a flow that fails, or has no WiFi, can leave a board off the network with USB the only way
   back. Direction decided, not built; needs a design session, and comes before restart on deploy.
   ([detail](outstanding-items/wifi-deploy-chicken-and-egg.md))
+- **Don't start a failed flow again at boot (ruled by Mike, 2026-12-25; priority not set).** The board should only start
+  a flow at boot if it has started successfully once. Today `listener.py` saves the new flow before starting it and
+  leaves it there if the start fails, so every boot tries it again. `user-guide/flow-lifecycle.md` ("nothing runs until
+  you deploy again") is wrong until this is built. Rule: `decisions/board-recovery-and-commands.md`.
 - **[NOTE]** **Three quick resets put a healthy board in safe mode until the next deploy.** Mike, 2026-12-25: "wait
   until the actual requirement reveals itself, keeps as a note". Don't build until a real case turns up.
 - **[NOTE]** **A reset node, so a flow can restart its board** (Mike's proposal, 2026-09-05; never built). Same ruling,

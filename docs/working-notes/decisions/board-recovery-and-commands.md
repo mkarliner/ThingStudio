@@ -39,3 +39,12 @@ Status: detail file for `decisions.md`'s "Board recovery, command box, stop to p
   read as "the board restarted while starting the new flow". Now: after Restart or Reset, Deploy is off until the
   boot HELLO arrives (up to 20 s, then one HELLO_REQUEST with the usual explanation). During a deploy, a HELLO is
   read as a restart only when no HELLO_REQUEST is waiting for its answer.
+- **2026-12-25 — At boot, the board only starts a flow that has already started successfully once (Mike). Not built.**
+  Mike: "fail well rather than work badly. I can't enumerate all the ways that the retry could go badly wrong, I think
+  the dumb answer may be best"; he said yes to this rule. It carries "a failed deploy stays stopped" through a restart or
+  power cut. Today the failed flow is saved and tried again at every boot.
+  - Proposed way to build it: write a "not proven" mark before starting a newly deployed flow and clear it once the flow
+    is running. A boot that finds the mark doesn't start the flow, and says why.
+  - This also covers a flow that crashes the board as it starts. Safe mode stays, for flows that start and crash later.
+  - Accepted cost: a flow that only needed fresh memory doesn't start by itself after a power cycle. Deploy it again.
+  - Work: `outstanding-items.md`, "Redeploy / runtime".

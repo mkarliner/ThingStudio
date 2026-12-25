@@ -231,7 +231,8 @@ convention, and aren't worth indexing here.
 ## Board recovery, command box, stop to prompt
 
 Console command box (EXEC), stop to the MicroPython prompt and restart (STOP_TO_PROMPT), boot-loop safe mode,
-and "Remove flow…" that retries through resets; runtime 2.0.0. 1 entry:
+and "Remove flow…" that retries through resets; runtime 2.0.0; at boot, only start a flow that has started once
+(2026-12-25, not built). Entries:
 `docs/working-notes/decisions/board-recovery-and-commands.md`.
 
 ## WiFi transport (MVP item 6)
