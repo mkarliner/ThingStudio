@@ -1,0 +1,194 @@
+{
+  "formatVersion": 1,
+  "flowName": "synth-freenove-s3-4in",
+  "notes": "The synth node on the Freenove ESP32-S3 Display 4.0\" (pick it in the Board menu), with its speaker plugged in.\n\nThe chorus of Jingle Bells plays, rests for six seconds, and plays again. The function node turns the timer's count into MIDI: each note on is sent with the note off for the one before.\n\nPress the inject nodes to play by hand, in the rests: middle C on and off, a C an octave up on and off, and all notes off. Hold the low C, then play and stop the high one: the low C comes back.\n\nThe synth's status dot shows ES8311 when the codec has answered. Volume is on the speaker config.",
+  "nodes": [
+    {
+      "id": "tick",
+      "type": "thingstudio/timer",
+      "properties": {
+        "intervalMs": 160
+      }
+    },
+    {
+      "id": "tune",
+      "type": "thingstudio/function",
+      "properties": {
+        "code": "TUNE = ((76,2),(76,2),(76,4), (76,2),(76,2),(76,4), (76,2),(79,2),(72,3),(74,1), (76,8),\n        (77,2),(77,2),(77,3),(77,1), (77,2),(76,2),(76,2),(76,1),(76,1), (79,2),(79,2),(77,2),(74,2), (72,8))\nstep = (msg['payload'] - 1) % 100\nat = 0\nlast = None\nfor note, beats in TUNE:\n    if at == step:\n        msg['payload'] = [0x90, note, 100]\n        if last is not None:\n            msg['payload'] = [0x80, last, 0] + msg['payload']\n        return msg\n    at += beats\n    last = note\nif step == at:\n    msg['payload'] = [0x80, last, 0]\n    return msg\nreturn None\n",
+        "outputCount": 1
+      }
+    },
+    {
+      "id": "c4on",
+      "type": "thingstudio/inject",
+      "properties": {
+        "payloadType": "string",
+        "payloadValue": "90 3C 64"
+      }
+    },
+    {
+      "id": "c4off",
+      "type": "thingstudio/inject",
+      "properties": {
+        "payloadType": "string",
+        "payloadValue": "80 3C 00"
+      }
+    },
+    {
+      "id": "c5on",
+      "type": "thingstudio/inject",
+      "properties": {
+        "payloadType": "string",
+        "payloadValue": "90 48 64"
+      }
+    },
+    {
+      "id": "c5off",
+      "type": "thingstudio/inject",
+      "properties": {
+        "payloadType": "string",
+        "payloadValue": "80 48 00"
+      }
+    },
+    {
+      "id": "quiet",
+      "type": "thingstudio/inject",
+      "properties": {
+        "payloadType": "string",
+        "payloadValue": "B0 7B 00"
+      }
+    },
+    {
+      "id": "play",
+      "type": "thingstudio/synth",
+      "properties": {
+        "speakerConfigId": "cfg-speaker",
+        "wave": "triangle",
+        "channel": 0,
+        "maxMs": 10000
+      }
+    }
+  ],
+  "edges": [
+    [
+      "tick",
+      0,
+      "tune",
+      0
+    ],
+    [
+      "tune",
+      0,
+      "play",
+      0
+    ],
+    [
+      "c4on",
+      0,
+      "play",
+      0
+    ],
+    [
+      "c4off",
+      0,
+      "play",
+      0
+    ],
+    [
+      "c5on",
+      0,
+      "play",
+      0
+    ],
+    [
+      "c5off",
+      0,
+      "play",
+      0
+    ],
+    [
+      "quiet",
+      0,
+      "play",
+      0
+    ]
+  ],
+  "layout": {
+    "tick": {
+      "pos": [
+        80,
+        80
+      ]
+    },
+    "tune": {
+      "pos": [
+        300,
+        80
+      ]
+    },
+    "c4on": {
+      "pos": [
+        80,
+        150
+      ]
+    },
+    "c4off": {
+      "pos": [
+        80,
+        220
+      ]
+    },
+    "c5on": {
+      "pos": [
+        80,
+        290
+      ]
+    },
+    "c5off": {
+      "pos": [
+        80,
+        360
+      ]
+    },
+    "quiet": {
+      "pos": [
+        80,
+        430
+      ]
+    },
+    "play": {
+      "pos": [
+        520,
+        255
+      ]
+    }
+  },
+  "configs": [
+    {
+      "id": "cfg-i2c",
+      "type": "thingstudio/config/i2c-bus",
+      "properties": {
+        "bus": 0,
+        "scl": 15,
+        "sda": 16,
+        "freq": 400000
+      }
+    },
+    {
+      "id": "cfg-speaker",
+      "type": "thingstudio/config/speaker",
+      "properties": {
+        "chip": "es8311",
+        "bus": 0,
+        "bclk": 5,
+        "ws": 7,
+        "dout": 8,
+        "enable": 1,
+        "enableLevel": "low",
+        "i2cConfigId": "cfg-i2c",
+        "volume": 50,
+        "bufferMs": 60
+      }
+    }
+  ]
+}

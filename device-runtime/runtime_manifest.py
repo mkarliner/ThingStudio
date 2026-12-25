@@ -74,6 +74,10 @@ DEPENDENCIES: list[dict] = [
     # Thingstudio's SIMCom AT modem (2026-12-18, SIM800L on the LILYGO T-Call): one modem per UART, owning it, for the
     # sms packages and later a cellular network. The chip is a setting (its _CHIPS table).
     {"name": "ts_modem", "files": [("thingstudio_modem/ts_modem.py", "ts_modem.py")], "requires": []},
+    # ThingStudio's sound (2026-12-25, the synth node; Freenove ESP32-S3 4.0" first): the MIDI a note-playing node takes,
+    # and a speaker over I2S with its codec (a row in ts_audio's _CHIPS). Separate, so a buzzer node can use ts_midi alone.
+    {"name": "ts_midi", "files": [("thingstudio_audio/ts_midi.py", "ts_midi.py")], "requires": []},
+    {"name": "ts_audio", "files": [("thingstudio_audio/ts_audio.py", "ts_audio.py")], "requires": ["ts_midi"]},
     # micropython-lib's LoRa driver (2026-12-19, vendor/lora/README.md, MIT): the asyncio API and the SX126x driver,
     # as the package `lora/`. Only ts_lora imports it.
     {"name": "lora", "files": [("lora/__init__.py", "lora/__init__.py"), ("lora/modem.py", "lora/modem.py"),

@@ -389,3 +389,9 @@ LoRa config; the link holds only the shared secret and budget, frames carry the 
 LoRa config splits into a shared channel and a per-board radio, whose pins can come from the board file (2026-12-19).
 14 entries:
 `docs/working-notes/decisions/radio-links.md`.
+
+## Sound
+
+The synth node plays MIDI notes through an I2S speaker config (Freenove's ES8311 first): I2S rather than PWM, real MIDI
+as the payload, one note at a time, the codec clocked from the bit clock (2026-12-25). 7 entries:
+`docs/working-notes/decisions/sound.md`.

@@ -615,6 +615,24 @@ Properties explained: [pwm out](nodes/pwm-out.md)
 | `pin` | pin | number | `12` |  |
 | `freq` | frequency (Hz) | number | `1000` |  |
 
+### synth
+
+Plays MIDI notes through an I2S speaker, one at a time: [0x90, note, velocity] starts one, [0x80, note, 0] stops it.
+
+Type: `synth`. Kind: sink. Palette group: hardware.
+
+Properties explained: [synth](nodes/synth.md)
+
+- Inputs: message, any payload
+- Outputs: none
+
+| Property | Editor label | Type | Default | Allowed values and notes |
+| --- | --- | --- | --- | --- |
+| `speakerConfigId` | speaker | string | `""` | the flow's speaker config: I2S pins, codec, volume; the id of a `thingstudio/config/speaker` config |
+| `wave` | sound | string | `"triangle"` | one of `sine`, `triangle`, `square`; sine, triangle or square |
+| `channel` | MIDI channel | number | `0` | 1 to 16, or 0 for every channel |
+| `maxMs` | longest note (ms) | number | `10000` | milliseconds before a note with no note off is stopped; 0 never |
+
 ### touch
 
 Raw touch input from an I2C touch panel: sends a message when a finger lands and when it lifts.
@@ -1209,6 +1227,23 @@ Type: `thingstudio/config/mqtt-broker` (one per flow).
 - `credentialName`, credential
 
 Defaults: `{"credentialName":""}`
+
+### Speaker
+
+Type: `thingstudio/config/speaker`.
+
+- `chip`, select: one of `none`, `es8311`
+- `bus`, number: The chip's I2S number. 0 works on every chip that has I2S.
+- `bclk`, pin: BCLK or SCK.
+- `ws`, pin: WS, LRC or LRCK.
+- `dout`, pin: The board's data out: DIN on an amplifier.
+- `enable`, pin: Switches the amplifier on. Blank if it's always on.
+- `enableLevel`, select: one of `high`, `low`
+- `i2cConfigId`, configRef: the id of a `thingstudio/config/i2c-bus` config; For a codec: the bus it's set up over. Leave blank for an amplifier.
+- `volume`, number
+- `bufferMs`, number: Every note sounds this much late. Raise it if the sound breaks up while a screen redraws; lower it to play live.
+
+Defaults: `{"chip":"none","bus":0,"bclk":null,"ws":null,"dout":null,"enable":null,"enableLevel":"high","i2cConfigId":"","volume":50,"bufferMs":60}`
 
 ### Touch panel
 

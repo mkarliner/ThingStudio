@@ -238,6 +238,37 @@ export const CONFIG_TYPES: Record<string, ConfigTypeDescriptor> = {
       return `UART ${String(p.bus ?? 1)}: ${pins}, ${String(p.baudrate ?? 9600)}`;
     },
   },
+  // Speaker (2026-12-25, Freenove ESP32-S3 4.0" first; node-library/core-packages/synth.ts, ts_audio on the board): the
+  // I2S port, what drives the loudspeaker (a plain amplifier, or a codec set up over I2C) and the volume. Keyed by
+  // I2S number: a port is set up once.
+  "thingstudio/config/speaker": {
+    type: "thingstudio/config/speaker",
+    label: "Speaker",
+    keyField: "bus",
+    presetType: "speaker",
+    fields: [
+      {
+        name: "chip",
+        label: "chip",
+        kind: "select",
+        options: [
+          { value: "none", label: "I2S amplifier (MAX98357A and similar)" },
+          { value: "es8311", label: "ES8311 codec (Freenove ESP32-S3 displays)" },
+        ],
+      },
+      { name: "bus", label: "I2S", kind: "number", help: "The chip's I2S number. 0 works on every chip that has I2S." },
+      { name: "bclk", label: "bit clock pin", kind: "pin", help: "BCLK or SCK." },
+      { name: "ws", label: "word select pin", kind: "pin", help: "WS, LRC or LRCK." },
+      { name: "dout", label: "data pin", kind: "pin", help: "The board's data out: DIN on an amplifier." },
+      { name: "enable", label: "enable pin", kind: "pin", help: "Switches the amplifier on. Blank if it's always on." },
+      { name: "enableLevel", label: "on when enable is", kind: "select", options: [{ value: "high", label: "high" }, { value: "low", label: "low" }] },
+      { name: "i2cConfigId", label: "I2C bus", kind: "configRef", configType: "thingstudio/config/i2c-bus", help: "For a codec: the bus it's set up over. Leave blank for an amplifier." },
+      { name: "volume", label: "volume (0-100)", kind: "number" },
+      { name: "bufferMs", label: "buffer (ms)", kind: "number", help: "Every note sounds this much late. Raise it if the sound breaks up while a screen redraws; lower it to play live." },
+    ],
+    defaults: { chip: "none", bus: 0, bclk: null, ws: null, dout: null, enable: null, enableLevel: "high", i2cConfigId: "", volume: 50, bufferMs: 60 },
+    summarize: (p) => `${p.chip === "es8311" ? "ES8311" : "amplifier"} on I2S ${String(p.bus ?? 0)}, volume ${String(p.volume ?? 50)}`,
+  },
   // Modem (2026-12-19, SIMCom AT modem, SIM800L first; node-library/modem-shared.ts, ts_modem on the board): the chip,
   // its UART and its power pins. The modem owns its UART: no uart in or uart out node can share it.
   "thingstudio/config/modem": {

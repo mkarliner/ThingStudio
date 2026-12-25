@@ -102,6 +102,8 @@ For another sensor, look for a ready-made custom node in
 | --- | --- | --- |
 | Analog input (the chip's ADC) | [adc](nodes/adc.md) | Yes, on the LuatOS ESP32C3-CORE |
 | WS2812 / NeoPixel LEDs | [neopixel](nodes/neopixel.md) | Yes, on the LuatOS ESP32C3-CORE |
+| ES8311 audio codec | [synth](nodes/synth.md) | Untested |
+| I2S amplifier, such as the MAX98357A | [synth](nodes/synth.md) | Untested |
 
 ## Other boards
 

@@ -32,7 +32,8 @@ const KNOWN_LOSSES: Record<string, string[] | "every package"> = {
   // item 1
   "drops resources": [
     "adc", "bme280", "display_i2c", "display_spi", "ebutton", "encoder", "eswitch", "i2c", "interrupt", "link_in",
-    "link_out", "neopixel", "pwm_out", "sms_in", "sms_out", "touch_i2c", "uart_in", "uart_out",
+    "link_out", "neopixel", "pwm_out", "sms_in", "sms_out", "synth", "touch_i2c", "uart_in",
+    "uart_out",
   ],
   // item 2
   "refuses a select value that is a number or blank": [
@@ -78,7 +79,7 @@ const KNOWN_NAMES: Record<string, string[]> = {
 
 /** Config node types: only core can add one. Item 14. */
 const KNOWN_CONFIG_TYPES = [
-  "ble", "ble-peer", "gui-theme", "i2c-bus", "link", "lora", "lora-channel", "modem", "mqtt-broker", "touch-panel",
+  "ble", "ble-peer", "gui-theme", "i2c-bus", "link", "lora", "lora-channel", "modem", "mqtt-broker", "speaker", "touch-panel",
   "uart", "wifi",
 ];
 

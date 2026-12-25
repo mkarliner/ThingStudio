@@ -30,7 +30,7 @@ come from reading the code).
 
 | # | Gap | Who uses it in core | What a custom node gets |
 |---|---|---|---|
-| 1 | **Hardware checks for buses, and for pins in a config** (`resources`) | 18 packages | **Nothing, silently.** Two I2C configs on one bus, an SCL pin that doesn't exist, a `gpio_out` on the bus's SCL, a second reader on a UART: all compile with no error, and all are refused for a built-in. A hook's `claims` can do part, but must match core's claim text (`I2C bus 0 SCL`) or it clashes with a built-in on the same bus. Extras hit this: `2026-12-13-i2c-bus-for-custom-nodes.md` |
+| 1 | **Hardware checks for buses, and for pins in a config** (`resources`) | 19 packages | **Nothing, silently.** Two I2C configs on one bus, an SCL pin that doesn't exist, a `gpio_out` on the bus's SCL, a second reader on a UART: all compile with no error, and all are refused for a built-in. A hook's `claims` can do part, but must match core's claim text (`I2C bus 0 SCL`) or it clashes with a built-in on the same bus. Extras hit this: `2026-12-13-i2c-bus-for-custom-nodes.md` |
 | 2 | A `select` whose values are numbers, or blank | bme280, display_spi, eswitch, mqtt_publish, mqtt_subscribe, touch_i2c | Refused |
 | 3 | Valid with nothing wired to it (`allowUnwired`) | ble_advertise, ntp, ha_number, ha_select, ha_switch | "disconnected from any source", a compile error |
 | 4 | A poll interval worked out by the hook, not a field named `intervalMs` | udp_receive, wifi_status | Refused |
@@ -53,7 +53,7 @@ come from reading the code).
 
 | # | Gap | Today |
 |---|---|---|
-| 14 | **Config nodes** | 12 types, all in `config-types.ts`. A package can use one of these but can't bring its own: the panel throws on an unknown type |
+| 14 | **Config nodes** | 13 types, all in `config-types.ts`. A package can use one of these but can't bring its own: the panel throws on an unknown type |
 | 15 | **Credential types** | Listed by hand in the backend and in several places in the editor |
 | 16 | **Settings that come from the board**, or that join two configs | A hook sees the board's name and capabilities, not its pins. LoRa's radio settings needed a new `lora` key in the board format and a compile step of its own in `main.ts` and the CLI. Extras: `2026-12-06-board-hardware-for-hooks.md` |
 | 17 | **Code shared between hooks** | Core pastes shared Python into its hooks. A bundle's hook can't import the bundle's own files (`ImportError`) |

@@ -264,6 +264,16 @@ and displays also use, even if the next flow has no ble nodes. **Tools → Reset
 
 Some small panels, such as the 240x240 ST7789 on the uCompute boards, have no CS pin. Those usually need SPI mode 3. Set the display spi node's **SPI mode** to 3 and deploy again. See [display spi](nodes/display-spi.md).
 
+## Why can't pwm out play through my board's speaker?
+
+On some boards, such as Freenove's ESP32-S3 displays, the speaker is behind an audio chip that takes digital sound over
+I2S, so no pin drives it directly. Use the [synth](nodes/synth.md) node with a [speaker](nodes/speaker.md) config.
+
+## Why does the sound break up when the screen changes?
+
+Drawing the screen held the board up for longer than the sound it had ready. Raise **buffer (ms)** on the
+[speaker](nodes/speaker.md). Notes then sound later by the same amount.
+
 ## Why do Home Assistant entities show as unknown after a deploy?
 
 Each entity shows unknown until the running flow reports a value, so Home Assistant doesn't keep showing the last

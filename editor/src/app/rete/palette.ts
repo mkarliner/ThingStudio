@@ -133,6 +133,7 @@ export type NodeKind =
   | "ble_uart_in"
   | "uart_in"
   | "uart_out"
+  | "synth"
   | "sms_in"
   | "sms_out"
   | "link_in"

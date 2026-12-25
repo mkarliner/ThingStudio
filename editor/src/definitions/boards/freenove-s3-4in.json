@@ -13,7 +13,11 @@
     "TOUCH_SDA": 16,
     "TOUCH_SCL": 15,
     "TOUCH_INT": 17,
-    "TOUCH_RST": 18
+    "TOUCH_RST": 18,
+    "SPEAKER_BCLK": 5,
+    "SPEAKER_WS": 7,
+    "SPEAKER_DATA": 8,
+    "SPEAKER_ENABLE": 1
   },
-  "notes": "Reports itself as a generic ESP32-S3, so pick it by hand in the Board menu. 320x480 ST7796 over SPI, no reset pin, backlight on high, colours inverted. Touch is an FT6336U on I2C. Pins are from Freenove's own TFT_eSPI setup and touch example; check your own unit. Use SPI bus 1 for the display's fast pins. Display rotation 1 is portrait; rotation 4 is landscape with the USB socket on the right (rotation 7 puts it on the left)."
+  "notes": "Reports itself as a generic ESP32-S3, so pick it by hand in the Board menu. 320x480 ST7796 over SPI, no reset pin, backlight on high, colours inverted. Touch is an FT6336U on I2C. Pins are from Freenove's own TFT_eSPI setup and touch example; check your own unit. The speaker is on an ES8311 codec over I2S, set up on the touch I2C bus; its amplifier is on when SPEAKER_ENABLE is low. Use SPI bus 1 for the display's fast pins. Display rotation 1 is portrait; rotation 4 is landscape with the USB socket on the right (rotation 7 puts it on the left)."
 }

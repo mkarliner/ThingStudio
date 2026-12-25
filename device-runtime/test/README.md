@@ -32,6 +32,7 @@ $MICROPYTHON test_framing.py
 $MICROPYTHON test_protocol.py
 $MICROPYTHON test_runtime.py
 $MICROPYTHON test_board_settings.py   # WiFi transport: hostname, password key, HMAC, challenge/verify
+$MICROPYTHON test_ts_audio.py         # synth and speaker: MIDI, tuning, the samples, a fake ES8311 codec
 $MICROPYTHON test_ts_ha.py            # Home Assistant discovery: the interface's vectors, with a ts_mqtt double
 ```
 
