@@ -15,7 +15,7 @@ Classes (from the brief): **Recorded**, **Buried**, **Lost**, **Reversed**, **Co
 | 3. Hardware resources and singletons | 2026-12-25 | 2026-12-25 |
 | 4. Interface specs and their versions | 2026-12-25 | 2026-12-25 |
 | 5. First ten minutes and board install | no | |
-| 6. Node parity, "everything is a plugin" | no | |
+| 6. Custom and built-in node equivalence (parity), "everything is a plugin" | no | |
 | 7. Security | no | |
 | 8. Runtime version rules | no | |
 | 9. Core or Extras | no | |
@@ -315,6 +315,17 @@ No other unmerged branch touches `interfaces/`.
 
 Package index, library format and Home Assistant were checked for versions, status and permission only, not line by line
 against the code. The browser half of the compile hook wasn't run.
+
+## 6. Custom and built-in node equivalence: what to check
+
+Not trawled yet. Mike, 2026-12-25: "ensure that custom and builtin node equivalence is on the list to check".
+
+- Every time he asked for equivalence, or was told it existed, against what was true then. Start with chat
+  [Latest briefing and pages commands](https://claude.ai/chat/371e9c49-c344-3aa3-aa29-768590991d44), 2026-12-21.
+- The 21 gaps in `node-parity-remaining.md`: still accurate, and is each one a decision of his or a session's? The same
+  for its "Different on purpose" list, and for every field marked core-only in the node-descriptor spec.
+- Any doc that claims equivalence, or promises a custom node something only a built-in gets.
+- Already found: custom nodes get no bus checks (topic 3), and a hook's `claims` aren't checked against the board (4.8).
 
 ## Why decisions went missing (running count)
 
