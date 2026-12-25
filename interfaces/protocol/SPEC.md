@@ -412,7 +412,7 @@ The machine is `editor.transfer` in `states.json`. Its waits:
 
 | Step | Waits for | Up to | Then |
 |---|---|---|---|
-| Connect | `HELLO` after `HELLO_REQUEST` | 3 s | explains what the board printed instead; stays connected |
+| Connect | `HELLO` after `HELLO_REQUEST` | 3 s | if the board printed that it is starting, asks again and waits 8 s more; otherwise explains what it printed instead. Stays connected |
 | Each piece | the matching `FLOW_ACK`/`DEP_ACK` | 10 s | no answer, or `Garbled`: send the same piece again, at most 2 more times; any other refusal ends the deploy |
 | `DEP_COMMIT` | `DEP_RESULT` | 30 s | a `Garbled` answer: send the commit again, at most 2 more times |
 | `FLOW_COMMIT` | `DEPLOY_ACK`, `DEPLOY_ERROR`, or a `HELLO` it didn't ask for (the board restarted while starting the flow) | 30 s | a `Garbled` answer: send the commit again, at most 2 more times |

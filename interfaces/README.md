@@ -14,15 +14,16 @@ with permission."**
 | Wire protocol (editor ↔ backend ↔ device) | shipped | [`protocol/`](protocol/README.md) |
 | Device runtime API + dependency manifest (generated code ↔ device) | shipped | [`runtime-api/SPEC.md`](runtime-api/SPEC.md) |
 | Node descriptor (built-in + custom node format) | shipped, known divergence | [`node-descriptor/SPEC.md`](node-descriptor/SPEC.md) |
-| Node compile context (package compile-time hook) | **draft, pending review** | [`node-compile-context/SPEC.md`](node-compile-context/SPEC.md) |
-| Library format (your own libraries; a bundle's `lib/`) | **draft, implemented on `user-libraries`** | [`library-format/SPEC.md`](library-format/SPEC.md) |
+| Node compile context (package compile-time hook) | shipped, approved 2026-12-25 | [`node-compile-context/SPEC.md`](node-compile-context/SPEC.md) |
+| Library format (your own libraries; a bundle's `lib/`) | shipped | [`library-format/SPEC.md`](library-format/SPEC.md) |
 | Board / processor descriptor (`~/.thingstudio/{boards,processors}/*.json`) | shipped | [`board-descriptor/SPEC.md`](board-descriptor/SPEC.md) |
-| Home Assistant over MQTT (board ↔ HA discovery) | frozen v1.2, moving into core | [`home-assistant/SPEC.md`](home-assistant/SPEC.md) |
-| Package index (add-on index, signature and zip; ThingStudio App installs from it) | **approved 2026-12-18, amended 2026-12-21; installer built, loaders to come** | [`package-index/SPEC.md`](package-index/SPEC.md) |
+| Home Assistant over MQTT (board ↔ HA discovery) | shipped, frozen v1.2 | [`home-assistant/SPEC.md`](home-assistant/SPEC.md) |
+| Package index (add-on index, signature and zip; ThingStudio App installs from it) | **approved 2026-12-18, amended 2026-12-21**; shipped | [`package-index/SPEC.md`](package-index/SPEC.md) |
 | Link frame (board ↔ board over a datagram transport: LoRa first) | **v1, approved 2026-12-19** | [`link-frame/SPEC.md`](link-frame/SPEC.md) |
 
-[`versions.json`](versions.json) gives each spec's version as major.minor; an add-on's `requires` is checked against
-it (`package-index/SPEC.md` §4.2). Change a spec, bump its line in the same change.
+[`versions.json`](versions.json) gives each spec's version as major.minor, for those an add-on can depend on (so not
+the wire protocol or Home Assistant); an add-on's `requires` is checked against it (`package-index/SPEC.md` §4.2).
+Change a spec, bump its line in the same change.
 
 ## How to work with one
 

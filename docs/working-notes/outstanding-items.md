@@ -174,12 +174,23 @@ ThingStudioMarketing repo, not here.
   Thingstudio release. The loader already takes a list of sources. The design cost is trust: a source's builds are
   bytes written to the user's flash, so they need a hash inside the source and an explicit acceptance.
   ([detail](outstanding-items/firmware-catalogue-repositories.md))
-- **[TR]** **[P2]** **ESP32-C6 (and H2, P4...) detected as a classic ESP32 -- new bug, 2026-09-30.** Found by a test
-  for the Pins… page. `target.ts`'s processor match is a substring test on the normalised MCU name and
-  `processors/esp32.json` matches "ESP32", so a board reporting "... with ESP32C6" resolves to the classic
-  ESP32: its pin checks and its native arch (`xtensawin`, where the C6 is RISC-V) both apply. Not an MVP chip,
-  but it fails silently. Fix: stop "ESP32" matching a letter-variant suffix (S2/S3/C3/C6/H2/P4) or match
-  exact names; an unknown ESP32 variant should resolve to no processor, which the Pins… page explains.
+- **[TR]** **[P2]** **ESP32-C6 (and H2, P4...) detected as a classic ESP32 -- bug, 2026-09-30; fix ruled 2026-12-25.**
+  `target.ts` matches the processor by substring and `processors/esp32.json` matches "ESP32", so a board reporting
+  "... with ESP32C6" silently gets the classic ESP32's pin checks and native arch (`xtensawin`; the C6 is RISC-V).
+  Mike agreed: a variant with no processor file resolves to no processor. Change the `match` rule in the
+  board-descriptor spec (allowed) with the code, and check "ESP32-S2FN4R2" and "ESP32-D0WD" still resolve.
+  `native-arch.ts` knows the C6 but calls the H2 and P4 `xtensawin`, confirmed, so fix that too. The message can't be
+  "pick your board", since the menu has no C6: name the chip, say its pins aren't checked, and link to **Adding a
+  processor** in `boards.md`. A board that reports its chip already has MicroPython, so "install MicroPython yourself"
+  belongs in Install firmware, which says it. Rule: `decisions/chip-board-definitions.md`.
+- **Warn when a deploy puts a library over a ThingStudio image's own copy -- before the next release (Mike, 2026-11-13
+  and 2026-12-25).** `threadsafe_event` changed on 2026-12-25 (`7fc341d4`) and no longer matches the published 16.0.0
+  images, so the next editor will send it into `/lib` on every image board whose flow has an `inject` or `interrupt`.
+  The release gate checks the runtime version, not the libraries, so it won't notice. To do: bring
+  `frozenDependencies` (spec, vectors, board, editor, CLI) from `origin/remote-display-spike` (`454ef216` and its
+  follow-up; its `hello-frozen-dependencies-briefing.md` lists every file), without the rest of that branch; pick the
+  runtime number from `main`, not the branch's 16.1.0; rebuild, bench and record the three images. Rule:
+  `decisions/custom-firmware.md`.
 - **[P3]** **Board header data for the LOLIN S2 Mini and the CYD -- new item, 2026-09-30.** The Pins… page
   shows physical pins from a board's `header` (Pico family done). The S2 Mini's maker prints labels but no pin
   numbers, so it needs a position scheme agreed first; the CYD's P1/P3/CN1 connectors vary between units. Only

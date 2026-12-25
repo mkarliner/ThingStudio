@@ -763,7 +763,7 @@ Return a dict (or `None`). Everything is optional:
 | Key | Meaning |
 |---|---|
 | `properties` | Extra values merged into what `.node.py` receives. Keys your descriptor doesn't declare are allowed. |
-| `claims` | `[{"resource": "GPIO 22", "use": "my device"}]`, checked like a `pin` field. |
+| `claims` | `[{"resource": "GPIO 22", "use": "my device"}]`. Another node claiming the same thing for a different use stops the compile. Write a pin as `GPIO 22`, exactly: the text isn't checked against the board. |
 | `warnings` | Strings shown in the compile warnings. |
 | `errors` | Strings that stop the compile, naming the node. |
 

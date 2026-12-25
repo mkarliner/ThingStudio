@@ -186,3 +186,7 @@ Status: detail file for `decisions.md`'s "Processor and board definitions" index
   (`pocs/esp8266-spike/micropython.patch`) makes `machine.I2C` accept and ignore the bus number. On Mike's board the
   bme280 node made the bus and reported "no reply at 0x76" with nothing connected; a real sensor is untested. Safe to
   list ahead of a published image because standard MicroPython can't hold the runtime on this chip anyway. SPI stays out.
+- **2026-12-25 — An ESP32 variant with no processor file is unknown, not a classic ESP32 (Mike: "agreed"). Not built.**
+  A C6, H2 or P4 matches "ESP32" today and silently gets the classic ESP32's pins and native code type. The `match` rule
+  in the board-descriptor spec may change for this; the file format doesn't. Mike also asked whether to "say install
+  micropython yourself?": Install firmware already does, for a chip it has no image for. `outstanding-items.md`.

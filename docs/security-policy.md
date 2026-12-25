@@ -140,8 +140,8 @@ Each entry: what crosses, the rule, status, stance. "Gap" marks something known 
 - Custom nodes: the descriptor is data; `.node.py` runs on the board with full trust; the editor never executes it
   (`docs/working-notes/custom-node-authoring-scoping.md` Decision 5).
 - Compile hooks: run only in the WASM worker, with no host imports beyond the context; output is validated data with
-  size limits, never Python source; a timeout terminates the worker (`interfaces/node-compile-context/SPEC.md`,
-  draft). `flow.configs` is redacted; only configs the node references carry secrets.
+  size limits, never Python source; a timeout terminates the worker (`interfaces/node-compile-context/SPEC.md`).
+  `flow.configs` is redacted; only configs the node references carry secrets.
 - Installed add-ons (2026-12-21): their nodes, hooks and libraries load as the user's own do, after them, with the same
   trust and no more. An add-on can't replace a built-in node, a library or anything of the user's; only the Extras index
   may replace a built-in board or processor, and each replacement is a console line (package-index SPEC §12).

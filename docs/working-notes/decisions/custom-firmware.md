@@ -94,3 +94,9 @@ chip. The classic-ESP32 image's own history (why freeze, chunked deploy, local b
   on the room, like a BLE scan seeing a device); boards C5-340X, a C3 module board, CYD. A second target needs: a
   folder with `target.json` and `bench.json`; the workflow and the bench iterate the folders. Scoping:
   `firmware-pipeline-scoping.md`.
+- **2026-11-13 — A deploy that puts a library over the image's own copy warns (Mike). Not built on `main`.** "You should
+  get a warning." Warn, not refuse. A library in `/lib` runs in place of the frozen one (runtime 11.1.0, deliberate), so
+  such a deploy replaces image code and spends the RAM the image saved. The board has to say which libraries are frozen:
+  `HELLO` gains an optional `frozenDependencies`, which Mike allowed the same day ("Yes, add it"). Both were only on
+  `origin/remote-display-spike` until 2026-12-25, when he agreed to record the rule here, bring over the field and its
+  two warnings without the rest of that branch, and rebuild the images for the next release. `outstanding-items.md`.

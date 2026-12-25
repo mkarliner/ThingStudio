@@ -2,7 +2,7 @@
 // editor/src/node-library/compile-context.ts
 //
 // Builds the JSON-shaped context a package's optional <name>.compile.py hook receives
-// (interfaces/node-compile-context/SPEC.md, v1 draft). Pure: no I/O, no interpreter. The async hook
+// (interfaces/node-compile-context/SPEC.md, v1). Pure: no I/O, no interpreter. The async hook
 // pre-pass owns running the hook; this file only assembles what it sees.
 //
 // Secrets: flow.nodes and flow.configs carry non-secret properties. The caller passes a redactConfig

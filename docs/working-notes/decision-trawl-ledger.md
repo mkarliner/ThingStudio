@@ -2,7 +2,7 @@
 
 Status: started 2026-12-25. Working from `lost-decisions-trawl-briefing.md`. Nothing here is settled by being written
 here: each open row waits for Mike's ruling. File and line references are to `main` at `b228eda3` (topic 3:
-`11f6384f`).
+`11f6384f`; topic 4: `f7b1dfdb`).
 
 Classes (from the brief): **Recorded**, **Buried**, **Lost**, **Reversed**, **Contradicted**.
 
@@ -13,7 +13,7 @@ Classes (from the brief): **Recorded**, **Buried**, **Lost**, **Reversed**, **Co
 | 1. Deploy and the flow lifecycle | 2026-12-25 | 2026-12-25 (1.1 to 1.3) |
 | 2. Fault handling and recovery | 2026-12-25 | 2026-12-25 |
 | 3. Hardware resources and singletons | 2026-12-25 | 2026-12-25 |
-| 4. Interface specs and their versions | no | |
+| 4. Interface specs and their versions | 2026-12-25 | 2026-12-25 |
 | 5. First ten minutes and board install | no | |
 | 6. Node parity, "everything is a plugin" | no | |
 | 7. Security | no | |
@@ -214,16 +214,119 @@ The table above is as it stood before these.
 - **The `midi-i2s-node` branch** was read for I2S only.
 - Whether `interrupt` and `neopixel` behaved properly with two nodes on one pin before 16 October wasn't tested.
 
+## 4. Interface specs and their versions
+
+References are to `main` at `f7b1dfdb`. **Nothing here reverses a ruling of Mike's.** Most spec changes since the
+permission rule (2026-10-14) have his go-ahead in the spec, the commit or a decision file. The ones that don't are in
+4.3.
+
+"Tested" means in a scratch clone outside the repo: the editor's spec, protocol and compile-hook tests (17 files), the
+26 device test files that run under MicroPython, the listener integration and exchange scripts (MicroPython 1.29.0
+unix port), and the probes named in each row. All pass except the one in 4.5. The backend's tests weren't run, and
+nothing ran on a board.
+
+### For Mike to rule on
+
+| # | Decision | Mike's words | Date and source | Class | What disagrees | Proposal |
+|---|---|---|---|---|---|---|
+| 4.1 | Say so when a deploy puts a library over the copy built into a ThingStudio image. Needs `HELLO` to list the built-in ones (`frozenDependencies`) | "You should get a warning." Then, to the protocol field: "Yes, add it" | 2026-11-13, `decisions/custom-firmware.md` and `hello-frozen-dependencies-briefing.md`, both on `origin/remote-display-spike` only (`454ef216`, `2eeb9eb1`). The original chat didn't turn up, so both are as those notes quote him | Lost from `main`; permission given, never reached the spec | Not in `main`'s protocol spec, code or decisions. Tested with the board's `deps.py`: after a newer copy is sent, the board loads it from `/lib` and `HELLO` shows one hash, so the editor can't tell. The console says only "sending ...". Already due: `threadsafe_event` changed on 2026-12-25 (`7fc341d4`) and no longer matches the published 16.0.0 images, so the next release will send it to every image board whose flow has an `inject` or `interrupt`. The runtime version didn't move, and the release check on images goes by version. `user-guide/custom-firmware.md:27` says Deploy doesn't send them | Record the rule on `main` now. Bring the field and the two warnings over as their own change, without the rest of the branch. Boards report it only from a rebuilt image, so rebuild the images for the next release: that also clears the `threadsafe_event` mismatch |
+| 4.2 | What an unknown ESP32 variant (C6, H2, P4) is taken for | None: noted as needing "Mike's call on the board-descriptor spec" | 2026-09-30, `outstanding-items.md:177`; 2026-11-06, `release-0.12-plan.md:229` | Buried question | The spec says `match` is a substring, and `esp32.json` matches "ESP32". Tested: chip names ending `ESP32C6`, `ESP32H2` and `ESP32P4` all resolve to the classic ESP32, with its pins and native code type, and nothing is said. `AGENTS.md` says to expect unsupported boards | Allow the `match` rule in the spec to change, so that a variant with no file of its own resolves to "unknown, pick your board". No file format change |
+| 4.3 | Whether the compile context spec is approved | Direction approved 2026-10-18. On building before the review: "the reason I let the implementation go ahead is so you had some concrete code to look at. I'm willing to risk the investment" | 2026-10-19, chat [Release docs and node parity](https://claude.ai/chat/42c00f20-2e7a-488a-9dac-042920dda89c) | Open: the review never came back to him | The spec, `interfaces/README.md` and `security-policy.md` still say draft, "a proposal, not a contract". But it is numbered 1.0, add-ons require it, and core nodes are built on it. Four additions have no permission on record either: `flow.links` (this spec, 2026-10-23), `runtime.settings` (runtime API, 2026-10-17; its scoping note says it needs his OK), and `runOnce` (2026-10-21) and the two-faced sink (2026-10-19) in the node descriptor. That's absence of a record, not proof: not every October session is in the project's chat search | Approve all five as they stand, and drop "draft" |
+| 4.4 | Bring the specs and checks that have drifted back into line | None needed for fixing drift; asked because this session changes only the ledger | — | Contradicted (small) | 4.5 to 4.10 | One yes for the lot |
+
+### Mike's rulings, 2026-12-25
+
+The table above is as it stood before these.
+
+| # | Mike's words | Recorded in |
+|---|---|---|
+| 4.1 | "agree to recommendations" | `decisions/custom-firmware.md`; not built, so also `outstanding-items.md`, due before the next release |
+| 4.2 | "agreed (say install micropython yourself?)" | `decisions/chip-board-definitions.md`; not built, so also `outstanding-items.md`. Install firmware already says it for a chip with no image. A board that reports its chip has MicroPython on it, so that message needs other words |
+| 4.3 | "agreed" | `decisions/subsystem-interfaces.md`; "draft" removed from the specs |
+| 4.4 | "yes" | Done: 4.5 to 4.10 fixed the same day, and `BACKLOG.md` has a row for a flow file spec |
+
+### Drift: fixes covered by 4.4
+
+| # | Where | What disagrees | Fix |
+|---|---|---|---|
+| 4.5 | Protocol, exchange test | Tested: `device-runtime/test/test_exchanges.py` fails 1 of 13 (`deploy-one-piece`). `DEPLOY_ACK` gained `largestRamBlockBytes` on 2026-11-29 (`69175426`) and the test's list of memory figures to ignore didn't. It isn't in CI, so nobody saw. The board is right. The synth brief met this and named the wrong case | Add the field to the list: 13 of 13 in the scratch clone |
+| 4.6 | Board descriptor, `processor.schema.json` | Tested: five built-in processors (ESP32, S2, S3, C3, C5) fail the published schema. `fastPins` accepts only named pins, not numbers, since 2026-10-14 (`79ec20b8`). The parser accepts both. The conformance test compares key names only | Accept numbers, and make the test check every built-in file against its schema |
+| 4.7 | Node descriptor §3 | Says `eventSource` is only for a source and a sink has no outputs. §2, the schema, the code and the guide all allow the two-faced sink. §3's key list omits `runOnce`; `integer` isn't in the spec at all | Correct §3, add both |
+| 4.8 | Compile context §3; `user-guide/custom-nodes.md:766` | Say a hook's `claims` are checked like a pin field. Tested on an ESP32-C3: claims on GPIO 99 (doesn't exist), GPIO 12 (flash) and `gpio2` (misspelt) all compile. Only clashes on identical text are caught | Correct both sentences. Checking them is parity item 1 (topic 6) |
+| 4.9 | Stale statuses and numbers | Library format and node-descriptor §3.1 say "not yet released", runtime API §3 "not yet implemented": all shipped in 0.14.0. `interfaces/README.md` has the add-on loaders "to come" and Home Assistant "moving into core". Package index §4.2's table has node-descriptor 2.0 and board-descriptor 1.0 (now 2.1 and 1.2). Protocol §7.4 omits the second, 8 s wait for a board that is booting. `AGENTS.md` lists four specs of nine. `BACKLOG.md:34` lists the settings store as unbuilt | Correct each; in the package index, point at `versions.json` instead of copying it |
+| 4.10 | `lora` in a board file (1.2) | Not in `user-guide/boards.md`, so someone writing a board file can't find it | Add it |
+
+### Versions
+
+`versions.json`, the spec headers and the CLI agree: node-descriptor 2.1, board-descriptor 1.2, the rest 1.0. No number
+that an add-on depends on failed to move. Three things to know:
+
+- **Core-only additions haven't moved the node-descriptor number.** `uart`, `owner`, `miso` and `config` in `resources`
+  (18 and 19 December) stayed at 2.0. That is safe, because an add-on can't use them. The reason is written down only on
+  `midi-i2s-node`, and it is the sessions' practice, not Mike's ruling.
+- **`flow-file` 1.0 has no spec.** Add-ons can require it and Mike approved the table, but the format is described only
+  in `user-guide/ai-authoring.md` and `flow-file.ts`. Proposal: a backlog row (with 4.4), no rush, since the format
+  hasn't changed since October.
+- **The protocol and Home Assistant specs aren't in the table**, so an add-on can't require them. No harm today, but
+  `interfaces/README.md` says the table has every spec.
+
+### Ruled on, not built yet (pending, not contradictions)
+
+| Ruling | Specs it changes | Permission for the spec change |
+|---|---|---|
+| Stop the flow and remove it before sending; restart on every deploy; a cut-off deploy leaves nothing (`decisions/deploy-sequence.md`) | Protocol §5 "Nothing is repaired automatically", §7.3, §7.4, `states.json`, the exchange vectors. Needs a new way to stop the flow, and a way to report the result after the restart | Still to ask, once designed |
+| Start a flow at boot only if it has started once (`decisions/board-recovery-and-commands.md`) | Protocol §7.3 step 4, "saved flow: the new flow" after a failed start | Same design |
+| The board owns its WiFi, with a list of networks (`decisions/wifi-transport.md`) | Protocol: `SET_BOARD_SETTINGS` (USB only today), `wifiProvision`, `HELLO` | Still to ask, once designed |
+| The SPI bus becomes a config (`BACKLOG.md:47`) | Node descriptor, the `spi` resource. It can already take its bus from a config (`config`, 2026-12-19), so the change may be small | Still to ask |
+
+**Waiting for his wording or a design, not ruled on:** Home Assistant `o.sw` and `dev.sw` (D2); request ids in protocol
+replies; a spec for the backend leg; a descriptor key for custom display nodes.
+
+### Only on an unmerged branch
+
+| Branch | Spec change | Permission | State |
+|---|---|---|---|
+| `midi-i2s-node` | Node descriptor: `optional` on an `i2c` resource | "yes", 2026-12-25, chat [I2S MIDI synth node](https://claude.ai/chat/245f936d-0cb5-3a34-a2f1-2085bbf8a9dd) | Arrives with the merge. Nothing to do here |
+| `remote-display-spike` | Protocol: `HELLO.frozenDependencies` | "Yes, add it" | 4.1 |
+| `remote-display-spike` | A new spec, `remote-display/` (draft) | Given for the spec as a whole (`remote-display-scoping.md`, position 6) | Waits for that work. It holds one unanswered question to him: the spec's widget names (`histogram`, `slider`) differ from the ones sent (`trend`, `ctl`) |
+
+No other unmerged branch touches `interfaces/`.
+
+### Recorded, and the code and docs agree
+
+| # | Decision | Mike's words | Date and source |
+|---|---|---|---|
+| 4.11 | Add-ons depend on spec versions, not on the App's version | "it's min custom node spec etc. the internals of ts don't bother it" | 2026-12-18, chat [Package-index-spec briefing](https://claude.ai/chat/b2cf3615-bf66-3ac3-88c8-3757736adc18), `package-index/SPEC.md` §4.2 |
+| 4.12 | An example that needs a newer built-in node isn't covered by a version | "caveat emptor for the others ... so long as the 'fail well' principle applies I think that's ok" | Same chat |
+| 4.13 | The protocol's state machines are data, and both sides run them | None quoted | 2026-10-24, `decisions/subsystem-interfaces.md` |
+| 4.14 | The link frame carries the chip ID, and an optional label | None quoted: "Mike allowed the frame change" | 2026-12-19, `decisions/radio-links.md`. Tested: `ts_link` 12 of 12 against the vectors |
+| 4.15 | Every source has a topic (node-descriptor 2.1) | None quoted: "the interface change you approved" | 2026-12-20, chat [Neopixel hex color payload error](https://claude.ai/chat/fc7f936b-e066-3a14-94b0-63b94a56db2b) |
+
+### Noted for other topics
+
+- **Topic 6 (parity):** `claims` from a hook aren't checked against the board (4.8).
+- **Topic 7 (security):** `thingstudio-compile` has no time limit on a compile hook, though the spec and guide say one
+  that runs too long is stopped. Tested: a hook that loops forever was still running at 25 s. `security-policy.md`
+  lists it as a known gap.
+- **Topic 8 (runtime versions):** a library can change with no version bump, so nothing prompts an image rebuild (4.1).
+  The spike branch uses 15.1.0 and 16.1.0 for its own changes, and `main` has used 15.1.0 for something else.
+
+### Not covered
+
+Package index, library format and Home Assistant were checked for versions, status and permission only, not line by line
+against the code. The browser half of the compile hook wasn't run.
+
 ## Why decisions went missing (running count)
 
 | Way | Count | Rows |
 |---|---|---|
 | A later ruling recorded without marking the earlier one | 3 | 1.1, 1.2, 2.12 |
-| Recorded only on a branch that was never merged | 6 | 2.1 to 2.5, 2.9 |
+| Recorded only on a branch that was never merged | 7 | 2.1 to 2.5, 2.9, 4.1 |
 | Recorded under another topic's file, so the item it settles never heard | 1 | 1.2 |
-| Ruling or proposal left in an outstanding item or a brief | 5 | 1.3, 1.4, 1.5, 2.7, 2.8 |
+| Ruling, proposal or question left in an outstanding item or a brief | 6 | 1.3, 1.4, 1.5, 2.7, 2.8, 4.2 |
 | Item settled, but still listed as open | 3 | 2.10, 3.9, 3.10 |
 | A session's design credited to Mike | 2 | 1.3, 2.5 |
 | Built differently from what he approved, and mentioned only at the end | 1 | 3.2 |
 | Rule recorded, but a later change to the code broke it and no test failed | 3 | 3.1, 3.3, 3.8 |
 | Rule extended in its history, but not in the rule itself | 2 | 3.5, 3.6 |
+| Built ahead of a review he was meant to give, and never brought back | 1 | 4.3 |

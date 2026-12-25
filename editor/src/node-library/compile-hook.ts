@@ -2,7 +2,7 @@
 // editor/src/node-library/compile-hook.ts
 //
 // The data side of a package's optional <name>.compile.py hook: validates and normalizes what the
-// sandboxed interpreter returns (interfaces/node-compile-context/SPEC.md, v1 draft). Running the hook
+// sandboxed interpreter returns (interfaces/node-compile-context/SPEC.md, v1). Running the hook
 // lives elsewhere (the async pre-pass + worker); this file is pure so the contract can be tested without
 // an interpreter, and so a malformed result is a CompileError naming the package, never a partial
 // application.

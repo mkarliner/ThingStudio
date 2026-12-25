@@ -135,8 +135,8 @@ Worked examples — a processor that esptool writes, and one a bootloader volume
 ## 5. Conformance
 
 `editor/test/board-descriptor-schema.test.ts` asserts the key set in each JSON Schema equals the parser's
-(`PROCESSOR_KEYS`/`BOARD_KEYS` in `definitions.ts`), so the published schema cannot drift from the code that
-enforces it. The parser itself is covered by `editor/test/definitions.test.ts`.
+(`PROCESSOR_KEYS`/`BOARD_KEYS` in `definitions.ts`), so the published schema cannot drift from the code that enforces
+it, and that every built-in file passes its schema. The parser itself is covered by `editor/test/definitions.test.ts`.
 
 Change these descriptors (a key, its type, or a validation rule) only with Mike's explicit permission — a format
 users have written files against.

@@ -46,9 +46,9 @@
                 "additionalProperties": false,
                 "description": "Pins that reach the bus without the GPIO matrix (ESP32 family). Not a restriction.",
                 "properties": {
-                  "sck": { "$ref": "#/$defs/pinId" },
-                  "mosi": { "$ref": "#/$defs/pinId" },
-                  "miso": { "$ref": "#/$defs/pinId" }
+                  "sck": { "$ref": "#/$defs/pin" },
+                  "mosi": { "$ref": "#/$defs/pin" },
+                  "miso": { "$ref": "#/$defs/pin" }
                 }
               },
               "pins": {
@@ -125,6 +125,10 @@
     }
   },
   "$defs": {
+    "pin": {
+      "anyOf": [{ "type": "integer", "minimum": 0, "maximum": 255 }, { "$ref": "#/$defs/pinId" }],
+      "description": "A GPIO number 0-255, or a named pin."
+    },
     "pinId": {
       "type": "string",
       "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",

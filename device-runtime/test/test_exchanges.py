@@ -25,7 +25,8 @@ import test_listener_integration as T  # noqa: E402  (also puts device-runtime/s
 VECTORS = os.path.join(THIS_DIR, "..", "..", "interfaces", "protocol", "vectors", "exchanges.json")
 
 # Compared on every key but these: free-memory figures and human-readable text vary by board and wording.
-_VOLATILE = ("freeFlashBytes", "freeRamBytes", "freeIdfHeapBytes", "largestIdfHeapBlockBytes", "error", "message")
+_VOLATILE = ("freeFlashBytes", "freeRamBytes", "freeIdfHeapBytes", "largestIdfHeapBlockBytes",
+             "largestRamBlockBytes", "error", "message")
 _SETTLE_S = 0.25  # after the expected answers, how long to watch for an unexpected extra one
 
 

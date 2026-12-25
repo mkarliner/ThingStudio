@@ -40,7 +40,7 @@ optimization"; first application recorded in `decisions/architecture.md`.
 
 ## Subsystem interfaces
 
-The wire protocol made a shared, language-neutral artifact — new top-level `interfaces/` holding cross-subsystem specs, starting with `interfaces/protocol/` (spec + message table + conformance vectors), run by all three implementations; the first concrete interface boundary from the architecture review. Followed by `interfaces/runtime-api/` (the `runtime` module surface generated code calls + the dependency manifest), with conformance keeping the real runtime, the editor's pymock fixture and codegen honest. Wire conformance immediately found, and it's now fixed, a real CBOR-float bug: the device and the editor could not exchange a float in either direction (non-canonical doubles in the hand-rolled `cbor.py`); `VALUE_STREAM` stays reserved, not built (Mike: no live value streaming — real-time flows, no Node-RED equivalent). The node descriptor (built-in + custom) and the board/processor descriptor round out the four v1 interfaces. Boundaries enforced mechanically: a module-boundary test, per-subsystem `AGENTS.md`, `CODEOWNERS`, and interface conformance in CI (backend + editor; device-runtime still owed). `AGENTS.md` gains "architecture first at subsystem interfaces: MVP-ready is not tester-ready" and "interface specs: read before you implement, change only with permission" (echoed in `CLAUDE.md`). Multi-repo decomposition under investigation, not decided (the 2026-08-12 single-monorepo call stands until reversed). Then (2026-10-24) the conversation layer: SPEC §7 "Exchanges", with the state machines as data (`interfaces/protocol/states.json`, the ground truth, run by both sides; illegal moves raise alerts) and shared exchange vectors. 9 entries: `docs/working-notes/decisions/subsystem-interfaces.md`.
+The wire protocol made a shared, language-neutral artifact — new top-level `interfaces/` holding cross-subsystem specs, starting with `interfaces/protocol/` (spec + message table + conformance vectors), run by all three implementations; the first concrete interface boundary from the architecture review. Followed by `interfaces/runtime-api/` (the `runtime` module surface generated code calls + the dependency manifest), with conformance keeping the real runtime, the editor's pymock fixture and codegen honest. Wire conformance immediately found, and it's now fixed, a real CBOR-float bug: the device and the editor could not exchange a float in either direction (non-canonical doubles in the hand-rolled `cbor.py`); `VALUE_STREAM` stays reserved, not built (Mike: no live value streaming — real-time flows, no Node-RED equivalent). The node descriptor (built-in + custom) and the board/processor descriptor round out the four v1 interfaces. Boundaries enforced mechanically: a module-boundary test, per-subsystem `AGENTS.md`, `CODEOWNERS`, and interface conformance in CI (backend + editor; device-runtime still owed). `AGENTS.md` gains "architecture first at subsystem interfaces: MVP-ready is not tester-ready" and "interface specs: read before you implement, change only with permission" (echoed in `CLAUDE.md`). Multi-repo decomposition under investigation, not decided (the 2026-08-12 single-monorepo call stands until reversed). Then (2026-10-24) the conversation layer: SPEC §7 "Exchanges", with the state machines as data (`interfaces/protocol/states.json`, the ground truth, run by both sides; illegal moves raise alerts) and shared exchange vectors. Compile context approved as v1 (2026-12-25). `docs/working-notes/decisions/subsystem-interfaces.md`.
 
 ## Node ↔ board mapping
 
@@ -205,14 +205,14 @@ mechanism a future board-preset type could sit on top of. 1 entry:
 ## Processor and board definitions (MVP item 4)
 
 **2026-09-23 -- built, NOT yet verified on real hardware.** Hand-writable JSON definitions: built-ins in
-`editor/src/definitions/{processors,boards}/`, user files in `~/.thingstudio/processors/` and `boards/`
-(read-only `GET /api/definitions`), id = file name, user file replaces a built-in whole, invalid files
-logged loudly. New toolbar Board menu (Auto from HELLO `chipType`, or a manual pick). All 7 pin-taking
-nodes check pins, SPI/I2C buses and SPI speed against the target; errors vs warnings split as the brief
-suggested. 2026-10-14: a pin may be a name as well as a number (`X1`), so a processor whose pins aren't
-numbered (STM32/pyboard) is describable, and a pin field becomes a dropdown on such a board. 2026-12-21: built-ins load
-from the install and are no longer copied into the user's folder; an add-on's boards rank between the two. 1 entry:
-`docs/working-notes/decisions/chip-board-definitions.md`.
+`editor/src/definitions/{processors,boards}/`, user files in `~/.thingstudio/processors/` and `boards/` (read-only
+`GET /api/definitions`), id = file name, user file replaces a built-in whole, invalid files logged loudly. New toolbar
+Board menu (Auto from HELLO `chipType`, or a manual pick). All 7 pin-taking nodes check pins, SPI/I2C buses and SPI
+speed against the target; errors vs warnings split as the brief suggested. 2026-10-14: a pin may be a name as well as
+a number (`X1`), so a processor whose pins aren't numbered (STM32/pyboard) is describable, and a pin field becomes a
+dropdown on such a board. 2026-12-21: built-ins load from the install and are no longer copied into the user's folder;
+an add-on's boards rank between the two. 2026-12-25: an ESP32 variant with no file is unknown, not a classic ESP32
+(not built). `docs/working-notes/decisions/chip-board-definitions.md`.
 
 ## Launch scope (product work for the public launch)
 
@@ -299,7 +299,8 @@ refusing; the image stays **optional, not the recommended route** for the moment
 Scope is not shape: one image per target chip, each a folder under `firmware/targets/`, never a constant in the
 shared tooling (rule in `AGENTS.md`); every image is rebuilt, flashed and recorded at each runtime bump, enforced at
 release, not at merge; per-target MicroPython/ESP-IDF pins, all at v1.29.0/v5.5.2 to start; merged images at the
-target's address (C5 0x2000); the C5 image without PSRAM; `firmware.yml` removed (2026-11-04).
+target's address (C5 0x2000); the C5 image without PSRAM; `firmware.yml` removed (2026-11-04). A deploy that puts a
+library over the image's own copy warns (2026-11-13, not built).
 `docs/working-notes/decisions/custom-firmware.md`.
 
 ## MCP server

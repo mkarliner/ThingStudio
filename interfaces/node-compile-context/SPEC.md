@@ -1,14 +1,13 @@
-# Node compile context — v1 specification (draft)
+# Node compile context — v1 specification
 
 Spec version **1.0** in `../versions.json` (numbered 2026-12-18). An add-on that carries files in this format
 requires it (`../package-index/SPEC.md` §4.2): bump the minor for an addition older readers can ignore, the major
 for anything else, in the same change as the spec.
 
-Status: **draft, 2026-10-18, pending Mike's review.** This defines the compile-time half a package may have: the
-optional `<name>.compile.py` hook, the context it receives, and the data it may return. It is the interface behind
-`package-compile-hooks-scoping.md` (option 3) and the architecture review
+Status: **v1, approved by Mike 2026-12-25** (written 2026-10-18). This defines the compile-time half a package may
+have: the optional `<name>.compile.py` hook, the context it receives, and the data it may return. It is the interface
+behind `package-compile-hooks-scoping.md` (option 3) and the architecture review
 `reviews/2026-10-18-node-parity-architecture.md`.
-Until reviewed it is a proposal, not a contract.
 
 The authoritative field list is `api.json`. The hook runs at compile time only — never on a board — in a fresh
 MicroPython WASI instance with no filesystem, network, environment, clock or randomness. It returns data; the core
@@ -98,7 +97,7 @@ a hook that needs a neighbour's resolved properties reads them from `flow.nodes`
 | Key | Type | Meaning |
 |---|---|---|
 | `properties` | object | Merged over the properties dict the `.node.py` receives. Values must be JSON-safe. |
-| `claims` | list of `{resource, use}` | Hardware claims, validated by the same `resource-check.ts` rules as descriptor `resources`. `who` is the node id. |
+| `claims` | list of `{resource, use}` | Hardware claims. Two nodes claiming one `resource` with a different `use` is a compile error; the same `use` shares it. The text is compared as written and not checked against the board, so it must match the compiler's own (`GPIO 22`). `who` is the node id. |
 | `warnings` | list of strings | Shown in the compile warnings, attributed to the node. |
 | `errors` | list of strings | Any entry turns the compile into a `CompileError` naming the node and the messages. |
 

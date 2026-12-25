@@ -205,6 +205,7 @@ spec*, never against a guess or a neighbouring implementation:
 - **Device runtime API** — `interfaces/runtime-api/SPEC.md` + `api.json`.
 - **Node descriptor** — `interfaces/node-descriptor/SPEC.md` + `custom-node.schema.json`.
 - **Board/processor descriptor** — `interfaces/board-descriptor/SPEC.md` + `{board,processor}.schema.json`.
+- **The rest** — listed in `interfaces/README.md`.
 
 Each is checked by conformance tests (see `interfaces/*/README.md` and the per-subsystem `AGENTS.md` files).
 

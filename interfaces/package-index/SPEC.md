@@ -144,9 +144,10 @@ than `1.9.3`). No `v` prefix and no suffix: an index has no pre-releases.
 An add-on is data in formats that each have a spec here. It depends on those formats, not on the App's release
 number or its internals, so compatibility is stated against **spec versions**.
 
-`../versions.json` gives the version this tree implements of each spec, as `"major.minor"`:
+`../versions.json` gives the version this tree implements of each spec, as `"major.minor"`. They started as below; read
+the file for today's:
 
-| Spec | Version | Notes |
+| Spec | First version | Notes |
 |---|---|---|
 | `package-index` | 1.0 | this spec |
 | `node-descriptor` | 2.0 | the spec already calls itself v2; numbered 2026-12-18 |

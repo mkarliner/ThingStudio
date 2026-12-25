@@ -174,28 +174,30 @@ descriptor's data form must name a declared `select` property, and every map key
 
 A custom package serializes the same shape. Its keys today are a subset — `type`, `kind`, `label`,
 `title`, `hidden`, `presetType`, `screenOutline`, `description`, `color`, `bgcolor`, `icon`, `group`,
-`priority`, `ports`, `properties`, `requires`, `eventSource` — defined by `custom-node.schema.json` and
+`priority`, `ports`, `properties`, `requires`, `eventSource`, `runOnce` — defined by `custom-node.schema.json` and
 validated by `validateCustomNodeDescriptor`.
 The remaining cross-field rules the schema can't express:
 
-- Port counts by kind: `source` = 0 in / 1 out; `transform` = 1 in / ≥1 out; `sink` = 1 in / 0 out.
+- Port counts by kind: `source` = 0 in / 1 out; `transform` = 1 in / ≥1 out; `sink` = 1 in / 0 out, or
+  1 out when it is two-faced (`eventSource: true`, §2).
   A `transform` may declare several outputs and return a list to route across them (compile.ts's
   multi-output contract; there is no multi-output-source contract).
 - A polled `source` must declare a numeric property named `intervalMs` (its poll interval). An
-  `eventSource: true` source instead defines `wait` (below) and needs no `intervalMs`; `eventSource`
-  is only valid on a `source`.
+  `eventSource: true` source instead defines `wait` (below) and needs no `intervalMs`, and a
+  `runOnce: true` source needs none either. `eventSource` is valid on a `source` or a `sink`, `runOnce` on a `source`.
+- `integer: true` on a `text` field: the value is a whole number, decimal or `0x` hex, checked against `min`/`max` and
+  given to the Python as a number. Empty is an error unless `optional`, which gives `None`.
 
-**Behaviour (`.node.py`).** Ordinary MicroPython defining exactly one top-level function named for the
-kind: `async def run(msg, properties)` (transform/sink) or `async def emit(properties)` (source). An
-`eventSource` source also defines `async def wait(properties)` — awaited each loop iteration, then
-`emit(properties)` builds the message. It is spliced into the generated flow inside a per-instance
-function, so mutable state uses `nonlocal`, not `global`. Pins and buses go through `runtime.shared(...)`
+**Behaviour (`.node.py`).** Ordinary MicroPython defining exactly one top-level function named for the kind:
+`async def run(msg, properties)` (transform/sink) or `async def emit(properties)` (source). An `eventSource` source also
+defines `async def wait(properties)` — awaited each loop iteration, then `emit(properties)` builds the message. A
+two-faced sink defines all three: `run`, `wait` and `emit`. It is spliced into the generated flow inside a
+per-instance function, so mutable state uses `nonlocal`, not `global`. Pins and buses go through `runtime.shared(...)`
 — see `../runtime-api/SPEC.md`.
 
 ### 3.1 Bundles
 
-Status: **draft, 2026-11-24** (Mike, as part of the Home Assistant plan); implemented on the `user-libraries`
-branch, not yet released. A **bundle** is a
+Status: shipped in 0.14.0 (Mike, 2026-11-24, as part of the Home Assistant plan). A **bundle** is a
 subfolder of a custom-node search folder (`~/.thingstudio/custom-nodes/`, or a `--custom-nodes` folder) holding
 packages that belong together, and optionally the libraries they share. Installing one is copying the folder in.
 

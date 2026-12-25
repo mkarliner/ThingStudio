@@ -86,3 +86,7 @@ log's scope boundary, and its maintenance rule. Context: `../architecture-review
   out loud (`decisions/launch-scope.md`, same date: a tester-ready deliverable now sits before the MVP,
   `docs/tester-ready.md`). Rule text unchanged. Dated entries above keep the old wording — history, not current
   rule; the 2026-10-14 `decisions.md` index line records the name the rule shipped under.
+- **2026-12-25 — The compile context spec is approved as v1 (Mike: "agreed").** It had stayed "draft, pending Mike's
+  review" since 2026-10-18, when he let the build go first so there was "some concrete code to look at". The same yes
+  covers four additions with no permission on record: `flow.links` (compile context, 2026-10-23), `runtime.settings`
+  (runtime API, 2026-10-17), and `runOnce` (2026-10-21) and the two-faced sink (2026-10-19) in the node descriptor.
