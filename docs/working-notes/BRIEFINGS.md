@@ -8,6 +8,9 @@ To pick the next piece of work, start from `BACKLOG.md` (one row per scoped init
 
 ## Live — active handoffs and open threads
 
+- `runtime-weight-brainstorm-briefing.md` — 2026-12-25 — brainstorm brief: what the runtime and flows cost in RAM, flash
+  and complexity, what the ESP8266 spike (`pocs/esp8266-spike/`) cut, five questions, ideas to argue with; also records
+  an inject-node leak on redeploy that affects every board.
 - `package-index-loaders-briefing.md` — 2026-12-21 — step 4 of `package-index-scoping.md`: installed add-ons' boards,
   custom nodes, libraries, presets and examples load, and built-in boards load from the install. Not started; the
   current priority.
