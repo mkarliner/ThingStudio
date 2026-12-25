@@ -20,7 +20,8 @@ Earlier cases of the same kind:
   were built against it (`decisions/hardware-singletons.md`, History). That's why `AGENTS.md` says a rule goes into
   `decisions/` the day Mike states it.
 - 2026-11-29 (chat "Flow deploy GC question"): a session recommended reversing runtime 12.0.0's choice to leave a
-  running flow alone when a deploy fails. Whether Mike agreed, and whether the docs followed, is one of the things to check.
+  running flow alone when a deploy fails. Whether Mike agreed, and whether the docs followed, is one of the things
+  to check.
 - `user-guide/flow-lifecycle.md` said a failed deploy leaves the current flow running, which was wrong once the new flow
   had started. Found and corrected 2026-12-25.
 
