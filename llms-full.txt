@@ -7115,8 +7115,8 @@ A polled `source` node's `emit` runs on a fixed `intervalMs` schedule; an `event
 
 Two instances of the same custom node get independent setup. For a `pin` field that declares `pinUse`,
 ThingStudio checks it against the board and claims it at compile time; a pin you build in Python yourself (or
-read from a plain `number` field) it can't see, so use `runtime.shared()` for those, and a clash is caught when
-the flow starts.
+read from a plain `number` field) it can't see, so use `runtime.shared()` for those. A clash with another node's plain
+pin is then caught when the flow starts. A clash with a PWM output, an ADC or a bus isn't.
 
 Custom node Python runs with the same trust as any other node, including ThingStudio's `function` node. Loading a
 package only adds it to the palette; its Python runs on a board only when you place the node and deploy. Only files

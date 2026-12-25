@@ -5254,8 +5254,8 @@ to fix, with a message that says what to do.</p>
 <p>A polled <code>source</code> node's <code>emit</code> runs on a fixed <code>intervalMs</code> schedule; an <code>eventSource</code> source waits on <code>wait</code> instead.</p>
 <p>Two instances of the same custom node get independent setup. For a <code>pin</code> field that declares <code>pinUse</code>,
 ThingStudio checks it against the board and claims it at compile time; a pin you build in Python yourself (or
-read from a plain <code>number</code> field) it can't see, so use <code>runtime.shared()</code> for those, and a clash is caught when
-the flow starts.</p>
+read from a plain <code>number</code> field) it can't see, so use <code>runtime.shared()</code> for those. A clash with another node's plain
+pin is then caught when the flow starts. A clash with a PWM output, an ADC or a bus isn't.</p>
 <p>Custom node Python runs with the same trust as any other node, including ThingStudio's <code>function</code> node. Loading a
 package only adds it to the palette; its Python runs on a board only when you place the node and deploy. Only files
 you place in the folder are loaded — there's no registry and no URL install — so don't put a package there that you
