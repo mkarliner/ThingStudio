@@ -184,7 +184,7 @@ own files. Flash the image again with **Erase all flash first** ticked, then ins
 ## Module missing on the board
 
 A deploy can fail with `ImportError: no module named '...'`: the flow needs a module the board's MicroPython doesn't
-have. The board keeps running its previous flow.
+have. The old flow has already been stopped, so nothing runs until you deploy again.
 
 The usual cause is networking. MQTT, UDP, HTTP and WiFi nodes need the `network` and `socket` modules, which only
 boards with WiFi or Ethernet have. A Raspberry Pi Pico has neither; a Pico W does. If the board reports no WiFi, the

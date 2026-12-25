@@ -1,5 +1,11 @@
 # machine.reset() before each deploy, for a known-clean device state — raised by Mike, 2026-09-04
 
+**Settled, don't ask again (Mike, 2026-10-22, restated 2026-12-25): a deploy that fails stays stopped and says why.
+No going back to the previous flow, no second copy of it in flash.** `AGENTS.md` ("No automatic recovery inside a user
+action"), `decisions/classic-esp32-firmware.md` ("Stop the flow first, anything else is nonsense").
+
+**Latest: built in the ESP8266 spike, 2026-12-24** (last section). Not in the main runtime.
+
 Raised in the same session as the wifi_status-vs-mqtt_as ordering race (`wifi-status-mqtt-connect-ordering-race.md`):
 should the runtime do a hard reset before running each newly-deployed flow, so every deploy starts from a known
 clean state instead of whatever the previous flow left behind? Mike's own estimate: +3 seconds to deploy time,
@@ -111,3 +117,35 @@ read side's existing "missing key or explicit None both mean not provided" contr
 patched around at the one call site -- caught only because this session built the actual
 MicroPython unix-port + mpy-cross toolchain and ran `device-runtime/test/test_protocol.py` for
 real, rather than relying on `py_compile` alone. See `learnings.md`'s 2026-09-05 entry.
+
+## Update, 2026-12-24: built in the ESP8266 spike
+
+A trimmed runtime in a custom ESP8266 image (38 KB MicroPython heap) deploys by restarting. Spike code only: nothing in
+`device-runtime/` has changed.
+
+**Why it was needed.** Two limits, both from starting a flow inside the running listener:
+
+- **C stack, seen on the board.** The port allows 8 KB. `import _flow` under the whole message-handling chain, with the
+  flow importing its libraries from deeper still, failed with `maximum recursion depth exceeded`.
+- **Fragmentation, simulated.** Starting the flow from its own shallow task fixed the stack, but later deploys then
+  failed with several KB free and no block big enough.
+
+**The sequence.** Receive the pieces into the temporary file; check libraries; move the flow into place; write a marker
+file; stop the old flow; `machine.reset()`. At boot: delete the marker, skip the 3 s boot delay, hold back 4 KB, start
+the flow, release the 4 KB, then send `DEPLOY_ACK` or `DEPLOY_ERROR`. A flow that doesn't leave the 4 KB is refused
+with "the flow is too big for this board", and the board still answers the editor.
+
+**The four points above:**
+
+1. and 3. The answer comes from the boot path. The messages are unchanged; `DEPLOY_ACK` now means "running after a clean
+   start".
+2. Already built, 2026-09-05.
+4. A board with a USB-serial chip should keep its port through the reset. Native USB boards drop off the bus: still
+   open.
+
+**Results.** Simulated (32-bit unix port, 38 KB heap, 256-byte pieces): Blink, a 12-node settings flow and an MQTT flow
+(not connected) each deployed ten times with identical free memory every time; a 16-node Home Assistant flow was refused
+cleanly. **The restart sequence has not run on a board yet.**
+
+**Not settled:** whether the main runtime should do this. Repeated deploys fragment the C3, C5 and CYD too, so it may
+help there.
