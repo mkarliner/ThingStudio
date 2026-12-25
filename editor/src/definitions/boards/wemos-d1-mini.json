@@ -1,0 +1,18 @@
+{
+  "name": "Wemos D1 mini (LOLIN)",
+  "processor": "esp8266",
+  "match": [],
+  "wifi": true,
+  "pins": {
+    "D0": 16, "D1": 5, "D2": 4, "D3": 0, "D4": 2, "D5": 14, "D6": 12, "D7": 13, "D8": 15,
+    "RX": 3, "TX": 1,
+    "SCL": 5, "SDA": 4, "SCK": 14, "MISO": 12, "MOSI": 13, "LED": 2
+  },
+  "avoid": {
+    "0": "Strapping pin (D3). Held low at reset, the board starts in download mode. Has a 10k pull-up.",
+    "2": "Strapping pin (D4), and the onboard LED. Must be high at reset, or the board doesn't start. Has a 10k pull-up.",
+    "15": "Strapping pin (D8). Must be low at reset, or the board doesn't start. Has a 10k pull-down.",
+    "16": "D0 is on/off only: no PWM, no interrupts and no internal pull-up."
+  },
+  "notes": "The D numbers printed on the board aren't GPIO numbers: D1 is GPIO 5. D1, D2, D5, D6 and D7 are free of start-up side effects. The blue LED is on GPIO 2, on when the pin is 0. A0 is the chip's analog input, 3.2 V at most, and isn't a GPIO, so the adc node can't use it. Pick this board by hand: MicroPython reports a generic ESP8266."
+}

@@ -16,12 +16,19 @@ processor from the **Board** menu, for example **ESP32-C3 (any board)**. Its boa
 | ESP32-S3 | Yes, on the Freenove board |
 | ESP32-C3 | Yes, on a generic ESP32-C3 board, over USB and WiFi; also on the [custom image](custom-firmware.md) |
 | ESP32-C5 | Yes, on the ESP32-C5-340X, over USB; also on the [custom image](custom-firmware.md) |
+| ESP8266 | Experimental, not ready to use: see [below](#esp8266) |
 | RP2040 | Yes, on the Pico and Pico W |
 | RP2350 | Yes, on the Pico 2 |
 | nRF52840 | Smoke tested on the Seeed XIAO nRF52840 (Sense) |
 
 The [ble nodes](nodes/index.md#bluetooth) run on the ESP32, ESP32-S3, ESP32-C3 and ESP32-C5. On other processors
 Deploy refuses them.
+
+### ESP8266
+
+The editor knows the ESP8266's pins, but you can't install ThingStudio on one yet. The chip has too little memory for the
+runtime on standard MicroPython. It has run only from a test image that isn't published, with small flows. SPI, I2C, UART
+and **adc** nodes don't work on it.
 
 ## Boards
 
@@ -46,6 +53,7 @@ See [Seeing a board's pins](boards.md#seeing-a-boards-pins).
 | Pyboard v1.0 | STM32F405 | Yes |
 | Seeed XIAO nRF52840 (Sense) | nRF52840 | Smoke tested, including the IMU |
 | Wemos D1 R32 | ESP32 | Yes, with an RM68090 parallel TFT shield (rewired, custom node) |
+| Wemos D1 mini (LOLIN) | ESP8266 | No. [Experimental](#esp8266) |
 | AI Thinker ESP32-CAM | ESP32 | Yes, with third-party camera firmware and the camera snapshot custom node (below) |
 
 No built-in node uses the ESP32-CAM's camera. The **camera snapshot** node in

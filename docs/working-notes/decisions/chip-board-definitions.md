@@ -176,3 +176,9 @@ Status: detail file for `decisions.md`'s "Processor and board definitions" index
   - Running an older ThingStudio on the same folder afterwards writes the copies back, and they then count as the
     user's. Copies equal to the built-in say nothing; others get a console line each. Accepted.
   - The user still needs a built-in's JSON to start from, so the Pins… page shows both files.
+- **2026-12-25 — ESP8266 processor and Wemos D1 mini board (Mike), ahead of any published image.** From MicroPython
+  v1.29.0's `ports/esp8266` and the LOLIN docs. `spi` and `i2c` list no buses, so Compile refuses them (new message in
+  `pin-check.ts`, as for UART): on this port `machine.I2C` is `SoftI2C` and takes no bus number, and `machine.SPI(1)` has
+  fixed pins and takes no `sck`/`mosi`, so today's nodes would compile and then fail with `TypeError`. `machine.ADC`
+  takes channel 0, not a `Pin`; nothing checks that at compile time, so it is only in the notes. No `flash` block: there
+  is no image to offer, and stock MicroPython can't hold the runtime. Add it, and a `variant`, with the first image.

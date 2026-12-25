@@ -1,0 +1,22 @@
+{
+  "name": "ESP8266",
+  "match": ["ESP8266"],
+  "nativeArch": "xtensa",
+  "capabilities": ["wifi", "espnow"],
+  "gpio": ["0-16"],
+  "noPull": [16],
+  "reserved": {
+    "1": "UART0 TX. Carries the USB serial link to ThingStudio.",
+    "3": "UART0 RX. Carries the USB serial link to ThingStudio.",
+    "6-11": "Wired to the flash chip. Using them crashes the board."
+  },
+  "avoid": {
+    "0": "Strapping pin. Held low at reset, the board starts in download mode.",
+    "2": "Strapping pin. Must be high at reset, or the board doesn't start.",
+    "15": "Strapping pin. Must be low at reset, or the board doesn't start.",
+    "16": "On/off only: no PWM, no interrupts and no internal pull-up."
+  },
+  "spi": { "buses": {} },
+  "i2c": { "buses": {} },
+  "notes": "Experimental. ThingStudio runs on it only from a test image that isn't published yet, and only small flows fit. No SPI or I2C bus is listed because MicroPython's I2C and SPI on this chip don't take the settings ThingStudio's nodes use. The adc node doesn't work either: the one analog input isn't on a GPIO."
+}

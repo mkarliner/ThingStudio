@@ -46,6 +46,10 @@ describe("inferNativeArch", () => {
     expect(inferNativeArch("PYBv1.0 with STM32F405RG")).toEqual({ arch: "armv7emsp", confirmed: true });
   });
 
+  it("maps an ESP8266 to xtensa, not the ESP32's xtensawin", () => {
+    expect(inferNativeArch("ESP module with ESP8266")).toEqual({ arch: "xtensa", confirmed: true });
+  });
+
   it("falls back to xtensawin, not confirmed, for an unrecognized board", () => {
     expect(inferNativeArch("some future board nobody has seen yet")).toEqual({ arch: "xtensawin", confirmed: false });
   });

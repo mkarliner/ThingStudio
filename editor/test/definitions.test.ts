@@ -64,8 +64,8 @@ const minimalProcessor = { name: "Test", match: ["TEST1"], nativeArch: "armv6m",
 describe("built-in definitions", () => {
   it("all load with no problems", () => {
     expect(defs.problems).toEqual([]);
-    expect([...defs.processors.keys()].sort()).toEqual(["esp32", "esp32-c3", "esp32-c5", "esp32-s2", "esp32-s3", "nrf52840", "rp2040", "rp2350", "stm32f405"]);
-    expect([...defs.boards.keys()].sort()).toEqual(["ai-thinker-esp32-cam", "cyd", "esp32-c5-340x", "freenove-s3-4in", "heltec-wifi-lora-32-v3", "kitchen-sink-c3", "lilygo-t-call", "lolin-s2-mini", "luatos-esp32c3-core", "pico", "pico-2", "pico-w", "pyboard-v10", "ttgo-t-display", "ucompute", "ucompute-junior", "ucompute-junior-2", "wemos-d1-r32", "xiao-nrf52840"]);
+    expect([...defs.processors.keys()].sort()).toEqual(["esp32", "esp32-c3", "esp32-c5", "esp32-s2", "esp32-s3", "esp8266", "nrf52840", "rp2040", "rp2350", "stm32f405"]);
+    expect([...defs.boards.keys()].sort()).toEqual(["ai-thinker-esp32-cam", "cyd", "esp32-c5-340x", "freenove-s3-4in", "heltec-wifi-lora-32-v3", "kitchen-sink-c3", "lilygo-t-call", "lolin-s2-mini", "luatos-esp32c3-core", "pico", "pico-2", "pico-w", "pyboard-v10", "ttgo-t-display", "ucompute", "ucompute-junior", "ucompute-junior-2", "wemos-d1-mini", "wemos-d1-r32", "xiao-nrf52840"]);
   });
 
   it("FALLBACK_MAX_PIN is the widest range any built-in processor has", () => {
@@ -79,6 +79,7 @@ describe("built-in definitions", () => {
       "esp32-s3": "Generic ESP32S3 module with ESP32-S3",
       "esp32-c3": "LuatOS-Core-ESP32C3 with ESP32C3",
       "esp32-c5": "ESP32C5 module with ESP32C5",
+      esp8266: "ESP module with ESP8266",
       rp2040: "Raspberry Pi Pico W with RP2040",
       rp2350: "Raspberry Pi Pico2 with RP2350",
       stm32f405: "PYBv1.0 with STM32F405RG",
@@ -300,6 +301,7 @@ describe("target resolution from HELLO chipType", () => {
     expect(detect("Generic ESP32 module with ESP32")).toBe("-/esp32");
     expect(detect("LuatOS-Core-ESP32C3 with ESP32C3")).toBe("-/esp32-c3");
     expect(detect("Generic ESP32S3 module with ESP32-S3")).toBe("-/esp32-s3");
+    expect(detect("ESP module with ESP8266")).toBe("-/esp8266");
   });
 
   it("prefers the longest processor match (ESP32-S2 over ESP32)", () => {
@@ -483,6 +485,12 @@ describe("SPI and I2C checks", () => {
     expect(() => i2c({ i2cBus: 0, scl: 5, sda: 4 }, targetFor("board:pico"))).not.toThrow();
     expect(() => i2c({ i2cBus: 1, scl: 5, sda: 4 }, targetFor("board:pico"))).toThrow(/scl pin 5 can't be I2C bus 1 SCL/);
     expect(() => i2c({ i2cBus: 1, scl: 5, sda: 4 }, targetFor("processor:esp32-c3"))).toThrow(/i2cBus 1 doesn't exist on ESP32-C3/);
+  });
+
+  it("refuses every I2C and SPI bus on a processor that lists none (the ESP8266, whose I2C and SPI take other settings)", () => {
+    const d1 = targetFor("board:wemos-d1-mini");
+    expect(() => displayI2cNode.codegenSink!(node("thingstudio/display_i2c", { i2cBus: 0, scl: 5, sda: 4 }), ctxFor(d1))).toThrow(/has no I2C bus a flow can use/);
+    expect(() => spi({ ...cydDisplay, spiBus: 1, sck: 14, mosi: 13, dc: 4, cs: 15, backlight: -1, baudrate: 20000000 }, d1)).toThrow(/has no SPI bus a flow can use/);
   });
 
   it("skips bus checks with no target", () => {

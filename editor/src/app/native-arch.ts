@@ -66,6 +66,7 @@ export interface NativeArchOption {
  * in the same order the brief lists them. */
 export const NATIVE_ARCH_OPTIONS: readonly NativeArchOption[] = [
   { value: "xtensawin", label: "xtensawin — ESP32 / ESP32-S3 (Xtensa)" },
+  { value: "xtensa", label: "xtensa — ESP8266 (Xtensa LX106)" },
   { value: "rv32imc", label: "rv32imc — ESP32-C3 / C5 / C6 (RISC-V)" },
   { value: "armv6m", label: "armv6m — RP2040 (Cortex-M0+)" },
   { value: "armv7emsp", label: "armv7emsp — STM32F4 (Cortex-M4F); RP2350 (Cortex-M33, FPU), not hardware-verified" },
@@ -108,6 +109,10 @@ export function inferNativeArch(chipType: string): NativeArchGuess {
   // this only sets -march; outstanding-items.md's STM32/pyboard item covers the rest.
   if (s.includes("stm32f4")) {
     return { arch: "armv7emsp", confirmed: true };
+  }
+  // ESP8266 (2026-12-25): "xtensa -- eg ESP8266" in MicroPython's arch table; not the ESP32's xtensawin.
+  if (s.includes("esp8266")) {
+    return { arch: "xtensa", confirmed: true };
   }
   // Unrecognized board -- "xtensawin" was this project's unconditional
   // default before board-awareness existed, proven harmless for every

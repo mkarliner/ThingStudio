@@ -150,6 +150,7 @@ export function checkSpi(
   const target = ctx.target ?? null;
   const spi = target?.processor.spi;
   if (!target || !spi) return;
+  if (spi.buses.size === 0) throw new CompileError(`${what}: ${target.label} has no SPI bus a flow can use. Its processor file lists none.`);
   const def = spi.buses.get(bus);
   if (!def) {
     throw new CompileError(`${what} spiBus ${bus} doesn't exist on ${target.label}. SPI buses: ${[...spi.buses.keys()].join(", ")}`);
@@ -187,6 +188,7 @@ export function checkI2c(ctx: CodegenContext, what: string, bus: number, pins: {
   const target = ctx.target ?? null;
   const i2c = target?.processor.i2c;
   if (!target || !i2c) return;
+  if (i2c.buses.size === 0) throw new CompileError(`${what}: ${target.label} has no I2C bus a flow can use. Its processor file lists none.`);
   const def = i2c.buses.get(bus);
   if (!def) {
     throw new CompileError(`${what} i2cBus ${bus} doesn't exist on ${target.label}. I2C buses: ${[...i2c.buses.keys()].join(", ")}`);
