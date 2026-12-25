@@ -76,8 +76,9 @@ The redeploy-cleanup and WiFi/MQTT hardening work: the socket-leak cleanup regis
 
 ## Hardware singletons
 
-Every unique hardware resource (GPIO pin, ADC channel, I2C/SPI bus, PWM) is a keyed singleton after Peter Hinch's
-`functor_singleton` pattern: claimed at compile time, shared on the board through `runtime.shared()`. 1 entry:
+Anything that can only be set up once (GPIO pin, ADC channel, I2C/SPI bus, UART, PWM) is a keyed singleton after Peter
+Hinch's `functor_singleton` pattern: claimed at compile time, shared on the board through `runtime.shared()`. The SPI
+bus is to become a config, like I2C (2026-12-25):
 `docs/working-notes/decisions/hardware-singletons.md`.
 
 ## Node authoring / extensibility

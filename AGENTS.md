@@ -76,14 +76,15 @@ from the first newcomer test.
 
 ## Hardware resources are keyed singletons
 
-Every unique hardware resource -- GPIO pin, ADC channel, I2C or SPI bus, PWM output -- is a keyed singleton after
-Peter Hinch's
+Anything that can only be set up once -- GPIO pin, ADC channel, I2C or SPI bus, UART, PWM output -- is a keyed
+singleton after Peter Hinch's
 [functor_singleton](https://github.com/peterhinch/micropython-samples/blob/master/functor_singleton/README.md)
-pattern: the first user builds the one object, later users get the same object. A node that touches hardware must
-(1) claim each pin and bus at compile time with `claimResource()` (`editor/src/node-library/hardware-shared.ts`), and
-(2) get the object on the board through `runtime.shared(kind, key, signature, factory)`, never by constructing
-`machine.Pin`/`ADC`/`I2C`/`SPI`/`PWM` itself. Unlike Hinch's version, a second user with different settings is an
-error, not silently ignored. Mike, 2026-09-08, restated 2026-10-12: `decisions/hardware-singletons.md`.
+pattern: the first user builds the one object, later users get the same object. A node that touches hardware must (1)
+claim each pin and bus at compile time (`resources` in a core package, `pinUse` or a hook's `claims` in a custom
+node), and (2) get the object on the board through `runtime.shared(kind, key, signature, factory)`, never by
+constructing `machine.Pin`/`ADC`/`I2C`/`SPI`/`UART`/`PWM` itself. Unlike Hinch's version, a second user with
+different settings is an error, not silently ignored. Mike, 2026-09-08, restated 2026-10-12:
+`decisions/hardware-singletons.md`.
 
 ## Install instructions: never `curl | sh` alone
 

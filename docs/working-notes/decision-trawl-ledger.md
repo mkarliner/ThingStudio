@@ -1,7 +1,8 @@
 # Decision trawl: ledger
 
 Status: started 2026-12-25. Working from `lost-decisions-trawl-briefing.md`. Nothing here is settled by being written
-here: each open row waits for Mike's ruling. File and line references are to `main` at `b228eda3`.
+here: each open row waits for Mike's ruling. File and line references are to `main` at `b228eda3` (topic 3:
+`11f6384f`).
 
 Classes (from the brief): **Recorded**, **Buried**, **Lost**, **Reversed**, **Contradicted**.
 
@@ -11,7 +12,7 @@ Classes (from the brief): **Recorded**, **Buried**, **Lost**, **Reversed**, **Co
 |---|---|---|
 | 1. Deploy and the flow lifecycle | 2026-12-25 | 2026-12-25 (1.1 to 1.3) |
 | 2. Fault handling and recovery | 2026-12-25 | 2026-12-25 |
-| 3. Hardware resources and singletons | no | |
+| 3. Hardware resources and singletons | 2026-12-25 | 2026-12-25 |
 | 4. Interface specs and their versions | no | |
 | 5. First ten minutes and board install | no | |
 | 6. Node parity, "everything is a plugin" | no | |
@@ -152,6 +153,67 @@ What's left for the spike is reconnection: `mqtt_as`'s `_keep_connected()` still
 `decisions/custom-firmware.md` that `main` lacks. They weren't compared one by one: do that under topics 5 and 10. The
 behaviour in 2.6 and in the table above was read from the code, not run on a board.
 
+## 3. Hardware resources and singletons
+
+The rule itself is safe: `decisions/hardware-singletons.md`, `AGENTS.md`, the design doc and the user guide all have
+it. What this topic found is code that stopped following it when the nodes became packages (October), with tests that
+didn't notice. The rule's own words for two nodes on one pin: "Two nodes with the same settings share the driver" (the
+session's wording, 2026-10-12, under Mike's rule).
+
+"Tested" below means compiled with the real compiler in a scratch copy, and the output run on CPython with the repo's
+mock `machine`. Nothing was run on a board.
+
+### For Mike to rule on
+
+| # | Decision | Mike's words | Date and source | Class | What disagrees | Proposal |
+|---|---|---|---|---|---|---|
+| 3.1 | Two nodes on one pin share one driver | "the singleton pattern for gpio and other unique hardware resources was decided on long ago. Why has it been lost?" | 2026-10-12, chat [ESP32C3 board definition](https://claude.ai/chat/f968421e-80a0-40f1-a55b-db61bb27801e); `decisions/hardware-singletons.md`, "Drivers on a pin" | Contradicted | Tested. **Two `interrupt` nodes, same pin and edge:** compiles, but each sets its own handler on the pin and the last one wins, so the first never sends. **Two `neopixel` nodes, same pin and settings:** compiles, but each has its own copy of the strip, so a one-pixel message to one wipes what the other drew. Neither gives an error. Both shared one driver until `c288a619` and `fc191e4a` (2026-10-16). `eswitch`, `ebutton` and `encoder` still share the driver | Outstanding item. Ask which: make them share, as the rule says, or refuse the second node |
+| 3.2 | Whether each pin has its own config node | "GPIO, ADC and other hardware config nodes ... should be singleton nodes with no palette presence" | 2026-09-08, `decisions/hardware-singletons.md`, History. On 2026-10-12 he said "go ahead" to a plan that included "a keyed pin config with no palette presence, one per pin" | Reversed by the session | The same session built it without pin configs: each node keeps its own pin number, and the compiler compares them. It told him at the end; he went on to the next thing. The record gives the reason but not that it was the session's choice | Ask him to confirm it. Then say so in the record |
+| 3.3 | A clash is caught before the deploy, not on the board | None quoted: part of the rule as written, "the compile-time claim catches the same thing before deploy" | 2026-10-12, `decisions/hardware-singletons.md` | Contradicted | Tested: two `display_spi` nodes on one bus with different **SPI mode** compile. The mode, added in November, is in the board's check but not in the compiler's (`hardware-shared.ts` `sharedSpi`), so the flow stops on the board at start | Outstanding item: add the mode to the claim. No interface change |
+| 3.4 | A custom node that takes a pin in its own Python is caught when the flow starts | None quoted | `decisions/hardware-singletons.md`, "Custom nodes"; `user-guide/custom-nodes.md`, "Limitations" | Contradicted | Tested: caught only against another plain pin. Against a `pwm out`, an `adc` or an I2C bus on the same pin, nothing is caught, because each is filed under its own kind and builds its pins directly. A `pin` field with `pinUse` is checked properly | Correct the guide and the record now. Ask whether the board should check it too: that changes `runtime.shared()` or the generated code, so it needs his permission |
+
+### Mike's rulings, 2026-12-25
+
+The table above is as it stood before these.
+
+| # | Mike's words | Recorded in |
+|---|---|---|
+| 3.1 | "share. KISS" | `decisions/hardware-singletons.md`; the code contradicts it, so also `outstanding-items.md` |
+| 3.2 | "singletons are intrinsically more reliable and need less code to keep coherence - thoughts?" Then "yes" to: the SPI bus becomes a singleton config, in the backlog; plain pins stay as they are | `decisions/hardware-singletons.md`, `BACKLOG.md` |
+| 3.3 | "it may be quite difficult to cover all the cases of a clash, because it depends on both mosi/moso and csi, let's leave it until we see real issues in the field. comes under the category of 'premature optimisations'" | `decisions/hardware-singletons.md`; a note in `outstanding-items.md` |
+| 3.4 | "as 3" | Same. The sentence in `user-guide/custom-nodes.md` that promised the check is corrected |
+| 3.5, 3.6, 3.8 to 3.10 | "yes", to the record fixes | `AGENTS.md`, `decisions.md`, `decisions/hardware-singletons.md`; 3.9 and 3.10 moved to `outstanding-items/resolved.md` |
+
+### Buried or stale
+
+| # | Decision | Mike's words | Date and source | What disagrees | Proposal |
+|---|---|---|---|---|---|
+| 3.5 | A UART is a singleton too | "It's a resouce that can only be configured once, so it's a singleton , isn't it?" | 2026-12-18, chat [LilyGO T-Call and SIM800L](https://claude.ai/chat/7c903998-a8f2-3a6c-a1da-77b009743d57) | Recorded in the History only. `AGENTS.md`, the rule at the top of the same file and the `decisions.md` index still list pin, ADC, I2C, SPI and PWM. The record quotes his question as a statement | Word the rule as his test, "anything that can only be set up once", so the next kind (I2S, on `midi-i2s-node`) is covered without a new entry. Fix the quote |
+| 3.6 | How a node claims hardware | None quoted: he approved the `resources` field | 2026-10-16, `shared-resource-facility-scoping.md` §9 | `AGENTS.md` and the record still say to call `claimResource()`. A core package now declares `resources`; a custom node uses `pinUse` or its compile hook | One line in each |
+| 3.7 | A display's DC and CS pins belong to that display alone | None: the session's design, reported to him | 2026-10-12, same chat as 3.1 | Tested: two `display_spi` nodes with the same CS and DC compile, since "same use" shares. Two nodes drawing on one panel may be wanted | Note only, unless he wants it refused |
+| 3.8 | Two `adc` nodes on one pin with different settings | None | 2026-10-12, `decisions/hardware-singletons.md`, History, says the driver is claimed | Tested: they compile. The claim went when `adc` became a package (`58ff1efd`, 2026-10-21). Each node has its own bounds on one shared channel | Correct the record: sharing looks right here |
+| 3.9 | ADC2 pins come from the processor files | None quoted | Resolved 2026-10-14, `outstanding-items/adc-esp32-adc2-pins.md` | `outstanding-items.md:539` still lists it as open | Close it |
+| 3.10 | The AADC node, deferred | "Mike's call" (reported) | 2026-09-17 | `outstanding-items.md:235` says not started. The `adc` node is AADC, built 2026-10-12 | Close it |
+
+### Recorded, and the code and docs agree
+
+| # | Decision | Mike's words | Date and source |
+|---|---|---|---|
+| 3.11 | An I2C bus is one config per bus number | "I'd make an i2c bus a keyed singleton" | 2026-09-26, `decisions/config-nodes-tier1-scope.md:102` |
+| 3.12 | "Singleton" means Hinch's pattern | "singleton means this", with the link | 2026-09-26, chat [ThingStudio MVP progress](https://claude.ai/chat/69b1f6f1-fbec-48fc-99d6-03dd1598cad6), same file, line 109 |
+| 3.13 | One MQTT broker per flow, for now | "assume 1 mqtt broker for the moment ... for new users this is a trap" | 2026-10-29, same file |
+| 3.14 | A modem owns its UART; a UART has one reader | None quoted: he approved `owner` | 2026-12-19, `decisions/hardware-singletons.md` |
+| 3.15 | A display and a LoRa radio can't share an SPI bus | None quoted: "also allowed" | 2026-12-19, `decisions/radio-links.md:37`, `user-guide/nodes/lora.md` |
+| 3.16 | A board file can free a pin its processor reserves | "this isn't a qio board, so why warn?", then "2" (the `free` list) | 2026-10-12, same chat as 3.1, `decisions/chip-board-definitions.md` |
+| 3.17 | `interrupt` has no debounce | "interrupt does not need debounce now there is ebutton." | 2026-10-16, `decisions/node-authoring.md:853` |
+
+### Not covered
+
+- **Custom nodes get no bus checks** (`node-parity-remaining.md`, item 1). That's parity: topic 6.
+- **WiFi as a singleton config.** Mike's rulings on 2.1 and 2.2 change who owns it, so it belongs to that design.
+- **The `midi-i2s-node` branch** was read for I2S only.
+- Whether `interrupt` and `neopixel` behaved properly with two nodes on one pin before 16 October wasn't tested.
+
 ## Why decisions went missing (running count)
 
 | Way | Count | Rows |
@@ -160,5 +222,8 @@ behaviour in 2.6 and in the table above was read from the code, not run on a boa
 | Recorded only on a branch that was never merged | 6 | 2.1 to 2.5, 2.9 |
 | Recorded under another topic's file, so the item it settles never heard | 1 | 1.2 |
 | Ruling or proposal left in an outstanding item or a brief | 5 | 1.3, 1.4, 1.5, 2.7, 2.8 |
-| Item settled, but still listed as open | 1 | 2.10 |
+| Item settled, but still listed as open | 3 | 2.10, 3.9, 3.10 |
 | A session's design credited to Mike | 2 | 1.3, 2.5 |
+| Built differently from what he approved, and mentioned only at the end | 1 | 3.2 |
+| Rule recorded, but a later change to the code broke it and no test failed | 3 | 3.1, 3.3, 3.8 |
+| Rule extended in its history, but not in the rule itself | 2 | 3.5, 3.6 |

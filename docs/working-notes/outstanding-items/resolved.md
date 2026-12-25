@@ -107,7 +107,11 @@ closed; the index bullets were removed the same day. Each carries its evidence l
   table in `display_spi`'s Python compile hook; the hook now generates its role list, default and presets from
   `gui-theme-shared.ts`, and the palette test compares every preset and format. No runtime bump.
 - **[LAUNCH-NICE] `adc` node (Hinch's AADC)** -- built and hardware-tested 2026-10-12 (LuatOS ESP32-C3-CORE);
-  claims its pin and shares the ADC channel through `runtime.shared('adc', ...)`.
+  claims its pin and shares the ADC channel through `runtime.shared('adc', ...)`. This was also the "[P4] AADC node"
+  item. Its ESP32 ADC2 pins moved to the processor files 2026-10-14
+  ([detail](outstanding-items/adc-esp32-adc2-pins.md)). Both items closed 2026-12-25.
+  Hinch's [DRIVERS.md](https://github.com/peterhinch/micropython-async/blob/master/v3/docs/DRIVERS.md) stays a
+  candidate source for further nodes.
 - **[LAUNCH-NICE] `encoder` node (Hinch's quadrature `Encoder`)** -- built 2026-10-11 and hardware-tested;
   pins shared via `sharedPin()`.
 - **[LAUNCH-NICE] `neopixel` node** -- built and hardware-tested 2026-10-12; data pin shared, driver claimed.

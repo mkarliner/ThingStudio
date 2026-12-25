@@ -232,10 +232,6 @@ ThingStudioMarketing repo, not here.
 - **[P3]** **Filter / event-compression node -- built 2026-09-26, off-device tests only.** Owed: a real-hardware
   pass. `filter-node-spec.md`; reuses `timer.ts`'s per-instance state pattern.
   ([detail](outstanding-items/filter-event-compression-node.md))
-- **[P4]** **AADC (Hinch's §5 ADC-monitoring driver) node -- deferred follow-up, 2026-09-17.** Split off from
-  the eswitch/ebutton pass on Mike's call; not started. His DRIVERS.md collection stays a candidate source for
-  further nodes later, not scoped now.
-  ([DRIVERS.md §5](https://github.com/peterhinch/micropython-async/blob/master/v3/docs/DRIVERS.md))
 - **[P4]** **`interrupt` node has no way to enable an internal pull resistor -- new item, 2026-09-17.**
   `eswitch`/`ebutton` have a `pull` (none/up/down) property; `interrupt` has the identical "no internal pull,
   wire an external one" limitation. Same shape of fix: a `pull` property threaded into
@@ -356,6 +352,13 @@ ThingStudioMarketing repo, not here.
   until the actual requirement reveals itself, keeps as a note". Don't build until a real case turns up.
 - **[NOTE]** **A reset node, so a flow can restart its board** (Mike's proposal, 2026-09-05; never built). Same ruling,
   2026-12-25: wait for a real need. Background: `outstanding-items/reset-before-deploy.md`.
+- **Two `interrupt` or two `neopixel` nodes on one pin must share one driver (ruled by Mike, 2026-12-25; priority not
+  set).** Both compile, but with two `interrupt` nodes the first never sends (the second replaces its pin handler), and
+  two `neopixel` nodes each keep their own copy of the strip, so each wipes what the other drew. Build the driver
+  through `runtime.shared()`, as `eswitch` does, and test that both nodes work, not only that the flow compiles. Seen
+  on mock hardware, not a board. Rule: `decisions/hardware-singletons.md`.
+- **[NOTE]** **Hardware clashes that aren't caught** (SPI mode; a custom node's own pin against PWM, ADC or a bus).
+  Mike, 2026-12-25: leave it until there are real issues in the field. List: `decisions/hardware-singletons.md`.
 - **Deploy sequence: stop the flow before sending, and restart the board on every deploy (ruled by Mike, 2026-12-25;
   priority not set).** The restart comes after board-owned WiFi, above. Needs protocol changes (his permission), and
   the protocol SPEC §7.3 and `user-guide/flow-lifecycle.md` rewritten in the same change. Rules and open points:
@@ -536,9 +539,6 @@ ThingStudioMarketing repo, not here.
 - **`convert` node -- explicit port-type conversion -- new item, 2026-10-11.** Builds the conversions
   `sockets.ts` refuses (`bytes` ↔ `string`, `any` → a concrete type, ...). Pairs with loosening `any`
   compatibility; decide both together. ([detail](outstanding-items/convert-node.md))
-- **ADC2 pins: move the ESP32 map into the board definitions -- new item, 2026-10-11.** The `adc` node refuses
-  an ESP32 ADC2 pin when the flow uses WiFi, using a hardcoded pin map keyed by processor id; it belongs in
-  the processor definitions like `gpio`/`reserved`. ([detail](outstanding-items/adc-esp32-adc2-pins.md))
 - **A custom display node can't drive a gui screen's size, format, orientation or touch -- new item,
   2026-10-17.** The screen only follows a wired `display_spi` (found by type in three places); wired to the
   RM68090 custom node it falls back to a hidden 320x240 gs4, so a portrait panel fails at start. Build: an
