@@ -54,7 +54,8 @@ lengths); chords, which need native code (`decisions/sound.md`).
 
 - **Clone:** `/home/claude/thingstudio`, built and tested there, never on the shared Mac mount.
 - **MicroPython:** v1.28.0 built from source in `/home/claude/mpy-src` (`git clone --depth 1 --branch v1.28.0`, then
-  the recipe in `device-runtime/test/README.md`). Run a test as `cd device-runtime/test && $MICROPYTHON test_ts_audio.py`.
+  the recipe in `device-runtime/test/README.md`). Run a test as
+  `cd device-runtime/test && $MICROPYTHON test_ts_audio.py`.
   `test_listener_integration.py` and `test_exchanges.py` are CPython scripts needing `MICROPYTHON_BIN` and
   `MPY_CROSS_BIN` set.
 - **Editor:** `npm ci --ignore-scripts` in `editor/`, then `npx --no vitest run`, `./node_modules/.bin/tsc --noEmit`,
