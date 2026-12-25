@@ -228,6 +228,11 @@ bucket a specific type pair lands in, pin numbers) — those live in the
 node's or file's own header comment, per this project's existing
 convention, and aren't worth indexing here.
 
+## Deploy sequence
+
+Stop the flow before sending, restart the board on every deploy, and a failed deploy stays stopped (2026-12-25, not
+built): `docs/working-notes/decisions/deploy-sequence.md`.
+
 ## Board recovery, command box, stop to prompt
 
 Console command box (EXEC), stop to the MicroPython prompt and restart (STOP_TO_PROMPT), boot-loop safe mode,

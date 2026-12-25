@@ -35,7 +35,8 @@ Detail: `../flow-dependencies-scoping.md`.
   messages reported, naming the library). Pending editor waits are cancelled on disconnect. Major bump: boards on
   7.0.0 need the runtime installed again.
 
-- **2026-10-07 — Manual restart, not automatic (Mike).** On the CYD, a WiFi flow deployed after other work crashed
+- **2026-10-07 — Manual restart, not automatic (Mike).** *(Replaced 2026-12-25: every deploy restarts the board,
+  `deploy-sequence.md`. Not built.)* On the CYD, a WiFi flow deployed after other work crashed
   the board (`abort()`) as it started, then ran fine after the reboot. Considered: soft-reset on every deploy so each
   flow starts on a clean heap. Mike's call instead: manual **Tools → Restart board (soft)** and **Reset board (hard)**
   (new `RESTART {hard}` message), suggested by the console when memory is the likely cause -- low ESP-IDF heap before

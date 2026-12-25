@@ -48,6 +48,9 @@ still holds for every target; paths in it name the old `firmware/classic-esp32/`
 
 ## Deploying a second time: guidance, not a sequence (Mike, 2026-10-23)
 
+**Replaced 2026-12-25:** the stop-first sequence is wanted after all, with a restart (`deploy-sequence.md`). The advice
+below stays right until that is built.
+
 The stop-first deploy sequence was settled in principle on 2026-10-22 and never built. Mike's call the next day: **the
 hardware test that would decide it is irrelevant**, because the answer a user needs is the same on every low-memory
 board and does not depend on what the sequence could achieve:

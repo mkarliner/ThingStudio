@@ -9,7 +9,7 @@ Classes (from the brief): **Recorded**, **Buried**, **Lost**, **Reversed**, **Co
 
 | Topic | Trawled | Ruled on |
 |---|---|---|
-| 1. Deploy and the flow lifecycle | 2026-12-25 | waiting for Mike: 1.1, 1.2, 1.3 |
+| 1. Deploy and the flow lifecycle | 2026-12-25 | 2026-12-25 (1.1 to 1.3) |
 | 2. Fault handling and recovery | 2026-12-25 | 2026-12-25 |
 | 3. Hardware resources and singletons | no | |
 | 4. Interface specs and their versions | no | |
@@ -29,6 +29,17 @@ Classes (from the brief): **Recorded**, **Buried**, **Lost**, **Reversed**, **Co
 | 1.1 | When a deploy stops the running flow | (a) "stop the flow first, anything else is nonsense". (b) Next day, reported not quoted: the hardware test that would decide it "is irrelevant"; the stop-first sequence is "not going to be built" | (a) 2026-10-22, `briefings-archive/classic-esp32-image-hardware-session-briefing.md:107`. (b) 2026-10-23, `decisions/classic-esp32-firmware.md:49-64`, `classic-esp32-serial-link-briefing.md:53`, commit `1907a2fd` | Reversed, not marked | The same file still states (a) as live at 17, 150, 180 and 220, as does `decisions/gui-layout.md:151`. The note added 2026-12-25 to `reset-before-deploy.md` and the trawl brief both cite (a) and miss (b). The code, `interfaces/protocol/SPEC.md` §7.3 and `flow-lifecycle.md` follow neither wording of (a): they receive the flow, then stop the old one, then start | Ask which stands: stop before receiving, or receive, stop, start (today's code). Then mark the other as replaced |
 | 1.2 | Restarting the board on every deploy | For: his own estimate of +3 s, "likely worth it" (reported). Against: "Maybe we have manual soft and hard reset buttons with messages to suggest them" | For: 2026-09-04, `outstanding-items/reset-before-deploy.md`. Against: 2026-10-07, chat [Nano-gui spike research](https://claude.ai/chat/032edcd5-63fa-4748-92f8-ad1f4203301d), `decisions/flow-dependencies.md:38-46, 54-56` | Reversed, not marked | `reset-before-deploy.md`, `BACKLOG.md:45`, `outstanding-items.md:347` and the runtime weight brief still list it as open, and none mentions 7 October. The trawl brief calls it an open item for three months. The record says "Mike's call"; what he said began "Maybe", and the reasons given are the session's. Since then the ESP8266 spike does restart on deploy, 30 of 30 on the board | Ask: does 7 October stand for the main runtime, with the ESP8266 as an exception, or is it open again? Then link the two records |
 | 1.3 | What happens after a failed deploy | "quite. and we've had this conversation multiple times before" (to: stay stopped, don't go back to the previous flow) | 2026-12-25, chat [ESP8266 runtime size cuts](https://claude.ai/chat/ec9b5388-ce90-3ad0-b0d1-9da8e95a40ad); `AGENTS.md:47` | Contradicted (note only) | `BACKLOG.md:45` still proposes "fall back to the saved `.mpy`". It also credits "leave the running flow alone" to "Mike 2026-10-22", the evening he said the opposite; that was how 12.0.0 was built. The plain rule is written as a heading in an outstanding item, not in `decisions/` | Record "a failed deploy stays stopped and says why" in `decisions/`; correct the backlog row |
+
+### Mike's rulings, 2026-12-25
+
+The table above is as it stood before these. All three are in `decisions/deploy-sequence.md`, with the older records
+marked as replaced. The code follows neither 1.1 nor 1.2 yet, so both are in `outstanding-items.md`.
+
+| # | Mike's words |
+|---|---|
+| 1.1 | "before, we want to release the memory" |
+| 1.2 | "yes", to restarting the board on every deploy, once the board owns its WiFi |
+| 1.3 | "yes", to recording that a failed deploy stays stopped and says why |
 
 ### The brief's question about 29 November
 

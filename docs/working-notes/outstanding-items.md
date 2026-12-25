@@ -356,11 +356,10 @@ ThingStudioMarketing repo, not here.
   until the actual requirement reveals itself, keeps as a note". Don't build until a real case turns up.
 - **[NOTE]** **A reset node, so a flow can restart its board** (Mike's proposal, 2026-09-05; never built). Same ruling,
   2026-12-25: wait for a real need. Background: `outstanding-items/reset-before-deploy.md`.
-- **[P3]** **`machine.reset()` before each deploy, for a known-clean device state -- raised 2026-09-04, not
-  scoped.** +3s deploy time, likely worth it. A full reset gets the clean-slate effect "a power cycle fixed
-  it" confirmed. Not a one-liner: inserting a reset mid-handshake breaks the single-connection
-  DEPLOY/DEPLOY_ACK exchange -- needs boot-time auto-resume plus host-tooling changes.
-  ([detail](outstanding-items/reset-before-deploy.md))
+- **Deploy sequence: stop the flow before sending, and restart the board on every deploy (ruled by Mike, 2026-12-25;
+  priority not set).** The restart comes after board-owned WiFi, above. Needs protocol changes (his permission), and
+  the protocol SPEC §7.3 and `user-guide/flow-lifecycle.md` rewritten in the same change. Rules and open points:
+  `decisions/deploy-sequence.md`. ([detail](outstanding-items/reset-before-deploy.md))
 - **[POST-MVP]** **WLAN interface state isn't torn down on redeploy -- stray native WiFi driver noise can
   outlive the flow that started it.** Confirmed 2026-09-04; a power cycle fixes it. Unconditional teardown
   would defeat `wifiSetupStatement()`'s "stay connected across a quick redeploy"; needs Mike's sign-off on the

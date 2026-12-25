@@ -4,6 +4,9 @@
 No going back to the previous flow, no second copy of it in flash.** `AGENTS.md` ("No automatic recovery inside a user
 action"), `decisions/classic-esp32-firmware.md` ("Stop the flow first, anything else is nonsense").
 
+**Decided 2026-12-25 (Mike): every deploy restarts the board**, once the board owns its WiFi. Not built.
+`decisions/deploy-sequence.md`.
+
 **Latest: built in the ESP8266 spike, 2026-12-24** (last section). Not in the main runtime.
 
 Raised in the same session as the wifi_status-vs-mqtt_as ordering race (`wifi-status-mqtt-connect-ordering-race.md`):
@@ -160,5 +163,5 @@ after a hardware reset.
 
 The chip SDK's own heap had 9,584 bytes free, and 8,424 after a WiFi scan. **Not tested: a live MQTT connection.**
 
-**Not settled:** whether the main runtime should do this. Repeated deploys fragment the C3, C5 and CYD too, so it may
+**Settled 2026-12-25:** the main runtime will do this (`decisions/deploy-sequence.md`). Repeated deploys fragment the C3, C5 and CYD too, so it may
 help there.
