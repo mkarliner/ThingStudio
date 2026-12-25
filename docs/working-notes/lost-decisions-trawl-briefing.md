@@ -19,8 +19,8 @@ Earlier cases of the same kind:
 - The hardware-singleton rule, raised 2026-09-08, filed as a P3 "investigate" item, and lost for a month while nodes
   were built against it (`decisions/hardware-singletons.md`, History). That's why `AGENTS.md` says a rule goes into
   `decisions/` the day Mike states it.
-- 2026-11-29 (chat "Flow deploy GC question"): a session recommended reversing runtime 12.0.0's choice to leave a running
-  flow alone when a deploy fails. Whether Mike agreed, and whether the docs followed, is one of the things to check.
+- 2026-11-29 (chat "Flow deploy GC question"): a session recommended reversing runtime 12.0.0's choice to leave a
+  running flow alone when a deploy fails. Whether Mike agreed, and whether the docs followed, is one of the things to check.
 - `user-guide/flow-lifecycle.md` said a failed deploy leaves the current flow running, which was wrong once the new flow
   had started. Found and corrected 2026-12-25.
 
@@ -49,7 +49,8 @@ Each one found goes in one of these classes:
    `outstanding-items.md`, `BACKLOG.md`, live briefings and `briefings-archive/`, `archive/`, the scoping notes,
    `mikes-questions-and-points.md`, `learnings/`, `AGENTS.md`, `CLAUDE.md`, `docs/thingstudio-design-doc.md`,
    `interfaces/*/SPEC.md`.
-3. **The claude.ai project:** its docs (`claude/*.md`, 51 of them, some older copies of repo notes) and its memory files.
+3. **The claude.ai project:** its docs (`claude/*.md`, 51 of them, some older copies of repo notes) and its memory
+   files.
 4. **Git history:** commit messages quoting Mike, and `git log -p` on `AGENTS.md` and `decisions/` for lines removed or
    reworded.
 5. **Other repos, if time allows:** ThingStudioExtras (`docs/core-requests/`, its own decisions) and ThingStudioWiki.
