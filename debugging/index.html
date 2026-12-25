@@ -4762,7 +4762,7 @@ own files. Flash the image again with <strong>Erase all flash first</strong> tic
 </ul>
 <h2 id="module-missing-on-the-board">Module missing on the board</h2>
 <p>A deploy can fail with <code>ImportError: no module named '...'</code>: the flow needs a module the board's MicroPython doesn't
-have. The board keeps running its previous flow.</p>
+have. The old flow has already been stopped, so nothing runs until you deploy again.</p>
 <p>The usual cause is networking. MQTT, UDP, HTTP and WiFi nodes need the <code>network</code> and <code>socket</code> modules, which only
 boards with WiFi or Ethernet have. A Raspberry Pi Pico has neither; a Pico W does. If the board reports no WiFi, the
 console warns you before the deploy.</p>

@@ -4131,11 +4131,13 @@ replacing whatever flow is currently running there.</p>
 the deployed flow and starts it again each time the board starts, with or without the editor. Each start begins every
 node afresh: counts, filters, journals, flow variables and a function node's <code>context</code> start empty. Only <code>settings</code>
 keeps its values (see <a href="../nodes/function/#context-flow-and-settings">function</a>).</p>
-<p>A failed deploy leaves the board's current flow running and shows a specific error:</p>
+<p>A failed deploy shows a specific error. Whether the old flow is still running depends on how far the deploy got:</p>
 <ul>
-<li>a compile error — something in the flow itself, such as a missing required property</li>
-<li>a space error — the compiled flow doesn't fit in the board's available flash/RAM</li>
-<li>a library error — see below</li>
+<li><strong>Before the new flow has fully arrived, the old flow keeps running.</strong> This covers a compile error, such as a missing
+  required property, a library the board can't take (see below), and a board without room to receive the flow.</li>
+<li><strong>After that, the board has no flow running.</strong> The old flow is stopped before the new one starts, so if the new one
+  runs out of memory or needs a module the board doesn't have, nothing runs until you deploy again. The board doesn't go
+  back to the old flow.</li>
 </ul>
 <p>After a successful deploy the button grays out: the board is already running exactly what's on the canvas. It
 re-enables the moment you change anything (a property, a node, a wire). A change reaches the board only with the

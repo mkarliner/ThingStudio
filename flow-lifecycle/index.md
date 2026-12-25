@@ -43,11 +43,13 @@ the deployed flow and starts it again each time the board starts, with or withou
 node afresh: counts, filters, journals, flow variables and a function node's `context` start empty. Only `settings`
 keeps its values (see [function](https://docs.thingstudio.net/nodes/function/#context-flow-and-settings)).
 
-A failed deploy leaves the board's current flow running and shows a specific error:
+A failed deploy shows a specific error. Whether the old flow is still running depends on how far the deploy got:
 
-- a compile error — something in the flow itself, such as a missing required property
-- a space error — the compiled flow doesn't fit in the board's available flash/RAM
-- a library error — see below
+- **Before the new flow has fully arrived, the old flow keeps running.** This covers a compile error, such as a missing
+  required property, a library the board can't take (see below), and a board without room to receive the flow.
+- **After that, the board has no flow running.** The old flow is stopped before the new one starts, so if the new one
+  runs out of memory or needs a module the board doesn't have, nothing runs until you deploy again. The board doesn't go
+  back to the old flow.
 
 After a successful deploy the button grays out: the board is already running exactly what's on the canvas. It
 re-enables the moment you change anything (a property, a node, a wire). A change reaches the board only with the
