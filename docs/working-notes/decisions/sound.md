@@ -20,6 +20,9 @@
   705600 Hz.
 - 2026-12-25: **No runtime version bump.** `ts_midi` and `ts_audio` are flow dependencies that deploy installs, as
   `ts_modem` was; nothing in the runtime changed.
+- 2026-12-25: **Works on the Freenove ESP32-S3 4.0"** (Mike, with `test-flows/synth-freenove-s3-4in.flow.json`): both
+  tunes and the single notes play, with the codec clocked from the bit clock. Not tried: a plain I2S amplifier, a
+  MIDI keyboard through `uart in`, and playing while a gui screen redraws.
 - Open, needs Mike's permission (node-descriptor interface): `optional: true` on an `i2c` resource, as `pin` has. Until
   then the synth's hook claims a codec's I2C pins itself, so the board's list of pins allowed per bus isn't checked, and
   two I2C configs on one bus are found on the board, not at compile.

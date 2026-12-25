@@ -49,7 +49,7 @@ See [Seeing a board's pins](boards.md#seeing-a-boards-pins).
 | CYD (ESP32-2432S028, ST7789) | ESP32 | Yes, display only. |
 | LILYGO TTGO T-Display (v1.1) | ESP32 | Yes, with the display, buttons and battery sense |
 | Heltec WiFi LoRa 32 V3 | ESP32-S3 | MicroPython and flows run. No node uses the LoRa radio. |
-| Freenove ESP32-S3 Display 4.0" (FNK0104S) | ESP32-S3 | Yes, with the display and touch |
+| Freenove ESP32-S3 Display 4.0" (FNK0104S) | ESP32-S3 | Yes, with the display, touch and speaker |
 | Pyboard v1.0 | STM32F405 | Yes |
 | Seeed XIAO nRF52840 (Sense) | nRF52840 | Smoke tested, including the IMU |
 | Wemos D1 R32 | ESP32 | Yes, with an RM68090 parallel TFT shield (rewired, custom node) |
@@ -102,7 +102,7 @@ For another sensor, look for a ready-made custom node in
 | --- | --- | --- |
 | Analog input (the chip's ADC) | [adc](nodes/adc.md) | Yes, on the LuatOS ESP32C3-CORE |
 | WS2812 / NeoPixel LEDs | [neopixel](nodes/neopixel.md) | Yes, on the LuatOS ESP32C3-CORE |
-| ES8311 audio codec | [synth](nodes/synth.md) | Untested |
+| ES8311 audio codec | [synth](nodes/synth.md) | Yes, on the Freenove ESP32-S3 Display 4.0" |
 | I2S amplifier, such as the MAX98357A | [synth](nodes/synth.md) | Untested |
 
 ## Other boards
