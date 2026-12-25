@@ -344,6 +344,14 @@ ThingStudioMarketing repo, not here.
   was the 15.2.0 C5 image, so the bench stopped at "HELLO says runtime 15.2.0, expected 16.0.0". Without
   `--images-from` it fetches CI's image for the current HEAD (clean tree needed).
 
+- **[P1]** **WiFi deploy chicken-and-egg: the board should own the network, not the flow (Mike, 2026-11-13 and
+  2026-12-25).** Today a flow that fails, or has no WiFi, can leave a board off the network with USB the only way
+  back. Direction decided, not built; needs a design session, and comes before restart on deploy.
+  ([detail](outstanding-items/wifi-deploy-chicken-and-egg.md))
+- **[NOTE]** **Three quick resets put a healthy board in safe mode until the next deploy.** Mike, 2026-12-25: "wait
+  until the actual requirement reveals itself, keeps as a note". Don't build until a real case turns up.
+- **[NOTE]** **A reset node, so a flow can restart its board** (Mike's proposal, 2026-09-05; never built). Same ruling,
+  2026-12-25: wait for a real need. Background: `outstanding-items/reset-before-deploy.md`.
 - **[P3]** **`machine.reset()` before each deploy, for a known-clean device state -- raised 2026-09-04, not
   scoped.** +3s deploy time, likely worth it. A full reset gets the clean-slate effect "a power cycle fixed
   it" confirmed. Not a one-liner: inserting a reset mid-handshake breaks the single-connection

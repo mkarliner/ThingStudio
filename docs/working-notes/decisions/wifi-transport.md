@@ -1,6 +1,22 @@
 # Decisions — WiFi transport (MVP item 6)
 
-- **2026-09-24 — Shape agreed with Mike.** Backend stays in the middle: a TCP link backend⇄listener carrying the
+- **2026-12-25 — The board owns the network; a flow can override it (Mike). Not built.** Ruled 2026-11-13, recorded
+  only on an unmerged branch until now, and changed in two places on 2026-12-25. Replaces the 2026-09-24 "`wifi_status`
+  stays the only WiFi owner" below. Detail and open points: `outstanding-items/wifi-deploy-chicken-and-egg.md`.
+  - The board joins WiFi at boot, before any flow and in safe mode too. Mike, 2026-11-13: "I should be able to flash a
+    board, set a wifi password and then be able to work with the board over wifi without deploying a flow first".
+  - A flow can override the board's network, "but maybe with a warning popup ... which is a risk, but maybe what I want
+    to do" (2026-12-25; on 2026-11-13 he had agreed to no override).
+  - The board stores a list of networks: "list would be good" (2026-12-25).
+  - The setup portal "is for unassigned networks, and when a network is assigned, but cannot be accessed after a
+    reasonable number of attempts. It isn't used if the board is not set to use wifi" (2026-11-13). Replaces the
+    2026-09-14 rule that it doesn't reopen on failure unless the flow opts in.
+  - A board's network can be changed over WiFi, going back to the old one if the new one can't be joined: "It's caveat
+    emptor" (2026-11-13).
+  - "board password is on only if if set" (2026-12-25). What a board without one accepts over WiFi is to be confirmed;
+    until then the 2026-09-24 rule below (no password, no WiFi sessions) stands.
+- **2026-09-24 — Shape agreed with Mike.** *(WiFi ownership replaced 2026-12-25, above.)* Backend stays in the
+  middle: a TCP link backend⇄listener carrying the
   same `F64:` lines as serial. The flow's `wifi_status` stays the only WiFi owner; the listener opens its TCP
   port once the station is up. Boards whose definition says no radio are serial-only; no definition means offer
   WiFi. `wifi-transport-scoping.md`.

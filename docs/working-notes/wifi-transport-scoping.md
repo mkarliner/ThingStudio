@@ -1,5 +1,8 @@
 # WiFi transport (MVP item 6) — scoping
 
+**WiFi ownership replaced 2026-12-25:** the board owns the network, not the flow (`decisions/wifi-transport.md`). Not
+built; the text below describes today's code.
+
 Status: decision, 2026-09-24. Mike agreed the shape, the three calls below, and the board-level hostname.
 
 ## Mike's direction, 2026-09-24

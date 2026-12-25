@@ -90,7 +90,8 @@ Status: detail file, split out of `decisions.md` on 2026-09-06 to keep that inde
   points here. Filing an issue upstream (not a PR, given the history) may
   still be worth doing independent of our own fix -- Mike's call, not
   decided either way this session -- see `outstanding-items.md`.
-- **2026-09-04 — `wifi_status` made the flow's sole owner of WiFi
+- *(WiFi ownership replaced 2026-12-25: the board owns the network, `wifi-transport.md`. Not built.)*
+  **2026-09-04 — `wifi_status` made the flow's sole owner of WiFi
   credentials; `udp_send`/`udp_receive`/`mqtt_publish`/`mqtt_subscribe`/
   `http_request` lose their own independent `wifiConfigId`.** Mike's own
   real-hardware finding: nothing stopped a flow's `wifi_status` node

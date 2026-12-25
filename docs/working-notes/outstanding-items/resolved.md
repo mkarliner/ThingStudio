@@ -293,7 +293,8 @@ closed; the index bullets were removed the same day. Each carries its evidence l
   `decisions.md`, "Backend".
 - **"file ops" node idea** -- rejected 2026-08-17: reduces to a `function`-node one-liner.
 - **Recovery button/jumper for a wedged listener** -- rejected 2026-09-06: `HELLO_REQUEST`, the reset node and
-  the hardware reset pin cover it. ([detail](outstanding-items/recovery-button-wedged-listener.md))
+  the hardware reset pin cover it. (Correction, 2026-12-25: the reset node was never built. Safe mode and Remove flow,
+  2026-09-23, cover most of it.) ([detail](outstanding-items/recovery-button-wedged-listener.md))
 - **Documentation** -- scoping, tech selection, design and content-writing done 2026-09-07; a real mkdocs
   build confirmed 2026-09-08. ([detail](outstanding-items/docs-nothing-written.md))
 

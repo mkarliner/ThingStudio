@@ -159,6 +159,8 @@ Each entry: what crosses, the rule, status, stance. "Gap" marks something known 
   credential stops working unless the config opts in (`allowReprovisioning`): an unauthenticated AP that reopens
   on any WiFi drop lets anyone in radio range redirect the board (design doc §9).
 - Status: built. `computeWifiProvisionMarker` makes the decision; keep its tests.
+- Decided, not built (Mike, 2026-11-13): the portal will also open when the board can't join its network after a
+  reasonable number of attempts (`docs/working-notes/decisions/wifi-transport.md`). Rewrite this rule with that change.
 
 ### 3.6 Board <-> outside services -- Accept, documented
 
@@ -239,6 +241,9 @@ Gaps:
 | To a compile hook | `referencedConfigs` only | `flow.configs` is redacted (editor; CLI gap, §3.4) |
 | On the board | literals in the generated flow on flash; the board password as a salted, iterated key | readable with physical access (§2) |
 | On the wire | encrypted by the board's WiFi (assumption 1); MQTT/HTTP plain (§3.6) | -- |
+
+Gap: credentials at rest on the computer are plain text. Mike wants them secured (2026-11-13); deferred to
+`docs/working-notes/BACKLOG.md` on 2026-12-25.
 
 Never log or print a secret, including in a `COMPILE ERROR` or console line.
 
