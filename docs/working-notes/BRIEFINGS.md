@@ -8,6 +8,8 @@ To pick the next piece of work, start from `BACKLOG.md` (one row per scoped init
 
 ## Live — active handoffs and open threads
 
+- `lost-decisions-trawl-briefing.md` — 2026-12-25 — trawl past chats and notes for Mike's decisions that were lost,
+  buried, reversed or contradicted; a ledger for Mike to rule on. Prompted by two settled points re-asked that day.
 - `runtime-weight-brainstorm-briefing.md` — 2026-12-25 — brainstorm brief: what the runtime and flows cost in RAM, flash
   and complexity, what the ESP8266 spike (`pocs/esp8266-spike/`) cut, five questions, ideas to argue with; also records
   the redeploy leaks found on the way (inject and interrupt nodes fixed; button and encoder nodes open).
