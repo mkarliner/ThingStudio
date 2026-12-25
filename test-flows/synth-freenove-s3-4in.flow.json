@@ -1,13 +1,14 @@
 {
  "formatVersion": 1,
  "flowName": "synth-freenove-s3-4in",
- "notes": "The synth node on the Freenove ESP32-S3 Display 4.0\" (pick it in the Board menu), with its speaker plugged in.\n\nThe chorus of Jingle Bells plays, rests for six seconds, and plays again. The function node turns the timer's ticks into MIDI: each note on is sent with the note off for the one before.\n\nThe inject nodes, from the top:\n- 90 3C 64 plays middle C. It sounds for up to ten seconds, the synth's longest note.\n- we wish you a merry christmas plays that instead of Jingle Bells, once, from wherever the tune had got to. Jingle Bells comes back after a rest.\n- 90 48 64 and 80 48 00 play and stop the C an octave up. With middle C still sounding, stopping the high one brings it back.\n- B0 7B 00 stops every note.\n\nPlay the single notes in the rests. The synth's status dot shows ES8311 when the codec has answered. Volume is on the speaker config.",
+ "notes": "The synth node on the Freenove ESP32-S3 Display 4.0\" (pick it in the Board menu), with its speaker plugged in.\n\nThe chorus of Jingle Bells plays, rests for six seconds, and plays again. The tune node turns the timer's ticks into MIDI: each note on is sent with the note off for the one before.\n\nPress ▶ on an inject node:\n- middle C on: sounds for up to ten seconds, the synth's longest note.\n- Merry Christmas: plays We Wish You a Merry Christmas instead of Jingle Bells, once, from wherever the tune had got to. Jingle Bells comes back after a rest.\n- high C on, high C off: the C an octave up. With middle C still sounding, stopping the high one brings it back.\n- stop all notes: silences the synth until the tune's next note.\n\nPlay the single notes in the rests. The synth's status dot shows ES8311 when the codec has answered. Volume is on the speaker config.",
  "nodes": [
   {
    "id": "tick",
    "type": "thingstudio/timer",
    "properties": {
-    "intervalMs": 160
+    "intervalMs": 160,
+    "label": "beat"
    }
   },
   {
@@ -15,7 +16,8 @@
    "type": "thingstudio/function",
    "properties": {
     "code": "SONGS = {\n    'jingle bells': (\n        (76,2),(76,2),(76,4), (76,2),(76,2),(76,4), (76,2),(79,2),(72,3),(74,1), (76,8),\n        (77,2),(77,2),(77,3),(77,1), (77,2),(76,2),(76,2),(76,1),(76,1), (79,2),(79,2),(77,2),(74,2), (72,8)),\n    'we wish you a merry christmas': (\n        (72,2), (77,2),(77,1),(79,1),(77,1),(76,1), (74,2),(74,2),(74,2), (79,2),(79,1),(81,1),(79,1),(77,1),\n        (76,2),(72,2),(72,2), (81,2),(81,1),(82,1),(81,1),(79,1), (77,2),(74,2),(72,1),(72,1),\n        (74,2),(79,2),(76,2), (77,4)),\n}\nREST = 36\n\n# A name from an inject node picks the song. It starts on the timer's next tick.\nif msg['payload'] in SONGS:\n    context.set('song', msg['payload'])\n    context.set('step', 0)\n    return None\n\nstep = context.get('step', 0)\ncontext.set('step', step + 1)\nat = 0\nstart = None\nfor note, beats in SONGS[context.get('song', 'jingle bells')]:\n    if at == step:\n        start = note\n    at += beats\nif step >= at + REST:\n    context.set('song', 'jingle bells')\n    context.set('step', 0)\nif start is None and step != at:\n    return None\n\n# Stop the note before, and start this one.\nlast = context.get('last')\ncontext.set('last', start)\nmsg['payload'] = []\nif last is not None:\n    msg['payload'] += [0x80, last, 0]\nif start is not None:\n    msg['payload'] += [0x90, start, 100]\nreturn msg if msg['payload'] else None\n",
-    "outputCount": 1
+    "outputCount": 1,
+    "label": "tune"
    }
   },
   {
@@ -23,7 +25,8 @@
    "type": "thingstudio/inject",
    "properties": {
     "payloadType": "string",
-    "payloadValue": "90 3C 64"
+    "payloadValue": "90 3C 64",
+    "label": "middle C on"
    }
   },
   {
@@ -31,7 +34,8 @@
    "type": "thingstudio/inject",
    "properties": {
     "payloadType": "string",
-    "payloadValue": "we wish you a merry christmas"
+    "payloadValue": "we wish you a merry christmas",
+    "label": "Merry Christmas"
    }
   },
   {
@@ -39,7 +43,8 @@
    "type": "thingstudio/inject",
    "properties": {
     "payloadType": "string",
-    "payloadValue": "90 48 64"
+    "payloadValue": "90 48 64",
+    "label": "high C on"
    }
   },
   {
@@ -47,7 +52,8 @@
    "type": "thingstudio/inject",
    "properties": {
     "payloadType": "string",
-    "payloadValue": "80 48 00"
+    "payloadValue": "80 48 00",
+    "label": "high C off"
    }
   },
   {
@@ -55,7 +61,8 @@
    "type": "thingstudio/inject",
    "properties": {
     "payloadType": "string",
-    "payloadValue": "B0 7B 00"
+    "payloadValue": "B0 7B 00",
+    "label": "stop all notes"
    }
   },
   {
