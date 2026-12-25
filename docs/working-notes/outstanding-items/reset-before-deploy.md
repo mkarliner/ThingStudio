@@ -140,12 +140,25 @@ with "the flow is too big for this board", and the board still answers the edito
 1. and 3. The answer comes from the boot path. The messages are unchanged; `DEPLOY_ACK` now means "running after a clean
    start".
 2. Already built, 2026-09-05.
-4. A board with a USB-serial chip should keep its port through the reset. Native USB boards drop off the bus: still
-   open.
+4. A board with a USB-serial chip keeps its port through the reset (seen on the ESP8266 board). Native USB boards drop
+   off the bus: still open.
 
 **Results.** Simulated (32-bit unix port, 38 KB heap, 256-byte pieces): Blink, a 12-node settings flow and an MQTT flow
 (not connected) each deployed ten times with identical free memory every time; a 16-node Home Assistant flow was refused
-cleanly. **The restart sequence has not run on a board yet.**
+cleanly.
+
+On the ESP8266 board (Mike, 2026-12-25): 30 of 30 deploys, ten each of the same three flows, plus the oversized flow
+refused with the board still answering. Restart to `LISTENER_READY` took 1 to 3 s. The saved flow came back
+after a hardware reset.
+
+| Flow | MicroPython free | Largest block |
+|---|---|---|
+| None | 22,816 | 21,003 |
+| Blink | 19,888 | 15,261 |
+| Settings, 12 nodes | 10,864 | 6,160 |
+| MQTT, not connected | 7,520 | 2,745 |
+
+The chip SDK's own heap had 9,584 bytes free, and 8,424 after a WiFi scan. **Not tested: a live MQTT connection.**
 
 **Not settled:** whether the main runtime should do this. Repeated deploys fragment the C3, C5 and CYD too, so it may
 help there.
