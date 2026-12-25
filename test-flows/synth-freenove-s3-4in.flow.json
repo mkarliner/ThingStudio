@@ -1,7 +1,7 @@
 {
  "formatVersion": 1,
  "flowName": "synth-freenove-s3-4in",
- "notes": "The synth node on the Freenove ESP32-S3 Display 4.0\" (pick it in the Board menu), with its speaker plugged in.\n\nThe chorus of Jingle Bells plays, rests for six seconds, and plays again. The tune node turns the timer's ticks into MIDI: each note on is sent with the note off for the one before.\n\nPress ▶ on an inject node:\n- middle C on: sounds for up to ten seconds, the synth's longest note.\n- Merry Christmas: plays We Wish You a Merry Christmas instead of Jingle Bells, once, from wherever the tune had got to. Jingle Bells comes back after a rest.\n- high C on, high C off: the C an octave up. With middle C still sounding, stopping the high one brings it back.\n- stop all notes: silences the synth until the tune's next note.\n\nPlay the single notes in the rests. The synth's status dot shows ES8311 when the codec has answered. Volume is on the speaker config.",
+ "notes": "The synth node on the Freenove ESP32-S3 Display 4.0\" (pick it in the Board menu), with its speaker plugged in.\n\nThe chorus of Jingle Bells plays, rests for six seconds, and plays again. The tune node turns the timer's ticks into MIDI: each note on is sent with the note off for the one before.\n\nPress ▶ on an inject node:\n- low C on: middle C, sounds for up to ten seconds, the synth's longest note.\n- Xmas: plays We Wish You a Merry Christmas instead of Jingle Bells, once, from wherever the tune had got to. Jingle Bells comes back after a rest.\n- hi C on, hi C off: the C an octave up. With middle C still sounding, stopping the high one brings it back.\n- stop all: silences the synth until the tune's next note.\n\nPlay the single notes in the rests. The synth's status dot shows ES8311 when the codec has answered. Volume is on the speaker config.",
  "nodes": [
   {
    "id": "tick",
@@ -26,7 +26,7 @@
    "properties": {
     "payloadType": "string",
     "payloadValue": "90 3C 64",
-    "label": "middle C on"
+    "label": "low C on"
    }
   },
   {
@@ -35,7 +35,7 @@
    "properties": {
     "payloadType": "string",
     "payloadValue": "we wish you a merry christmas",
-    "label": "Merry Christmas"
+    "label": "Xmas"
    }
   },
   {
@@ -44,7 +44,7 @@
    "properties": {
     "payloadType": "string",
     "payloadValue": "90 48 64",
-    "label": "high C on"
+    "label": "hi C on"
    }
   },
   {
@@ -53,7 +53,7 @@
    "properties": {
     "payloadType": "string",
     "payloadValue": "80 48 00",
-    "label": "high C off"
+    "label": "hi C off"
    }
   },
   {
@@ -62,7 +62,7 @@
    "properties": {
     "payloadType": "string",
     "payloadValue": "B0 7B 00",
-    "label": "stop all notes"
+    "label": "stop all"
    }
   },
   {
