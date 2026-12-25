@@ -4364,6 +4364,11 @@ see <a href="#adding-a-processor">Adding a processor</a>.</p>
 <td>Pick by hand. Pins carry their Arduino names, <code>D0</code>–<code>D13</code> and <code>A0</code>–<code>A5</code>. A2–A5 are input only. LED on A0 (GPIO 2).</td>
 </tr>
 <tr>
+<td>Wemos D1 mini (LOLIN)</td>
+<td>ESP8266</td>
+<td>Pick by hand. Experimental: see <a href="../supported-hardware/#esp8266">ESP8266</a>. Pins carry the names printed on the board, <code>D0</code>–<code>D8</code>, which aren't GPIO numbers: <code>D1</code> is GPIO 5. LED on <code>D4</code> (GPIO 2), on when the pin is 0. <code>D3</code>, <code>D4</code> and <code>D8</code> affect how the board starts. <code>D0</code> is on/off only.</td>
+</tr>
+<tr>
 <td>AI Thinker ESP32-CAM</td>
 <td>ESP32</td>
 <td>Pick by hand. No USB on the board: flash through the ESP32-CAM-MB base or a 3.3 V serial adapter, with GPIO 0 to GND. Power from 5 V. Free header pins 2, 4, 12, 13, 14, 15 are shared with the SD slot. Flash LED on GPIO 4, red LED on 33 (on when the pin is 0). GPIO 16 goes to the PSRAM. Camera pins are labelled; there is no camera node yet.</td>
@@ -4406,6 +4411,11 @@ see <a href="#adding-a-processor">Adding a processor</a>.</p>
 <td>16–22 (flash and PSRAM)</td>
 </tr>
 <tr>
+<td>ESP8266</td>
+<td>0–16</td>
+<td>1, 3 (USB serial), 6–11 (flash)</td>
+</tr>
+<tr>
 <td>RP2040</td>
 <td>0–29</td>
 <td>none</td>
@@ -4432,6 +4442,7 @@ see <a href="#adding-a-processor">Adding a processor</a>.</p>
 <p>On the ESP32 family, a flow can use UART 1, and UART 2 where the chip has one, on any pins. UART 0 carries the link to
 ThingStudio, so a flow can't use it. On the RP2040 and RP2350, UART 0 and UART 1 each have fixed pins. The STM32F405
 and nRF52840 have no UART a flow can use yet.</p>
+<p>The ESP8266 has no SPI bus, I2C bus or UART a flow can use yet, and the <strong>adc</strong> node doesn't work on it.</p>
 <p>On the nRF52840, any pin works for SPI and I2C. SPI uses buses 2 and 3, up to 8 MHz; I2C uses buses 0 and 1.</p>
 <p>The definition files list every pin to avoid, with the reason.</p>
 <h2 id="your-definition-files">Your definition files</h2>

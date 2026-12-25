@@ -86,6 +86,7 @@ In the properties panel, a pin field shows the board's name for that pin, such a
 | Pyboard v1.0 | STM32F405 | Pins are named `X1`–`X22` and `Y1`–`Y12`. The four onboard LEDs are on `A13`, `A14`, `A15` and `B4` (labelled `LED_RED`–`LED_BLUE`); the user switch `SW` is on `X17`. |
 | Seeed XIAO nRF52840 (Sense) | nRF52840 | Pins `D0`–`D10` are labelled. RGB LED on 26, 30 and 6, on when the pin is 0. GPIO 20–25 go to the flash chip. Battery, IMU and microphone pins are labelled; IMU and microphone are on the Sense only. No WiFi. |
 | Wemos D1 R32 | ESP32 | Pick by hand. Pins carry their Arduino names, `D0`–`D13` and `A0`–`A5`. A2–A5 are input only. LED on A0 (GPIO 2). |
+| Wemos D1 mini (LOLIN) | ESP8266 | Pick by hand. Experimental: see [ESP8266](https://docs.thingstudio.net/supported-hardware/#esp8266). Pins carry the names printed on the board, `D0`–`D8`, which aren't GPIO numbers: `D1` is GPIO 5. LED on `D4` (GPIO 2), on when the pin is 0. `D3`, `D4` and `D8` affect how the board starts. `D0` is on/off only. |
 | AI Thinker ESP32-CAM | ESP32 | Pick by hand. No USB on the board: flash through the ESP32-CAM-MB base or a 3.3 V serial adapter, with GPIO 0 to GND. Power from 5 V. Free header pins 2, 4, 12, 13, 14, 15 are shared with the SD slot. Flash LED on GPIO 4, red LED on 33 (on when the pin is 0). GPIO 16 goes to the PSRAM. Camera pins are labelled; there is no camera node yet. |
 
 ## Built-in processors
@@ -97,6 +98,7 @@ In the properties panel, a pin field shows the board's name for that pin, such a
 | ESP32-S3 | 0–21, 26–48 | 27–32 (flash) |
 | ESP32-C3 | 0–21 | 12–17 (flash) |
 | ESP32-C5 | 0–28 | 16–22 (flash and PSRAM) |
+| ESP8266 | 0–16 | 1, 3 (USB serial), 6–11 (flash) |
 | RP2040 | 0–29 | none |
 | RP2350 | 0–47 (0–29 on the RP2350A) | none |
 | STM32F405 | X1–X22, Y1–Y12 (named pins, not numbers) | none |
@@ -109,6 +111,8 @@ On the RP2040 and RP2350, each SPI and I2C bus can only use certain pins. The co
 On the ESP32 family, a flow can use UART 1, and UART 2 where the chip has one, on any pins. UART 0 carries the link to
 ThingStudio, so a flow can't use it. On the RP2040 and RP2350, UART 0 and UART 1 each have fixed pins. The STM32F405
 and nRF52840 have no UART a flow can use yet.
+
+The ESP8266 has no SPI bus, I2C bus or UART a flow can use yet, and the **adc** node doesn't work on it.
 
 On the nRF52840, any pin works for SPI and I2C. SPI uses buses 2 and 3, up to 8 MHz; I2C uses buses 0 and 1.
 
