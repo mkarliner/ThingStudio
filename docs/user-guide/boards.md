@@ -112,7 +112,8 @@ On the ESP32 family, a flow can use UART 1, and UART 2 where the chip has one, o
 ThingStudio, so a flow can't use it. On the RP2040 and RP2350, UART 0 and UART 1 each have fixed pins. The STM32F405
 and nRF52840 have no UART a flow can use yet.
 
-The ESP8266 has no SPI bus, I2C bus or UART a flow can use yet, and the **adc** node doesn't work on it.
+The ESP8266 has one I2C bus, 0, on any pins. It has no SPI bus or UART a flow can use yet, and the **adc** node doesn't
+work on it.
 
 On the nRF52840, any pin works for SPI and I2C. SPI uses buses 2 and 3, up to 8 MHz; I2C uses buses 0 and 1.
 

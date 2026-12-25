@@ -27,8 +27,8 @@ Deploy refuses them.
 ### ESP8266
 
 The editor knows the ESP8266's pins, but you can't install ThingStudio on one yet. The chip has too little memory for the
-runtime on standard MicroPython. It has run only from a test image that isn't published, with small flows. SPI, I2C, UART
-and **adc** nodes don't work on it.
+runtime on standard MicroPython. It has run only from a test image that isn't published, with small flows. I2C
+works there; SPI, UART and **adc** nodes don't.
 
 ## Boards
 

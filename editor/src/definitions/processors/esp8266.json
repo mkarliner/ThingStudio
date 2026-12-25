@@ -17,6 +17,6 @@
     "16": "On/off only: no PWM, no interrupts and no internal pull-up."
   },
   "spi": { "buses": {} },
-  "i2c": { "buses": {} },
-  "notes": "Experimental. ThingStudio runs on it only from a test image that isn't published yet, and only small flows fit. No SPI or I2C bus is listed because MicroPython's I2C and SPI on this chip don't take the settings ThingStudio's nodes use. The adc node doesn't work either: the one analog input isn't on a GPIO."
+  "i2c": { "buses": { "0": {} } },
+  "notes": "Experimental. ThingStudio runs on it only from a test image that isn't published yet, and only small flows fit. I2C is done in software, on any pins, and needs that image: standard MicroPython refuses the bus number. No SPI bus is listed because MicroPython's SPI on this chip doesn't take the settings ThingStudio's nodes use. The adc node doesn't work either: the one analog input isn't on a GPIO."
 }

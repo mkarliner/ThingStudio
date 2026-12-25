@@ -131,7 +131,8 @@ on question 3, because on a custom image the flow is where most of what we contr
 ## Not known yet
 
 - Whether the ESP8266 holds a live MQTT connection. 7.5 KB is free before connecting, and 8.4 KB in the chip's own heap.
-- I2C on the ESP8266 with a real sensor. The image has the fix; the board test hasn't been run.
+- I2C on the ESP8266 with a real sensor. On the board the bme280 node made the bus and correctly reported that nothing
+  answered (2026-12-25, 15.8 KB free with that 5-node flow).
 - The same tables measured on a C3, C5 or CYD. The user guide's figures (`custom-firmware.md`) predate this.
 - How much freezing core nodes would save. Worth a half-day measurement before arguing about it.
 

@@ -487,9 +487,13 @@ describe("SPI and I2C checks", () => {
     expect(() => i2c({ i2cBus: 1, scl: 5, sda: 4 }, targetFor("processor:esp32-c3"))).toThrow(/i2cBus 1 doesn't exist on ESP32-C3/);
   });
 
-  it("refuses every I2C and SPI bus on a processor that lists none (the ESP8266, whose I2C and SPI take other settings)", () => {
+  it("refuses every I2C and SPI bus on a processor that lists none (SPI on the ESP8266, which takes other settings)", () => {
+    const i2c = (target: Target, i2cBus = 0) => displayI2cNode.codegenSink!(node("thingstudio/display_i2c", { i2cBus, scl: 5, sda: 4 }), ctxFor(target));
+    const none = buildDefinitionSet([], [user("processor", "none", { ...minimalProcessor, i2c: { buses: {} } })]);
+    expect(() => i2c(buildTarget(none.processors.get("none")!, null))).toThrow(/has no I2C bus a flow can use/);
     const d1 = targetFor("board:wemos-d1-mini");
-    expect(() => displayI2cNode.codegenSink!(node("thingstudio/display_i2c", { i2cBus: 0, scl: 5, sda: 4 }), ctxFor(d1))).toThrow(/has no I2C bus a flow can use/);
+    expect(() => i2c(d1)).not.toThrow();
+    expect(() => i2c(d1, 1)).toThrow(/i2cBus 1 doesn't exist on/);
     expect(() => spi({ ...cydDisplay, spiBus: 1, sck: 14, mosi: 13, dc: 4, cs: 15, backlight: -1, baudrate: 20000000 }, d1)).toThrow(/has no SPI bus a flow can use/);
   });
 

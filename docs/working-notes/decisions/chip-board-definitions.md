@@ -182,3 +182,7 @@ Status: detail file for `decisions.md`'s "Processor and board definitions" index
   fixed pins and takes no `sck`/`mosi`, so today's nodes would compile and then fail with `TypeError`. `machine.ADC`
   takes channel 0, not a `Pin`; nothing checks that at compile time, so it is only in the notes. No `flash` block: there
   is no image to offer, and stock MicroPython can't hold the runtime. Add it, and a `variant`, with the first image.
+- **2026-12-25 — ESP8266 I2C bus 0 allowed, later the same day.** The spike image's port patch
+  (`pocs/esp8266-spike/micropython.patch`) makes `machine.I2C` accept and ignore the bus number. On Mike's board the
+  bme280 node made the bus and reported "no reply at 0x76" with nothing connected; a real sensor is untested. Safe to
+  list ahead of a published image because standard MicroPython can't hold the runtime on this chip anyway. SPI stays out.
