@@ -163,5 +163,5 @@ after a hardware reset.
 
 The chip SDK's own heap had 9,584 bytes free, and 8,424 after a WiFi scan. **Not tested: a live MQTT connection.**
 
-**Settled 2026-12-25:** the main runtime will do this (`decisions/deploy-sequence.md`). Repeated deploys fragment the C3, C5 and CYD too, so it may
-help there.
+**Settled 2026-12-25:** the main runtime will do this (`decisions/deploy-sequence.md`). Repeated deploys fragment
+the C3, C5 and CYD too, so it may help there.

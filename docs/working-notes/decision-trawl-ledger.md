@@ -40,6 +40,7 @@ marked as replaced. The code follows neither 1.1 nor 1.2 yet, so both are in `ou
 | 1.1 | "before, we want to release the memory" |
 | 1.2 | "yes", to restarting the board on every deploy, once the board owns its WiFi |
 | 1.3 | "yes", to recording that a failed deploy stays stopped and says why |
+| New: a transfer cut off halfway | "fail well, rather than work badly. A redeploy is an implicit decision that the old flow should be replaced." The old flow doesn't come back at the next power-up |
 
 ### The brief's question about 29 November
 

@@ -230,8 +230,8 @@ convention, and aren't worth indexing here.
 
 ## Deploy sequence
 
-Stop the flow before sending, restart the board on every deploy, and a failed deploy stays stopped (2026-12-25, not
-built): `docs/working-notes/decisions/deploy-sequence.md`.
+Stop the flow before sending, restart the board on every deploy, and a failed or interrupted deploy leaves
+no flow on the board (2026-12-25, not built): `docs/working-notes/decisions/deploy-sequence.md`.
 
 ## Board recovery, command box, stop to prompt
 
