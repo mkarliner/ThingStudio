@@ -5213,7 +5213,7 @@ for this node; <code>ctx</code> describes the flow:</p>
 </tr>
 <tr>
 <td><code>claims</code></td>
-<td><code>[{"resource": "GPIO 22", "use": "my device"}]</code>, checked like a <code>pin</code> field.</td>
+<td><code>[{"resource": "GPIO 22", "use": "my device"}]</code>. Another node claiming the same thing for a different use stops the compile. Write a pin as <code>GPIO 22</code>, exactly: the text isn't checked against the board.</td>
 </tr>
 <tr>
 <td><code>warnings</code></td>

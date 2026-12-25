@@ -2643,6 +2643,7 @@ The fields are:
 | `avoid` | Pins that give a warning, each with a reason. |
 | `free` | Pins the processor reserves or warns about that are fine on this board. For example `["12-13"]` on an ESP32-C3 board whose flash doesn't use them. |
 | `notes` | Anything else worth knowing. |
+| `lora` | The board's built-in LoRa radio, for a [LoRa radio](https://docs.thingstudio.net/nodes/lora/) set to **the board's own radio**. Needs `chip` (such as `"sx1262"`), `spiBus`, and the pins `sck`, `mosi`, `miso`, `cs` and `busy`. Can also have `dio1` and `reset` (a pin, or `null` if not wired), `dio2RfSwitch` (default `true`) and `tcxoMv` (default `0`, a crystal). The Heltec WiFi LoRa 32 V3's file is an example. |
 | `variant` | The MicroPython build that **Tools → Install firmware…** picks for this board, such as `esp32-c3-generic`. Copy it from a built-in board with the same chip, or leave it out. |
 | `wifi` | `false` if the board has no WiFi. Hides [connecting over WiFi](https://docs.thingstudio.net/wifi-connection/) for it. Leave it out if unsure. |
 | `headerOrder` | `"down"` if the right-hand row is numbered top to bottom, like the left. Leave it out for a header numbered down the left and back up the right, like the Pico's. |
@@ -2793,7 +2794,10 @@ Because the libraries are already there, Deploy does not send them. The console 
 [libraries] this flow uses font_body12, … st7796py -- already on the board: font_body12, … st7796py
 ```
 
-Two things follow from that:
+If your ThingStudio has a different version of a library, Deploy sends that one and the board uses it instead. It takes
+memory the image would have saved. Installing the latest image fixes that.
+
+Running the libraries from flash has two effects:
 
 - Deploying over a running flow fits where stock MicroPython runs out. On stock MicroPython, the runtime, the
   libraries and the flow fight over the same memory: an ESP32-C5 redeploying a BLE flow fails with `MemoryError`.
@@ -7069,7 +7073,7 @@ Return a dict (or `None`). Everything is optional:
 | Key | Meaning |
 |---|---|
 | `properties` | Extra values merged into what `.node.py` receives. Keys your descriptor doesn't declare are allowed. |
-| `claims` | `[{"resource": "GPIO 22", "use": "my device"}]`, checked like a `pin` field. |
+| `claims` | `[{"resource": "GPIO 22", "use": "my device"}]`. Another node claiming the same thing for a different use stops the compile. Write a pin as `GPIO 22`, exactly: the text isn't checked against the board. |
 | `warnings` | Strings shown in the compile warnings. |
 | `errors` | Strings that stop the compile, naming the node. |
 

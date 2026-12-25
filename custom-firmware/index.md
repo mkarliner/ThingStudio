@@ -30,7 +30,10 @@ Because the libraries are already there, Deploy does not send them. The console 
 [libraries] this flow uses font_body12, … st7796py -- already on the board: font_body12, … st7796py
 ```
 
-Two things follow from that:
+If your ThingStudio has a different version of a library, Deploy sends that one and the board uses it instead. It takes
+memory the image would have saved. Installing the latest image fixes that.
+
+Running the libraries from flash has two effects:
 
 - Deploying over a running flow fits where stock MicroPython runs out. On stock MicroPython, the runtime, the
   libraries and the flow fight over the same memory: an ESP32-C5 redeploying a BLE flow fails with `MemoryError`.

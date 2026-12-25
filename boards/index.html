@@ -4537,6 +4537,10 @@ built-in's file from its <a href="#your-definition-files">Pins… page</a>, give
 <td>Anything else worth knowing.</td>
 </tr>
 <tr>
+<td><code>lora</code></td>
+<td>The board's built-in LoRa radio, for a <a href="../nodes/lora/">LoRa radio</a> set to <strong>the board's own radio</strong>. Needs <code>chip</code> (such as <code>"sx1262"</code>), <code>spiBus</code>, and the pins <code>sck</code>, <code>mosi</code>, <code>miso</code>, <code>cs</code> and <code>busy</code>. Can also have <code>dio1</code> and <code>reset</code> (a pin, or <code>null</code> if not wired), <code>dio2RfSwitch</code> (default <code>true</code>) and <code>tcxoMv</code> (default <code>0</code>, a crystal). The Heltec WiFi LoRa 32 V3's file is an example.</td>
+</tr>
+<tr>
 <td><code>variant</code></td>
 <td>The MicroPython build that <strong>Tools → Install firmware…</strong> picks for this board, such as <code>esp32-c3-generic</code>. Copy it from a built-in board with the same chip, or leave it out.</td>
 </tr>

@@ -181,6 +181,7 @@ The fields are:
 | `avoid` | Pins that give a warning, each with a reason. |
 | `free` | Pins the processor reserves or warns about that are fine on this board. For example `["12-13"]` on an ESP32-C3 board whose flash doesn't use them. |
 | `notes` | Anything else worth knowing. |
+| `lora` | The board's built-in LoRa radio, for a [LoRa radio](https://docs.thingstudio.net/nodes/lora/) set to **the board's own radio**. Needs `chip` (such as `"sx1262"`), `spiBus`, and the pins `sck`, `mosi`, `miso`, `cs` and `busy`. Can also have `dio1` and `reset` (a pin, or `null` if not wired), `dio2RfSwitch` (default `true`) and `tcxoMv` (default `0`, a crystal). The Heltec WiFi LoRa 32 V3's file is an example. |
 | `variant` | The MicroPython build that **Tools → Install firmware…** picks for this board, such as `esp32-c3-generic`. Copy it from a built-in board with the same chip, or leave it out. |
 | `wifi` | `false` if the board has no WiFi. Hides [connecting over WiFi](https://docs.thingstudio.net/wifi-connection/) for it. Leave it out if unsure. |
 | `headerOrder` | `"down"` if the right-hand row is numbered top to bottom, like the left. Leave it out for a header numbered down the left and back up the right, like the Pico's. |
