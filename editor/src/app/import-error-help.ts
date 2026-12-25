@@ -38,13 +38,13 @@ export function explainDeployImportError(message: string, thingstudioLibraries: 
     return {
       text:
         `No '${top}' module: this board's MicroPython has no networking (no WiFi, e.g. Pico not Pico W). ` +
-        "Use a WiFi board or a networking build. Old flow still running.",
+        "Use a WiFi board or a networking build. No flow running now.",
       doc: DOC_BOARD_FIRMWARE_MODULES,
     };
   }
   return {
     text:
-      `No '${top}' module in this board's MicroPython (some modules are port-specific). Old flow still running.`,
+      `No '${top}' module in this board's MicroPython (some modules are port-specific). No flow running now.`,
     doc: DOC_BOARD_FIRMWARE_MODULES,
   };
 }

@@ -19,7 +19,7 @@ describe("explainDeployImportError", () => {
     const advice = explainDeployImportError("no module named 'socket'", LIBS)!;
     expect(advice.text).toContain("no networking");
     expect(advice.text).toContain("'socket'");
-    expect(advice.text).toContain("Old flow still running");
+    expect(advice.text).toContain("No flow running now");
     expect(advice.doc?.path).toBe("debugging/#module-missing-on-the-board");
   });
 
