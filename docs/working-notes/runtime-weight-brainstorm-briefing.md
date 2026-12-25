@@ -75,13 +75,14 @@ Three changes that weren't cuts, and matter more:
   piece could need 40 KB in passing.
 - **Holding back 4 KB while a flow starts,** so a flow that is too big is refused and the board still answers.
 
-## A leak found on the way, on every board
+## Leaks found on the way, on every board
 
-Each inject node leaves 0.4 to 0.6 KB behind on every redeploy, in the shipped runtime. `ThreadSafeEvent.wait()` starts a
-replacement waiter task when a deploy cancels it, and nothing ever wakes that task. Waking every registered trigger in
-`runtime.cancel_running()` fixed it for inject nodes (`pocs/esp8266-spike/runtime/runtime.py`). Interrupt nodes use the
-same event without registering, so they probably need the fix in the library. **Not fixed in `device-runtime/`.** It
-doesn't need the brainstorm.
+**Inject and interrupt nodes: fixed 2026-12-25**, in the vendored `ThreadSafeEvent` (its README has the detail). Each node
+left 0.3 to 0.6 KB behind on every redeploy. The spike's own fix, in `pocs/esp8266-spike/runtime/runtime.py`, covered inject
+nodes only and is no longer needed.
+
+**Button and encoder nodes: not fixed.** About 1.6 KB per `ebutton` node and 0.5 KB per `encoder` node on every redeploy.
+`outstanding-items.md`, "Button and encoder nodes keep running after a redeploy".
 
 A smaller one with no fix: MicroPython never frees names it has seen, so deploying *different* flows costs 1 to 2 KB each
 time until a restart.

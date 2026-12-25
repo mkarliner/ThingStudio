@@ -29,7 +29,12 @@ class ThreadSafeEvent(asyncio.Event):
                 super().set()
                 self._waiting_on_tsf = False
             except asyncio.CancelledError:
-                asyncio.create_task(self._waiter())
+                # THINGSTUDIO PATCH (2026-12-25): start the stand-in only if another task is waiting on this event.
+                # Upstream always starts it; with one waiter nothing ever wakes it, so each redeploy left it behind.
+                if self.waiting.peek():
+                    asyncio.create_task(self._waiter())
+                else:
+                    self._waiting_on_tsf = False
                 raise
         else:
             await super().wait()

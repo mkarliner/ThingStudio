@@ -683,6 +683,12 @@ ThingStudioMarketing repo, not here.
   by a local merge, not a PR, so GitHub's generated notes won't list him. Add a line such as "Thanks to
   @Parin-08 for the ThingStudio capitalisation fix (#29)" by hand when drafting the release. #29 stays open:
   the online build's tab title (`editor/vite.config.ts`) still needs to read "ThingStudio Web".
+- **[P2]** **Button and encoder nodes keep running after a redeploy -- new bug, 2026-12-25.** The vendored `EButton` and
+  `Encoder` start their own tasks, and nothing stops them when a deploy cancels the node, so the old ones go on polling
+  their pins. Measured on the 32-bit unix port over seven redeploys: about 1.6 KB per `ebutton` node and 0.5 KB per
+  `encoder` node lost each time (`test-flows/ebutton-tidal-test`, `encoder-test`). `eswitch` has the same shape and was
+  not measured. Likely fix: `deinit()` through `runtime.register_cleanup()`; `EButton.deinit()` doesn't stop its two
+  `Delay_ms` timers, `ESwitch.deinit()` calls `.cancel()` on a method, and `Encoder` has no `deinit()`.
 - **[P3]** **`node-ebutton.test.ts` is flaky under a full `make test` -- new item, 2026-12-01.** "reports a real
   short press-then-release" got `[]` instead of `['press', 'release']` in a full run (131 files in parallel) and
   passed alone. The test drives the vendored EButton driver against the real clock (press at 0.3 s, release at

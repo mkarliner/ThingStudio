@@ -15,7 +15,16 @@ not just the `master` HEAD at fetch time. Tighter than `mqtt_as`'s own pin
 exact commit SHA next time" — this is that tightening, applied to a new vendor
 entry rather than going back to fix `mqtt_as`'s).
 
-SHA-256 of the vendored file as committed: `8e5774d9867538cd04a0780d3142c7831ce36ba0385bff675bb68763cadcf78b`.
+**One local patch since 2026-12-25** (marked `THINGSTUDIO PATCH`). Upstream's `wait()` starts a stand-in `_waiter()` task
+every time it is cancelled. When the cancelled task was the only one waiting, nothing ever wakes the stand-in, so every
+redeploy left 0.3 to 0.6 KB behind for each inject, interrupt or custom node using the event. The patch starts it only
+when another task is waiting. A `set()` that races the cancellation is still not lost: the `ThreadSafeFlag` stays set, and
+the next `wait()` returns at once. Tests: `device-runtime/test/test_threadsafe_event.py`. SHA-256 of the patched file:
+`7c5d23474a6d759241c825e202346bd3c09a2ad21d89f63e0a15dbd8a8369fcf`.
+
+The unpatched file matched upstream `master` byte for byte on 2026-12-25, which settles the caveat below.
+
+SHA-256 of the upstream file as first vendored: `8e5774d9867538cd04a0780d3142c7831ce36ba0385bff675bb68763cadcf78b`.
 Honest caveat on verification, matching `mqtt_as/README.md`'s own convention
 of saying plainly what wasn't checked: this was fetched via a web-fetch tool
 in an environment with no direct outbound network access from the shell, so
