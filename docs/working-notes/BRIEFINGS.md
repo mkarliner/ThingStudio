@@ -97,6 +97,8 @@ To pick the next piece of work, start from `BACKLOG.md` (one row per scoped init
 - `touch-input-briefing.md` — 2026-09-18 — touch family plan; feeds the [LAUNCH] touch item.
 - `architecture-review-continuation-briefing.md` — 2026-10-14 — named follow-up review items not yet
   worked through.
+- `synth-node-completion-briefing.md` — 2026-12-25 — branch `midi-i2s-node`: the synth node and speaker config,
+  working on the Freenove 4.0"; what's left before merging (tests, a hardware recheck, a CPU measurement).
 
 ## Grandfathered (deprecated `next-session-picks-*` naming, kept as-is)
 

@@ -8,7 +8,7 @@
 // used (`hardware-shared.ts`, `i2c-shared.ts`, `pin-check.ts`):
 //
 //   - i2c -- resolveI2cBus(): bus number, SCL/SDA present and valid for the bus, both pins claimed, and two
-//     in-use configs on one bus refused.
+//     in-use configs on one bus refused. With `optional`, a node with no bus picked is left alone.
 //   - spi -- checkPin() SCK/MOSI (and MISO, for a device that reads back), checkSpi() the bus and baudrate, then
 //     sharedSpi() claims the bus and pins. With `config`, the bus and pins are that config's (a LoRa radio's).
 //   - uart -- resolveUart() (uart-shared.ts): the UART and its pins checked and claimed, and its one reader.
@@ -154,7 +154,7 @@ export function checkResources(ctx: CodegenContext, node: GraphNode, descriptor:
           sda: node.properties[fb!.sda],
           freq: node.properties[fb!.freq] ?? 400000,
         });
-      } else {
+      } else if (spec.optional !== true || (typeof id === "string" && id !== "")) {
         resolveI2cBus(ctx, what, id);
       }
     } else if (spec.kind === "uart") {

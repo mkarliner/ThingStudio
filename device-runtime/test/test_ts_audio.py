@@ -256,6 +256,12 @@ def test_every_wave_and_note_stays_in_range():
     async def go():
         for i, wave in enumerate(ts_audio.WAVES):
             s = ts_audio.Synth(ts_audio.speaker(cfg(bus=i, enable=None), I2C), "n", wave)
+            await asyncio.sleep_ms(20)
+            assert len(s._tables) == len(ts_audio.WAVES[wave])
+            for count, t in enumerate(s._tables, 1):
+                import math
+                v = [sum([a * math.sin(2 * math.pi * h * j / 1024) for h, a in ts_audio.WAVES[wave][:count]]) for j in range(1024)]
+                assert max([abs(t[j] - v[j] / max(v) * 32767) for j in range(1024)]) < 1.01, (wave, count)
             for note in (0, 21, 60, 108, 127):
                 s._build(note, 127)
                 assert max(s._loop[:s._n]) <= 32767

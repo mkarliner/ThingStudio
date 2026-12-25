@@ -60,6 +60,18 @@ describe("synth", () => {
     expect(errors([synth(), gpio(16)])[0]).toMatch(/GPIO 16: .*I2C bus 0 SDA/);
   });
 
+  it("checks the codec's I2C bus before the deploy", () => {
+    const bus = (id: string, p: Record<string, unknown>): N => ({ id, type: I2C.type, properties: { ...I2C.properties, ...p } });
+    expect(errors([synth()], [bus("i", { bus: 5 }), speaker()])[0]).toMatch(/I2C bus 5/);
+    expect(errors([synth()], [bus("i", { sda: null }), speaker()])[0]).toMatch(/I2C bus 0.*sda/i);
+    const sensor: N = { id: "t", type: "thingstudio/bme280", properties: { i2cConfigId: "other" } };
+    const r = checkFlowText(
+      JSON.stringify({ formatVersion: 1, flowName: "t", nodes: [inject, synth(), sensor, { id: "d", type: "thingstudio/debug", properties: {} }], edges: [["go", 0, "play", 0], ["t", 0, "d", 0]], layout: {}, configs: [I2C, bus("other", { scl: 2, sda: 3 }), speaker()] }),
+      { board: "board:freenove-s3-4in" },
+    );
+    expect(r.errors.map((e) => e.message).join()).toMatch(/Two I2C bus settings both say bus 0/);
+  });
+
   it("allows one synth per speaker, naming both", () => {
     const e = errors([synth("one"), synth("two")]);
     expect(e[0]).toMatch(/I2S 0: .*synth one.*synth two|I2S 0: .*synth two.*synth one/);

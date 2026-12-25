@@ -50,6 +50,17 @@ describe("checkResources", () => {
     expect(claims).toEqual([]);
   });
 
+  it("skips an optional I2C bus only when none is picked", () => {
+    const bus = (optional: boolean) => owner([{ kind: "i2c", config: "busId", optional }]);
+    const none = recordingCtx();
+    checkResources(none.ctx, node({ busId: "" }), bus(true));
+    expect(none.claims).toEqual([]);
+    expect(() => checkResources(none.ctx, node({ busId: "" }), bus(false))).toThrow(/has no I2C bus/);
+    const picked = recordingCtx();
+    checkResources(picked.ctx, node({ busId: "i" }), bus(true));
+    expect(picked.claims.map((c) => c.resource)).toEqual(["GPIO 22", "GPIO 21"]);
+  });
+
   it("claims an SPI bus and its pins", () => {
     const { ctx, claims } = recordingCtx();
     checkResources(

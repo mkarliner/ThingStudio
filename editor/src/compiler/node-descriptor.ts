@@ -264,6 +264,9 @@ export interface I2cResourceSpec {
   /** When set, the bus config id comes from this property of the config named by `config` (a nested configRef,
    * e.g. a touch panel's `i2cConfigId`). Core-only, added 2026-10-21 for touch_i2c. */
   nestedField?: string;
+  /** No bus picked means no bus is used, so nothing is checked or claimed (a speaker with no codec), as for
+   * PinResourceSpec. Without it, that's a compile error. Added 2026-12-25 (Mike). */
+  optional?: boolean;
 }
 
 /** An SPI bus resolved from node properties: `checkPin` on SCK/MOSI, `checkSpi` against the board, and the

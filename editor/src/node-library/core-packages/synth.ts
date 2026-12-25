@@ -6,9 +6,9 @@
 // plays something else picks the same one. ts_midi reads the payload and ts_audio plays it, both on the board
 // (device-runtime/src/vendor/thingstudio_audio/).
 //
-// The I2S and enable pins are claimed through `resources`. The I2C bus isn't: only a codec has one, and an `i2c`
-// resource can't be optional, so the hook makes the same two claims i2c-shared.ts does. The I2S port has one player,
-// whose stream it carries, so the hook claims it with the node's id as the use and a second synth is refused. Several
+// The I2S and enable pins and a codec's I2C bus are checked and claimed through `resources`; the bus is optional there,
+// because a plain amplifier has none, and the hook refuses a codec without one. The I2S port has one player, whose
+// stream it carries, so the hook claims it with the node's id as the use and a second synth is refused. Several
 // sources can feed one synth.
 
 import type { NodeDescriptor } from "../../compiler/node-descriptor.js";
@@ -35,6 +35,7 @@ export const descriptor: NodeDescriptor = {
     { kind: "pin", config: "speakerConfigId", property: "ws", direction: "output", use: "speaker word select" },
     { kind: "pin", config: "speakerConfigId", property: "dout", direction: "output", use: "speaker data" },
     { kind: "pin", config: "speakerConfigId", property: "enable", direction: "output", optional: true, use: "speaker enable" },
+    { kind: "i2c", config: "speakerConfigId", nestedField: "i2cConfigId", optional: true },
   ],
   properties: [
     { name: "speakerConfigId", label: "speaker", kind: "configRef", configType: "thingstudio/config/speaker", default: "" },
@@ -125,10 +126,8 @@ def _speaker(ctx, properties):
             break
     else:
         raise ValueError("could not resolve the speaker's I2C bus -- reopen the flow in the editor")
-    if _blank(bus.get('scl')) or _blank(bus.get('sda')):
-        raise ValueError("the speaker's I2C bus has no SCL or SDA pin set")
     return speaker, {
-        'bus': _whole(bus.get('bus'), 0, 0, 7, 'I2C bus'), 'scl': bus['scl'], 'sda': bus['sda'],
+        'bus': _whole(bus.get('bus'), 0, 0, 7, 'I2C bus'), 'scl': bus.get('scl'), 'sda': bus.get('sda'),
         'freq': _whole(bus.get('freq'), 100000, 1, 1000000, 'I2C frequency'),
     }
 
@@ -141,9 +140,6 @@ def compile(ctx, properties):
     except ValueError as e:
         return {'errors': [str(e)]}
     claims = [{'resource': 'I2S %d' % speaker['bus'], 'use': 'the player for synth %s' % ctx['node']['id']}]
-    if i2c is not None:
-        claims.append({'resource': _pin_label(i2c['scl']), 'use': 'I2C bus %d SCL' % i2c['bus']})
-        claims.append({'resource': _pin_label(i2c['sda']), 'use': 'I2C bus %d SDA' % i2c['bus']})
     return {'properties': {'speaker': speaker, 'i2c': i2c, 'channel': channel, 'maxMs': max_ms}, 'claims': claims}
 `;
 

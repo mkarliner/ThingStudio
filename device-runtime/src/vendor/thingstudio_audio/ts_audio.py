@@ -167,7 +167,7 @@ def speaker(cfg, i2c_cfg):
     return runtime.shared("speaker", num, tuple(sorted((k, str(v)) for k, v in cfg.items())), make)
 
 
-# Each waveform as (harmonic, level) pairs. A note uses only the harmonics that fit below half the rate.
+# Each waveform as (harmonic, level) pairs, odd harmonics only (_make_tables relies on it). A note uses only the harmonics that fit below half the rate.
 WAVES = {
     "sine": ((1, 1.0),),
     "triangle": ((1, 1.0), (3, -1 / 9), (5, 1 / 25), (7, -1 / 49)),
@@ -203,7 +203,7 @@ class Synth:
         self.node_id = node_id
         self.wave = WAVES[wave]
         self.notes = ts_midi.Notes(channel, max_ms)
-        self._tables = {}
+        self._tables = []  # by number of harmonics, less one
         self._loop = array.array("h", bytes(_LOOP * 2))
         self._ramp = array.array("h", bytes(_RAMP * 2))
         self._n = 0
@@ -231,6 +231,7 @@ class Synth:
         return True
 
     async def _run(self):
+        await self._make_tables()
         await self._start()
         while True:
             await self._wake.wait()
@@ -276,15 +277,30 @@ class Synth:
                 await spk.silence(_CHUNK)
                 quiet += _CHUNK
 
+    async def _make_tables(self):
+        """One cycle of the waveform, 1024 samples, for each number of harmonics a note may have room for.
+
+        All of them before the first note, a little at a time, because it's the one slow sum here: done in one go it
+        would hold the board up for about 0.1 s. The harmonics are all odd, so a quarter of the cycle gives the rest."""
+        quarter = [0.0] * 257
+        for h, level in self.wave:
+            for i in range(257):
+                quarter[i] += level * math.sin(2 * math.pi * h * i / 1024)
+                if i & 63 == 63:
+                    await asyncio.sleep_ms(0)
+            scale = _AMP_MAX / max(quarter)
+            t = array.array("h", bytes(2048))
+            for i in range(257):
+                v = int(quarter[i] * scale)
+                t[i] = t[512 - i] = v
+                t[512 + i] = t[-i] = -v
+            self._tables.append(t)
+            await asyncio.sleep_ms(0)
+
     def _table(self, freq):
-        """One cycle of the waveform, 1024 samples, with the harmonics that fit under half the rate."""
-        parts = [p for p in self.wave if p[0] * freq < RATE / 2] or self.wave[:1]
-        t = self._tables.get(len(parts))
-        if t is None:
-            v = [sum([a * math.sin(2 * math.pi * h * i / 1024) for h, a in parts]) for i in range(1024)]
-            peak = max(v)
-            t = self._tables[len(parts)] = array.array("h", [int(x / peak * _AMP_MAX) for x in v])
-        return t
+        """The table with the harmonics that fit under half the rate."""
+        fits = sum([1 for h, _ in self.wave if h * freq < RATE / 2])
+        return self._tables[max(fits, 1) - 1]
 
     def _build(self, note, velocity):
         freq = frequency(note)

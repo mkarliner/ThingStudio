@@ -113,7 +113,8 @@ A **`resources`** array declares shared hardware a core package touches, so the 
 same compile-time checks a built-in's own codegen did (`editor/src/node-library/resource-check.ts`): an `i2c` bus
 (from a `configRef` field) is validated against the board, its SCL/SDA pins claimed, and two in-use configs on one
 bus number refused — with an optional `fallback` naming node properties to build the bus from when the config is
-empty (display_i2c's pre-config flows); an `spi` bus (from `bus`/`sck`/`mosi`/`baudrate` properties) is `checkSpi`'d and its bus/pins
+empty (display_i2c's pre-config flows), and with `optional: true`, nothing checked or claimed when no bus is picked
+(a speaker with no codec; added 2026-12-25, Mike); an `spi` bus (from `bus`/`sck`/`mosi`/`baudrate` properties) is `checkSpi`'d and its bus/pins
 claimed (with `miso`, a MISO pin too, for a device that reads back: MISO is then part of the bus's settings, so a
 write-only user of the same bus is refused; with `config`, the bus and pins come from that property's config, as for a
 `pin`: a LoRa radio's bus; both added 2026-12-19, Mike); a `pin` is direction/pull-checked and claimed with a role/use text, plus an optional derived device claim

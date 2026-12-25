@@ -23,6 +23,9 @@
 - 2026-12-25: **Works on the Freenove ESP32-S3 4.0"** (Mike, with `test-flows/synth-freenove-s3-4in.flow.json`): both
   tunes and the single notes play, with the codec clocked from the bit clock. Not tried: a plain I2S amplifier, a
   MIDI keyboard through `uart in`, and playing while a gui screen redraws.
-- Open, needs Mike's permission (node-descriptor interface): `optional: true` on an `i2c` resource, as `pin` has. Until
-  then the synth's hook claims a codec's I2C pins itself, so the board's list of pins allowed per bus isn't checked, and
-  two I2C configs on one bus are found on the board, not at compile.
+- 2026-12-25: **`optional: true` on an `i2c` resource** (Mike: yes), as `pin` has. A codec's bus is checked and claimed
+  like any other device's, and a plain amplifier has none. Core-only, so the node-descriptor version stays at 2.1, as
+  for the earlier `resources` additions.
+- 2026-12-25: **The waveform tables are made before the first note, in pieces.** Made on demand they held the event loop
+  up for about 0.1 s (scaled from the unix port, not measured on a board), and mid-tune for a very high note. They take
+  2 KB per harmonic: 2 KB for sine, 8 KB for triangle, 10 KB for square.
