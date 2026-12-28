@@ -37,6 +37,30 @@ Mike expects that 31% to hold for coding sessions too: check it on one.
 
 1. **Measure a real start.** On the Mac, a fresh Claude Code session in the repo: `/context all`. Then the same for
    opencode, which loads only `AGENTS.md` (`opencode.json`). Record both here.
+   - **Claude Code, 2026-12-28 (`/context all`, Opus 5.6):** 42,700 tokens before any work. Our rules 9,200
+     (`AGENTS.md` 7,600, `CLAUDE.md` 1,600); system tools 12,000; connector (MCP) tools 7,500 and their instructions
+     3,400; messages 4,000; skills 3,400; system prompt 3,200. The nested `CLAUDE.md` files were
+     not loaded at the start.
+   - **The table above is too low.** These two files come to about 2.8 characters a token, not four. If the notes are
+     the same, multiply its figures by about 1.4: `outstanding-items.md` is nearer 28,000, and orienting nearer 78,000.
+     The rules alone are already over the suggested 8,000.
+   - **opencode:** not measured yet.
+   - **A small coding task, Claude Code, 2026-12-28:** native arch for the ESP32-C2, H2 and P4. About 25 lines changed
+     in four files, one of them `outstanding-items.md`. After turn 1: 91,000 tokens, of which messages 52,700, up
+     48,700 from the start. That is more than everything loaded at the start. After turn 2 (docs and notes): 110,700,
+     messages 72,400, up another 19,700. Prompts, to repeat at step 7:
+     1. "ESP32-H2 and P4 boards compile native code for xtensawin, but they're RISC-V. Fix that, and check the C2 as
+        well. Leave the processor match rule in the board definitions alone, that's a separate job. Don't commit."
+     2. "Do any docs or notes need to change because of this? If so, change them."
+     3. "List every file you read this session, whole or in part, and what made you open it: a rule, a link in another
+        file, or your own search."
+     Where the 68,400 added went, by the session's own estimates: code and tests 11,800; notes 7,700; the docs style
+     guide 3,200; user guide 2,600; specs and MicroPython 2,300; searches, test runs and diffs 14,000; folder rules
+     400. The other 26,400 is not itemised (edits, commands, its own working, or estimates that are too low).
+   - **What it shows.** The session searched and read parts: 26 lines of `outstanding-items.md`, 31 of `decisions.md`.
+     It opened no index or design doc whole, so the orienting cost above did not happen. That cost may still be real
+     for an open-ended start ("what's next?"); not tested. The notes cost more in upkeep: one fact went into five
+     notes files. It also skipped two rules: the security table, and reading the board descriptor spec before use.
 2. **Merge the open work into `BACKLOG.md`**, one line each. Already ruled. Do it as Mike's first weekly review, so
    he rules on each item once. It replaces `outstanding-items.md` and `BRIEFINGS.md`. Flag it to him if it passes
    a few hundred lines. The largest saving.
@@ -51,6 +75,8 @@ Mike expects that 31% to hold for coding sessions too: check it on one.
    Alternative: Claude Code 2.1.277 and later reads every `AGENTS.md` directly, but only when there is no `CLAUDE.md` in
    the working directory or above it (code.claude.com/docs/en/memory). Moving the root `CLAUDE.md`'s sandbox rules to
    `.claude/rules/` would let all the `CLAUDE.md` files go. Check first that claude.ai chats do the same.
+   Seen in one claude.ai chat, 2026-12-28: it was given the root `CLAUDE.md` with the line `@AGENTS.md`, but not the
+   text of `AGENTS.md`. Check whether other chats start the same way.
 6. **Look at what `AGENTS.md` tells a session to read**, and cut each to the part that is needed.
 7. **Measure again**, the same way as step 1.
 
