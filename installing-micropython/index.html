@@ -4258,10 +4258,10 @@ module beside the chip, as on a classic ESP32 WROVER, isn't reported, so choose 
 chip families the editor can write are listed, and only builds whose hash is pinned, so what you flash is what was
 tested.</p>
 <p>The list covers every build ThingStudio pins, so <strong>Or use your own image file</strong> is only for the rest: a build for a
-board ThingStudio doesn't list, a chip with no pinned build yet (the ESP32-C5), or an image you downloaded yourself. Pick the <code>.bin</code> or <code>.uf2</code>; the chip family you
-choose decides the address, and the file's own header usually decides the family. <strong>Address</strong>, under <strong>Install
-options</strong>, overrides the family's address. A ThingStudio custom image for a classic ESP32 needs <code>0x0</code> there: see
-<a href="../custom-firmware/#install-by-hand">Custom firmware</a>.</p>
+board ThingStudio doesn't list, a chip with no pinned build, or an image you downloaded yourself. Pick the <code>.bin</code> or
+<code>.uf2</code>; the chip family you choose decides the address, and the file's own header usually decides the family.
+<strong>Address</strong>, under <strong>Install options</strong>, overrides the family's address. A ThingStudio custom image for a classic
+ESP32 goes at <code>0x0</code>, and the dialog sees that from the file and writes it there.</p>
 <p>Flashing erases the flow and all settings on the board. Afterwards, <a href="../connecting/">connect</a> it
 and <a href="../installing-runtime/">install the runtime</a>.</p>
 <h2 id="doing-it-yourself">Doing it yourself</h2>
