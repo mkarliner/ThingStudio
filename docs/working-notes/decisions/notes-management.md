@@ -18,3 +18,7 @@ Status: detail file for `decisions.md`. Rulings from the session on `working-not
   think I can't, there is a problem." `AGENTS.md` opens with the rule. Prompted by "Fail well", which sessions had
   turned into "a mess even I can't understand". The other sections are being reworked the same way, each shown to him.
 - **2026-12-28, changes to rules (Mike).** "you are allowed to suggest mods, but not add them without my agreement".
+- **2026-12-28, rulings get a backlog line with a priority, and a test if code can break them (Mike: "add the rule").** In
+  `AGENTS.md`. Why: of the trawl's 38 lost decisions, 15 were written where nobody looks, 11 were old rulings or
+  finished items left looking current, 6 were broken by code or half applied. The same day, 6 of the 14 P1 items said
+  they were done, and three of his 25 December rulings had no priority.

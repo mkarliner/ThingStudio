@@ -290,6 +290,11 @@ Before naming or writing the handoff file, actually do this, in order:
 and don't included. Incident history (violated once after being written down; a brief missing its npm line cost
 Mike an hour): `decisions/handoff-notes.md`. Existing `next-session-picks-briefing-*.md` files stay as-is.
 
+## When Mike decides something
+
+When Mike decides something, record it on `main` that day, mark what it replaces, and give it a backlog line with a
+priority. If code can break it, write a test.
+
 ## Decisions and learnings logs
 
 `docs/working-notes/decisions.md` and `docs/working-notes/learnings.md` are each a short index — one line per

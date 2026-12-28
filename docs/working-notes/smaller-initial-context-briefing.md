@@ -28,6 +28,11 @@ So the rules are about 6,400, and orienting from the notes can cost another 55,0
 Not in our control: the tool's own instructions. A claude.ai chat starts at roughly 200,000 (worked out from one
 session's usage), Claude Code at 25,000 to 40,000 in all (estimate, 2026-11-28).
 
+One session measured (2026-12-28, claude.ai, all docs and no code, so not typical): 48 requests at about 380,000 tokens
+of context each. By share of usage: the tool's own instructions 53%, reading the repo 31%, past chats 7%, the
+conversation 6%. Most of the 31% was notes read in the first few minutes and paid for again on every request after.
+Mike expects that 31% to hold for coding sessions too: check it on one.
+
 ## Work, in order
 
 1. **Measure a real start.** On the Mac, a fresh Claude Code session in the repo: `/context all`. Then the same for
@@ -64,8 +69,6 @@ session's usage), Claude Code at 25,000 to 40,000 in all (estimate, 2026-11-28).
 - Asked, not answered: whether "no user base" still holds, so that compatibility can be ignored.
 - Not done: the weekly review as a scheduled task (no day chosen), the random sample of open items against the code, the
   claude.ai project's unique docs, a script to check links and indexes, retiring the MVP and launch labels.
-- Not answered for Mike: why P1 decisions get lost (partly: sessions expand his words, and rulings stay in chats or on
-  unmerged branches), and the size of a typical session.
 
 ## Environment
 
