@@ -399,3 +399,8 @@ LoRa config; the link holds only the shared secret and budget, frames carry the 
 LoRa config splits into a shared channel and a per-board radio, whose pins can come from the board file (2026-12-19).
 14 entries:
 `docs/working-notes/decisions/radio-links.md`.
+
+## Backlog and working-note management
+
+A weekly backlog review with no cap; one file for open work, flagged to Mike past a few hundred lines (2026-12-28).
+`docs/working-notes/decisions/notes-management.md`. The same day: the MVP is complete (`decisions/launch-scope.md`).

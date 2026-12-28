@@ -1,5 +1,8 @@
 # Project rules for ThingStudio
 
+Rules here are Mike's words. Read it back: if either of us can't follow it, it's wrong. Explanations go in
+`decisions/`.
+
 Behavior Preferences
 Keep responses concise and focused on code. Do not repeat large blocks of unchanged code in explanations.
 Provide complete, copy-pasteable files when rewriting components.
@@ -9,6 +12,17 @@ Orientation for anyone (human or AI) picking this project up: `docs/thingstudio-
 Built-in node work: `docs/node-conventions.md`. Interface specs live in `interfaces/` (wire protocol first). Before
 any change, check the table at the top of `docs/security-policy.md`: it says in a few lines whether the change has
 security implications and which section to read.
+
+## Architecture takes precedence over convenience in implementation
+
+An implementation can be naive or basic, so long as it doesn't compromise the architecture.
+
+Do not allow technical debt to linger for very long, the longer it lasts the more it hurts to fix it.
+
+Software is discovered as much as designed. Architecture, interfaces and code can all be radically changed if
+justified by significant gains in a cleaner architecture, a more flexible product, or addressing new requirements.
+The previous rules apply, do not monkey patch, except possibly for spikes, pay for the structural changes at the
+time and don't defer them.
 
 ## Message shape: the `msg`/`payload` convention
 
@@ -29,41 +43,15 @@ command, `%LOCALAPPDATA%\Thingstudio`, the **Thingstudio-Setup-XXXX** network, c
 ## Do not use the following phrases/words
 - load bearing
 
-## Engineering priority: fault handling over happy-path behavior
+## Fail well
 
-The measure of a good system is not how well it works but how well it fails. When a choice trades off
-clarity/robustness of fault handling against the happy path, fault handling generally takes priority — timeouts,
-error attribution, degradation behavior, and recovery paths are not secondary polish, they're load-bearing. Already
-the working convention for hardware/protocol work (§5's fault isolation, the wire protocol's adversarial framing
-tests, bounded timeouts on network I/O).
+A system is judged by how well it fails, not how well it works. Better to fail well than work badly.
 
-**Corollary, 2026-10-22: one deterministic path, not a recovery chain — fail well, not work badly.** When a failure
-shows up, the first question is "what is the limit?", not "what retry gets around it?". Adding a fallback per
-observed error — free this, retry that, restart, try again — produces a system whose states nobody can describe.
-Prefer one sequence decided before anything is sent, with each step a named state and one clear failure per step;
-if the board cannot do the thing, say so in one line up front. What a failure looks like when a session is
-tempted to repair it:
+Ever increasing levels of exception handling rapidly run into diminishing returns. It results in a
+non-recoverable failure anyway, and one that is much harder to unwind.
 
-- **No automatic recovery inside a user action:** a deploy that does not fit fails once, says so, and stops — no
-  freeing memory, stopping the flow, dropping modules, restarting, retrying, or escalating on the user's behalf.
-- **Warn on a prediction; refuse only on a fact:** a version mismatch or an unreadable flow is a fact — refuse.
-  A memory estimate is not: say what you expect ("this may not fit"), then do as asked.
-- **Every failure line carries three things:** what happened, the figure that names it (bytes free, message size,
-  host:port, the node), and the one or two things the user can do next. Nothing the editor could have done itself.
-- **Prefer the honest size to the safe size:** shrinking work into ever-smaller pieces to dodge a limit makes the
-  product slow and the limit invisible.
-- **A retransmit is not a repair:** resending an unacknowledged piece, or a bounded timeout that gives up and
-  reports, stays — those are named states of one path. A retransmit that renegotiates the plan is the chain this
-  rule forbids.
+When you are in a hole, stop digging
 
-Incidents and Mike's words: `decisions/classic-esp32-firmware.md` (2026-10-22).
-
-**Corollary, 2026-09-06: don't chase every board's idiosyncrasies — make the failure legible instead.** Each
-platform's WiFi/network stack has its own timing and failure modes; a general-purpose fix aimed at holding across
-all of them is a moving target, not a one-time close-out. Default to a clear, attributed failure — a `NODE_ERROR`
-naming the operation and its host:port, the pattern built into `udp-send.ts`/`udp-receive.ts`/`http-request.ts`/
-`mqtt-shared.ts` — over an open-ended chase. Not a license to skip a real, cheaply-fixable bug — a call on where
-further effort pays off. Incident: `outstanding-items/wifi-status-mqtt-connect-ordering-race.md`.
 
 ## Unsupported boards: expect them anyway
 
@@ -123,50 +111,10 @@ a hardware limit, a board quirk, a "why does it do that" question from Mike -- a
 `docs/user-guide/faq.md` or `docs/user-guide/debugging.md`. Short entries in the user-guide style, linked rather
 than repeated. Mike, 2026-10-07.
 
-## No premature optimization, but don't paint into an architectural dead end
+## Custom nodes and built-in nodes are interchangeable, except for `function`, `comment` and the `gui_*` nodes
 
-Default to the cheapest implementation that's actually correct — don't build the general/heavy version on spec.
-But before taking the cheap path, check whether it forecloses a future direction: if a shortcut is a one-way door
-(a field that can't be added later without stranding deployed devices, a data shape that can't grow without a
-breaking migration), avoiding the lock-in now is usually much cheaper than undoing it later. Existing examples:
-`HELLO`'s reserved auth fields, OTA-capable ESP32 partitions (`mvp-feature-priorities.md`, Tier 0). Worth naming
-so it's applied consistently, not re-derived per feature.
-
-**While there is no user base, take the clean shape and ignore compatibility.** Compatibility work exists to protect
-something already deployed; nothing is, until user testing starts. An interim field, a legacy alias or a "keep the
-old one working" branch is a cost with no beneficiary. The one-way-door rule still applies; most doors are still
-open, so walk through the one that leads to the clean design. Mike, 2026-10-25. Recorded with its first
-application in `decisions/architecture.md`.
-
-**Scope is not shape.** When a decision limits work to one instance (one board, one firmware image, one
-transport, one peer), the code is still shaped for N: the instance is a folder, an entry or a parameter, never a
-constant, a path or a name built into the shared tooling. Before merging, write down what adding a second one
-would change; if the answer is more than "a new folder or entry with its own facts", the shape is wrong. A
-decision note that narrows scope to one instance carries a line **"A second one would need: …"**, so the
-question is asked when the decision is made, not when the second one arrives. Where there is a registry (target
-folders, board files, catalogue entries), tests iterate over it rather than naming its first member, so a new
-entry that is missing a part fails the build. Mike, 2026-11-04, after the classic-ESP32 image was built as the
-only image although its decision said the technique would apply to other boards: `decisions/custom-firmware.md`.
-
-## Architecture is discovered as much as designed
-
-Make alike things work alike, but don't force a square peg into a round hole. A general shape is a working
-hypothesis: abstract on the second real case, and change it when it stops fitting. Interfaces two parties must
-agree on still become specs once found. Mike, 2026-12-19: `decisions/radio-links.md`.
-
-## Node format parity: built-in and custom nodes are one thing
-
-The end state is the Node-RED model — a node is one package (descriptor + device-side Python behavior), core nodes
-shipped in a folder ahead of the user's, same format, copyable and editable. The reviewer's test: "could a built-in
-be rewritten as a package with no loss." One divergence stays by design (the editor never executes package code —
-`custom-node-authoring-scoping.md` Decision 5). Two rules bind new node work:
-
-- **Data-equivalent rule** — a new descriptor capability must have a serializable form, not a JS-function-only
-  one. `showIf`, `PortType`-as-function and `outputCount` are the existing corners.
-- **One-vocabulary rule** — the custom `.node.json` schema stays a strict subset of the canonical `NodeDescriptor`;
-  never a parallel vocabulary that can drift.
-
-Full reasoning: `decisions/node-authoring.md` (2026-10-15).
+If a new node requires new core features, raise it as an issue. New nodes built in the core repo are subject to
+this rule.
 
 ## Everything is a plugin
 
@@ -177,23 +125,13 @@ hard-wired into the core that a package or descriptor could carry, name it and p
 
 This is a default, not a mandate. Reasonable exceptions, each decided and stated:
 
-- editor-executed stranger code stays out (the editor never runs package code, Decision 5 above);
+- editor-executed stranger code stays out (the editor never runs package code, `custom-node-authoring-scoping.md`
+  Decision 5);
 - `function` (verbatim user code) and the `gui_*` family are the named built-in-only residue;
 - where an extension point would cost more than the feature it generalizes, or would foreclose a settled interface,
   the core-only path is fine -- say why in the change and in the relevant `decisions/` note.
 
 Mike, 2026-10-17.
-
-## Architecture first at subsystem interfaces: MVP-ready is not tester-hardened
-
-Two bars, not one. "MVP" means feature-complete enough to demonstrate and dogfood on hardware we hold; "suitable
-for initial testers" is higher. Don't read "we're on the MVP path" as permission to defer structure.
-
-A known architectural problem gets fixed now, in the change that names it: a boundary an agent can couple across
-wrongly, a format implemented in more than one place and left to drift, a descriptor with no single home. This is
-the one-way-door rule applied to structure — where a cheap-but-wrong shape today becomes a breaking change once
-boards and saved flows are in the field. Still not a license to build the general version on spec: the
-cheapest-correct default holds *within* a settled boundary.
 
 ## Interface specs: read before you implement, change only with permission
 

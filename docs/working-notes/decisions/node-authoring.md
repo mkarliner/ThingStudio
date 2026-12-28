@@ -995,3 +995,21 @@ only on change. Board-to-board messaging over I2C was split off as a separate PO
   (`editor/src/node-library/comment.ts`). Both core-only for now; a custom package using them would need: the two
   keys in `custom-node.schema.json` and the loader not requiring a `.node.py` for a `canvasOnly` node.
   `interfaces/node-descriptor/SPEC.md` §2.
+
+- **2026-12-28 — Custom and built-in nodes are interchangeable, except for `function`, `comment` and the `gui_*` nodes
+  (Mike).** The rule is in `AGENTS.md`; Mike confirmed the exceptions ("yes"). It is the target: `node-parity-remaining.md`
+  lists 21 gaps (2026-12-21). It replaces the section below, kept whole.
+
+> ## Node format parity: built-in and custom nodes are one thing
+>
+> The end state is the Node-RED model — a node is one package (descriptor + device-side Python behavior), core nodes
+> shipped in a folder ahead of the user's, same format, copyable and editable. The reviewer's test: "could a built-in
+> be rewritten as a package with no loss." One divergence stays by design (the editor never executes package code —
+> `custom-node-authoring-scoping.md` Decision 5). Two rules bind new node work:
+>
+> - **Data-equivalent rule** — a new descriptor capability must have a serializable form, not a JS-function-only
+>   one. `showIf`, `PortType`-as-function and `outputCount` are the existing corners.
+> - **One-vocabulary rule** — the custom `.node.json` schema stays a strict subset of the canonical `NodeDescriptor`;
+>   never a parallel vocabulary that can drift.
+>
+> Full reasoning: `decisions/node-authoring.md` (2026-10-15).

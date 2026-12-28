@@ -54,3 +54,6 @@ separate ThingStudioMarketing repo — not logged here.
   Discussions, after v0.12.1. Each community brings one or two testers, and each one teaches a lot, so a slow
   trickle beats a batch: fix what a tester finds before the next post. The launch itself (Show HN, Hackaday) stays
   as `marketing-plan.md` §9 has it.
+
+- **2026-12-28, the MVP is complete (Mike).** "the mvp is complete. I'm satistifed we passed it long ago, the lack of
+  testers is a separate problem". Older notes that treat the MVP as still ahead are out of date on this point.
