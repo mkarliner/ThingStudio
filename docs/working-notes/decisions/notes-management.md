@@ -17,3 +17,4 @@ Status: detail file for `decisions.md`. Rulings from the session on `working-not
 - **2026-12-28, how rules are written (Mike).** "READ THE TEXT. If in retrospec, you can't understand what it says, or
   think I can't, there is a problem." `AGENTS.md` opens with the rule. Prompted by "Fail well", which sessions had
   turned into "a mess even I can't understand". The other sections are being reworked the same way, each shown to him.
+- **2026-12-28, changes to rules (Mike).** "you are allowed to suggest mods, but not add them without my agreement".

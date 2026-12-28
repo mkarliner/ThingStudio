@@ -1013,3 +1013,23 @@ only on change. Board-to-board messaging over I2C was split off as a separate PO
 >   never a parallel vocabulary that can drift.
 >
 > Full reasoning: `decisions/node-authoring.md` (2026-10-15).
+
+- **2026-12-28 — Everything is a plugin, reworded by Mike.** The rule is in `AGENTS.md`, in his words. It replaces the
+  section below, kept whole.
+
+> ## Everything is a plugin
+>
+> Default to making new functionality something a user can extend the same way they extend custom nodes and board
+> definitions. Before building a feature into the core, ask "could a third party add this without a core change?"
+> Where the answer is cheap to make yes, do so. It applies to review as much as new work: if an existing feature is
+> hard-wired into the core that a package or descriptor could carry, name it and propose the extension point.
+>
+> This is a default, not a mandate. Reasonable exceptions, each decided and stated:
+>
+> - editor-executed stranger code stays out (the editor never runs package code, `custom-node-authoring-scoping.md`
+>   Decision 5);
+> - `function` (verbatim user code) and the `gui_*` family are the named built-in-only residue;
+> - where an extension point would cost more than the feature it generalizes, or would foreclose a settled interface,
+>   the core-only path is fine -- say why in the change and in the relevant `decisions/` note.
+>
+> Mike, 2026-10-17.

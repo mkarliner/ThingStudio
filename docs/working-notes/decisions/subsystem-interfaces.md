@@ -90,3 +90,33 @@ log's scope boundary, and its maintenance rule. Context: `../architecture-review
   review" since 2026-10-18, when he let the build go first so there was "some concrete code to look at". The same yes
   covers four additions with no permission on record: `flow.links` (compile context, 2026-10-23), `runtime.settings`
   (runtime API, 2026-10-17), and `runOnce` (2026-10-21) and the two-faced sink (2026-10-19) in the node descriptor.
+
+- **2026-12-28 — The interface rule in `AGENTS.md` is shorter, and "don't relax the test" is a rule of its own for every
+  test.** A session's wording, agreed by Mike ("yes to all"). The rule is the same: interfaces change only with his
+  permission. It replaces the section below, kept whole.
+
+> ## Interface specs: read before you implement, change only with permission
+>
+> Each cross-subsystem interface has one specification artifact; code that touches one is written *against that
+> spec*, never against a guess or a neighbouring implementation:
+>
+> - **Wire protocol** — `interfaces/protocol/SPEC.md` + `messages.json`, conformance vectors in
+>   `interfaces/protocol/vectors/`.
+> - **Device runtime API** — `interfaces/runtime-api/SPEC.md` + `api.json`.
+> - **Node descriptor** — `interfaces/node-descriptor/SPEC.md` + `custom-node.schema.json`.
+> - **Board/processor descriptor** — `interfaces/board-descriptor/SPEC.md` + `{board,processor}.schema.json`.
+> - **The rest** — listed in `interfaces/README.md`.
+>
+> Each is checked by conformance tests (see `interfaces/*/README.md` and the per-subsystem `AGENTS.md` files).
+>
+> **Before implementing or changing anything an interface defines, read that interface's spec and run its
+> conformance test.** If what you need isn't expressible in the spec, stop and raise it — don't widen the code
+> quietly and leave the spec behind.
+>
+> **Interfaces change only with Mike's explicit permission.** A session may add conformance vectors and fix an
+> implementation that has drifted; it may not change a message id, field, framing rule, descriptor shape, or runtime
+> API signature — or add or remove one — without Mike saying so in the session. Propose the change, state the blast
+> radius, and wait. **Specs are written for humans and must stay readable.** **Boundaries are enforced
+> mechanically:** per-subsystem `AGENTS.md` files, `.github/CODEOWNERS`, `editor/test/module-boundaries.test.ts`,
+> and each interface's conformance test; when a boundary test catches a coupling, fix the coupling — don't relax
+> the test.

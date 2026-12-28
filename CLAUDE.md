@@ -23,6 +23,8 @@ comments, and put any explanation in the prose around them.
 
 ## Git writes from the agent sandbox
 
+Commit only with Mike's approval, and only once deletion is allowed in this folder (Mike, 2026-12-28).
+
 The agent sandbox and Mike's real Mac share the same live-mounted repo, and the sandbox cannot delete files it just
 created there (`Operation not permitted` on unlink) — confirmed for `.git/index.lock`, `.git/HEAD.lock`, and
 `.git/objects/*/tmp_obj_*`. `git add`/`git commit` from the sandbox routinely leave one of these behind, which then
@@ -36,8 +38,8 @@ not lock-free** -- confirmed 2026-09-12: a plain `git status -sb` from the sandb
 showing everything as modified, and it took an explicit `rm -f .git/index.lock` from Mike's Terminal to clear it. So:
 before handing Mike any `git add`/`git commit` sequence to run himself, also tell him to `rm -f .git/index.lock` first
 regardless of what ran in the sandbox before it -- don't assume a prior read-only sandbox command left no lock just
-because it didn't write anything. For writes (`add`, `commit`) themselves, still hand Mike the exact command(s) to run
-himself in a real Terminal, rather than running `git commit` from the sandbox. Full incident: `learnings.md`'s
+because it didn't write anything. If deletion isn't allowed,
+hand Mike the exact `add` and `commit` commands to run in a real Terminal. Full incident: `learnings.md`'s
 "Already promoted to the project rules" section.
 
 ## npm install / build / test from the agent sandbox

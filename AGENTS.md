@@ -1,7 +1,8 @@
 # Project rules for ThingStudio
 
-Rules here are Mike's words. Read it back: if either of us can't follow it, it's wrong. Explanations go in
-`decisions/`.
+When writing a new rule, use Mike's words, then read it again. If you or Mike can't understand it, it's wrong.
+Explanations go in `decisions/`.
+Suggest changes to these rules, but don't make them without Mike's agreement.
 
 Behavior Preferences
 Keep responses concise and focused on code. Do not repeat large blocks of unchanged code in explanations.
@@ -118,46 +119,33 @@ this rule.
 
 ## Everything is a plugin
 
-Default to making new functionality something a user can extend the same way they extend custom nodes and board
-definitions. Before building a feature into the core, ask "could a third party add this without a core change?"
-Where the answer is cheap to make yes, do so. It applies to review as much as new work: if an existing feature is
-hard-wired into the core that a package or descriptor could carry, name it and propose the extension point.
+An explicit design goal is that ThingStudio is as extensible, and flexible as possible while requiring the least
+possible change to the core. The implication of this is that everything should try to be a plugin. Good examples:
 
-This is a default, not a mandate. Reasonable exceptions, each decided and stated:
+* Processor and board definitions
+* Profiles and presets
+* Custom nodes
 
-- editor-executed stranger code stays out (the editor never runs package code, `custom-node-authoring-scoping.md`
-  Decision 5);
-- `function` (verbatim user code) and the `gui_*` family are the named built-in-only residue;
-- where an extension point would cost more than the feature it generalizes, or would foreclose a settled interface,
-  the core-only path is fine -- say why in the change and in the relevant `decisions/` note.
+The reasons for this are
 
-Mike, 2026-10-17.
+* Keep the core stable
+* Reduce the need for core PR's
+* By doing the above, hopefully mitigate possible supply chain attacks
 
-## Interface specs: read before you implement, change only with permission
+We take responsibility for the core and the plugins created by this project. Plugins and custom nodes from other
+sources are caveat emptor, but we structure the project to minimise the risks, ie: no install time desktop code
+execution like npm.
 
-Each cross-subsystem interface has one specification artifact; code that touches one is written *against that
-spec*, never against a guess or a neighbouring implementation:
+## Interfaces are specs, and change only with Mike's permission
 
-- **Wire protocol** — `interfaces/protocol/SPEC.md` + `messages.json`, conformance vectors in
-  `interfaces/protocol/vectors/`.
-- **Device runtime API** — `interfaces/runtime-api/SPEC.md` + `api.json`.
-- **Node descriptor** — `interfaces/node-descriptor/SPEC.md` + `custom-node.schema.json`.
-- **Board/processor descriptor** — `interfaces/board-descriptor/SPEC.md` + `{board,processor}.schema.json`.
-- **The rest** — listed in `interfaces/README.md`.
+Where two parts of the system meet, a spec in `interfaces/` says how they talk. Read it before you write code that
+uses it, and run its tests afterwards.
 
-Each is checked by conformance tests (see `interfaces/*/README.md` and the per-subsystem `AGENTS.md` files).
+If the spec doesn't cover what you need, stop and ask. Don't work around it in the code.
 
-**Before implementing or changing anything an interface defines, read that interface's spec and run its
-conformance test.** If what you need isn't expressible in the spec, stop and raise it — don't widen the code
-quietly and leave the spec behind.
+Specs are written for people to read.
 
-**Interfaces change only with Mike's explicit permission.** A session may add conformance vectors and fix an
-implementation that has drifted; it may not change a message id, field, framing rule, descriptor shape, or runtime
-API signature — or add or remove one — without Mike saying so in the session. Propose the change, state the blast
-radius, and wait. **Specs are written for humans and must stay readable.** **Boundaries are enforced
-mechanically:** per-subsystem `AGENTS.md` files, `.github/CODEOWNERS`, `editor/test/module-boundaries.test.ts`,
-and each interface's conformance test; when a boundary test catches a coupling, fix the coupling — don't relax
-the test.
+## If a test fails, fix the code. Don't relax the test to make it pass.
 
 ## Commits
 

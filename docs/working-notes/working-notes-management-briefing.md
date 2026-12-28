@@ -1,6 +1,7 @@
 # Briefing: backlog, context and working-note management
 
-Status: brief, 2026-12-28. For one session, or a few. The deliverable is a report with proposals for Mike to rule
+Status: brief, 2026-12-28; worked through with Mike the same day, rulings in `decisions/notes-management.md`, what's left
+in `smaller-initial-context-briefing.md`. For one session, or a few. The deliverable is a report with proposals for Mike to rule
 on. Until he rules, change nothing but the report, as in the decision trawl.
 
 ## Why

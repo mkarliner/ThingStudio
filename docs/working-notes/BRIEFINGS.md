@@ -8,6 +8,8 @@ To pick the next piece of work, start from `BACKLOG.md` (one row per scoped init
 
 ## Live — active handoffs and open threads
 
+- `smaller-initial-context-briefing.md` — 2026-12-28 — cut the docs a session loads or reads before it starts: measure,
+  merge the open work, shorten the indexes and decision files, move folder-only rules. Follows the brief below.
 - `working-notes-management-briefing.md` — 2026-12-28 — an in-depth look at how the backlog, the context a session
   loads and the working notes are kept: one home per kind of fact, a life cycle, checks a script can make, `AGENTS.md`'s
   size, the claude.ai project's copies. A report for Mike to rule on first.
