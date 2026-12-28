@@ -2,7 +2,7 @@
 
 Status: started 2026-12-25. Working from `lost-decisions-trawl-briefing.md`. Nothing here is settled by being written
 here: each open row waits for Mike's ruling. File and line references are to `main` at `b228eda3` (topic 3:
-`11f6384f`; topic 4: `f7b1dfdb`).
+`11f6384f`; topic 4: `f7b1dfdb`; topic 5: `a7d63f6a`).
 
 Classes (from the brief): **Recorded**, **Buried**, **Lost**, **Reversed**, **Contradicted**.
 
@@ -14,7 +14,7 @@ Classes (from the brief): **Recorded**, **Buried**, **Lost**, **Reversed**, **Co
 | 2. Fault handling and recovery | 2026-12-25 | 2026-12-25 |
 | 3. Hardware resources and singletons | 2026-12-25 | 2026-12-25 |
 | 4. Interface specs and their versions | 2026-12-25 | 2026-12-25 |
-| 5. First ten minutes and board install | no | |
+| 5. First ten minutes and board install | 2026-12-25 | waiting for Mike: 5.1 to 5.4 |
 | 6. Custom and built-in node equivalence (parity), "everything is a plugin" | no | |
 | 7. Security | no | |
 | 8. Runtime version rules | no | |
@@ -316,6 +316,72 @@ No other unmerged branch touches `interfaces/`.
 Package index, library format and Home Assistant were checked for versions, status and permission only, not line by line
 against the code. The browser half of the compile hook wasn't run.
 
+## 5. First ten minutes and board install
+
+References are to `main` at `a7d63f6a`. The rules are in `docs/first-ten-minutes.md` and
+`decisions/first-ten-minutes-boards.md`. "Tested" means in scratch copies outside the repo: `/setup` in headless Chrome
+with a stand-in for the board and the flasher, and the editor's and backend's own functions called directly. Nothing
+ran on a board. The existing install, firmware, raw-REPL, diagnosis and version tests pass (137 editor, 115 backend).
+
+### For Mike to rule on
+
+| # | Decision | Mike's words | Date and source | Class | What disagrees | Proposal |
+|---|---|---|---|---|---|---|
+| 5.1 | Recovery advice starts with unplugging the board | "I had to powercycle the c3, other boards need boot mode." On the "press reset" line: "should also say. or power cycle the board, which is what I had to do" | 2026-11-30, chat [Count boards reached briefing](https://claude.ai/chat/427709aa-73a2-4a21-b37a-2fb8b34fe0d5); rule in `docs/first-ten-minutes.md` | Contradicted | Tested. The page text was fixed, the popups weren't. A failed Connect, on `/setup` and in the App, says only "Hold BOOT, tap RESET, release BOOT". "No reply" and three Install runtime failures say only "Press reset", and a Pico has no reset button. `in-your-browser.md` ("An ESP32 doesn't answer") and `debugging.md`'s table say the same. A 2026-12-08 session put reset first (`board-diagnosis.ts:70`), with no sign he was asked | The rule stands. Every one of these says unplug and plug back in first, then reset or BOOT |
+| 5.2 | A chip the App has no image for | None quoted: "refuse", point at micropython.org, "then use **Choose a file…**" | 2026-10-24, `editor-firmware-flashing-scoping.md`, "Answers and decisions"; `decisions/editor-firmware-flashing.md` | Contradicted | Tested with an ESP32-C6. The App says "write it with Advanced…". Advanced asks for the chip family, and C6 isn't in the list. By reading: picking another family ends in "Choose ESP32-C6 as the chip family". So the user goes round in a circle. `/setup` gets it right: it sends them to Espressif's own tools | The App says what `/setup` says. Do it with 4.2, which is about the same chips |
+| 5.3 | A failure in the first ten minutes is a popup | None quoted: "When flash, runtime install or deploy stops, the editor shows the failure in a dialog the user has to dismiss" | 2026-12-08, `decisions/first-ten-minutes-boards.md` | Contradicted | Tested on `/setup` in a 1100 x 760 window. No popup for: a chip with no image, an image that won't download (404 or no network), a damaged image, or a failed Pico download. The message goes to a line at the foot of the page, off screen in every case, so Write it looks dead. The App shows popups for a failed write, but not for the unknown chip | Popups for all of these |
+| 5.4 | Correct what has gone stale | None needed; asked because this session changes only the ledger | — | Contradicted (small) | 5.5 to 5.10 | One yes for the lot |
+
+### Stale: fixes covered by 5.4
+
+| # | Where | What disagrees | Fix |
+|---|---|---|---|
+| 5.5 | `outstanding-items.md:163` (P2), `installing-micropython.md:69` | Say a local copy of our classic ESP32 image is written at the wrong address unless you type `0x0`. Fixed 2026-11-29 (`70714938`). Tested: the file is recognised as one for address 0 | Close the item, drop the advice for the App; the by-hand esptool command keeps `0x0` |
+| 5.6 | `installing-micropython.md:67` | Calls the ESP32-C5 "a chip with no pinned build yet". It has had our own image since 0.12 | Name no chip |
+| 5.7 | `outstanding-items.md:507` | "Install MicroPython from the editor", post-MVP on his call of 2026-10-01. He reversed that on 2026-10-24 (flashing "comes first") and it shipped | Close, with a pointer |
+| 5.8 | `outstanding-items.md:77`, `decisions/editor-firmware-flashing.md:44` | Still ask whether the App's Install firmware should open Set up a board. On 2026-12-09 the App got its own version of that page's steps instead (Mike: "very slick", of the page) | Close both |
+| 5.9 | `outstanding-items.md:100` | "Count boards reached": the code half was built 2026-11-30. Only the server's import filter may be left | Cut to that |
+| 5.10 | `decisions/editor-connect-errors.md`, comments in `connect-error-help.ts` and `main.ts` | Say direct Web Serial is a frozen fallback with no new investment. Reversed 2026-11-18, and marked so only in the runtime install record | Mark as replaced for ThingStudio Web |
+
+### Buried
+
+| # | Decision | Mike's words | Date and source | What disagrees | Proposal |
+|---|---|---|---|---|---|
+| 5.11 | Homebrew, and Windows on real hardware, come before the launch | None quoted | 2026-10-05, `decisions/launch-scope.md`; 2026-09-30, `decisions/packaging.md` ("Homebrew stays in MVP") | Neither is in `outstanding-items.md` or `BACKLOG.md`, only in a brief from before the launch plan. No note found of a person having run it on Windows | Add both as launch items (with 5.4) |
+
+### Ruled on, not built yet (pending, not contradictions)
+
+- **A double-click App on macOS and Windows**, with the DMG leading in Getting started (2026-11-25,
+  `decisions/packaging.md`). It's in `BACKLOG.md`. Getting started leads with the package, which is right until then.
+- **A second newcomer test**, with someone from the target group. The first took 27 minutes with coaching, against a
+  target of 15 with none, and nobody has repeated it since the docs and the installer changed.
+
+### Recorded, and the code and docs agree
+
+| # | Decision | Mike's words | Date and source |
+|---|---|---|---|
+| 5.12 | Getting started is one straight line and opens with the list of steps | "the narrative flow has to be a straight line" | 2026-10-01, chat [Newcomer test debrief](https://claude.ai/chat/ebc6bcec-4a1c-4cfd-af7a-4dc9fbcd4a16) |
+| 5.13 | The package download comes before `curl … \| sh` | "*remember* curl ... \| sh is regarded as dangerous nowadays" | Same chat |
+| 5.14 | Don't send the reader back and forth between computer and board | "the manual in general shouldn't break the logical folow unecessarily" | 2026-10-11, chat [Documentation style guide review](https://claude.ai/chat/a90518f6-d94e-451f-9858-a45437196927) |
+| 5.15 | Instructions are never grey | None quoted | 2026-11-30, `docs/first-ten-minutes.md`. Checked in the styles of `/setup` and the editor's dialogs |
+| 5.16 | After the firmware is written, a popup or button offers Install runtime | "after a flash of firmware, a popup should tell me that I should install the runtime" | 2026-11-30, chat [Count boards reached briefing](https://claude.ai/chat/427709aa-73a2-4a21-b37a-2fb8b34fe0d5) |
+| 5.17 | After Install runtime on `/setup`, a popup opens the editor | "make open editor a popup after the runtime message" | 2026-12-09, `editor/src/install/main.ts` |
+| 5.18 | ESP32s without PSRAM are pointed at our own image | "We strongly suggest that you flash these boards with one of our custom micropython images" | 2026-11-06, chat [Firmware family build plan](https://claude.ai/chat/74c56498-25ab-4b81-8476-9276730c3da1) |
+| 5.19 | Code decides by kind of USB connection, never by board name | None quoted | 2026-12-08, `decisions/first-ten-minutes-boards.md`. Read in the flashing and install code |
+
+### Noted, no ruling found
+
+- **Getting started's six steps are for the App.** ThingStudio Web is one link above them, though the first-ten-minutes
+  brief says most newcomers start there. No record of him choosing either way for the docs.
+- **In the editor, Install runtime ends with a console line** ("Click Connect"), not a popup. He asked for the popup on
+  `/setup` only.
+
+### Not covered
+
+The installers themselves, the signed catalogue (topic 7) and image rebuilds (topic 8). The 9 December work was done
+in Claude Code on the mini, whose chats can't be searched from here, so his words from that day are as the notes
+quote them.
+
 ## 6. Custom and built-in node equivalence: what to check
 
 Not trawled yet. Mike, 2026-12-25: "ensure that custom and builtin node equivalence is on the list to check".
@@ -331,13 +397,14 @@ Not trawled yet. Mike, 2026-12-25: "ensure that custom and builtin node equivale
 
 | Way | Count | Rows |
 |---|---|---|
-| A later ruling recorded without marking the earlier one | 3 | 1.1, 1.2, 2.12 |
+| A later ruling recorded without marking the earlier one | 4 | 1.1, 1.2, 2.12, 5.10 |
 | Recorded only on a branch that was never merged | 7 | 2.1 to 2.5, 2.9, 4.1 |
 | Recorded under another topic's file, so the item it settles never heard | 1 | 1.2 |
-| Ruling, proposal or question left in an outstanding item or a brief | 6 | 1.3, 1.4, 1.5, 2.7, 2.8, 4.2 |
-| Item settled, but still listed as open | 3 | 2.10, 3.9, 3.10 |
+| Ruling, proposal or question left in an outstanding item or a brief | 7 | 1.3, 1.4, 1.5, 2.7, 2.8, 4.2, 5.11 |
+| Item settled, but still listed as open | 7 | 2.10, 3.9, 3.10, 5.5, 5.7, 5.8, 5.9 |
 | A session's design credited to Mike | 2 | 1.3, 2.5 |
 | Built differently from what he approved, and mentioned only at the end | 1 | 3.2 |
-| Rule recorded, but a later change to the code broke it and no test failed | 3 | 3.1, 3.3, 3.8 |
+| Rule recorded, but a later change to the code broke it and no test failed | 4 | 3.1, 3.3, 3.8, 5.2 |
+| Rule recorded, but applied in only some of the places it covers | 2 | 5.1, 5.3 |
 | Rule extended in its history, but not in the rule itself | 2 | 3.5, 3.6 |
 | Built ahead of a review he was meant to give, and never brought back | 1 | 4.3 |
