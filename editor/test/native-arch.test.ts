@@ -30,6 +30,18 @@ describe("inferNativeArch", () => {
     expect(inferNativeArch("board with ESP32-C5")).toEqual({ arch: "rv32imc", confirmed: true });
   });
 
+  // Board and MCU names from MicroPython's ports/esp32/boards/ESP32_GENERIC_{C2,H2,P4}/mpconfigboard.h.
+  it.each(["ESP32C2 module with ESP32-C2", "ESP32H2 module with ESP32-H2", "Generic ESP32P4 module with ESP32-P4", "board with ESP32C2", "board with ESP32H2", "board with ESP32P4"])(
+    "maps %s to rv32imc (RISC-V)",
+    (chipType) => {
+      expect(inferNativeArch(chipType)).toEqual({ arch: "rv32imc", confirmed: true });
+    },
+  );
+
+  it("does not mistake an ESP32-PICO-D4 (Xtensa) for a P4", () => {
+    expect(inferNativeArch("board with ESP32-PICO-D4")).toEqual({ arch: "xtensawin", confirmed: true });
+  });
+
   it("maps ESP32-S3 to xtensawin, confirmed -- and is not mistaken for the C3/C6 RISC-V case", () => {
     expect(inferNativeArch("board with ESP32S3")).toEqual({ arch: "xtensawin", confirmed: true });
   });

@@ -220,7 +220,7 @@ def infer_arch(chip_type):
     """Mirror of editor/src/app/native-arch.ts, from HELLO's free-form chipType. Only matters
     for a flow that uses @micropython.viper/native; harmless otherwise."""
     s = (chip_type or "").lower()
-    if re.search(r"esp32-?c[356]", s):  # RISC-V, as native-arch.ts (C5 was missing here until 2026-11-10)
+    if re.search(r"esp32-?(c[2356]|h2|p4)", s):  # RISC-V, as native-arch.ts
         return "rv32imc", True
     if "esp32" in s:
         return "xtensawin", True

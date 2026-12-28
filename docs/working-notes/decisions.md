@@ -171,7 +171,8 @@ caught this way, not by inspection); zero hardware confirmation this session (no
 Auto guesses wrong or no board is connected yet -- both parts of the same brief item, built together
 rather than staged. Found and fixed a second, previously-unnoticed bug in the same area while doing
 this: the old constant's own justification ("ESP32/ESP32-C3/ESP32-S3 are all Xtensa") was wrong --
-ESP32-C3/C6 are RISC-V cores (`rv32imc`), confirmed against MicroPython's own docs, not Xtensa. RP2040
+ESP32-C3/C6 (and C2, H2, P4, added 2026-12-28) are RISC-V cores (`rv32imc`), confirmed against
+MicroPython's own docs and source, not Xtensa. RP2040
 maps to `armv6m` (confirmed, Cortex-M0+); RP2350 maps to `armv7emsp`, sourced from a MicroPython
 maintainer discussion thread, not this project's own hardware -- flagged unconfirmed, the main reason
 the manual override exists at all for v1. 1 entry: `docs/working-notes/decisions/board-aware-compile.md`.

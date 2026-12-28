@@ -357,6 +357,9 @@ native machine code, which needs the right architecture for the board's chip.
 [Board menu](boards.md). If Deploy fails with an architecture or native-module error, pick your board's chip from
 the list and deploy again.
 
+On an ESP32-C2, C6, H2 or P4, Auto picks `xtensawin`, which is wrong for these chips. Pick **rv32imc**
+instead, and set it back to **Auto** when you connect a different board.
+
 ## Restarting the board
 
 A board can run short of memory after several deploys, or after a flow that uses a lot of it, such as a display.

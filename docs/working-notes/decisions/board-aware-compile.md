@@ -65,3 +65,8 @@ Status: detail file for `decisions.md`'s "Board-aware compile (-march)" index en
   erroring — MicroPython's `.mpy` loader checks a native module's required arch against the running
   device's own at import time, so a subtly-wrong-but-valid arch string could still fail (or behave
   incorrectly) only once it reaches real hardware, not during compilation.
+- **2026-12-28 — ESP32-C2, H2 and P4 are `rv32imc` too.** `native-arch.ts` and its mirror, `infer_arch()` in
+  `test-flows/device_cli.py`, called them `xtensawin`, confirmed. Source: MicroPython's `ports/esp32/mpconfigport.h`
+  uses the RV32 emitter for every RISC-V target and the Xtensa one for the rest. `device_cli.py` deploys are right
+  now. The editor's Auto isn't: `processors/esp32.json` matches these chips (and the C6) first, so
+  `inferNativeArch()` is never asked. The `match` fix in `outstanding-items.md` cures that. Not tried on a board.

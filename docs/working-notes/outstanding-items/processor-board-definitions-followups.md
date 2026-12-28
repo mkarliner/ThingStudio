@@ -18,8 +18,8 @@ None of these block MVP item 4; each is a small, separate change.
   the processor file carries `nativeArchConfirmed: false`.
 - **No board-level defaults yet.** A board file could seed a new `display_spi` node's pins and speed
   (the "pick a board, seed several nodes" idea in `board-processor-reference-data.md`). Not built.
-- **ESP32-C6 and other chips have no processor file.** `inferNativeArch()` still covers C6's arch, but
-  pin checks fall back to 0-48 for it.
+- **ESP32-C6 and other chips have no processor file.** The C2, C6, H2 and P4 match `esp32.json`, so they get
+  the classic ESP32's pins and arch until the `match` fix in `outstanding-items.md` (corrected 2026-12-28).
 - **The Arch menu keeps a manual pick across board changes** (raised 2026-09-24). The Board menu now drops a
   pick for a different processor back to Auto on connect (`target.ts`'s `choiceForConnectedBoard`); the Arch
   menu's manual override doesn't, so it can still compile native code for the previous board's arch.

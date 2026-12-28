@@ -60,7 +60,8 @@ Status: detail file for `decisions.md`'s "Processor and board definitions" index
   maxHz 62.5 MHz (RP2040) / 75 MHz (RP2350), half the default system clock.
 - **Native arch.** Auto now uses the target processor's `nativeArch`; with no target it falls back to
   `native-arch.ts`'s `inferNativeArch()`, kept because it also covers chips no definition has yet
-  (ESP32-C6). A test keeps the two in step for every built-in processor.
+  (ESP32-C6). A test keeps the two in step for every built-in processor. Correction, 2026-12-28: it doesn't reach
+  the C2, C6, H2 or P4 today, because `esp32.json` matches them; see the 2026-12-25 variant ruling below.
 - **Property panel.** Pin inputs' `max` follows the target (was a fixed 39 on 13 inputs), and a hint
   under each shows the board's label (`TFT_DC`) or "reserved" / "avoid" / "not on this board".
 - **2026-09-24 — Built-ins are copied into `~/.thingstudio/processors/` and `boards/` on backend start,

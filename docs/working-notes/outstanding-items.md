@@ -175,7 +175,9 @@ ThingStudioMarketing repo, not here.
   "... with ESP32C6" silently gets the classic ESP32's pin checks and native arch (`xtensawin`; the C6 is RISC-V).
   Mike agreed: a variant with no processor file resolves to no processor. Change the `match` rule in the
   board-descriptor spec (allowed) with the code, and check "ESP32-S2FN4R2" and "ESP32-D0WD" still resolve.
-  `native-arch.ts` knows the C6 but calls the H2 and P4 `xtensawin`, confirmed, so fix that too. The message can't be
+  `native-arch.ts` and `device_cli.py` give `rv32imc` for the C2, H2 and P4 since 2026-12-28, but the editor's Auto
+  asks the matched processor first, so it still says `xtensawin` for them until this `match` fix.
+  Then delete the C2/C6/H2/P4 line under "Deploy fails with an architecture" in `debugging.md`. The message can't be
   "pick your board", since the menu has no C6: name the chip, say its pins aren't checked, and link to **Adding a
   processor** in `boards.md`. A board that reports its chip already has MicroPython, so "install MicroPython yourself"
   belongs in Install firmware, which says it. Rule: `decisions/chip-board-definitions.md`. With it (Mike, 2026-12-28):
