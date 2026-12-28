@@ -58,6 +58,13 @@ ThingStudioMarketing repo, not here.
   Besides the headliner (S3, PSRAM), examples that run on RP2040/RP2350 (Pico W, Pico 2 W) and classic ESP32
   (the CYD, no PSRAM), measuring free heap before deploy, after deploy and at steady state. What breaks feeds
   the board memory budget the compiler should check (`decisions/gui-layout.md`, 2026-10-06). Not scoped.
+- **[LAUNCH]** **Homebrew tap.** A launch gate (`decisions/launch-scope.md`, 2026-10-05: "Homebrew and Windows on
+  real hardware"), and "Homebrew stays in MVP" (`decisions/packaging.md`, 2026-09-30). Needs a
+  `mkarliner/homebrew-thingstudio` repo from Mike. Added 2026-12-28 (decision trawl 5.11): it was only in
+  `mvp-remaining-work-briefing.md`.
+- **[LAUNCH]** **ThingStudio App on Windows, run by a person on real hardware.** The same launch gate. CI installs
+  the zip and runs `install.ps1`; no note found of a person doing it: install, start, connect a board, deploy.
+  Added 2026-12-28 (decision trawl 5.11).
 - **[LAUNCH]** **Newcomer test with a target-group tester** (a maker who knows MicroPython). Re-runs the
   `road-to-mvp.md` acceptance test after the docs restructure.
 - **[LAUNCH]** **Headless compile/validate -- built 2026-10-10; the backend move is open.** `editor/src/cli/`,
@@ -73,9 +80,9 @@ ThingStudioMarketing repo, not here.
 - **[LAUNCH]** **ThingStudio Web: boards over Web Serial, and Set up a board -- live 2026-11-18 (0.13.0).**
   web.thingstudio.net, with Set up a board at /setup; demo.thingstudio.net redirects there. The landing page links
   to it (ThingStudioWeb `browser-first`, merged 2026-11-18). Left: the Pages standby rebuilt from the 0.13.0 zip,
-  a new hero video (it shows the old demo banner), the nRF52
-  when it turns up, and whether ThingStudio App's Tools → Install firmware should open Set up a board (Mike's
-  call). Plan and status: `online-editor-webserial-briefing.md`; item:
+  a new hero video (it shows the old demo banner), and the nRF52
+  when it turns up. (Whether the App's Install firmware should open Set up a board: closed 2026-12-28,
+  `decisions/editor-firmware-flashing.md`.) Plan and status: `online-editor-webserial-briefing.md`; item:
   `outstanding-items/online-and-offline-editor.md`.
 - **[LAUNCH-NICE]** **ThingStudio, capital S, in the editor (found 2026-11-19).** The online build's tab title
   is "Thingstudio editor demo" (`editor/vite.config.ts` ~71: make it "ThingStudio Web"); the page heading
@@ -100,14 +107,11 @@ ThingStudioMarketing repo, not here.
 - **[LAUNCH-NICE]** **Count boards reached, from the server log (from ThingStudioMarketing, 2026-11-30).** Today
   the web counts stop at "editor started" (`mpy-cross.wasm` loads on start) and "past the Blink examples"
   (`micropython-wasi.wasm`, the compile-hook interpreter; there is no simulator). Nothing shows a flow reaching a
-  board. Two parts:
-  1. Ops: add `/firmware/*` to the GoatCounter import filter. The Set up a board page fetches every image, stock
-     and ThingStudio's own, from `/firmware/<sha256>.<ext>` with `no-cache`. No code change.
-  2. Code: in the online build, serve the runtime files as static files and have Install runtime fetch them,
-     as the installed editor already does from the backend (`/api/runtime-sources`). Today they come from
-     `virtual:runtime-sources` inside the bundle (`editor/src/install/runtime.ts`), so the log never sees an
-     install. Serve with `no-cache` or `no-store`, and check the import counts 304s, or repeat installs vanish.
-     Mike, 2026-11-30: a fetch the page needs is not telemetry; one made only to be counted would be.
+  board. The code half was built 2026-11-30: Install runtime fetches `/runtime/runtime-sources.json`
+  (`vite.config.ts`, `editor/src/install/runtime.ts`). Left, on the server, and not recorded as done: add
+  `/firmware/*` and `/runtime/runtime-sources.json` to the GoatCounter import filter, and check it counts 304s, or
+  repeat installs vanish. Mike, 2026-11-30: a fetch the page needs is not telemetry; one made only to be counted
+  would be.
   Marketing context: ThingStudioMarketing `marketing-plan.md` section 11.
 - **[LAUNCH-NICE]** **Docs site: no third-party requests (Mike, 2026-11-08: "squeaky clean").** Fonts are
   already off (`font: false`). Left: Material calls `api.github.com` on page load to show the repo's stars and
@@ -160,14 +164,6 @@ ThingStudioMarketing repo, not here.
   that the console shows the PSRAM after flashing generic, and check whether the ESP32-S2 generic label
   ("no PSRAM") has the same problem.
 
-- **[TR]** **[P2]** **A local Thingstudio classic-ESP32 image installs at the wrong address -- new item, 2026-11-06.**
-  **Or use your own image file** writes at the chip family's address (`0x1000` for ESP32) unless the user sets
-  **Address** under **Install options**; Thingstudio's classic image is merged and must go at `0x0`, so the board
-  doesn't boot. Catalogue installs are fine (the build entry carries `address`), and the C3/C5 images match their
-  family's address. Docs now say to set `0x0` (`installing-micropython.md`, `custom-firmware.md`, `debugging.md`).
-  Fix: `inspect_image` (`backend/.../firmware_flash.py`) also reports where a `.bin` starts, from where its
-  partition table sits in the file (flash `0x8000`: file offset `0x8000` for a file written at 0, `0x7000` for one
-  written at `0x1000`), and the dialog uses that address unless the user typed one. Found by Mike, 2026-11-06.
 
 - **[BACKLOG]** **Manufacturer-supplied catalogue repositories (apt-style) -- Mike's idea, 2026-10-25.** A
   URL that adds board definitions, builds and versions beside the built-in catalogue, so a vendor does not need a
@@ -182,7 +178,22 @@ ThingStudioMarketing repo, not here.
   `native-arch.ts` knows the C6 but calls the H2 and P4 `xtensawin`, confirmed, so fix that too. The message can't be
   "pick your board", since the menu has no C6: name the chip, say its pins aren't checked, and link to **Adding a
   processor** in `boards.md`. A board that reports its chip already has MicroPython, so "install MicroPython yourself"
-  belongs in Install firmware, which says it. Rule: `decisions/chip-board-definitions.md`.
+  belongs in Install firmware, which says it. Rule: `decisions/chip-board-definitions.md`. With it (Mike, 2026-12-28):
+  the App's Install firmware, finding a chip with no image, says what Set up a board says (get the image from
+  micropython.org/download, write it with Espressif's own tools), not "write it with Advanced…", whose family list
+  has no such chip. Rule: `decisions/editor-firmware-flashing.md`.
+- **First-ten-minutes messages: unplug first, and a popup for every failure -- ruled 2026-12-28 (Mike).** Rules:
+  `decisions/first-ten-minutes-boards.md`. Tested 2026-12-28 by calling the functions and in headless Chrome, not on
+  a board.
+  - Unplug and plug back in first, then reset or BOOT, in: `install/catalogue.ts` `connectFailureLine` (its last
+    line); `firmware_flash.py` `detect_chip`'s last advice; `board-diagnosis.ts`, the `silent`, `micropython`,
+    `esp_rom` and `runtime` install advice and the `silent` and `esp_rom` no-reply advice; `firmware-dialog.ts`
+    `choiceProblem`'s no-port line; `main.ts` `refreshFirmwareTargets`' "None found"; `install/runtime.ts`'s
+    bootloader-port line. Docs: `in-your-browser.md` ("An ESP32 doesn't answer on Connect", "Install runtime says
+    Waiting"), `debugging.md` (the "Board won't connect" table, and the first row of the Install firmware table).
+  - A popup, not only a status line, on Set up a board (`install/main.ts`): a chip with no image, a failed or
+    mismatched image download (`fetchImage`, both for Write it and for the UF2 download). In the App
+    (`main.ts` `flConnect`): a chip with no image.
 - **Warn when a deploy puts a library over a ThingStudio image's own copy -- before the next release (Mike, 2026-11-13
   and 2026-12-25).** `threadsafe_event` changed on 2026-12-25 (`7fc341d4`) and no longer matches the published 16.0.0
   images, so the next editor will send it into `/lib` on every image board whose flow has an `inject` or `interrupt`.
@@ -504,10 +515,6 @@ ThingStudioMarketing repo, not here.
   test flows keep working; the string form is a flow-file format decision, so settle it before it ships. A
   picker anywhere a colour is still a bare number follows only if it is cheap -- the two colour editors already
   have one.
-- **[POST-MVP]** **Install MicroPython from the editor -- new item, 2026-10-01, from the first newcomer test.**
-  Getting MicroPython onto the board took most of the 27-minute run. Post-MVP on Mike's call: too many
-  variants (BOOTSEL reports only a chip; ESP32 builds vary by PSRAM and USB mode). Revisit only if later
-  newcomer runs still stall here after the docs fix.
 - **[P3]** **Custom node format parity with built-ins -- what's left (rewritten 2026-11-29).** Done: every built-in
   except the residue (`function`, `gui_*`, `comment`) is a core package on the generic compile path; the
   network/GPIO/I2C/display flips, compile hooks, shared device libraries, bundles and CLI loading all landed (the old

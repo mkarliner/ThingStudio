@@ -3669,15 +3669,10 @@ if (CAN_REACH_BOARD) {
     const mode = currentConnMode();
 
     if (__DEMO__ || mode === "direct") {
-      // Frozen fallback per design doc §4's 2026-08-16 addendum: local-only,
-      // no remote access, no auth story -- kept alongside the backend path
-      // rather than retired. Genuinely still useful, not just legacy: it
-      // needs no backend process installed or running at all (lowest-
-      // friction path for a quick one-off session), and it stays usable as
-      // an independent fallback if the backend itself is ever the thing
-      // that's broken. All new investment still goes into the backend path
-      // per that same addendum -- this mode is deliberately not being
-      // extended further here.
+      // Web Serial: how ThingStudio Web reaches a board (2026-11-18, Mike), and
+      // the installed editor's hidden "direct" mode. The 2026-08-16 "no new
+      // investment" addendum (design doc §4) now holds for that hidden mode
+      // only (decisions/editor-connect-errors.md, 2026-12-28).
       const nav = navigator as unknown as { serial?: { requestPort(): Promise<WebSerialPort> } };
       if (!nav.serial) {
         logLine('[Web Serial API not available -- use Chrome, Edge or Firefox, served over http(s)://, or switch to "Via backend"]', "err");

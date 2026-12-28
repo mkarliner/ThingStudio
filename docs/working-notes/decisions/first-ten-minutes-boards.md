@@ -28,3 +28,13 @@ Status: decision. Detail file for `decisions.md`'s "First ten minutes on real bo
   board held in reset. Internal data, not a cross-subsystem interface (Mike, 2026-12-09).
   A second kind would need: a new entry under `kinds` with its ids and `afterOpen`, and the two readers'
   matching rule if it matches on more than the vendor id.
+- **2026-12-28 -- Recovery advice starts with unplugging, in every message (Mike).** The 2026-11-30 rule in
+  `../../first-ten-minutes.md` ("I had to powercycle the c3, other boards need boot mode") covers every popup,
+  console line and user-guide line that says what to do when the board doesn't answer: unplug it and plug it back
+  in first, then reset or BOOT. A Pico has no reset button. Replaces the "reset first" choice a session made on
+  2026-12-08 (`board-diagnosis.ts`), which he wasn't asked about. Mike: "yes" (decision trawl 5.1). Not built:
+  `../outstanding-items.md`.
+- **2026-12-28 -- The popup covers every failure on the way to a first flow (Mike).** On Set up a board that includes
+  a chip with no image, an image that won't download or doesn't match its hash, and a failed UF2 download; in the
+  App, a chip with no image. A line at the foot of the page is off screen and the button looks dead. Mike: "yes"
+  (decision trawl 5.3). Not built: `../outstanding-items.md`.

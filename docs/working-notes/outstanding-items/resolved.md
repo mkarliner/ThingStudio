@@ -8,6 +8,14 @@ drop out of the backlog. Full reasoning stays at each pointer's target; `git log
 **Last audited 2026-10-24, against `git log` at `84dcbfc`** (see the parent file's header). Split out of the
 working list the same day, per Mike's call.
 
+## Added 2026-12-28 (decision trawl, topic 5)
+
+- **A local ThingStudio classic-ESP32 image installs at the wrong address** -- done 2026-11-29 (`70714938`): the
+  flash dialog sees a merged image (`is_merged_image`, `firmware_flash.py`) and writes it at `0x0`.
+- **Install MicroPython from the editor** -- post-MVP on Mike's call of 2026-10-01; he reversed that on 2026-10-24
+  ("flashing a board from blank inside the editor comes first", `decisions/editor-firmware-flashing.md`), and it
+  shipped: Tools → Install firmware… and Set up a board.
+
 ## Added 2026-12-16
 
 - **Point users to ThingStudioExtras where they look for a node** -- done 2026-12-16: `nodes/index.md` ("Something

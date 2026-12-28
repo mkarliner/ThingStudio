@@ -47,3 +47,14 @@ the install page better, 2026-11-18). Plan: `online-editor-webserial-briefing.md
 2026-11-18, Mike: the page is "Set up a board", at **web.thingstudio.net/setup**, on the editor's own origin
 (one CSP, one Permissions-Policy, no CORS for the firmware mirror). The file is `editor/setup.html`; its code
 stays in `editor/src/install/`.
+
+## 2026-12-28 — two follow-ups (decision trawl, topic 5)
+
+- **Whether the App's Install firmware should open Set up a board: closed.** On 2026-12-09 the App got the install
+  page's steps in its own dialog instead (Mike: "the web flash dialog is very good and clear, the App much less
+  so", `../first-ten-minutes-results.md`). Mike agreed to close the question (decision trawl 5.8).
+- **A chip with no image: the App says what Set up a board says (Mike: "yes", decision trawl 5.2).** The 2026-10-24
+  rule (refuse, point at micropython.org) stands. Today the App says "write it with Advanced…", and Advanced asks
+  for a chip family that isn't there for that chip, so the user goes round in a circle. Both editions say: get the
+  image from micropython.org/download and write it with Espressif's own tools. Built with the C6 fix
+  (`chip-board-definitions.md`, 2026-12-25). Not built: `../outstanding-items.md`.

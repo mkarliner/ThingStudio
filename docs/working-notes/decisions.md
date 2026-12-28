@@ -137,15 +137,14 @@ Documentation split into three activities (scoping, design, tech selection); all
 
 ## Editor connect-error UX
 
-**2026-09-22 -- backend-relay connect failures get a plain-language workaround, not raw exception
-text.** MVP item 2 (`mvp-kickoff-brief.md`), first slice: `serial_relay.py`'s already-structured
-`SerialRelayError` text (permission denied, port busy, device vanished) is now pattern-matched into
-a workaround suggestion in the editor (`connect-error-help.ts`), and the HELLO-timeout message now
-names the real, documented "no runtime installed" cause (`learnings/hardware-bringup-hil-rig.md`'s
-2026-09-18 entry) alongside the boot-race one it already mentioned. Scoped to the backend-relay path
-only, matching the existing WebSerial-direct-is-frozen/hidden decision above -- no new investment
-there. A real "Install runtime" button is item 1, not this. 1 entry:
-`docs/working-notes/decisions/editor-connect-errors.md`.
+**2026-09-22 -- backend-relay connect failures get a plain-language workaround, not raw exception text.** MVP item 2
+(`mvp-kickoff-brief.md`), first slice: `serial_relay.py`'s already-structured `SerialRelayError` text (permission
+denied, port busy, device vanished) is now pattern-matched into a workaround suggestion in the editor
+(`connect-error-help.ts`), and the HELLO-timeout message now names the real, documented "no runtime installed" cause
+(`learnings/hardware-bringup-hil-rig.md`'s 2026-09-18 entry) alongside the boot-race one it already mentioned. Scoped
+to the backend-relay path only, matching the existing WebSerial-direct-is-frozen/hidden decision above -- no new
+investment there (replaced for ThingStudio Web, 2026-11-18: `decisions/runtime-install-from-editor.md`). A real
+"Install runtime" button is item 1, not this. 1 entry: `docs/working-notes/decisions/editor-connect-errors.md`.
 
 ## Runtime install from the editor
 
@@ -314,7 +313,8 @@ to the backend, prompt injection) before it is built (2026-10-23). 1 entry: `doc
 
 Flashing a blank board (no MicroPython, or no runtime) from the editor is the next priority (Mike, 2026-10-24);
 the backend runs esptool, images are pinned per board definition with a local-file override, and first slice is
-the CYD and Freenove S3. 1 entry: `docs/working-notes/decisions/editor-firmware-flashing.md`.
+the CYD and Freenove S3. 2026-12-28: a chip with no image gets the same words as on Set up a board (not built).
+`docs/working-notes/decisions/editor-firmware-flashing.md`.
 
 ## Firmware catalogue
 
@@ -384,7 +384,8 @@ the Extras bundle kept, frozen (2026-11-29); built as `thingstudio/ha_*` with th
 
 Flashing, bootloader entry/exit, install and deploy decide by connection kind from what the hardware reports, never
 by board name; one automatic attempt, then one generic human step, then stop (2026-12-08). A failure there is a
-dismissable popup, a few short lines, not only a console line (2026-12-08). 2 entries:
+dismissable popup, a few short lines, not only a console line (2026-12-08). Recovery advice starts with unplugging,
+in every message, and the popup covers every failure on the way to a first flow (2026-12-28, not built). 4 entries:
 `docs/working-notes/decisions/first-ten-minutes-boards.md`.
 
 ## Radio links and networks

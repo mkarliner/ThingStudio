@@ -14,7 +14,7 @@ Classes (from the brief): **Recorded**, **Buried**, **Lost**, **Reversed**, **Co
 | 2. Fault handling and recovery | 2026-12-25 | 2026-12-25 |
 | 3. Hardware resources and singletons | 2026-12-25 | 2026-12-25 |
 | 4. Interface specs and their versions | 2026-12-25 | 2026-12-25 |
-| 5. First ten minutes and board install | 2026-12-25 | waiting for Mike: 5.1 to 5.4 |
+| 5. First ten minutes and board install | 2026-12-25 | 2026-12-28 |
 | 6. Custom and built-in node equivalence (parity), "everything is a plugin" | no | |
 | 7. Security | no | |
 | 8. Runtime version rules | no | |
@@ -331,6 +331,17 @@ ran on a board. The existing install, firmware, raw-REPL, diagnosis and version 
 | 5.2 | A chip the App has no image for | None quoted: "refuse", point at micropython.org, "then use **Choose a file…**" | 2026-10-24, `editor-firmware-flashing-scoping.md`, "Answers and decisions"; `decisions/editor-firmware-flashing.md` | Contradicted | Tested with an ESP32-C6. The App says "write it with Advanced…". Advanced asks for the chip family, and C6 isn't in the list. By reading: picking another family ends in "Choose ESP32-C6 as the chip family". So the user goes round in a circle. `/setup` gets it right: it sends them to Espressif's own tools | The App says what `/setup` says. Do it with 4.2, which is about the same chips |
 | 5.3 | A failure in the first ten minutes is a popup | None quoted: "When flash, runtime install or deploy stops, the editor shows the failure in a dialog the user has to dismiss" | 2026-12-08, `decisions/first-ten-minutes-boards.md` | Contradicted | Tested on `/setup` in a 1100 x 760 window. No popup for: a chip with no image, an image that won't download (404 or no network), a damaged image, or a failed Pico download. The message goes to a line at the foot of the page, off screen in every case, so Write it looks dead. The App shows popups for a failed write, but not for the unknown chip | Popups for all of these |
 | 5.4 | Correct what has gone stale | None needed; asked because this session changes only the ledger | — | Contradicted (small) | 5.5 to 5.10 | One yes for the lot |
+
+### Mike's rulings, 2026-12-28
+
+The table above is as it stood before these. Mike answered "yes" to each.
+
+| # | Recorded in |
+|---|---|
+| 5.1 | `decisions/first-ten-minutes-boards.md`; not built, so also `outstanding-items.md` |
+| 5.2 | `decisions/editor-firmware-flashing.md`; not built, so added to the C6 item in `outstanding-items.md` |
+| 5.3 | `decisions/first-ten-minutes-boards.md`; not built, in the same outstanding item as 5.1 |
+| 5.4 | Done the same day: 5.5 to 5.10 fixed, 5.11's two launch items added |
 
 ### Stale: fixes covered by 5.4
 

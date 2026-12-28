@@ -6,10 +6,11 @@
 // decision: "no attempt to guarantee connects on every board... failures
 // give a clear message and suggested workarounds (standing order)."
 //
-// Scope: backend-relay ("via backend") connect failures only -- direct
-// WebSerial stays the frozen/hidden fallback (decisions/backend.md's
-// 2026-09-08 entry: "no new investment" there, its connModeSelect option
-// already hidden in index.html), so this isn't wired into that path.
+// Scope: backend-relay ("via backend") connect failures only. The causes
+// below are pyserial's wording; Web Serial (ThingStudio Web, and the hidden
+// "direct" mode) reports its own errors, shown as they come. "No new
+// investment in Web Serial" (decisions/backend.md, 2026-09-08) was replaced
+// for ThingStudio Web on 2026-11-18 (decisions/editor-connect-errors.md).
 //
 // serial_relay.py's SerialRelayError always looks like:
 //   "NODE_ERROR: serial <operation> failed on <port>: <cause>"

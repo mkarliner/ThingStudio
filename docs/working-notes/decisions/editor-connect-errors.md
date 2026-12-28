@@ -38,3 +38,7 @@ Status: detail file for `decisions.md`'s "Editor connect-error UX" index entry.
   happened plus what to do, detail left to the linked docs page. Covers the deploy-restart, safe-mode, library,
   memory, import-error, no-HELLO/install diagnosis and connect-error texts. Rule in `CLAUDE.md` ("Console
   messages: terse").
+- **Replaced for ThingStudio Web, 2026-11-18 (Mike):** the "backend-relay only, not WebSerial-direct" scope above.
+  Web Serial is how the online editor reaches a board (`runtime-install-from-editor.md`, 2026-11-18). Its connect
+  failures get the popup (`first-ten-minutes-boards.md`), with the browser's own error text. Noted 2026-12-28
+  (decision trawl 5.10).
