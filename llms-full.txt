@@ -142,6 +142,16 @@ ThingStudio tries not to reinvent the wheel.
   MicroPython may work.
 - A USB cable that carries data, not only power.
 
+## Extending and developing ThingStudio
+
+To add a node of your own, start with [Writing custom nodes](https://docs.thingstudio.net/custom-nodes/). To work on ThingStudio itself, or to
+point an AI agent at the right documentation, start with `DEVELOPERS.md` in the repository you're changing:
+
+- [ThingStudio](https://github.com/mkarliner/ThingStudio/blob/main/DEVELOPERS.md): the editor, the compiler and the
+  runtime.
+- [ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras/blob/main/DEVELOPERS.md): add-ons, mostly custom
+  nodes for particular devices.
+
 ## Next
 
 [Getting started](https://docs.thingstudio.net/getting-started/) lists the steps from a new board to a blinking LED, and starts you on the first
@@ -2669,7 +2679,7 @@ The fields are:
 | --- | --- |
 | `name` | Name shown in the Board menu. Required. |
 | `match` | Text in the processor name MicroPython reports, such as `ESP32S3`. Case, spaces and `-` are ignored. Required. |
-| `nativeArch` | The mpy-cross `-march` value, such as `xtensawin`. Required. |
+| `nativeArch` | The mpy-cross `-march` value, such as `xtensawin`, or `rv32imc` for a RISC-V ESP32 (C2, C3, C5, C6, H2, P4). Required. |
 | `gpio` | Every pin the processor has. Numbers, or names on a processor whose pins aren't numbered. Required. |
 | `inputOnly` | Pins that can't drive an output. |
 | `noPull` | Pins without internal pull resistors. |
@@ -9725,6 +9735,9 @@ native machine code, which needs the right architecture for the board's chip.
 **Tools → Native code** defaults to **Arch: Auto**, which uses the processor of the board in the
 [Board menu](https://docs.thingstudio.net/boards/). If Deploy fails with an architecture or native-module error, pick your board's chip from
 the list and deploy again.
+
+On an ESP32-C2, C6, H2 or P4, Auto picks `xtensawin`, which is wrong for these chips. Pick **rv32imc**
+instead, and set it back to **Auto** when you connect a different board.
 
 ## Restarting the board
 

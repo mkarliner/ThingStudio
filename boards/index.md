@@ -207,7 +207,7 @@ The fields are:
 | --- | --- |
 | `name` | Name shown in the Board menu. Required. |
 | `match` | Text in the processor name MicroPython reports, such as `ESP32S3`. Case, spaces and `-` are ignored. Required. |
-| `nativeArch` | The mpy-cross `-march` value, such as `xtensawin`. Required. |
+| `nativeArch` | The mpy-cross `-march` value, such as `xtensawin`, or `rv32imc` for a RISC-V ESP32 (C2, C3, C5, C6, H2, P4). Required. |
 | `gpio` | Every pin the processor has. Numbers, or names on a processor whose pins aren't numbered. Required. |
 | `inputOnly` | Pins that can't drive an output. |
 | `noPull` | Pins without internal pull resistors. |

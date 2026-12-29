@@ -4897,6 +4897,8 @@ native machine code, which needs the right architecture for the board's chip.</p
 <p><strong>Tools → Native code</strong> defaults to <strong>Arch: Auto</strong>, which uses the processor of the board in the
 <a href="../boards/">Board menu</a>. If Deploy fails with an architecture or native-module error, pick your board's chip from
 the list and deploy again.</p>
+<p>On an ESP32-C2, C6, H2 or P4, Auto picks <code>xtensawin</code>, which is wrong for these chips. Pick <strong>rv32imc</strong>
+instead, and set it back to <strong>Auto</strong> when you connect a different board.</p>
 <h2 id="restarting-the-board">Restarting the board</h2>
 <p>A board can run short of memory after several deploys, or after a flow that uses a lot of it, such as a display.
 The console suggests a restart when a deploy fails with <code>MemoryError</code>, when the board restarts while starting a flow,
