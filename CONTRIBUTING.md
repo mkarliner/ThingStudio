@@ -48,15 +48,10 @@ makes the change.
    video). Attach the definition or node to the issue.
 4. **Keep an issue to one change.**
 
-Before you suggest a change, read the parts of the repo it touches:
+Before you suggest a change, read what [`DEVELOPERS.md`](DEVELOPERS.md) lists for it.
 
-- `docs/thingstudio-design-doc.md`: the design. Read it before proposing an architecture change.
-- `AGENTS.md`: the project rules.
-- `docs/node-conventions.md`: how a built-in node is put together.
-- `interfaces/`: the specs between subsystems. A change to one of these needs agreement in the issue first.
-- `docs/security-policy.md`: its first table says whether your change has security implications.
-
-New dependencies (npm, PyPI, GitHub Actions, vendored files) need agreement in the issue before they go in.
+A change to a spec in `interfaces/`, or a new dependency (npm, PyPI, GitHub Actions, vendored files), needs agreement
+in the issue before it goes in.
 
 ## Review
 

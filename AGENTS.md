@@ -10,9 +10,9 @@ Provide complete, copy-pasteable files when rewriting components.
 
 Orientation for anyone (human or AI) picking this project up: `docs/thingstudio-design-doc.md` is the design doc,
 `docs/working-notes/` is active planning — read the design doc in full before proposing architecture changes.
-Built-in node work: `docs/node-conventions.md`. Interface specs live in `interfaces/` (wire protocol first). Before
-any change, check the table at the top of `docs/security-policy.md`: it says in a few lines whether the change has
-security implications and which section to read.
+Start at `DEVELOPERS.md`: it says what to read for each task. Interface specs live in `interfaces/` (wire protocol
+first). Before any change, check the table at the top of `docs/security-policy.md`: it says in a few lines whether the
+change has security implications and which section to read.
 
 ## Architecture takes precedence over convenience in implementation
 
@@ -63,6 +63,20 @@ anyway. Docs and console messages shouldn't assume the board is on the list. Whe
 (micropython.org/download, docs.micropython.org) rather than leaving the reader with nothing. Mike, 2026-10-01,
 from the first newcomer test.
 
+## RTFM
+
+When making a change, adding a feature or fixing a bug, read the documentation first. `DEVELOPERS.md` says which.
+Read code as a last resort.
+
+If the documentation is wrong, fix it in the same change. If it's missing, that's a bug: raise an issue in the repo
+that should have it.
+
+## Don't make built-in nodes unless explicitly asked to
+
+Built-ins are deprecated.
+
+## Make changes in the repo you are asked to
+
 ## Hardware resources are keyed singletons
 
 Anything that can only be set up once -- GPIO pin, ADC channel, I2C or SPI bus, UART, PWM output -- is a keyed
@@ -88,16 +102,8 @@ read `docs/first-ten-minutes.md`. Mike, 2026-11-30.
 
 ## Any work that impacts the user experience should update the user documentation to reflect that.
 
-## Read the user manual before the code
 
-When a question is "how does X work" or "how do I use X", read the user-facing docs first — `docs/user-guide/`
-(including the node pages and the FAQ/debugging pages), the READMEs, the walkthroughs — before reading the
-implementation. The docs are the intended picture; the code is the fallback. If they disagree, that is a
-documentation bug — fix the docs in the same change, don't quietly trust the code. Mike, 2026-10-17.
 
-The same goes for making things: build a new node, or bring up a board, by following the user manual as a user
-would. Where it doesn't get you there, a user wouldn't get there either: fix the manual in the same change.
-Mike, 2026-11-03 (`decisions/node-authoring.md`).
 
 ## Console messages: terse
 

@@ -26,6 +26,10 @@ Same convention already established for `docs/third-party-licenses.md`.
 
 **2026-09-06 pass:** split each section below out into its own file under `docs/working-notes/decisions/`, to keep this file a fast index rather than something a session has to read end to end regardless of task. Nothing was reworded or deleted — each section here is now a short summary plus a link to the unchanged full entries. Read only the section(s) matching your task's topic; read the whole index (not the whole set of detail files) when you need the lay of the land.
 
+## Where developers and agents start
+
+`decisions/developer-guidance.md`
+
 ## Architecture
 
 Top-level platform calls: MicroPython over CircuitPython; Rete.js over Litegraph.js (with the reversal history); human-readable generated Python, not a compact form; no function-node sandboxing, no node distribution/versioning, no simulation mode for v1; USB-only v1 updates with OTA-capable partitions reserved; precompiled `.mpy` bytecode over raw-source `exec()`. 9 entries: `docs/working-notes/decisions/architecture.md`.

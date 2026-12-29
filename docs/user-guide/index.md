@@ -133,6 +133,16 @@ ThingStudio tries not to reinvent the wheel.
   MicroPython may work.
 - A USB cable that carries data, not only power.
 
+## Extending and developing ThingStudio
+
+To add a node of your own, start with [Writing custom nodes](custom-nodes.md). To work on ThingStudio itself, or to
+point an AI agent at the right documentation, start with `DEVELOPERS.md` in the repository you're changing:
+
+- [ThingStudio](https://github.com/mkarliner/ThingStudio/blob/main/DEVELOPERS.md): the editor, the compiler and the
+  runtime.
+- [ThingStudioExtras](https://github.com/mkarliner/ThingStudioExtras/blob/main/DEVELOPERS.md): add-ons, mostly custom
+  nodes for particular devices.
+
 ## Next
 
 [Getting started](getting-started.md) lists the steps from a new board to a blinking LED, and starts you on the first
