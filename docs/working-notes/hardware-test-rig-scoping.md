@@ -64,7 +64,7 @@ The rig itself is now the **ts-rig** MCP server in `~/Src/CTest/ts-rig/` (power 
 cable and nothing else, so what passes here is what a newcomer will see.
 
 - Per-board power switching: the monitor hub via `uhubctl` now (3 usable ports), the DIY switch board (see below) for
-  more channels and current sensing.
+  more channels.
 - Each board connected only by its USB cable.
 - Boards addressed by `/dev/serial/by-path/...` on Linux (tied to the physical port), never by `ttyACMn`, because a
   power cycle makes the board come back as a new USB device. On macOS, match by USB locationID instead.
@@ -72,7 +72,7 @@ cable and nothing else, so what passes here is what a newcomer will see.
 
 **Tier 2 — deep-dive bench station.** One station, not one per board.
 
-- Per-board 5 V switching, EN and BOOT lines, a separate USB-UART on TX/RX, an INA219 for current.
+- Per-board 5 V switching, EN and BOOT lines, a separate USB-UART on TX/RX.
 - A pogo-pin or clip harness, so a new board isn't breadboarded from scratch every time.
 - Boards that USB-only CI shows to be flaky can get a permanent carrier or pigtail, wired once and left built.
 
@@ -80,9 +80,9 @@ CI failures decide which boards earn tier 2 work.
 
 ## DIY USB power switch board
 
-Mike has the parts in the spares box (2026-12-08): a hub, MOSFETs, INA219s, USB breakouts. Cheaper per port than a
-uhubctl-compatible hub, independent of whatever chip a hub vendor ships this month, and it adds current sensing.
-Built once for the rig, not per board.
+Mike has the parts in the spares box (2026-12-08): a hub, MOSFETs, USB breakouts. Cheaper per port than a
+uhubctl-compatible hub, and independent of whatever chip a hub vendor ships this month. Built once for the rig, not
+per board.
 
 - **Data straight through, VBUS switched.** Each channel is a USB-A socket and a plug/cable breakout. D+, D− and GND
   pass straight through to an ordinary (cheap, expendable) hub. Only VBUS goes through the switch, fed from a
@@ -92,9 +92,6 @@ Built once for the rig, not per board.
 - **Discharge VBUS when off.** A bleeder resistor, or a path that shorts VBUS to ground through a resistor while the
   channel is off. Drains the board's capacitors quickly, so "off" means off, and the off-time needed for a true cold
   boot is short and repeatable.
-- **INA219 per channel**, on the high side after the switch. Breakouts usually allow 4 I2C addresses by jumpers
-  (the chip itself supports 16), so a second I2C bus or an address mux is needed past four channels. Logs inrush,
-  boot, WiFi spikes, crash loops, and confirms a channel really went dark.
 - **Controller: dumb and solid.** A short script with a line protocol. Keep it out of the hub the boards are on.
 - **Power-on default: decide deliberately.** All-off is safer for the boards; all-on means the fleet still works
   as plain USB if the controller dies. Make the state during controller reset defined (pull resistors on gate
@@ -105,14 +102,12 @@ Built once for the rig, not per board.
 
 ### First build (Mike, 2026-12-08): one channel
 
-Wemos D1 mini + relay shield + proto shield carrying an INA219, and a pass-through USB cable (cut open: VBUS through
-the relay and INA219, D+/D−/GND straight through). Mike plans 1 µF across the relay. Points to get right:
+Wemos D1 mini + relay shield + proto shield, and a pass-through USB cable (cut open: VBUS through the
+relay, D+/D−/GND straight through). Mike plans 1 µF across the relay. Points to get right:
 
 - **Use the relay's changeover contact for discharge.** COM → board-side VBUS, NO → 5 V supply, NC → GND through a
   resistor (tens of ohms). Off then actively drains the board; the relay's break-before-make means the supply is
   never shorted.
-- **Pin clash: the relay shield defaults to D1 (GPIO5), which is also the D1 mini's I2C SCL.** The INA219 needs
-  I2C. Move the relay to another pin if the shield has solder jumpers for it, or run I2C on other pins.
 - **Serial-open resets the D1 mini.** Its CH340 auto-reset means opening the serial port toggles DTR/RTS and reboots
   the ESP8266, so the relay drops and the board under test gets an unplanned power cycle. Either control it over
   WiFi (HTTP or MQTT), stop the host toggling the lines (`stty -hupcl`, open with DTR/RTS held), or cut the
@@ -121,7 +116,6 @@ the relay and INA219, D+/D−/GND straight through). Mike plans 1 µF across the
   it (a 100 mA board drains 1 µF in about 50 µs) but is harmless. Check the shield has a flyback diode across the
   coil. A MOSFET channel later avoids bounce altogether.
 - **Check the cable's wire colours with a meter** before trusting red = VBUS.
-- INA219 default shunt (0.1 Ω) gives about ±3.2 A range: plenty for one board.
 
 ### Controller command set
 
@@ -130,10 +124,10 @@ Mike's base set: on, off, off for n seconds, report current. Additions:
 - `status`: relay state, the controller's uptime and reset reason (a controller reboot mid-test makes that test
   suspect).
 - Times in milliseconds, so minimum cold-boot off-times can be measured (100 ms, 300 ms, 1 s…).
-- `volts`: INA219 bus voltage — sag during WiFi spikes (brown-out evidence), and proof the board went dark.
+- `volts`: the bus voltage — sag during WiFi spikes (brown-out evidence), and proof the board went dark.
 - `off-until-dark`: switch off and report how long VBUS took to fall below ~0.5 V; feeds the reset ladder's off-time.
 - `trace <ms>`: switch on and sample current and voltage for that long, return samples or min/max/mean. Inrush is
-  over in milliseconds; one-shot "report current" misses it. INA219 is ~0.5 ms per reading at full resolution.
+  over in milliseconds; one-shot "report current" misses it.
 - Optional lease: on for at most N seconds unless renewed, so a crashed host doesn't leave boards powered.
 - `version` / `help`, so the CLI can check the firmware it's talking to.
 - Replies: one line of JSON per command, echoing an id the host sends. Works the same over serial, HTTP or MQTT.
@@ -189,7 +183,7 @@ One record per board, regenerated by the rig:
 - The reset recipe that works best, and the recommended port (see below)
 - Free heap with the runtime loaded; the largest test flow that fits; failure mode when it doesn't
 - Time from flash to first flow running
-- Current: inrush peak, idle, WiFi TX peak (from the switch board's INA219s)
+- Current: inrush peak, idle, WiFi TX peak
 - PSRAM, flash size, firmware and runtime versions tested
 - Date of last run
 
