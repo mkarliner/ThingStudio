@@ -3,6 +3,18 @@
 Status: brief, 2026-12-28. Follows `working-notes-management-briefing.md`; Mike's rulings from that session are in
 `decisions/notes-management.md`. Read those first.
 
+## Where it stands, 2026-12-30
+
+- **Step 1:** done for Claude Code; opencode not measured. The figures are under step 1.
+- **Added since the brief:** `DEVELOPERS.md` in both repos, and the rules "RTFM", "Build vs external software", no new
+  built-ins, and change the repo you're asked to (`decisions/developer-guidance.md`).
+- **Steps 2 to 7:** not started. Suggested to Mike, not ruled: 5 and 6 first, since they save tokens in every session.
+- **Next test:** Mike picks the task, one with no mention in either repo or its history. Run it in a throwaway copy,
+  never in the real repos, and keep the task and its results out of both repos. The earlier runs broke both rules, so
+  they can't be compared with later ones.
+- **Not fixed:** the shared I2C bus example in `user-guide/custom-nodes.md` raises `KeyError` when no built-in node uses
+  the bus, and the bus's pins aren't claimed. Extras' request of 2026-12-13 has the detail and isn't filed.
+
 ## Goal
 
 A session starts with the rules and one page saying where things are, and opens the rest only when the task needs it.
@@ -61,6 +73,21 @@ Mike expects that 31% to hold for coding sessions too: check it on one.
      It opened no index or design doc whole, so the orienting cost above did not happen. That cost may still be real
      for an open-ended start ("what's next?"); not tested. The notes cost more in upkeep: one fact went into five
      notes files. It also skipped two rules: the security table, and reading the board descriptor spec before use.
+   - **A new node, Claude Code, run twice:** a sensor node with documentation and a test flow, same prompt each time. A
+     test case only: nothing from it is kept in either repo. Between the runs: `DEVELOPERS.md` in both repos,
+     "RTFM", no new built-ins, change the repo you're asked to.
+
+     | | 2026-12-28, before | 2026-12-29, after |
+     |---|---|---|
+     | Tokens at the end | 230,900 | 205,600 |
+     | Output of shell commands | 78,000 | 75,700 |
+     | Looked at first | the manual and existing sensor nodes, then `bme280` | `DEVELOPERS.md`, then the guide |
+     | Model | `bme280`, then `lsm6ds3` | `vl53l0x` in Extras |
+     | Asked where it should go | after building it | before |
+     | Made | an example node in core, about 450 new lines | a set in Extras, about 1,500 new lines |
+
+     One run each, so the token difference may be chance. Neither recorded a build vs library check. The second skipped
+     some required reading, by its own account.
 2. **Merge the open work into `BACKLOG.md`**, one line each. Already ruled. Do it as Mike's first weekly review, so
    he rules on each item once. It replaces `outstanding-items.md` and `BRIEFINGS.md`. Flag it to him if it passes
    a few hundred lines. The largest saving.

@@ -71,23 +71,40 @@ Read code as a last resort.
 If the documentation is wrong, fix it in the same change. If it's missing, that's a bug: raise an issue in the repo
 that should have it.
 
-## Don't make built-in nodes unless explicitly asked to
+## Build vs external software
 
+When considering any non-trivial additions to the codebase, do a technology selection exercise.
+This identifies if there is existing software outside our repos that may be used for part or all of the functionality
+or if we should build part or all of the functionality in house.
+Use a reasonable amount of effort, ie the amount of due diligence that a human would do in 10 to 15 minutes using
+Google or other search or tools Mike provides.
+Say what you found, what you recommend and why. Wait for Mike's answer before building.
+
+The factors for selection of external software are:
+- is it actively maintained, or actively used and stable?
+- how easy is it to build ourselves?
+- the license, it should be permissive open source
+- is it proven on real hardware?
+- does it fit: does it do what we need, without blocking calls, on the boards we support?
+- its size: flash and RAM on the board, or what it adds to the editor
+- what else it pulls in (dependencies)
+- how much we'd have to change it. If it's a lot, it's ours to maintain anyway
+- can we trust it? The third-party rules apply
+
+## Don't make built-in nodes unless explicitly asked to
 Built-ins are deprecated.
 
 ## Make changes in the repo you are asked to
 
 ## Hardware resources are keyed singletons
 
-Anything that can only be set up once -- GPIO pin, ADC channel, I2C or SPI bus, UART, PWM output -- is a keyed
+Anything that is a unique resource -- GPIO pin, ADC channel, I2C or SPI bus, UART, PWM output -- is a keyed
 singleton after Peter Hinch's
 [functor_singleton](https://github.com/peterhinch/micropython-samples/blob/master/functor_singleton/README.md)
 pattern: the first user builds the one object, later users get the same object. A node that touches hardware must (1)
 claim each pin and bus at compile time (`resources` in a core package, `pinUse` or a hook's `claims` in a custom
 node), and (2) get the object on the board through `runtime.shared(kind, key, signature, factory)`, never by
-constructing `machine.Pin`/`ADC`/`I2C`/`SPI`/`UART`/`PWM` itself. Unlike Hinch's version, a second user with
-different settings is an error, not silently ignored. Mike, 2026-09-08, restated 2026-10-12:
-`decisions/hardware-singletons.md`.
+constructing `machine.Pin`/`ADC`/`I2C`/`SPI`/`UART`/`PWM` itself. 
 
 ## Install instructions: never `curl | sh` alone
 

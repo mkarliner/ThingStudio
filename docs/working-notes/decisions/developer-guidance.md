@@ -8,6 +8,13 @@
 - **2026-12-29, built-in nodes (Mike).** "the rule is don't make builtin nodes unless explicitly asked to, builtins are
   deprecated."
 - **2026-12-29, which repo (Mike).** "the rule is: make changes in the repo you are asked to."
+- **2026-12-29, build vs external software (Mike).** "always do an 'build vs external library. check' when evaluating
+  making new code." His factors: "actively maintained or actively used and stable", ease of building ourselves,
+  license; the rest were suggested to him and agreed. Why: two sessions in a row wrote a sensor driver from scratch
+  without saying whether they had looked for one.
+  **2026-12-30:** he rewrote it: non-trivial additions only, 10 to 15 minutes' effort, a permissive open source license,
+  and a recommendation he answers before anything is built. "this covers all external software, it's not restricted to
+  libraries."
 
 ## Replaced
 
