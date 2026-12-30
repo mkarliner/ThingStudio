@@ -3673,6 +3673,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#look-for-a-driver-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Look for a driver first
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#loading-a-custom-node" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4258,6 +4269,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#look-for-a-driver-first" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Look for a driver first
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#loading-a-custom-node" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4559,6 +4581,18 @@ and you drag it onto the canvas like any built-in node.</p>
 </ul>
 <p>Every descriptor rule is listed in <a href="#descriptor-rules-in-one-place">Descriptor rules in one place</a>, so you have no
 reason to read the compiler.</p>
+<h2 id="look-for-a-driver-first">Look for a driver first</h2>
+<p>If your node talks to a sensor or another chip, look for a MicroPython driver before you write one. Start with
+<a href="https://github.com/micropython/micropython-lib">micropython-lib</a>, then search for the chip's name and "MicroPython".
+Check that:</p>
+<ul>
+<li>it's maintained, or widely used and stable</li>
+<li>its license lets you use it</li>
+<li>it doesn't block, or you can change it so it doesn't: see <a href="#dont-block">Don't block</a></li>
+<li>it's small enough for your board</li>
+</ul>
+<p>Put the driver in your <a href="#bundles">bundle</a>'s <code>lib/</code> folder, with its license. If the chip needs only a few register
+reads, writing your own can be simpler.</p>
 <h2 id="loading-a-custom-node">Loading a custom node</h2>
 <p>Put both files in <code>~/.thingstudio/custom-nodes/</code> on the computer running
 ThingStudio.</p>

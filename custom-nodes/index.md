@@ -22,6 +22,20 @@ and you drag it onto the canvas like any built-in node.
 Every descriptor rule is listed in [Descriptor rules in one place](#descriptor-rules-in-one-place), so you have no
 reason to read the compiler.
 
+## Look for a driver first
+
+If your node talks to a sensor or another chip, look for a MicroPython driver before you write one. Start with
+[micropython-lib](https://github.com/micropython/micropython-lib), then search for the chip's name and "MicroPython".
+Check that:
+
+- it's maintained, or widely used and stable
+- its license lets you use it
+- it doesn't block, or you can change it so it doesn't: see [Don't block](#dont-block)
+- it's small enough for your board
+
+Put the driver in your [bundle](#bundles)'s `lib/` folder, with its license. If the chip needs only a few register
+reads, writing your own can be simpler.
+
 ## Loading a custom node
 
 Put both files in `~/.thingstudio/custom-nodes/` on the computer running
