@@ -23,6 +23,10 @@ fetch only one thing. The whole docs set is one file at `/llms-full.txt` (over 1
 - **A BLE advertisement is 31 bytes, name and payload together.** Bytes left = 31 − 3 − (name length + 2) − 4, so
   the name `RoomSensor` leaves 12. Send numbers packed (`struct.pack('<h', round(t * 100))` is 2 bytes), not as
   text, and shorten the name first if it doesn't fit. See [ble advertise](https://docs.thingstudio.net/nodes/ble-advertise/).
+- **Read a node's Wiring section before code uses its payload.** A source doesn't always send a plain number: `adc`
+  sends a dict, `{'raw': 31250, 'volts': 1.572, 'percent': 47.7}`, with `raw` from 0 to 65535. Code that treats it
+  as a number passes the check and fails on the board, on every message. Each node's page is at
+  `nodes/<name>/index.md`; the [catalog](https://docs.thingstudio.net/nodes-catalog/) links it.
 - **If you can't run the check, still write the file**, say it hasn't been checked, and send the user to the
   editor's **Compile** (see [The loop](#the-loop)).
 - **The check won't catch:** payload sizes (a BLE payload that doesn't fit is dropped on the board), the units a
@@ -141,6 +145,7 @@ only the nodes you add, and don't relayout it unless they ask.
 | To... | Use |
 | --- | --- |
 | send a message every so often, or once at start | `timer`, `startup`, `inject` |
+| read a potentiometer or a voltage | `adc` (payload is a dict with `raw`, `volts`, `percent`; pick one out in a `function`) |
 | read a BME280 / BMP280 | `bme280` (payload is a dict with `temperature`, `humidity`, `pressure`; pick one out in a `function`) |
 | read another I2C chip | `i2c` on a shared `i2c-bus` config |
 | react to a switch or button | `eswitch` (a debounced switch: open and close events); `ebutton` for press, release, long-press and double-click; `interrupt` for raw edges |

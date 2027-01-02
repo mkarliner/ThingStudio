@@ -4296,6 +4296,10 @@ fetch only one thing. The whole docs set is one file at <code>/llms-full.txt</co
 <li><strong>A BLE advertisement is 31 bytes, name and payload together.</strong> Bytes left = 31 − 3 − (name length + 2) − 4, so
   the name <code>RoomSensor</code> leaves 12. Send numbers packed (<code>struct.pack('&lt;h', round(t * 100))</code> is 2 bytes), not as
   text, and shorten the name first if it doesn't fit. See <a href="../nodes/ble-advertise/">ble advertise</a>.</li>
+<li><strong>Read a node's Wiring section before code uses its payload.</strong> A source doesn't always send a plain number: <code>adc</code>
+  sends a dict, <code>{'raw': 31250, 'volts': 1.572, 'percent': 47.7}</code>, with <code>raw</code> from 0 to 65535. Code that treats it
+  as a number passes the check and fails on the board, on every message. Each node's page is at
+  <code>nodes/&lt;name&gt;/index.md</code>; the <a href="../nodes-catalog/">catalog</a> links it.</li>
 <li><strong>If you can't run the check, still write the file</strong>, say it hasn't been checked, and send the user to the
   editor's <strong>Compile</strong> (see <a href="#the-loop">The loop</a>).</li>
 <li><strong>The check won't catch:</strong> payload sizes (a BLE payload that doesn't fit is dropped on the board), the units a
@@ -4440,6 +4444,10 @@ only the nodes you add, and don't relayout it unless they ask.</p>
 <tr>
 <td>send a message every so often, or once at start</td>
 <td><code>timer</code>, <code>startup</code>, <code>inject</code></td>
+</tr>
+<tr>
+<td>read a potentiometer or a voltage</td>
+<td><code>adc</code> (payload is a dict with <code>raw</code>, <code>volts</code>, <code>percent</code>; pick one out in a <code>function</code>)</td>
 </tr>
 <tr>
 <td>read a BME280 / BMP280</td>
